@@ -107,11 +107,6 @@ theorem exists_homotopyEquiv_mappingCone_comp
 
 universe w
 
--- The cone objects of `DCAG.MappingCone.NatIndexed.coneComplex` are
--- `ModuleCat.of R (K.X (n+1) × K.X n)`, so recognizing an element of one as a pair requires
--- unfolding `coneX` and `ModuleCat.of`; the `change` steps in the proofs below rely on that.
-set_option backward.isDefEq.respectTransparency false
-
 open scoped ExteriorAlgebra
 open Preadditive
 
@@ -161,19 +156,17 @@ private theorem cofiberToConeX_succ_fst
     (cofiberToConeX K g (n + 1)).hom ≫
       ModuleCat.ofHom (LinearMap.fst R (K.X (n + 1)) (K.X n)) =
       HomologicalComplex.homotopyCofiber.sndX g (n + 1) := by
-  simp only [cofiberToConeX, Iso.trans_hom, Category.assoc]
-  rw [biprodIsoProd_hom_fst]
-  simp only [biprod.braiding_hom, biprod.lift_fst]
-  exact cofiber_XIsoBiprod_snd K g (n + 1) n (by simp)
+  exact ((Category.assoc _ _ _).trans (_ ≫= ((Category.assoc _ _ _).trans
+    ((_ ≫= biprodIsoProd_hom_fst _ _).trans (biprod.lift_fst _ _))))).trans
+      (cofiber_XIsoBiprod_snd K g (n + 1) n (by simp))
 
 private theorem cofiberToConeX_succ_snd
     (K : ChainComplex (ModuleCat.{max u v} R) ℕ) (g : K ⟶ K) (n : ℕ) :
     (cofiberToConeX K g (n + 1)).hom ≫
       ModuleCat.ofHom (LinearMap.snd R (K.X (n + 1)) (K.X n)) =
       HomologicalComplex.homotopyCofiber.fstX g (n + 1) n (by simp) := by
-  simp only [cofiberToConeX, Iso.trans_hom, Category.assoc]
-  rw [biprodIsoProd_hom_snd]
-  simp [biprod.braiding_hom, HomologicalComplex.homotopyCofiber.fstX]
+  exact (Category.assoc _ _ _).trans (_ ≫= ((Category.assoc _ _ _).trans
+    ((_ ≫= biprodIsoProd_hom_snd _ _).trans (biprod.lift_snd _ _))))
 
 private theorem coneD0_formula
     (K : ChainComplex (ModuleCat.{max u v} R) ℕ) (g : K ⟶ K) :
@@ -191,13 +184,9 @@ private theorem coneDS_fst_formula
         ModuleCat.ofHom (LinearMap.fst R (K.X (n + 1)) (K.X n)) =
       ModuleCat.ofHom (LinearMap.fst R (K.X (n + 1 + 1)) (K.X (n + 1))) ≫ K.d (n + 1 + 1) (n + 1) +
       ModuleCat.ofHom (LinearMap.snd R (K.X (n + 1 + 1)) (K.X (n + 1))) ≫ g.f (n + 1) := by
-  apply ModuleCat.hom_ext
-  ext x
-  simp only [ModuleCat.hom_comp, ModuleCat.hom_add, ModuleCat.hom_ofHom,
-    LinearMap.coe_comp, Function.comp_apply, LinearMap.add_apply]
-  simp only [coneComplex, ChainComplex.of.d]
-  change (coneDSlin K K g n x).1 = _
-  rfl
+  have h : (coneComplex K K g).d (n + 1 + 1) (n + 1) = coneD K K g (n + 1) := by
+    simp only [coneComplex, ChainComplex.of_d]
+  exact (h =≫ _).trans (ModuleCat.hom_ext (LinearMap.ext fun x ↦ rfl))
 
 private theorem coneDS_snd_formula
     (K : ChainComplex (ModuleCat.{max u v} R) ℕ) (g : K ⟶ K) (n : ℕ) :
@@ -205,13 +194,9 @@ private theorem coneDS_snd_formula
         ModuleCat.ofHom (LinearMap.snd R (K.X (n + 1)) (K.X n)) =
       -(ModuleCat.ofHom (LinearMap.snd R (K.X (n + 1 + 1)) (K.X (n + 1))) ≫
         K.d (n + 1) n) := by
-  apply ModuleCat.hom_ext
-  ext x
-  simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_neg,
-    LinearMap.coe_comp, Function.comp_apply, LinearMap.neg_apply]
-  simp only [coneComplex, ChainComplex.of.d]
-  change (coneDSlin K K g n x).2 = _
-  rfl
+  have h : (coneComplex K K g).d (n + 1 + 1) (n + 1) = coneD K K g (n + 1) := by
+    simp only [coneComplex, ChainComplex.of_d]
+  exact (h =≫ _).trans (ModuleCat.hom_ext (LinearMap.ext fun x ↦ rfl))
 
 private theorem cofiberToConeX_zero_hom
     (K : ChainComplex (ModuleCat.{max u v} R) ℕ) (g : K ⟶ K) :
@@ -227,16 +212,12 @@ private theorem cofiberToConeX_comp_d_snd {K : ChainComplex (ModuleCat.{max u v}
       = ((HomologicalComplex.homotopyCofiber g).d (n + 1 + 1) (n + 1)
       ≫ (cofiberToConeX K g (n + 1)).hom)
       ≫ ModuleCat.ofHom (LinearMap.snd R (K.X (n + 1)) (K.X n)) := by
-  rw [Category.assoc, coneDS_snd_formula]
-  simp only [comp_neg, ← Category.assoc]
-  rw [cofiberToConeX_succ_snd]
-  calc
-    _ = HomologicalComplex.homotopyCofiber.d g (n + 1 + 1) (n + 1) ≫
-        HomologicalComplex.homotopyCofiber.fstX g (n + 1) n (by simp) :=
-      (HomologicalComplex.homotopyCofiber.d_fstX g (n + 1 + 1) (n + 1) n
-        (by simp) (by simp)).symm
-    _ = _ := by
-      simp [← cofiberToConeX_succ_snd K g n]
+  refine ((Category.assoc _ _ _).trans (_ ≫= coneDS_snd_formula K g n)).trans ?_
+  refine ((comp_neg _ _).trans (congrArg Neg.neg ((Category.assoc _ _ _).symm.trans
+    (cofiberToConeX_succ_snd K g (n + 1) =≫ _)))).trans ?_
+  exact (HomologicalComplex.homotopyCofiber.d_fstX g (n + 1 + 1) (n + 1) n
+    (by simp) (by simp)).symm.trans ((_ ≫= cofiberToConeX_succ_snd K g n).symm.trans
+      (Category.assoc _ _ _).symm)
 
 /-- The first component of the compatibility with the differentials. -/
 private theorem cofiberToConeX_comp_d_fst {K : ChainComplex (ModuleCat.{max u v} R) ℕ} {g : K ⟶ K}
@@ -246,20 +227,13 @@ private theorem cofiberToConeX_comp_d_fst {K : ChainComplex (ModuleCat.{max u v}
       = ((HomologicalComplex.homotopyCofiber g).d (n + 1 + 1) (n + 1)
       ≫ (cofiberToConeX K g (n + 1)).hom)
       ≫ ModuleCat.ofHom (LinearMap.fst R (K.X (n + 1)) (K.X n)) := by
-  rw [Category.assoc, coneDS_fst_formula]
-  simp only [comp_add, ← Category.assoc]
-  rw [cofiberToConeX_succ_fst, cofiberToConeX_succ_snd]
-  calc
-    _ = HomologicalComplex.homotopyCofiber.fstX g (n + 1 + 1) (n + 1) (by simp) ≫
-          g.f (n + 1) +
-        HomologicalComplex.homotopyCofiber.sndX g (n + 1 + 1) ≫
-          K.d (n + 1 + 1) (n + 1) := add_comm _ _
-    _ = HomologicalComplex.homotopyCofiber.d g (n + 1 + 1) (n + 1) ≫
-          HomologicalComplex.homotopyCofiber.sndX g (n + 1) :=
-      (HomologicalComplex.homotopyCofiber.d_sndX g (n + 1 + 1) (n + 1)
-        (by simp)).symm
-    _ = _ := by
-      simp [← cofiberToConeX_succ_fst K g n]
+  refine ((Category.assoc _ _ _).trans (_ ≫= coneDS_fst_formula K g n)).trans ?_
+  refine ((comp_add _ _ _ _ _ _).trans (congrArg₂ (· + ·)
+    ((Category.assoc _ _ _).symm.trans (cofiberToConeX_succ_fst K g (n + 1) =≫ _))
+    ((Category.assoc _ _ _).symm.trans (cofiberToConeX_succ_snd K g (n + 1) =≫ _)))).trans ?_
+  exact (add_comm _ _).trans ((HomologicalComplex.homotopyCofiber.d_sndX g (n + 1 + 1) (n + 1)
+    (by simp)).symm.trans ((_ ≫= cofiberToConeX_succ_fst K g n).symm.trans
+      (Category.assoc _ _ _).symm))
 
 private theorem cofiberToConeX_comm
     (K : ChainComplex (ModuleCat.{max u v} R) ℕ) (g : K ⟶ K) (n : ℕ) :
@@ -268,28 +242,15 @@ private theorem cofiberToConeX_comm
         (cofiberToConeX K g n).hom := by
   cases n with
   | zero =>
-    rw [coneD0_formula]
-    simp only [comp_add, ← Category.assoc]
-    rw [cofiberToConeX_succ_fst, cofiberToConeX_succ_snd, cofiberToConeX_zero_hom]
-    exact (add_comm _ _).trans
-      (HomologicalComplex.homotopyCofiber.d_sndX g 1 0 (by simp)).symm
+    refine ((_ ≫= coneD0_formula K g).trans ((comp_add _ _ _ _ _ _).trans (congrArg₂ (· + ·)
+      ((Category.assoc _ _ _).symm.trans (cofiberToConeX_succ_fst K g 0 =≫ _))
+      ((Category.assoc _ _ _).symm.trans (cofiberToConeX_succ_snd K g 0 =≫ _))))).trans ?_
+    exact (add_comm _ _).trans ((HomologicalComplex.homotopyCofiber.d_sndX g 1 0
+      (by simp)).symm.trans (_ ≫= cofiberToConeX_zero_hom K g).symm)
   | succ n =>
-    have hf :
-        ((cofiberToConeX K g (n + 1 + 1)).hom ≫
-          (coneComplex K K g).d (n + 1 + 1) (n + 1)) ≫
-            ModuleCat.ofHom (LinearMap.fst R (K.X (n + 1)) (K.X n)) =
-        ((HomologicalComplex.homotopyCofiber g).d (n + 1 + 1) (n + 1) ≫
-          (cofiberToConeX K g (n + 1)).hom) ≫
-            ModuleCat.ofHom (LinearMap.fst R (K.X (n + 1)) (K.X n)) := cofiberToConeX_comp_d_fst
-    apply ModuleCat.hom_ext
-    ext x
-    apply Prod.ext
-    · have h := congrArg (fun q ↦ q.hom x) hf
-      simpa only [coneComplex, coneX, ModuleCat.hom_comp, ModuleCat.hom_ofHom,
-        LinearMap.coe_comp, Function.comp_apply, LinearMap.fst_apply] using h
-    · have h := congrArg (fun q ↦ q.hom x) cofiberToConeX_comp_d_snd
-      simpa only [coneComplex, coneX, ModuleCat.hom_comp, ModuleCat.hom_ofHom,
-        LinearMap.coe_comp, Function.comp_apply, LinearMap.snd_apply] using h
+    exact ModuleCat.hom_ext (LinearMap.ext fun x ↦ Prod.ext
+      (LinearMap.congr_fun (congrArg ModuleCat.Hom.hom cofiberToConeX_comp_d_fst) x)
+      (LinearMap.congr_fun (congrArg ModuleCat.Hom.hom cofiberToConeX_comp_d_snd) x))
 
 /-- The homotopy cofiber of `g : K ⟶ K` is isomorphic to the explicit cone complex of `g`. -/
 private noncomputable def cofiberIsoCone
@@ -413,9 +374,11 @@ private lemma inrX_extendHomotopyCofiberXIso_inv_zero
       (HomologicalComplex.extendXIso (HomologicalComplex.homotopyCofiber a)
         ComplexShape.embeddingDownNat (i := 0) (i' := 0) rfl).inv := by
   simp only [extendHomotopyCofiberXIso, Iso.trans_inv, Iso.symm_inv, Category.assoc,
-    HomologicalComplex.homotopyCofiber.inrX_XIsoBiprod_hom_assoc, isoZeroBiprod_inv,
-    biprod.inr_snd_assoc]
-  simp [HomologicalComplex.homotopyCofiber.inrX]
+    isoZeroBiprod_inv]
+  rw [show HomologicalComplex.homotopyCofiber.inrX a 0 =
+    (HomologicalComplex.homotopyCofiber.XIso a 0 (by simp)).inv from dite_eq_right (by simp)]
+  exact (HomologicalComplex.homotopyCofiber.inrX_XIsoBiprod_hom_assoc _ 1 0 rfl _).trans
+    (biprod.inr_snd_assoc _)
 
 section
 

@@ -89,6 +89,25 @@ private theorem isNoetherianCompleteLocalRing_of_finite (D : Type v) [CommRing D
   have : IsLocalRing D := e'.isLocalRing
   exact ⟨isNoetherianRing_of_ringEquiv _ e', this, isAdicComplete_maximalIdeal_of_ringEquiv e'⟩
 
+/-- The residue field of a local domain that contains $k[[t]]$ and is finite over it is `k`. -/
+private theorem bijective_residue_comp_algebraMap [IsAlgClosed k] (D : Type v) [CommRing D]
+    [IsDomain D] [IsLocalRing D] [Algebra k D] [Algebra k⟦X⟧ D] [IsScalarTower k k⟦X⟧ D]
+    [Module.Finite k⟦X⟧ D] [FaithfulSMul k⟦X⟧ D] :
+    Function.Bijective ((residue D).comp (algebraMap k D)) := by
+  have h3 := IsAlgClosed.of_ringEquiv k (ResidueField k⟦X⟧) residueFieldOfPowerSeries.symm
+  have h4 := IsAlgClosed.algebraMap_bijective_of_isIntegral (k := ResidueField k⟦X⟧)
+    (K := ResidueField D)
+  have h5 : (residue D).comp (algebraMap k D) =
+      (algebraMap (ResidueField k⟦X⟧) (ResidueField D)).comp
+        ((residue k⟦X⟧).comp (algebraMap k k⟦X⟧)) :=
+    congrArg (residue D).comp (IsScalarTower.algebraMap_eq k k⟦X⟧ D)
+  rw [h5, RingHom.coe_comp]
+  refine h4.comp ⟨RingHom.injective _, fun y ↦ ?_⟩
+  obtain ⟨f, rfl⟩ := residue_surjective y
+  refine ⟨constantCoeff f, Ideal.Quotient.eq.2 ?_⟩
+  rw [← ker_coeff_eq_max_ideal, RingHom.mem_ker]
+  simp
+
 /-- An integrally closed domain that contains $k[[t]]$ and is finite over it is a power series ring
 in one variable, by Cohen's structure theorem [Stacks, Tag 0C0S]. -/
 theorem nonempty_algEquiv_of_finite [IsAlgClosed k] (D : Type v) [CommRing D] [IsDomain D]
@@ -108,21 +127,7 @@ theorem nonempty_algEquiv_of_finite [IsAlgClosed k] (D : Type v) [CommRing D] [I
   have h2 := IsDiscreteValuationRing.ringKrullDim_eq_one D
   have : IsRegularLocalRing D :=
     (IsRegularLocalRing.iff_finrank_cotangentSpace D).2 (by rw [h1, h2]; rfl)
-  have hk : Function.Bijective ((residue D).comp (algebraMap k D)) := by
-    have h3 := IsAlgClosed.of_ringEquiv k (ResidueField k⟦X⟧) residueFieldOfPowerSeries.symm
-    have h4 := IsAlgClosed.algebraMap_bijective_of_isIntegral (k := ResidueField k⟦X⟧)
-      (K := ResidueField D)
-    have h5 : (residue D).comp (algebraMap k D) =
-        (algebraMap (ResidueField k⟦X⟧) (ResidueField D)).comp
-          ((residue k⟦X⟧).comp (algebraMap k k⟦X⟧)) := by
-      rw [IsScalarTower.algebraMap_eq k k⟦X⟧ D]
-      rfl
-    rw [h5, RingHom.coe_comp]
-    refine h4.comp ⟨RingHom.injective _, fun y ↦ ?_⟩
-    obtain ⟨f, rfl⟩ := residue_surjective y
-    refine ⟨constantCoeff f, Ideal.Quotient.eq.2 ?_⟩
-    rw [← ker_coeff_eq_max_ideal, RingHom.mem_ker]
-    simp
+  have hk := bijective_residue_comp_algebraMap (k := k) D
   obtain ⟨e⟩ :=
     (IsRegularLocalRing.nonempty_ringEquiv_and_algEquiv_mvPowerSeries.{v, 0, u} D 1 h1).2 k hk
   exact ⟨e.trans (MvPowerSeries.renameEquiv k (Equiv.equivPUnit (Fin 1)))⟩

@@ -55,7 +55,8 @@ theorem IsRationalCone.existsUnique_isRayGenerator (hσ : IsRationalCone σ) (hF
     ∃! w : Dual ℤ M, IsRayGenerator σ w ∧ hull K {(1 : K) ⊗ₜ[ℤ] w} = F := by
   obtain ⟨t, ht, hσt⟩ := hσ.exists_finset_isRayGenerator
   obtain ⟨x, hx, hx0⟩ : ∃ x ∈ F, x ≠ 0 := by
-    by_contra! h0
+    by_contra h0
+    push Not at h0
     rw [Submodule.span_eq_bot.2 h0, finrank_bot] at h
     exact zero_ne_one h
   obtain ⟨_, ⟨w, hw, rfl⟩, hwF⟩ := (hσt.symm ▸ hF).exists_mem_of_mem_hull hx hx0

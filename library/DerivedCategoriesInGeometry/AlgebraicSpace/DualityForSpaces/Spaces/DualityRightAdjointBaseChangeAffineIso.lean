@@ -68,7 +68,7 @@ def pullbackStructureShiftTensorIso {X' Y' : AlgebraicSpaces B S hS} (f' : X' �
     (smallEtaleDerivedModulePullback B S hS f' ⋙ (smallEtaleDerivedTensor B S hS X').flip.obj G).obj
         ((structureDerived Y')⟦a⟧) ≅ G⟦a⟧ :=
   letI : ((smallEtaleDerivedTensor B S hS X').flip.obj G).CommShift ℤ :=
-    (smallEtaleDerivedTensorProduct B S hS X').commShift_left _
+    (smallEtaleDerivedTensorProduct B S hS X').commShiftLeft _
   ((smallEtaleDerivedTensor B S hS X').flip.obj G).mapIso
       (((smallEtaleDerivedModulePullback B S hS f').commShiftIso a).app (structureDerived Y') ≪≫
         (shiftFunctor _ a).mapIso (smallEtaleDerivedModulePullbackUnitIso (B := B) (S := S)

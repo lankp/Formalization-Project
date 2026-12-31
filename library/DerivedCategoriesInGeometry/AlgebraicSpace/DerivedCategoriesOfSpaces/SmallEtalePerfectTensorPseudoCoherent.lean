@@ -111,7 +111,7 @@ theorem isPseudoCoherent_smallEtaleDerivedTensor_single_of_isRetractOfFiniteFree
     (smallEtaleRingedTopos B S hS Z).toRingedSite
   intro H hH
   let T := smallEtaleDerivedTensorProduct B S hS Z
-  let : ((smallEtaleDerivedTensor B S hS Z).flip.obj H).CommShift ℤ := T.commShift_left H
+  let : ((smallEtaleDerivedTensor B S hS Z).flip.obj H).CommShift ℤ := T.commShiftLeft H
   have : ((smallEtaleDerivedTensor B S hS Z).flip.obj H).IsTriangulated := T.exact_left H
   obtain ⟨n, ι, π, hιπ⟩ := hM
   let O := SheafOfModules.unit (ringedToposStructureRingSheaf B S hS Z)
@@ -151,7 +151,7 @@ theorem isPseudoCoherent_smallEtaleDerivedTensor_Q_of_isRetractOfFiniteFree
     (smallEtaleRingedTopos B S hS Z).toRingedSite
   intro H hH
   let T := smallEtaleDerivedTensorProduct B S hS Z
-  let : ((smallEtaleDerivedTensor B S hS Z).flip.obj H).CommShift ℤ := T.commShift_left H
+  let : ((smallEtaleDerivedTensor B S hS Z).flip.obj H).CommShift ℤ := T.commShiftLeft H
   have : ((smallEtaleDerivedTensor B S hS Z).flip.obj H).IsTriangulated := T.exact_left H
   exact DCAG.ExtremalDegrees.prop_map_Q_of_terms
     ((smallEtaleDerivedTensor B S hS Z).flip.obj H)

@@ -101,7 +101,7 @@ theorem map_derivedUnitQ_comp (M : CochainComplex A ℤ)
       (Iso.inv_hom_id_app (DerivedCategory.quotientCompQhIso B) _)).trans
       (CategoryTheory.Functor.map_id _ _)))
     (h₅'.trans (Category.assoc _ _ _)))
-  simp only [derivedUnitQ, Functor.map_comp]
-  rfl
+  exact (Functor.map_comp _ _ _).trans (congrArg (_ ≫ ·)
+    ((Functor.map_comp _ _ _).trans (congrArg (_ ≫ ·) (Functor.map_comp _ _ _))))
 
 end DCAG.DerivedCategoryComparisons

@@ -291,8 +291,7 @@ theorem appTop_specMap_fstHom (k : Type u) [Field k] (w : k[ε]) :
     (CommRingCat.ofHom (TrivSqZeroExt.fstHom k k k).toRingHom)
   change _ = (CommRingCat.ofHom (TrivSqZeroExt.fstHom k k k).toRingHom ≫
     (Scheme.ΓSpecIso (.of k)).inv) w
-  rw [this]
-  rfl
+  exact congr($(this.symm) w)
 
 /-- Two functions on the spectrum of the dual numbers which vanish at the closed point have product
 zero. -/

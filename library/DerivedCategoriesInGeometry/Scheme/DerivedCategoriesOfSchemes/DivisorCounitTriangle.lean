@@ -97,8 +97,7 @@ theorem isIso_of_split_pushforward_single [CompactSpace P] [IsClosedImmersion i]
   have : Epi τ' := epi_of_epi_fac h₃
   have : IsIso τ' := DCAG.AlgebraicGeometry.isIso_of_epi_of_isCoherent (Iso.refl _) τ'
   have : IsIso σ := IsIso.of_isIso_fac_right h₃
-  rw [← hσ]
-  exact inferInstanceAs (IsIso (quasiCoherentSingleIso (asIso σ)).hom)
+  exact hσ ▸ inferInstanceAs (IsIso (quasiCoherentSingleIso (asIso σ)).hom)
 
 /-- The statement `isIso_of_split_pushforward_single` for an invertible sheaf. -/
 theorem isIso_of_split_pushforward_lineSingle [CompactSpace P] [IsLocallyNoetherian V]
@@ -154,6 +153,28 @@ theorem isIso_comparisonMap_of_perfect [IsProper i] [Perfect i]
   exact isIso_of_isIso_comp_comp_comp _ _ _ _ h₁ (@Functor.map_isIso _ _ _ _ _ _ _ _ h₂)
     (Functor.map_isIso _ _) h
 
+/-- `i^!𝒪_P` through the factorization of `i` over its image. -/
+private noncomputable def properShriekImageIso [IsClosedImmersion i] :=
+  have hq : i.toImage ≫ i.ker.subschemeι = i := i.toImage_imageι
+  let e₄ := (twistedInverseImageCongr hq.symm
+    (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
+    (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).app (𝟙_ _)
+  let e₅ := (twistedInverseImageCompIso i.toImage i.ker.subschemeι
+    (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
+    (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
+    (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).app (𝟙_ _)
+  e₄ ≪≫ e₅
+
+/-- The pullback along `i` of `L`, through the factorization of `i` over its image. -/
+private noncomputable def pullbackImageTensorUnitIso (L : P.Modules) :
+    (Scheme.Modules.pullback i.toImage).obj ((Scheme.Modules.pullback i.ker.subschemeι).obj L ⊗
+      (Scheme.Modules.pullback i.ker.subschemeι).obj (𝟙_ P.Modules)) ≅
+        (Scheme.Modules.pullback i).obj L :=
+  (Scheme.Modules.pullback i.toImage).mapIso
+    (whiskerLeftIso _ (DCAG.AlgebraicGeometry.AffineBaseChange.pullbackUnitIso _) ≪≫ ρ_ _) ≪≫
+      (Scheme.Modules.pullbackComp i.toImage i.ker.subschemeι).app L ≪≫
+        (Scheme.Modules.pullbackCongr i.toImage_imageι).app L
+
 /-- The adjunction formula $i^!\mathcal{O}_P \cong i^*\mathcal{O}_P(V)[-1]$ for the inclusion of an
 effective Cartier divisor. -/
 theorem nonempty_properShriek_tensorUnit [IsClosedImmersion i]
@@ -163,10 +184,7 @@ theorem nonempty_properShriek_tensorUnit [IsClosedImmersion i]
   have := LocallyOfFiniteType.isLocallyNoetherian i.ker.subschemeι
   have : CompactSpace i.ker.subscheme := QuasiCompact.compactSpace_of_compactSpace i.ker.subschemeι
   have : IsNoetherian i.ker.subscheme := ⟨⟩
-  have hO : SheafOfModules.IsInvertible P.sheaf.obj P.ringCatSheaf.property (𝟙_ P.Modules) :=
-    isInvertible_tensorUnit P
-  have : DCAG.Ample.IsInvertibleModule P (𝟙_ P.Modules) := hO
-  have hq : i.toImage ≫ i.ker.subschemeι = i := i.toImage_imageι
+  have : DCAG.Ample.IsInvertibleModule P (𝟙_ P.Modules) := isInvertible_tensorUnit P
   let L := divisorSheaf i.ker
   have hL := isInvertible_divisorSheaf i.ker
   have hL' := DCAG.RelativeProj.isInvertible_pullback_obj i L hL
@@ -183,21 +201,10 @@ theorem nonempty_properShriek_tensorUnit [IsClosedImmersion i]
       (((DerivedCategory.singleFunctors i.ker.subscheme.Modules).shiftIso (-1) 1 0
         (by simp)).app T).symm
   obtain ⟨e₃⟩ := nonempty_properShriek_obj_iso_of_isIso i.toImage e₂
-  let e₄ := (twistedInverseImageCongr hq.symm
-    (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-    (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).app (𝟙_ _)
-  let e₅ := (twistedInverseImageCompIso i.toImage i.ker.subschemeι
-    (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-    (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-    (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).app (𝟙_ _)
-  let e₆ : (Scheme.Modules.pullback i.toImage).obj T ≅ (Scheme.Modules.pullback i).obj L :=
-    (Scheme.Modules.pullback i.toImage).mapIso
-      (whiskerLeftIso _ (DCAG.AlgebraicGeometry.AffineBaseChange.pullbackUnitIso _) ≪≫ ρ_ _) ≪≫
-        (Scheme.Modules.pullbackComp i.toImage i.ker.subschemeι).app L ≪≫
-          (Scheme.Modules.pullbackCongr hq).app L
   obtain ⟨e₇⟩ := nonempty_lineSingle_pullback i hL hL' (Iso.refl _)
-  exact ⟨ObjectProperty.isoMk _ ((ObjectProperty.ι _).mapIso (e₄ ≪≫ e₅) ≪≫ e₃ ≪≫
-    (shiftFunctor _ (-1 : ℤ)).mapIso ((DerivedCategory.singleFunctor V.Modules 0).mapIso e₆ ≪≫
+  exact ⟨ObjectProperty.isoMk _ ((ObjectProperty.ι _).mapIso (properShriekImageIso i) ≪≫ e₃ ≪≫
+    (shiftFunctor _ (-1 : ℤ)).mapIso ((DerivedCategory.singleFunctor V.Modules 0).mapIso
+      (pullbackImageTensorUnitIso i L) ≪≫
       (ObjectProperty.ι _).mapIso e₇.symm) ≪≫
         (((ObjectProperty.ι _).commShiftIso (-1 : ℤ)).app _).symm)⟩
 

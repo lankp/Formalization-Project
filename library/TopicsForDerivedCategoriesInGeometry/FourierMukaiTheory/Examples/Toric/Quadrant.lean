@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.ToricSchemes.Refinement
+module
+
+public import SchemeTheory.ToricSchemes.Refinement
 
 /-!
 # The first quadrant of the plane and its subdivision by the diagonal
@@ -22,6 +24,8 @@ morphism $X_{Δ_u} → X_Δ$ of toric schemes; here $X_Δ$ is the affine plane.
 * [Lan26m] P. Lank, Appendix B.
 -/
 
+@[expose] public section
+
 open AlgebraicGeometry PointedCone
 open scoped TensorProduct
 
@@ -31,10 +35,12 @@ namespace DCAG.Toric
 def quadrant : PointedCone ℚ (ℚ ⊗[ℤ] Module.Dual ℤ (ℤ × ℤ)) :=
   signedHalfSpace (1, 0) 1 ⊓ signedHalfSpace (0, 1) 1
 
+/-- An element lies in the first quadrant exactly if both of its coordinates are nonnegative. -/
 theorem mem_quadrant {v : ℚ ⊗[ℤ] Module.Dual ℤ (ℤ × ℤ)} : v ∈ quadrant ↔
     0 ≤ characterPairing ℚ ((1, 0) : ℤ × ℤ) v ∧ 0 ≤ characterPairing ℚ ((0, 1) : ℤ × ℤ) v :=
   Submodule.mem_inf.trans (and_congr mem_signedHalfSpace_one mem_signedHalfSpace_one)
 
+/-- The first quadrant is a rational cone. -/
 theorem isRationalCone_quadrant : IsRationalCone quadrant := by
   refine isRationalCone_iff.2 ⟨fun v hv h0 hv' ↦ h0 (ext_characterPairing fun m ↦ ?_),
     {(1, 0), (0, 1)}, fun v ↦ by simp [mem_quadrant]⟩

@@ -112,13 +112,13 @@ theorem hasGlobalPresentation_uliftForPresentation {M : SheafOfModules.{m} R}
   obtain ⟨I, K, P, Q, ι, κ, ⟨hP⟩, ⟨hQ⟩, a, b, hab, ⟨hb⟩⟩ := h
   let γ : uliftForPresentation.{u, v, r, r, max u v m} (unit R) ≅
       uliftForPresentation.{u, v, r, r, max u v r m} (unit R) :=
-    (uliftForPresentationSelfIso'.{u, v, r, m, max u v r m}
+    (uliftForPresentationSelfIso.{u, v, r, m, max u v r m}
       (uliftForPresentation.{u, v, r, r, max u v m} (unit R))).symm ≪≫
         uliftForPresentationCompIso.{u, v, r, r, max u v m, max u v r m} (unit R)
   let δ : uliftForPresentation.{u, v, r, max u v r m, max u v r}
         (uliftForPresentation.{u, v, r, m, max u v r} M) ≅
       uliftForPresentation.{u, v, r, m, max u v r} M :=
-    uliftForPresentationSelfIso'.{u, v, r, m, max u v r} _
+    uliftForPresentationSelfIso.{u, v, r, m, max u v r} _
   refine ⟨I, K, P, Q, fun i ↦ γ.inv ≫ ι i, fun k ↦ γ.inv ≫ κ k,
     ⟨isColimitCofanCompIso γ.symm ι hP⟩, ⟨isColimitCofanCompIso γ.symm κ hQ⟩,
     a, b ≫ δ.inv, ?_, ⟨?_⟩⟩

@@ -200,9 +200,8 @@ theorem isPerfectRelativeToCanonical_iff_isRelativelyPerfect
     IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS f hflat hlfp E ↔
       IsRelativelyPerfect f E := by
   have hq : Dqc Y E := derivedCategoryB_of_isPseudoCoherent B S hS _ _ E hE
-  have htfae := isPerfectRelativeToCanonical_tfae_chartDiagram f hflat hlfp E hq
-  have hforall := htfae.out 1 2
-  have hexists := htfae.out 1 3
+  have hforall := (isPerfectRelativeToCanonical_tfae_chartDiagram f hflat hlfp E hq).out 1 2
+  have hexists := (isPerfectRelativeToCanonical_tfae_chartDiagram f hflat hlfp E hq).out 1 3
   refine ⟨fun h ↦ isRelativelyPerfect_of_etaleLocallyRelativelyPerfect f hXqc
     hXqs hYqc hq <| etaleLocallyRelativelyPerfect_iff.2
       fun U V p q g w hU hV hp hps hq' hqs ↦ ?_, fun h ↦ ?_⟩
@@ -211,10 +210,9 @@ theorem isPerfectRelativeToCanonical_iff_isRelativelyPerfect
       ((SmallEtale.toOver B S hS Y.1).obj d.U)) := hV.compactSpace
     have : QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj
       ((SmallEtale.toOver B S hS X.1).obj d.V)) := hU.quasiSeparatedSpace
-    have hd := (isRelativelyPerfect_pull_chartToSpace_iff hq d).2 (hforall.1 h d).2
     have hg : representedSpaceMap B S hS d.g = g :=
       ObjectProperty.hom_ext _ (yoneda.map_preimage g.hom)
-    exact hg ▸ hd
+    exact hg ▸ (isRelativelyPerfect_pull_chartToSpace_iff hq d).2 (hforall.1 h d).2
   · obtain ⟨U, V, p, q, g, hU, hV, hp, hps, hq', hqs, w⟩ :=
       exists_affine_etale_surjective_square f hXqc hXqs hYqc
     let d := chartDiagramOfEtaleSquare w hp hq'
@@ -224,12 +222,9 @@ theorem isPerfectRelativeToCanonical_iff_isRelativelyPerfect
     have : QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj
       ((SmallEtale.toOver B S hS X.1).obj d.V)) :=
       (isQcqsScheme_of_isAffine hU).quasiSeparatedSpace
-    have hloc := etaleLocallyRelativelyPerfect_iff.1 <|
-      (isRelativelyPerfect_iff_etaleLocally f hXqc hXqs
-      (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS X.2
-        hXqs hYqc f.hom)
-      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS Y.2 hYqs
-        f.hom) hq).1 h
+    have hloc := etaleLocallyRelativelyPerfect_iff.1 <| (isRelativelyPerfect_iff_etaleLocally f hXqc
+      hXqs (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hXqs hYqc _)
+      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS Y.2 hYqs _) hq).1 h
     refine hexists.2 ⟨d, hqs, isPseudoCoherent_chartObject hE hq d.U,
       (isRelativelyPerfect_pull_chartToSpace_iff hq d).1 ?_⟩
     exact hloc _ _ _ _ _ (chartToSpace_comp_eq f d) (isQcqsScheme_of_isAffine hU)

@@ -3,17 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.NonVacuity
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.AlgebraicSpace.Conservative
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
-import TopicsForDerivedCategoriesInGeometry.Perfectness.Locality.Descent
-import TopicsForDerivedCategoriesInGeometry.Perfectness.Locality.Etale
-import TopicsForDerivedCategoriesInGeometry.Perfectness.Locality.Representatives
+module
+
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.NonVacuity
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.AlgebraicSpace.Conservative
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
+public import TopicsForDerivedCategoriesInGeometry.Perfectness.Locality.Descent
+public import TopicsForDerivedCategoriesInGeometry.Perfectness.Locality.Etale
+public import TopicsForDerivedCategoriesInGeometry.Perfectness.Locality.Representatives
 
 /-!
 # Non-vacuity of the hypotheses of
@@ -49,7 +51,7 @@ The hypothesis-carrying notions of GL26 Lemmas 3.5 (`lem:perf_pullback_character
 * [GL26] Lemmas 3.5, 3.7 and 3.8.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open ZeroObject

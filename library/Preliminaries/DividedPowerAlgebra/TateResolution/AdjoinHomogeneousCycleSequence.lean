@@ -352,8 +352,8 @@ theorem exists_forall_hom_mem_range [IsNoetherian R (A.homology 0)] :
         SetLike.GradedOne.one_mem
     · rw [mul_one]
       exact h0 ▸ ((adjoinStage z k).mapCycle (z k)).mem_grade
-    · rw [mul_one, map_zero, add_zero]
-      rfl
+    · rw [mul_one, map_zero]
+      exact add_zero ((adjoinStage z k).mapCycle (z k)).val
   have hx' : x ∈ LinearMap.ker ((adjoinStage z k).homologyMap 0) :=
     ((hK (k + 1) (hk.trans k.le_succ)).symm.trans (hK k hk)).le hx
   obtain ⟨e, -, he⟩ := (gradeHomology_mk_eq_zero_iff _ _ _).1 (LinearMap.mem_ker.1 hx')

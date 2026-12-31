@@ -766,24 +766,24 @@ private theorem finiteType_reesS : Algebra.FiniteType A (reesS A B gens) := by
 variable {M : Type w} [AddCommGroup M] [Module B M]
 
 /-- The sum of values is linear over the evaluation at `1`. -/
-private theorem reesValSum_poly_smul (p : B[X]) (y : reesN B M) :
-    reesValSum B M (p • y) = p.eval 1 • reesValSum B M y := by
+private theorem reesValSum_poly_smul (p : B[X]) (y : reesN M) :
+    reesValSum M (p • y) = p.eval 1 • reesValSum M y := by
   induction p using Polynomial.induction_on' generalizing y with
   | add p q hp hq => rw [add_smul, map_add, hp, hq, eval_add, add_smul]
   | monomial n b =>
-    let F₁ : reesN B M →+ M :=
-      (reesValSum B M).comp (DistribSMul.toAddMonoidHom (reesN B M) (monomial n b))
-    let F₂ : reesN B M →+ M :=
-      (DistribSMul.toAddMonoidHom M ((monomial n b).eval 1)).comp (reesValSum B M)
+    let F₁ : reesN M →+ M :=
+      (reesValSum M).comp (DistribSMul.toAddMonoidHom (reesN M) (monomial n b))
+    let F₂ : reesN M →+ M :=
+      (DistribSMul.toAddMonoidHom M ((monomial n b).eval 1)).comp (reesValSum M)
     refine DFunLike.congr_fun (show F₁ = F₂ from Finsupp.addHom_ext fun k m ↦ ?_) y
-    change reesValSum B M (reesActHom B M (monomial n b) (Finsupp.single k m)) =
-      (monomial n b).eval 1 • reesValSum B M (Finsupp.single k m)
+    change reesValSum M (reesActHom B M (monomial n b) (Finsupp.single k m)) =
+      (monomial n b).eval 1 • reesValSum M (Finsupp.single k m)
     rw [← C_mul_X_pow_eq_monomial, reesActHom_C_mul_X_pow_single, reesValSum_single,
       reesValSum_single]
     simp
 
 /-- Constant polynomials act through `B`. -/
-private theorem C_smul_reesN (b : B) (y : reesN B M) :
+private theorem C_smul_reesN (b : B) (y : reesN M) :
     (C b : B[X]) • y = b • y := by
   change reesActHom B M (C b) y = _
   rw [reesActHom, Polynomial.aeval_C, Module.algebraMap_end_apply]
@@ -795,10 +795,10 @@ variable [Module.Finite B M]
 /-- The sum of values as a map on the Rees module, linear over `reesDehom`. -/
 private noncomputable def reesNfinReadOff :
     reesNfin A B M gens →ₛₗ[(reesDehom (A := A) gens).toRingHom] M where
-  toFun y := reesValSum B M y.1
+  toFun y := reesValSum M y.1
   map_add' x y := map_add _ _ _
   map_smul' s y := by
-    exact (congrArg (reesValSum B M) (reesN_smul_def A B M gens s y.1)).trans
+    exact (congrArg (reesValSum M) (reesN_smul_def A B M gens s y.1)).trans
       (reesValSum_poly_smul _ _)
 
 /-- The map `reesNfinReadOff` is surjective if the chosen elements generate `B`. -/
@@ -807,33 +807,33 @@ private theorem reesNfinReadOff_surjective (hgens : Algebra.adjoin A (gens : Set
   obtain ⟨ga⟩ := reesGrading_gradedAlgebra A B gens
   intro m
   obtain ⟨D, hD⟩ := exists_single_mem_reesNfin A B M gens hgens m
-  exact ⟨⟨_, hD⟩, reesValSum_single B M D m⟩
+  exact ⟨⟨_, hD⟩, reesValSum_single M D m⟩
 
 /-- Multiples of `f - 1` have the sum of values zero. -/
 private theorem reesFS_sub_one_smul_mem (y : reesNfin A B M gens) :
-    reesValSum B M ((reesFS A B gens - 1) • y : reesNfin A B M gens).1 = 0 := by
-  change reesValSum B M ((reesFS A B gens - 1) • (y : reesN B M)) = 0
+    reesValSum M ((reesFS A B gens - 1) • y : reesNfin A B M gens).1 = 0 := by
+  change reesValSum M ((reesFS A B gens - 1) • (y : reesN M)) = 0
   rw [sub_smul, one_smul, map_sub, reesValSum_f_smul, sub_self]
 
 omit [Module B M] [Module.Finite B M] in
 /-- The sum of the values of an element of the Rees module, over a range that has its support. -/
 private theorem reesValSum_eq_sum_range (g : ℕ →₀ M) {K : ℕ}
     (hK : g.support ⊆ Finset.range (K + 1)) :
-    reesValSum B M g = ∑ n ∈ Finset.range (K + 1), g n := by
+    reesValSum M g = ∑ n ∈ Finset.range (K + 1), g n := by
   change (Finsupp.liftAddHom (fun _ : ℕ ↦ AddMonoidHom.id M)) g = _
   rw [Finsupp.liftAddHom_apply]
   exact Finsupp.sum_of_support_subset _ hK _ (by simp)
 
 /-- An element of the Rees module with sum of values zero is a multiple of `f - 1`. -/
 private theorem mem_span_of_readOff_eq_zero (y : reesNfin A B M gens)
-    (hy : reesValSum B M y.1 = 0) :
+    (hy : reesValSum M y.1 = 0) :
     y ∈ (Ideal.span {reesFS A B gens - 1}) • (⊤ : Submodule (reesS A B gens) _) := by
   obtain ⟨g, hg⟩ := y
   let g' : ℕ →₀ M := g
   let K := g'.support.sup id
   let comp : ℕ → reesNfin A B M gens := fun n ↦
-    ⟨reesComp B M n g, reesNfin_homogeneous A B M gens hg n⟩
-  have hcomp (n : ℕ) : ((comp n : reesNfin A B M gens) : reesN B M) =
+    ⟨reesComp M n g, reesNfin_homogeneous A B M gens hg n⟩
+  have hcomp (n : ℕ) : ((comp n : reesNfin A B M gens) : reesN M) =
       Finsupp.single n (g' n) := rfl
   have hsupp : g'.support ⊆ Finset.range (K + 1) := fun n hn ↦
     Finset.mem_range_succ_iff.2 (Finset.le_sup (f := id) hn)
@@ -844,16 +844,16 @@ private theorem mem_span_of_readOff_eq_zero (y : reesNfin A B M gens)
     conv_rhs => rw [← Finsupp.sum_single g']
     exact (Finsupp.sum_of_support_subset _ hsupp _ (by simp)).symm
   · have h (n) (hn : n ∈ Finset.range (K + 1)) :
-        ((reesFS A B gens ^ (K - n) • comp n : reesNfin A B M gens) : reesN B M) =
+        ((reesFS A B gens ^ (K - n) • comp n : reesNfin A B M gens) : reesN M) =
           Finsupp.single K (g' n) := by
-      change (reesFS A B gens ^ (K - n)) • ((comp n : reesNfin A B M gens) : reesN B M) = _
+      change (reesFS A B gens ^ (K - n)) • ((comp n : reesNfin A B M gens) : reesN M) = _
       rw [reesFS_pow_smul_single A B M gens (K - n) n _ _ (hcomp n)]
       congr 1
       have := Finset.mem_range_succ_iff.1 hn
       lia
     rw [Finset.sum_congr rfl h]
     change ∑ n ∈ Finset.range (K + 1), Finsupp.single K (g' n) = (0 : ℕ →₀ M)
-    rw [← Finsupp.single_finsetSum, ← reesValSum_eq_sum_range (B := B) g' hsupp]
+    rw [← Finsupp.single_finsetSum, ← reesValSum_eq_sum_range g' hsupp]
     exact (congrArg (Finsupp.single K) hy).trans (Finsupp.single_zero K)
 
 end FiniteModule
@@ -886,10 +886,10 @@ private theorem isTorsionFree_reesNfin [Module.IsTorsionFree A M] :
     Module.IsTorsionFree A (reesNfin A B M gens) := by
   let : Module A (reesNfin A B M gens) := Module.compHom _ (algebraMap A (reesS A B gens))
   refine Function.Injective.moduleIsTorsionFree (N := ℕ →₀ M)
-    (fun y ↦ (y : reesN B M)) Subtype.val_injective fun a y ↦ ?_
-  change ((algebraMap A (reesS A B gens) a) • (y : reesN B M) : ℕ →₀ M) = _
+    (fun y ↦ (y : reesN M)) Subtype.val_injective fun a y ↦ ?_
+  change ((algebraMap A (reesS A B gens) a) • (y : reesN M) : ℕ →₀ M) = _
   rw [reesN_smul_def]
-  change ((C (algebraMap A B a) : B[X]) • (y : reesN B M) : ℕ →₀ M) = _
+  change ((C (algebraMap A B a) : B[X]) • (y : reesN M) : ℕ →₀ M) = _
   rw [C_smul_reesN]
   exact Finsupp.ext fun n ↦ algebraMap_smul B a ((show ℕ →₀ M from y.1) n)
 

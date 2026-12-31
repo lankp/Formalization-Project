@@ -170,11 +170,10 @@ theorem isIso_homologyRightDerivedGlobalSectionsEdge_app (n : ℤ) :
   obtain ⟨Y, Z, hY, hZ, f, g, h, hT⟩ :=
     DerivedCategory.TStructure.t.exists_triangle K (n - 1) n (by lia)
   have hY' : Y.IsLE (n - 1) := ⟨hY⟩
-  have hZ' : Z.IsGE n := ⟨hZ⟩
   have iso (q : ℤ) (hq : q < n) : Nonempty ((DerivedCategory.homologyFunctor X.Modules q).obj Y ≅
       (DerivedCategory.homologyFunctor X.Modules q).obj K) :=
     have : IsIso ((DerivedCategory.homologyFunctor X.Modules q).map f) :=
-      DerivedCategory.isIso_homologyMap_mor₁_of_isGE₃ _ hT q n hZ' hq
+      DerivedCategory.isIso_homologyMap_mor₁_of_isGE₃ _ hT q n ⟨hZ⟩ hq
     ⟨asIso ((DerivedCategory.homologyFunctor X.Modules q).map f)⟩
   have hYq (q : ℤ) : ((DerivedCategory.homologyFunctor X.Modules q).obj Y).IsQuasicoherent := by
     rcases lt_or_ge q n with hq | hq
@@ -193,7 +192,7 @@ theorem isIso_homologyRightDerivedGlobalSectionsEdge_app (n : ℤ) :
         (((moduleGlobalSections X).rightDerivedPlus p).map_isZero
           (Y.isZero_of_isLE (n - 1) q (by lia)))
   have : (Triangle.mk f g h).obj₁.IsLE (n - 1) := hY'
-  have : (Triangle.mk f g h).obj₃.IsGE n := hZ'
+  have : (Triangle.mk f g h).obj₃.IsGE n := ⟨hZ⟩
   exact isIso_derivedHomologyComparison_app_of_distinguished _ RΓ α _ (Triangle.mk f g h) hT n
     (isZero_homology_rightDerivedGlobalSections_of_isLE X RΓ α hα Y hYq hYz (n - 1) n (by lia))
     (isZero_homology_rightDerivedGlobalSections_of_isLE X RΓ α hα Y hYq hYz (n - 1) (n + 1)

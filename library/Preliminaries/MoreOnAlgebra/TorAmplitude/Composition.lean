@@ -58,7 +58,7 @@ noncomputable def derivedTensoringOfCertified
     (T : CochainComplex.DerivedTensor.DerivedTensorProduct R) :
       DCAG.TorAmplitudeTriangle.DerivedTensoring R where
   derTensor M := T.tensor.flip.obj ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj M)
-  commShift _ := T.commShift_left _
+  commShift _ := T.commShiftLeft _
   isTriangulated _ := T.exact_left _
 
 /-- Tor amplitude against the derived tensoring datum of a certified derived tensor bifunctor is
@@ -458,9 +458,15 @@ section Projection
 
 variable (A B : Type u) [CommRing A] [CommRing B] [Algebra A B]
 
-set_option maxHeartbeats 1000000 in
--- Elaborating the two nested `mapHomologicalComplex` layers of the projection-formula iso against
--- the short complex of the tensor product is slow.
+/-- An exact functor commutes with cohomology: if `Y` is the image of the complex `X` under `G`,
+then `H^i(Y)` is the image of `H^i(X)`. -/
+private noncomputable def mapHomologyIsoOfIso {C D : Type*} [Category* C] [Category* D] [Abelian C]
+    [Abelian D] (G : C ⥤ D) [G.Additive] [G.PreservesHomology] (X : CochainComplex C ℤ)
+    (Y : CochainComplex D ℤ) (e : (G.mapHomologicalComplex (.up ℤ)).obj X ≅ Y) (i : ℤ) :
+    G.obj (X.homology i) ≅ Y.homology i :=
+  (ShortComplex.mapHomologyIso (X.sc i) G).symm ≪≫
+    (HomologicalComplex.homologyFunctor _ _ i).mapIso e
+
 /-- The projection formula on cohomology. For a complex `K` of `B`-modules and a complex `P` of
 `A`-modules, the degree-`i` cohomology of `K ⊗_B (B ⊗_A P)`, restricted to `A`, is the degree-`i`
 cohomology of `(restrict K) ⊗_A P`. -/
@@ -470,11 +476,8 @@ private noncomputable def restrictTensorExtendHomologyIso
         (((tensorLeft K).obj
           ((CochainComplex.extendScalars (algebraMap A B)).obj P)).homology i) ≅
       ((tensorLeft ((CochainComplex.restrictScalars (algebraMap A B)).obj K)).obj P).homology i :=
-  (ShortComplex.mapHomologyIso
-      (((tensorLeft K).obj ((CochainComplex.extendScalars (algebraMap A B)).obj P)).sc i)
-      (ModuleCat.restrictScalars (algebraMap A B))).symm ≪≫
-    (HomologicalComplex.homologyFunctor _ _ i).mapIso
-      (DCAG.TorAmplitude.FaithfullyFlat.restrictTensorLeftExtendIso A B K P)
+  mapHomologyIsoOfIso (ModuleCat.restrictScalars (algebraMap A B)) _ _
+    (DCAG.TorAmplitude.FaithfullyFlat.restrictTensorLeftExtendIso A B K P) i
 
 /-- The core of Stacks 0B66 at the level of ordinary complexes. Let `E` be a complex of flat
 `B`-modules vanishing outside `[a, b]` and let `F` be a complex of `B`-modules whose restriction to

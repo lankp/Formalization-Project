@@ -202,8 +202,8 @@ theorem exteriorSnocEquiv_apply (a b : ExteriorAlgebra Q (Fin r → Q)) :
   refine (map_add (ExteriorAlgebra.map (Fin.snocLinearEquiv Q r).toLinearMap) _ _).trans ?_
   rw [map_mul]
   refine congrArg₂ _ (h a) (congrArg₂ _ (h b) ?_)
-  rw [ExteriorOddVariable.gen, ExteriorAlgebra.map_apply_ι, ← Fin.snocLinearEquiv_zero_one]
-  rfl
+  rw [ExteriorOddVariable.gen, ExteriorAlgebra.map_apply_ι]
+  exact congrArg _ (Fin.snocLinearEquiv_zero_one Q r)
 
 /-- On the exterior algebra of the first `r` coordinates of $Q^{r+1}$, the homomorphism to
 $B\langle y_1, \dots, y_{r+1}\rangle$ is the homomorphism to $B\langle y_1, \dots, y_r\rangle$
@@ -355,8 +355,8 @@ theorem koszulExtensionOfTensor_bijective :
   | zero =>
     have h (b : B.carrier) (q : Q) :
         B.koszulExtensionOfTensor 0 f (b ⊗ₜ algebraMap Q _ q) = q • b := by
-      rw [koszulExtensionOfTensor_tmul, AlgHom.commutes, ← Algebra.commutes, ← Algebra.smul_def]
-      rfl
+      rw [koszulExtensionOfTensor_tmul, AlgHom.commutes, ← Algebra.commutes]
+      exact (Algebra.smul_def q b).symm
     refine Function.bijective_iff_has_inverse.2 ⟨fun b ↦ b ⊗ₜ 1, fun t ↦ ?_, fun b ↦ ?_⟩
     · induction t using TensorProduct.inductionOn with
       | add t t' ht ht' =>
@@ -385,8 +385,8 @@ theorem koszulExtensionOfExteriorTensor_bijective :
   | zero =>
     have h (b : B.carrier) (q : Q) :
         B.koszulExtensionOfExteriorTensor 0 f (algebraMap Q _ q ⊗ₜ b) = q • b := by
-      rw [koszulExtensionOfExteriorTensor_tmul, AlgHom.commutes, ← Algebra.smul_def]
-      rfl
+      rw [koszulExtensionOfExteriorTensor_tmul, AlgHom.commutes]
+      exact (Algebra.smul_def q b).symm
     refine Function.bijective_iff_has_inverse.2 ⟨fun b ↦ 1 ⊗ₜ b, fun t ↦ ?_, fun b ↦ ?_⟩
     · induction t using TensorProduct.inductionOn with
       | add t t' ht ht' =>
@@ -655,9 +655,8 @@ theorem exists_isQuasiIso_koszulExtension_baseChange
     | tmul a b =>
       refine (map_mul θ _ _).trans ((congrArg₂ (fun x y : R ⊗[Q] B.carrier ↦ x * y)
         (B.map_koszulAlgebraHom_eq_tmul_one f hθb hθy a) (hθb b)).trans ?_)
-      refine (Algebra.TensorProduct.tmul_mul_tmul _ _ _ _).trans ?_
-      rw [mul_one, one_mul]
-      rfl
+      exact (Algebra.TensorProduct.tmul_mul_tmul _ _ _ _).trans
+        (congrArg₂ (· ⊗ₜ ·) (mul_one _) (one_mul _))
   exact h.isQuasiIso (e := (B.koszulExtensionOfExteriorTensor r f).toAddMonoidHom)
     (e' := AddMonoidHom.id (R ⊗[Q] B.carrier)) (B.koszulExtensionOfExteriorTensor_bijective f)
     Function.bijective_id (B.koszulExtensionOfExteriorTensor_mem_grade_iff f)
@@ -745,8 +744,8 @@ theorem exists_isQuasiIso_koszulExtension_exteriorAlgebra {S : Type w} [CommRing
       refine (map_mul θ _ _).trans ((congrArg₂ (· * ·) (hθb b)
         (B.map_koszulAlgebraHom_eq_koszulBaseChange f hθb hθy a)).trans ?_)
       refine (Algebra.smul_def _ _).symm.trans ((map_smul ω (β b) _).symm.trans (congrArg ω ?_))
-      rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
-      rfl
+      rw [TensorProduct.smul_tmul', smul_eq_mul]
+      exact congrArg (· ⊗ₜ[Q] a) (mul_one _)
   exact h.isQuasiIso (e := (B.koszulExtensionOfTensor r f).toAddMonoidHom)
     (e' := ω.toRingHom.toAddMonoidHom) (B.koszulExtensionOfTensor_bijective f)
     (koszulBaseChange_bijective S) (B.koszulExtensionOfTensor_mem_grade_iff f)

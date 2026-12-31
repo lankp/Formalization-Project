@@ -133,7 +133,8 @@ theorem map_tensorRightUnitor_inv {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y) (
       (tensorRightUnitor X).inv.app K ≫ ((tensorBraiding X).inv.app (structureObj X)).app K =
         (smallEtaleDerivedTensorStructureIso X K).hom := by
     rw [tensorBraiding_inv_app_app, tensorRightUnitor_eq]
-    rfl
+    exact (Iso.trans_hom ((smallEtaleDerivedTensorProduct B S hS X).unitNatIso.app K).symm
+      ((smallEtaleDerivedTensorProduct B S hS X).braiding K (structureObj X))).symm
   refine ((pull g).map_comp_assoc _ _ _).symm.trans ?_
   rw [e, e]
   exact smallEtaleDerivedPullbackTensorIso_structureIso g A

@@ -128,6 +128,12 @@ theorem isFiniteLocallyFreeOfRank_conormalSheaf_graphSection [IsOpenImmersion h]
     (conormalSheafGraphIso h f ≪≫ etaleRelativeDifferentialsIso h f (h ≫ f) rfl).symm
     (DCAG.Discriminant.isFiniteLocallyFreeOfRank_relativeDifferentials (h ≫ f) d)
 
+/-- The graph of `h : V ⟶ Z` over `S` is proper if `f : Z ⟶ S` is proper. -/
+theorem isProper_graphSection [IsProper f] : IsProper (h.graphSection f rfl) :=
+  haveI : IsProper (h.graphSection f rfl ≫ pullback.fst (h ≫ f) f) := by
+    rw [Scheme.Hom.graphSection_fst]; infer_instance
+  IsProper.of_comp _ (pullback.fst (h ≫ f) f)
+
 /-- `Lγ^* Lpr₂^* ≅ Lh^*` for the graph `γ` of `h` and the second projection of `V ×_S Z`. -/
 def derivedPullbackGraphSectionIso :
     derivedPullback (pullback.snd (h ≫ f) f) ⋙ derivedPullback (h.graphSection f rfl) ≅
@@ -178,8 +184,7 @@ def derivedPullbackRelativeDualizingComplexIso [IsNoetherian S] [IsProper f] [Fl
   let γ := h.graphSection f rfl
   haveI : IsNoetherian (pullback (h ≫ f) f : Scheme.{u}) := isNoetherian_of_isProper p
   haveI : Smooth (h ≫ f) := SmoothOfRelativeDimension.smooth d (h ≫ f)
-  haveI : IsProper (γ ≫ p) := by rw [Scheme.Hom.graphSection_fst]; infer_instance
-  haveI : IsProper γ := IsProper.of_comp γ p
+  haveI : IsProper γ := isProper_graphSection h f
   haveI : Smooth (γ ≫ q) := by rw [Scheme.Hom.graphSection_snd]; infer_instance
   have hK : IsKoszulRegularImmersion γ := isKoszulRegularImmersion_of_isRegularImmersion _
     (DCAG.AlgebraicGeometry.isRegularImmersion_of_smooth_of_smooth γ q)

@@ -137,6 +137,14 @@ lemma isLocalRing_tensor_of_ker_eq_span_X_sq : IsLocalRing (R ⊗[k] R) :=
   (Algebra.TensorProduct.congr (quotientXSqEquiv hφ hker)
     (quotientXSqEquiv hφ hker)).toRingEquiv.isLocalRing
 
+/-- The map `k[t] ⊗ k[t] → R ⊗ R` sends `t ⊗ 1 - 1 ⊗ t` to `φ(t) ⊗ 1 - 1 ⊗ φ(t)`. -/
+private theorem extensionTensorMap_X_tmul_one_sub : extensionTensorMap (.ofSurjective φ hφ)
+    ((X : k[X]) ⊗ₜ[k] (1 : k[X]) - (1 : k[X]) ⊗ₜ[k] (X : k[X])) =
+    φ X ⊗ₜ[k] 1 - 1 ⊗ₜ[k] φ X :=
+  (map_sub _ _ _).trans (congrArg₂ (· - ·)
+    ((extensionTensorMap_tmul _ _ _).trans (congrArg (φ X ⊗ₜ[k] ·) (map_one φ)))
+    ((extensionTensorMap_tmul _ _ _).trans (congrArg (· ⊗ₜ[k] φ X) (map_one φ))))
+
 include hker in
 /-- **Remark 4.3** (`rmk:bar_notation`), the example.  Let `k` be a field, `A = k[t]` and
 `R = k[t] / (t²)`, given by a surjection `φ : A → R` with kernel `(t²)`; let `S = R ⊗[k] R`,
@@ -198,15 +206,10 @@ theorem exists_minimalResolution_of_ker_eq_span_X_sq :
   have hny : IsNilpotent ((1 : R) ⊗ₜ[k] φ X) := ⟨2, (pow_two _).trans hy⟩
   have hL := isLocalRing_tensor_of_ker_eq_span_X_sq hφ hker
   have hX : (X : k[X]) ^ 2 ∈ k[X]⁰ := mem_nonZeroDivisors_of_ne_zero (pow_ne_zero 2 X_ne_zero)
-  have hφX : extensionTensorMap (.ofSurjective φ hφ)
-      ((X : k[X]) ⊗ₜ[k] (1 : k[X]) - (1 : k[X]) ⊗ₜ[k] (X : k[X])) =
-      φ X ⊗ₜ[k] 1 - 1 ⊗ₜ[k] φ X :=
-    (map_sub _ _ _).trans (congrArg₂ (· - ·)
-      ((extensionTensorMap_tmul _ _ _).trans (congrArg (φ X ⊗ₜ[k] ·) (map_one φ)))
-      ((extensionTensorMap_tmul _ _ _).trans (congrArg (· ⊗ₜ[k] φ X) (map_one φ))))
   have hT := Nonempty.intro (diagonalBaseChangeIsoDouble (.ofSurjective φ hφ)
     (X_tmul_one_sub_one_tmul_X_mem_nonZeroDivisors k)
-    (Algebra.TensorProduct.ker_lmul'_eq_span_singleton_of_adjoin_eq_top adjoin_X) hφX)
+    (Algebra.TensorProduct.ker_lmul'_eq_span_singleton_of_adjoin_eq_top adjoin_X)
+    (extensionTensorMap_X_tmul_one_sub hφ))
   simp only [mulDouble, ModuleCat.mulLeftHom_eq] at hT
   exact ⟨exists_algEquiv_tensor_polynomial k, X_tmul_one_sub_one_tmul_X_mem_nonZeroDivisors k,
     Algebra.TensorProduct.ker_lmul'_eq_span_singleton_of_adjoin_eq_top adjoin_X,

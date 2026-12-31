@@ -72,6 +72,7 @@ noncomputable def comapDomainHom (f : N →+ N') (hf : Function.Injective f) : R
   map_zero' := by ext; simp
   map_add' x y := by ext; simp
 
+/-- `comapDomainHom` is a left inverse of `mapDomain` for an injective homomorphism. -/
 @[simp]
 theorem comapDomainHom_mapDomain (f : N →+ N') (hf : Function.Injective f) (a : R[N]) :
     comapDomainHom f hf (mapDomain f a) = a := by

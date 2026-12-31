@@ -49,6 +49,12 @@ namespace AdjoinRoot
 
 variable {K : Type*} [Field K] {w : ℕ} {x : K}
 
+/-- An automorphism that maps the ideal of an idempotent `e` onto itself fixes `e`. -/
+private theorem apply_eq_self_of_mul_eq {R : Type*} [CommRing R] (σ : R ≃+* R) {e : R}
+    (h₁ : e * σ e = σ e) (h₂ : e * σ.symm e = σ.symm e) : σ e = e := by
+  have h := congrArg σ h₂
+  rwa [map_mul, σ.apply_symm_apply, mul_comm, h₁] at h
+
 /-- Let `K` contain a primitive `w`-th root of unity, and let $\varphi$ be a homomorphism from
 $K[t]/(t^w - x)$ to a nonzero algebra such that every root of unity $\theta$ has an endomorphism of
 the target which maps $\varphi(t)$ to $\theta\varphi(t)$.  Then $\varphi$ is injective: its kernel
@@ -76,12 +82,10 @@ theorem injective_of_exists_algHom {S : Type*} [CommRing S] [Nontrivial S] [Alge
     obtain ⟨g, rfl⟩ := Ideal.mem_span_singleton.1 (hker ▸ (RingHom.mem_ker.2 hf))
     rw [← mul_assoc, he.eq]
   have hinv (θ) : autAdjoinRootXPowSubC w x θ e = e := by
-    have h1 := hmul (hstable θ e hmem)
-    have h2 := congrArg (autAdjoinRootXPowSubC w x θ) (hmul (hstable θ⁻¹ e hmem))
-    have h3 : autAdjoinRootXPowSubC w x θ (autAdjoinRootXPowSubC w x θ⁻¹ e) = e := by
-      rw [← AlgEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one, AlgEquiv.one_apply]
-    rw [map_mul, h3] at h2
-    rw [← h1, mul_comm, h2]
+    have h1 := hmul (hstable θ⁻¹ e hmem)
+    rw [map_inv] at h1
+    exact apply_eq_self_of_mul_eq (autAdjoinRootXPowSubC w x θ).toRingEquiv
+      (hmul (hstable θ e hmem)) h1
   obtain ⟨k, hk⟩ := (forall_autAdjoinRootXPowSubC_eq_iff hζ (by rintro rfl; simp at hw) e).1 hinv
   have := φ.toRingHom.domain_nontrivial
   have hk1 : IsIdempotentElem k :=
@@ -151,8 +155,8 @@ theorem root_none_mul_prod_pow :
       algebraMap B _ (u * ∏ i, a i ^ m i) := by
   rw [mul_pow, root_pow, map_mul, map_prod, ← Finset.prod_pow]
   refine congrArg _ (Finset.prod_congr rfl fun i _ ↦ ?_)
-  rw [← pow_mul, mul_comm, pow_mul, root_pow, map_pow]
-  rfl
+  rw [← pow_mul, mul_comm, pow_mul, root_pow]
+  exact (map_pow (algebraMap B _) (a i) (m i)).symm
 
 omit [Fintype ι] in
 /-- The Kummer algebra of a family has a basis over `B` which is indexed by the exponents

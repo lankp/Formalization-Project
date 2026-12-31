@@ -512,8 +512,7 @@ theorem isOrthogonalDecomposition_componentSubcategory (hX : IsNoetherianSpace X
   · beta_reduce
     rw [hr, hr]
     exact Set.disjoint_left.2 fun x hx hx' ↦ h (hx.symm.trans hx')
-  · rw [hr]
-    rfl
+  · exact (hr _).superset (Eq.refl (ConnectedComponents.mk x))
 
 /-- The subcategory of a connected component `c`, for any open immersion `j` with image `c`: its
 objects are those isomorphic to $\mathbf{R}j_*A$ with `A` bounded with coherent cohomology. -/

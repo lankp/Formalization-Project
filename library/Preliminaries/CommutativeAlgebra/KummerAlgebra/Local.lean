@@ -75,6 +75,7 @@ theorem exists_sub_algebraMap_mem_rootIdeal (x : KummerAlgebra b w) :
 include hb
 
 omit [Finite κ] in
+/-- The ideal `rootIdeal` is proper. -/
 theorem rootIdeal_ne_top : rootIdeal b w ≠ ⊤ := by
   let φ : KummerAlgebra b w →ₐ[A] ResidueField A := lift (fun _ ↦ 0) fun j ↦ by
     rw [zero_pow (NeZero.ne w)]
@@ -88,6 +89,7 @@ theorem rootIdeal_ne_top : rootIdeal b w ≠ ⊤ := by
   exact fun e ↦ RingHom.ker_ne_top φ (top_le_iff.1 (e ▸ h))
 
 omit [Finite κ] in
+/-- The ideal `rootIdeal` is maximal. -/
 theorem isMaximal_rootIdeal : (rootIdeal b w).IsMaximal := by
   refine Ideal.isMaximal_iff.2 ⟨fun h ↦ rootIdeal_ne_top b hb w ((Ideal.eq_top_iff_one _).2 h),
     fun I x hI hx hxI ↦ ?_⟩
@@ -146,8 +148,8 @@ theorem span_root_sumElim_eq [IsLocalRing (KummerAlgebra b w)] [Finite κ] {ν :
   refine span_sumElim_eq_maximalIdeal hx hx' (fun k ↦ ?_) ?_
   · rw [h, ← root_pow b w k]
     exact Ideal.pow_mem_of_mem _ (Ideal.subset_span (Set.mem_range_self k)) w (NeZero.pos w)
-  · rw [h, maximalIdeal_eq_rootIdeal b hb w]
-    rfl
+  · rw [h]
+    exact (maximalIdeal_eq_rootIdeal b hb w).le
 
 end AJ
 
@@ -192,6 +194,7 @@ instance : IsScalarTower A (vanishingPart b w) C := .of_algebraMap_eq fun c ↦ 
   rw [IsScalarTower.algebraMap_apply (vanishingPart b w) (KummerAlgebra b w) C,
     ← IsScalarTower.algebraMap_apply A (vanishingPart b w), ← IsScalarTower.algebraMap_apply]
 
+/-- The homomorphism from `vanishingPart` to `C` is local. -/
 theorem isLocalHom_vanishingPart [IsLocalRing (vanishingPart b w)] :
     IsLocalHom (algebraMap (vanishingPart b w) C) := by
   refine ((local_hom_TFAE _).out 1 3 rfl rfl).2 ?_

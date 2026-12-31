@@ -52,6 +52,7 @@ section Map
 variable {K L M : DerivedCategory (pullback f g).Modules}
   {K' L' M' : DerivedCategory (pullback g h).Modules}
 
+/-- The identities of two kernels induce the identity of their convolution. -/
 @[simp]
 theorem fourierMukaiConvolutionMap_id (K : DerivedCategory (pullback f g).Modules)
     (K' : DerivedCategory (pullback g h).Modules) :
@@ -60,6 +61,7 @@ theorem fourierMukaiConvolutionMap_id (K : DerivedCategory (pullback f g).Module
     ((dpull (fourierMukaiPr12 f g h)).map_id K) ((dpull (fourierMukaiPr23 f g h)).map_id K')).trans
       (dtenMap_id _ _))).trans ((dpush (fourierMukaiPr13 f g h)).map_id _)
 
+/-- Composites of morphisms of kernels induce the composite of the morphisms of convolutions. -/
 @[reassoc]
 theorem fourierMukaiConvolutionMap_comp (u : K ⟶ L) (v : L ⟶ M) (u' : K' ⟶ L') (v' : L' ⟶ M') :
     fourierMukaiConvolutionMap f g h (u ≫ v) (u' ≫ v') =
@@ -162,15 +164,12 @@ theorem fourierMukaiConvolutionAssocRight_commSq [Flat f] (hc : IsQCohAll c) (hd
   let b := (dpull (fourierMukaiQuadToYZW f g h k)).map
     (fourierMukaiConvolutionTensorMap g h k u' u'')
   let b₁ := (dpull (fourierMukaiPr12 g h k)).map u'
-  let b₂ := (dpull (fourierMukaiPr23 g h k)).map u''
   have h₁ := dtenMap_commSq_right a (derivedBaseChangeMap_commSq (fourierMukaiQuadToYZW f g h k)
     (fourierMukaiQuadToXYW f g h k) (fourierMukaiPr13 g h k) (fourierMukaiPr23 f g k)
     (shHom_comp_eq (fourierMukaiQuad_right_w f g h k))
     (fourierMukaiConvolutionTensorMap g h k u' u''))
-  have h₂ := dtenBraidIso_commSq a ((dpush (fourierMukaiQuadToXYW f g h k)).map b)
   have h₃ := projectionFormulaMap_commSq (fourierMukaiQuadToXYW f g h k) b a
-  have h₄ := dtenBraidIso_commSq b ((dpull (fourierMukaiQuadToXYW f g h k)).map a)
-  have h₅ := (dpullTensorIso_commSq (fourierMukaiQuadToYZW f g h k) b₁ b₂).vert_comp
+  have h₅ := (dpullTensorIso_commSq (fourierMukaiQuadToYZW f g h k) b₁ _).vert_comp
     ((dtenMap_commSq_right ((dpull (fourierMukaiQuadToYZW f g h k)).map b₁)
       ((dpullCompIsoEq _ _ _ _ (fourierMukaiQuadToYZW_pr23 f g h k)).hom.commSq_comp
         u'')).vert_comp
@@ -187,9 +186,10 @@ theorem fourierMukaiConvolutionAssocRight_commSq [Flat f] (hc : IsQCohAll c) (hd
       (fourierMukaiQuadTensorMap f g h k u u' u'')
   let P := dpush (fourierMukaiPr13 f g k)
   let Q := dpush (fourierMukaiQuadToXYW f g h k)
-  exact (P.map_commSq h₁).vert_comp ((P.map_commSq h₂).vert_comp ((P.map_commSq h₃).vert_comp
-    ((P.map_commSq (Q.map_commSq h₄)).vert_comp ((P.map_commSq (Q.map_commSq h₅')).vert_comp
-      ((P.map_commSq (Q.map_commSq h₆)).vert_comp h₇)))))
+  exact (P.map_commSq h₁).vert_comp ((P.map_commSq (dtenBraidIso_commSq a _)).vert_comp
+    ((P.map_commSq h₃).vert_comp ((P.map_commSq (Q.map_commSq (dtenBraidIso_commSq b _))).vert_comp
+      ((P.map_commSq (Q.map_commSq h₅')).vert_comp
+        ((P.map_commSq (Q.map_commSq h₆)).vert_comp h₇)))))
 
 /-- **The associativity of the convolution is natural in the three kernels.** -/
 theorem fourierMukaiConvolutionAssocIso_commSq [Flat f] [Flat k] (hc : IsQCohAll c)

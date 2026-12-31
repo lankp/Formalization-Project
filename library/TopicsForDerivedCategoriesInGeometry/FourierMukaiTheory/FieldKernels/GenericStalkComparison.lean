@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import Preliminaries.Tags.Attribute
+public import SchemeTheory.ConstructionsOfSchemes.FunctionField.DominantMap
 public import SchemeTheory.Schemes.Modules.StalkImage
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKernels.GenericStalkComparison.Basic
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKernels.GenericStalkComparison.Defs
@@ -54,16 +55,19 @@ section FunctionField
 variable {U Y₁ Y₂ : Scheme.{u}} [AlgebraicGeometry.IsIntegral U] [AlgebraicGeometry.IsIntegral Y₁]
   (i : U ⟶ Y₁) (φ : U ⟶ Y₂) [IsOpenImmersion i] [IsOpenImmersion φ]
 
+/-- The identification of the local ring of $Y_2$ at $\xi_2$ with $k(Y_1)$ is the one through the
+local ring of $U$ at $\xi$. -/
 theorem functionFieldMap_functionFieldEquiv (c) :
-    functionFieldMap i (functionFieldEquiv i φ c) = φ.stalkMap (genericPoint U) c :=
+    i.functionFieldMap (functionFieldEquiv i φ c) = φ.stalkMap (genericPoint U) c :=
   congrArg (fun f : Y₂.presheaf.stalk (φ (genericPoint U)) ⟶ U.presheaf.stalk _ ↦ f c)
-    (show (φ.stalkMap (genericPoint U) ≫ inv (functionFieldMap i)) ≫ functionFieldMap i = _ by simp)
+    (show (φ.stalkMap (genericPoint U) ≫ inv i.functionFieldMap) ≫ i.functionFieldMap = _ by simp)
 
+/-- The generic point of $U$, as a morphism to $Y_1$, is the generic point of $Y_1$ composed with
+the spectrum of the map of function fields. -/
 theorem Spec_map_functionFieldMap_fromSpecStalk :
-    Spec.map (functionFieldMap i) ≫ Y₁.fromSpecStalk (genericPoint Y₁) =
-      U.fromSpecStalk (genericPoint U) ≫ i := by
-  rw [functionFieldMap, Spec.map_comp, Category.assoc,
-    Scheme.SpecMap_stalkSpecializes_fromSpecStalk, Scheme.SpecMap_stalkMap_fromSpecStalk]
+    Spec.map i.functionFieldMap ≫ Y₁.fromSpecStalk (genericPoint Y₁) =
+      U.fromSpecStalk (genericPoint U) ≫ i :=
+  functionFieldMap_fromSpecStalk i
 
 variable {S : Scheme.{u}} {f₁ : Y₁ ⟶ S} {f₂ : Y₂ ⟶ S} {i φ} (w : φ ≫ f₂ = i ≫ f₁)
 
@@ -91,7 +95,7 @@ omit [IsOpenImmersion φ] in
 /-- The image of the morphism is $v_0$. -/
 @[simp]
 theorem genericGraphPoint_apply (x) : genericGraphPoint w x = graphMap w (genericPoint U) := by
-  have hx : (Spec.map (inv (functionFieldMap i))) x = IsLocalRing.closedPoint _ := by
+  have hx : (Spec.map (inv i.functionFieldMap)) x = IsLocalRing.closedPoint _ := by
     have : Subsingleton (Spec (U.presheaf.stalk (genericPoint U))) :=
       inferInstanceAs (Subsingleton (PrimeSpectrum U.functionField))
     exact Subsingleton.elim _ _
@@ -150,8 +154,9 @@ theorem graphStalkEquivSnd_symm_graphStalkEquivFst (c : Y₁.functionField) :
   rw [RingEquiv.symm_apply_eq, RingEquiv.symm_apply_apply]
   have h₁ : Y₁.presheaf.stalkSpecializes (specializes_of_eq (genericPoint_eq_fst_graphMap w).symm) ≫
       (pullback.fst f₁ f₂).stalkMap (graphMap w (genericPoint U)) ≫
-        (graphMap w).stalkMap (genericPoint U) = functionFieldMap i := by
-    rw [stalkMap_fst_comp_stalkMap_graphMap, functionFieldMap, TopCat.Presheaf.stalkCongr_hom]
+        (graphMap w).stalkMap (genericPoint U) = i.functionFieldMap := by
+    rw [stalkMap_fst_comp_stalkMap_graphMap, i.functionFieldMap_eq_stalkCongr_comp,
+      TopCat.Presheaf.stalkCongr_hom]
     exact TopCat.Presheaf.stalkSpecializes_comp_assoc _ _ _ _
   have h₂ : Y₂.presheaf.stalkSpecializes
         (specializes_of_eq (snd_graphMap_apply w (genericPoint U))) ≫

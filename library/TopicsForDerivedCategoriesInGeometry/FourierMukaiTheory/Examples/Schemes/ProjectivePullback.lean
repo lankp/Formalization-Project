@@ -3,18 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.DualNumberSpectrum
-import SchemeTheory.Varieties.EulerChar.CohomologyLinear
-import SchemeTheory.PropertiesOfSchemes.Noetherian
-import SchemeTheory.MorphismsOfSchemes.LocalCompleteIntersection
-import SchemeTheory.CohomologyOfSchemes.CoefficientScalars
-import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProjectionFormulaStructureSheaf
-import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.CompactlySupportedCohomology.LowerShriekCovariance
-import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpaceCoefficient.UnitStructureSheaf
-import Preliminaries.CohomologyOnSites.DerivedTensor.LeftUnitorNaturality
-import SchemeTheory.FunctorsAndMorphisms.IntegralTransformQcoh.Basic
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Schemes.DualNumbers
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Schemes.OpenClosedPushforward
+module
+
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.DualNumberSpectrum
+public import SchemeTheory.Varieties.EulerChar.CohomologyLinear
+public import SchemeTheory.PropertiesOfSchemes.Noetherian
+public import SchemeTheory.MorphismsOfSchemes.LocalCompleteIntersection
+public import SchemeTheory.CohomologyOfSchemes.CoefficientScalars
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProjectionFormulaStructureSheaf
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.CompactlySupportedCohomology.LowerShriekCovariance
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpaceCoefficient.UnitStructureSheaf
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftUnitorNaturality
+public import SchemeTheory.FunctorsAndMorphisms.IntegralTransformQcoh.Basic
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Schemes.DualNumbers
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Schemes.OpenClosedPushforward
 
 /-!
 # The pullback to projective space
@@ -46,7 +48,7 @@ and neither is regular.
 * [Stacks Project, Tag 08EU](https://stacks.math.columbia.edu/tag/08EU)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open DCAG.CompleteIntersection

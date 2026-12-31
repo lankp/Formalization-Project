@@ -17,7 +17,6 @@ public import Preliminaries.CohomologyOnSites.KFlat.RestrictionToSlice
 public import Preliminaries.CohomologyOnSites.TorAmplitude.FlatRepresentatives
 public import Preliminaries.CohomologyOnSites.TorAmplitude.LocallyFiniteTorDimension
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
-public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorEssentiallySmall
 public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
 public import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionColimits
 

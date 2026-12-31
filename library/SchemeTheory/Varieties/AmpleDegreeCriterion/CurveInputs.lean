@@ -153,7 +153,7 @@ theorem invertibleCurveDegree_pos_of_isAmple_of_isCurve [IsCurve k f] [IsProper 
 
 /-- Let `𝓛` be an invertible module on a proper curve `X` over a field `k`. Then `n · deg(𝓛) + dim_k
 H⁰(X, 𝒪_X) - dim_k H¹(X, 𝒪_X) ≤ dim_k H⁰(X, 𝓛^{⊗ n})` for every integer `n`. -/
-theorem le_finrank_cohomologyOverField_zero_tensorPower [IsCurve k f] [IsProper f]
+theorem le_finrank_cohomologyOverField_zero_tensorPower [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
     [DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (n : ℤ) :
     n * invertibleCurveDegree k f hdim L +

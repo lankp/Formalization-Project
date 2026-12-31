@@ -429,7 +429,6 @@ universe v u v₁ v₂ u₁ u₂
 
 section TwoCategory
 
-set_option linter.checkUnivs false in
 /-- An object of the 2-category `Trans` (GL26, Definition B.1(1), `def:cat_with_trans`): a category
 `base` with an arbitrary endofunctor `T` as translation.  The objects of [GL26], with `T` an
 autoequivalence, are `CatWithTranslation`.
@@ -494,6 +493,34 @@ def isoMk {X Y : TransCat.{v, u}} {f g : X ⟶ Y} (e : f.F ≅ g.F)
   hom_inv_id := Hom₂.ext e.hom_inv_id
   inv_hom_id := Hom₂.ext e.inv_hom_id
 
+/-- The left whiskering of a 2-morphism of `Trans`, computed in `Cat`. -/
+@[simps]
+def Hom₂.whiskerLeft {X Y Z : TransCat.{v, u}} (f : X ⟶ Y) {g h : Y ⟶ Z} (η : g ⟶ h) :
+    f ≫ g ⟶ f ≫ h where
+  τ := Functor.whiskerLeft f.F η.τ
+  transnat c := by
+    change _ ≫ (compIso f.ξ _).hom.app c = (compIso f.ξ _).hom.app c ≫ _
+    simp only [compIso, Functor.whiskerLeft_app, NatIso.ofComponents_hom_app, Iso.trans_hom,
+      Functor.mapIso_hom, Iso.app_hom]
+    rw [← η.τ.naturality_assoc]
+    dsimp only [Functor.comp_obj]
+    rw [η.transnat (f.F.obj c)]
+    exact (assoc _ _ _).symm
+
+/-- The right whiskering of a 2-morphism of `Trans`, computed in `Cat`. -/
+@[simps]
+def Hom₂.whiskerRight {X Y Z : TransCat.{v, u}} {f g : X ⟶ Y} (η : f ⟶ g) (h : Y ⟶ Z) :
+    f ≫ h ⟶ g ≫ h where
+  τ := Functor.whiskerRight η.τ h.F
+  transnat c := by
+    have hn := h.ξ.hom.naturality (η.τ.app c)
+    dsimp at hn
+    change _ ≫ (compIso _ h.ξ).hom.app c = (compIso _ h.ξ).hom.app c ≫ _
+    simp only [compIso, Functor.whiskerRight_app, NatIso.ofComponents_hom_app, Iso.trans_hom,
+      Functor.mapIso_hom, Iso.app_hom]
+    rw [← h.F.map_comp_assoc, η.transnat c, h.F.map_comp, assoc, hn]
+    exact (assoc _ _ _).symm
+
 /-- **Lemma B.2** (`lem:trans_is_2-cat`), existence: the bicategory `Trans`.  1-cells and
 their composition are those of Definition B.1; 2-cells are transnatural transformations,
 and all 2-cell operations (identities, vertical composition, whiskerings, associators,
@@ -505,22 +532,8 @@ sub-bicategory `CatWithTranslation.instBicategory`. -/
 @[paper GL26 "lem:trans_is_2-cat" "arbitrary endofunctors"]
 instance instBicategory : Bicategory.{max u v, max u v} TransCat.{v, u} where
   homCategory := instCategoryHom
-  whiskerLeft f _ _ η := ⟨Functor.whiskerLeft f.F η.τ, fun c ↦ by
-    change _ ≫ (compIso f.ξ _).hom.app c = (compIso f.ξ _).hom.app c ≫ _
-    simp only [compIso, Functor.whiskerLeft_app, NatIso.ofComponents_hom_app, Iso.trans_hom,
-      Functor.mapIso_hom, Iso.app_hom]
-    rw [← η.τ.naturality_assoc]
-    dsimp only [Functor.comp_obj]
-    rw [η.transnat (f.F.obj c)]
-    exact (assoc _ _ _).symm⟩
-  whiskerRight η h := ⟨Functor.whiskerRight η.τ h.F, fun c ↦ by
-    have hn := h.ξ.hom.naturality (η.τ.app c)
-    dsimp at hn
-    change _ ≫ (compIso _ h.ξ).hom.app c = (compIso _ h.ξ).hom.app c ≫ _
-    simp only [compIso, Functor.whiskerRight_app, NatIso.ofComponents_hom_app, Iso.trans_hom,
-      Functor.mapIso_hom, Iso.app_hom]
-    rw [← h.F.map_comp_assoc, η.transnat c, h.F.map_comp, assoc, hn]
-    exact (assoc _ _ _).symm⟩
+  whiskerLeft f _ _ η := Hom₂.whiskerLeft f η
+  whiskerRight η h := Hom₂.whiskerRight η h
   associator {_ _ _ Z} f g h := isoMk (Functor.associator f.F g.F h.F) (fun c ↦ by
     change (Functor.associator f.F g.F h.F).hom.app _ ≫ (compIso f.ξ (compIso g.ξ h.ξ)).hom.app c =
       (compIso (compIso f.ξ g.ξ) h.ξ).hom.app c ≫
@@ -719,7 +732,6 @@ def HomSquare : Prop :=
 
 end B4
 
-set_option linter.checkUnivs false in
 /-- **Definition B.1(1)** (`def:cat_with_trans`): a **category with translation** is a category
 equipped with an autoequivalence `T`.
 
@@ -855,7 +867,6 @@ universe v u
 
 section TwoCategory
 
-set_option linter.checkUnivs false in
 /-- An object of the 2-category `Triang` (GL26, Definition B.8, `def:triang`): a triangulated
 category, i.e. a pretriangulated category with shift by `ℤ` satisfying the octahedral axiom. -/
 structure TriangCat where
@@ -1005,7 +1016,6 @@ namespace DCAG.CategoricalPreliminaries
 open CategoryTheory CategoryTheory.Functor
 universe v u v₁ u₁
 
-set_option linter.checkUnivs false in
 /-- **Abstract setting of GL26 §7.2.**  A category of spaces `S`; for each `X : S` a category
 `obj X` (in the paper `D_qc(X)`); a contravariant pseudofunctor `pull` (`L(-)^*`) and a covariant
 pseudofunctor `push` (`R(-)_*`), each given by its values, composition isomorphisms
@@ -1133,7 +1143,6 @@ end Cross
 
 end PullPushData
 
-set_option linter.checkUnivs false in
 /-- A contravariant pseudofunctor `L(-)^*` on a category of spaces `S` (values `obj X`, unit and
 composition isomorphisms, associativity and unit laws, written exactly as the corresponding fields
 of `PullPushData`), together with functors `Rf_*` and adjunctions `Lf^* ⊣ Rf_*`.  No structure on
@@ -1172,7 +1181,6 @@ attribute [instance] PullPseudofunctor.cat
 
 variable {S : Type u} [Category.{v} S]
 
-set_option linter.checkUnivs false in
 /-- The data `(^*, _*, ^×)` of an adjoint triple of pseudofunctors on `S` (Remark 7.23 (2), (3)):
 categories `obj X`, functors `pull f`, `push f`, `cross f`, adjunctions `pull f ⊣ push f` and
 `push f ⊣ cross f`, and unit and composition isomorphisms of the three pseudofunctors, **form an

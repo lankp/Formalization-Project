@@ -134,13 +134,13 @@ attribute [instance] DerivedTensorProduct.commShift₂ DerivedTensorProduct.exac
 
 /-- The commutation of `- ⊗ᴸ L` with the shift.  It is an abbreviation because the type of
 `exact_left` is stated with the field `commShift₂`. -/
-abbrev DerivedTensorProduct.commShift_left [HasDerivedCategory (ModuleCat.{u} R)]
+abbrev DerivedTensorProduct.commShiftLeft [HasDerivedCategory (ModuleCat.{u} R)]
     (T : DerivedTensorProduct R) (L : DerivedCat R) : (T.tensor.flip.obj L).CommShift ℤ :=
   T.commShift₂.commShiftFlipObj L
 
 /-- The commutation of `K ⊗ᴸ -` with the shift.  It is an abbreviation because the type of
 `exact_right` is stated with the field `commShift₂`. -/
-abbrev DerivedTensorProduct.commShift_right [HasDerivedCategory (ModuleCat.{u} R)]
+abbrev DerivedTensorProduct.commShiftRight [HasDerivedCategory (ModuleCat.{u} R)]
     (T : DerivedTensorProduct R) (K : DerivedCat R) : (T.tensor.obj K).CommShift ℤ :=
   T.commShift₂.commShiftObj K
 
@@ -184,16 +184,16 @@ structure DerivedTensorProductGeneral (R : Type u) [CommRing R]
           DerivedCategory.Q.map
             (HomologicalComplex.mapBifunctorMap f g (moduleTensorBifunctor R) (ComplexShape.up ℤ))
   /-- Tensoring in the first variable commutes with shifts. -/
-  commShift_left : ∀ L, (tensor.flip.obj L).CommShift ℤ
+  commShiftLeft : ∀ L, (tensor.flip.obj L).CommShift ℤ
   /-- Tensoring in the second variable commutes with shifts. -/
-  commShift_right : ∀ K, (tensor.obj K).CommShift ℤ
+  commShiftRight : ∀ K, (tensor.obj K).CommShift ℤ
   /-- Tensoring in the first variable is exact. -/
-  exact_left : ∀ L, letI := commShift_left L; (tensor.flip.obj L).IsTriangulated
+  exact_left : ∀ L, letI := commShiftLeft L; (tensor.flip.obj L).IsTriangulated
   /-- Tensoring in the second variable is exact. -/
-  exact_right : ∀ K, letI := commShift_right K; (tensor.obj K).IsTriangulated
+  exact_right : ∀ K, letI := commShiftRight K; (tensor.obj K).IsTriangulated
 
-attribute [instance] DerivedTensorProductGeneral.commShift_left
-  DerivedTensorProductGeneral.commShift_right DerivedTensorProductGeneral.exact_left
+attribute [instance] DerivedTensorProductGeneral.commShiftLeft
+  DerivedTensorProductGeneral.commShiftRight DerivedTensorProductGeneral.exact_left
   DerivedTensorProductGeneral.exact_right
 
 /-- A derived tensor product on `D(R)` as one in the form for all universes. -/
@@ -203,8 +203,8 @@ def DerivedTensorProduct.toGeneral [HasDerivedCategory (ModuleCat.{u} R)]
   tensor := T.tensor
   comparison := T.comparison
   comparison_naturality := T.comparison_naturality
-  commShift_left := T.commShift_left
-  commShift_right := T.commShift_right
+  commShiftLeft := T.commShiftLeft
+  commShiftRight := T.commShiftRight
   exact_left := T.exact_left
   exact_right := T.exact_right
 
@@ -490,18 +490,18 @@ theorem derivedBifunctorCanonicalTensorIso_comparison
   exact Category.id_comp _
 
 /-- The commutation of `- ⊗ᴸ L` with the shift is that of the derived bifunctor. -/
-theorem canonicalDerivedTensorProduct_commShift_left (R : Type u) [CommRing R]
+theorem canonicalDerivedTensorProduct_commShiftLeft (R : Type u) [CommRing R]
     [HasDerivedCategory (ModuleCat.{u} R)] (L : DerivedCat R) :
-    (canonicalDerivedTensorProduct R).commShift_left L =
+    (canonicalDerivedTensorProduct R).commShiftLeft L =
       Functor.CommShift.ofIso
         (F := (KFlatBifunctor.derivedBifunctor (curriedTensor (ModuleCat.{u} R))).flip.obj L)
         (((flipFunctor _ _ _).mapIso (derivedBifunctorCanonicalTensorIso R)).app L) ℤ := by
   exact commShift_ofIso_refl _
 
 /-- The commutation of `K ⊗ᴸ -` with the shift is that of the derived bifunctor. -/
-theorem canonicalDerivedTensorProduct_commShift_right (R : Type u) [CommRing R]
+theorem canonicalDerivedTensorProduct_commShiftRight (R : Type u) [CommRing R]
     [HasDerivedCategory (ModuleCat.{u} R)] (K : DerivedCat R) :
-    (canonicalDerivedTensorProduct R).commShift_right K =
+    (canonicalDerivedTensorProduct R).commShiftRight K =
       Functor.CommShift.ofIso ((derivedBifunctorCanonicalTensorIso R).app K) ℤ := by
   exact commShift_ofIso_refl _
 

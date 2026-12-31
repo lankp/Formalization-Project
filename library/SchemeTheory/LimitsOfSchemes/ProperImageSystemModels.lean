@@ -121,7 +121,7 @@ change of one over some stage of the image system of a good diagram for the targ
 lemma exists_isProper_imageSystem_model
     (D : LimitNoetherianSituation.{v, u} I)
     {X Y : Scheme.{u}} {pY : Y ⟶ D.limitScheme}
-    [QuasiSeparated pY] [LocallyOfFiniteType pY] [QuasiCompact pY]
+    [QuasiCompact pY]
     (f : X ⟶ Y) [IsProper f] (hfp : FinitePresentation f)
     (G : GoodDiagram D pY) :
     ∃ (j : Over (op G.index)) (Z : Over ((GoodDiagram.imageSystem G).obj j)),

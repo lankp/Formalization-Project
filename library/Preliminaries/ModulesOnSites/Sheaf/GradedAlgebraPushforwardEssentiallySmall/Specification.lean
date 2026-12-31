@@ -77,6 +77,23 @@ noncomputable def pieceComparison
     f.pushforwardModulesUnderlyingIso.app
       (A.piece n)
 
+/-- The unit of `B` is the direct image of that of `A`, for pieces compared by `h`. -/
+def IsPushforwardUnit
+    (f : RingedToposHom X Y)
+    (A : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X).O))
+    (B : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite Y).O))
+    (h : ∀ n, B.piece n = f.pushforwardModules.obj (A.piece n)) : Prop :=
+  ∃ (sourceUnit : (⊤_ (Sheaf X.J (Type w))) ⟶ underlyingPiece A 0)
+    (targetUnit : (⊤_ (Sheaf Y.J (Type w'))) ⟶ underlyingPiece B 0)
+    (terminalIso : f.toToposHom.pushforward.obj (⊤_ (Sheaf X.J (Type w))) ≅
+      (⊤_ (Sheaf Y.J (Type w')))),
+    (∀ (U : X.Cᵒᵖ) (z : (⊤_ (Sheaf X.J (Type w))).obj.obj U),
+      sourceUnit.hom.app U z = A.one.eval U) ∧
+    (∀ (U : Y.Cᵒᵖ) (z : (⊤_ (Sheaf Y.J (Type w'))).obj.obj U),
+      targetUnit.hom.app U z = B.one.eval U) ∧
+    (targetUnit ≫ (pieceComparison f A B h 0).hom =
+      terminalIso.inv ≫ f.toToposHom.pushforward.map sourceUnit)
+
 /-- The pieces of `B` are the direct images of those of `A`, and its multiplication and unit are the
 direct images of those of `A`. -/
 def IsPushforwardGradedAlgebra
@@ -110,16 +127,7 @@ def IsPushforwardGradedAlgebra
           (Limits.prod.fst ≫ (pieceComparison f A B h i).hom)
           (Limits.prod.snd ≫ (pieceComparison f A B h j).hom) ≫
           productIso.inv ≫ f.toToposHom.pushforward.map sourceMul)) ∧
-    (∃ (sourceUnit : (⊤_ (Sheaf X.J (Type w))) ⟶ underlyingPiece A 0)
-      (targetUnit : (⊤_ (Sheaf Y.J (Type w'))) ⟶ underlyingPiece B 0)
-      (terminalIso : f.toToposHom.pushforward.obj (⊤_ (Sheaf X.J (Type w))) ≅
-        (⊤_ (Sheaf Y.J (Type w')))),
-      (∀ (U : X.Cᵒᵖ) (z : (⊤_ (Sheaf X.J (Type w))).obj.obj U),
-        sourceUnit.hom.app U z = A.one.eval U) ∧
-      (∀ (U : Y.Cᵒᵖ) (z : (⊤_ (Sheaf Y.J (Type w'))).obj.obj U),
-        targetUnit.hom.app U z = B.one.eval U) ∧
-      (targetUnit ≫ (pieceComparison f A B h 0).hom =
-        terminalIso.inv ≫ f.toToposHom.pushforward.map sourceUnit))
+    IsPushforwardUnit f A B h
 
 /-- The multiplication of `A` as a morphism of sheaves of sets. -/
 noncomputable def multiplicationSheafMap

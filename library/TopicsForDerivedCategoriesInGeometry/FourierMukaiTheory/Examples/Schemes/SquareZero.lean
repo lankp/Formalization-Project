@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Schemes.DualNumbers
-import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.Criterion
-import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.CompleteIntersection.GrowthCriterion
+module
+
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Schemes.DualNumbers
+public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.Criterion
+public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.CompleteIntersection.GrowthCriterion
 
 /-!
 # Two thickenings of a point: polynomial and exponential growth of Ext
@@ -42,7 +44,7 @@ structure sheaf `E` of its point.
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Proposition 1.3.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry IsLocalRing
 open DCAG.CompleteIntersection LocalCompleteIntersection

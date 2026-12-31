@@ -242,8 +242,7 @@ theorem mapDerivedCategoryCompHom_app_Q_comp_factors (P : CochainComplex A ℤ) 
     exact ((Category.id_comp _).trans (Category.comp_id _)).symm
   rw [h₃, hc, mapDerivedCategoryCompHom, NatTrans.comp_app, h₁, he, Functor.map_comp,
     Functor.map_comp]
-  simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
-  rfl
+  simp only [Category.assoc, Iso.inv_hom_id_app_assoc, c₁]
 
 end Square
 

@@ -62,11 +62,13 @@ def siteCubeMap :
         (isPullback_fibreProduct f₂ t).w, reassoc_of% (isPullback_fibreProduct
           (fibreProductSnd f₁ t) (fibreProductSnd f₂ t)).w])
 
+/-- The morphism $t'$ is compatible with the projections to $T_1$. -/
 @[reassoc (attr := simp)]
 theorem siteCubeMap_fst : siteCubeMap f₁ f₂ t ≫ fibreProductFst f₁ f₂ =
     fibreProductFst _ _ ≫ fibreProductFst f₁ t :=
   (isPullback_fibreProduct f₁ f₂).lift_fst _ _ _
 
+/-- The morphism $t'$ is compatible with the projections to $T_2$. -/
 @[reassoc (attr := simp)]
 theorem siteCubeMap_snd : siteCubeMap f₁ f₂ t ≫ fibreProductSnd f₁ f₂ =
     fibreProductSnd _ _ ≫ fibreProductFst f₂ t :=

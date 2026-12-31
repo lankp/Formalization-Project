@@ -145,7 +145,7 @@ theorem exact_diagonalExtSMul_shiftedHomMap {f : P.Ring} (hf : f ∈ P.Ring⁰)
         (Category.comp_id _)))))).trans (Category.assoc _ _ _).symm
   · rintro ⟨w, hw⟩
     refine ⟨s.inv ≫ w⟦(2 : ℤ)⟧' ≫ t.hom, ?_⟩
-    rw [← hw, diagonalExtSMul_apply, Category.assoc, Iso.hom_inv_id_assoc]
-    rfl
+    rw [← hw, diagonalExtSMul_apply, Category.assoc]
+    exact congrArg (χ ≫ ·) (s.hom_inv_id_assoc _)
 
 end DCAG.CompleteIntersection

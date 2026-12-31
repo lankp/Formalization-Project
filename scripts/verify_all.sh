@@ -223,7 +223,7 @@ row 2 gates $S "$N; lint_style: $r"
 S=PASS
 python3 -I -B scripts/check_taken.py --self-test > "$LOGDIR/taken.txt" 2>&1 || S=FAIL
 python3 -I -B scripts/check_taken.py >> "$LOGDIR/taken.txt" 2>&1 || S=FAIL
-row 2 "files of AxiomMath" $S "$(tail -1 "$LOGDIR/taken.txt")"
+row 2 "findings by file" $S "$(tail -1 "$LOGDIR/taken.txt")"
 S=PASS
 python3 -I -B scripts/check_names.py --self-test > "$LOGDIR/names.txt" 2>&1 || S=FAIL
 python3 -I -B scripts/check_names.py >> "$LOGDIR/names.txt" 2>&1 || S=FAIL

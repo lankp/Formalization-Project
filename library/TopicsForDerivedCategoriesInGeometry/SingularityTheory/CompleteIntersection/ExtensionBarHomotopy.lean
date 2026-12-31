@@ -53,15 +53,13 @@ namespace DCAG.CompleteIntersection
 
 variable {k R : Type u} [CommRing k] [CommRing R] [Algebra k R] (P : Algebra.Extension.{u} k R)
 
-set_option quotPrecheck false in
 /-- The second inclusion `A → A ⊗[k] A`. -/
 local notation "ι₂" =>
-  (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring) (B := P.Ring)).toRingHom
+  AlgHom.toRingHom (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring) (B := P.Ring))
 
-set_option quotPrecheck false in
 /-- The second inclusion `R → A ⊗[k] R`. -/
 local notation "j₂" =>
-  (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring) (B := R)).toRingHom
+  AlgHom.toRingHom (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring) (B := R))
 
 /-- For an `A ⊗[k] A`-module `X`, the `R`-module `R ⊗[A] X`, where `A` acts on `X` through the
 second factor, is `(A ⊗[k] R) ⊗[A ⊗[k] A] X`, naturally in `X`. -/

@@ -103,9 +103,8 @@ theorem IsRelativelyNef.ratCartierPullback_comp (h : Y ⟶ W) (π : W ⟶ X) [Is
   have := hl'.isInvertible_divisorSheaf
   refine (isRelativelyNef_iff (h ≫ π) hr hE' hl').2 fun x C i _ _ hC ↦ ?_
   let g : (h ≫ π).fiber x ⟶ π.fiber x := pullback.lift ((h ≫ π).fiberι x ≫ h)
-    ((h ≫ π).fiberToSpecResidueField x) (by
-      rw [Category.assoc]
-      exact (h ≫ π).fiber_fac x)
+    ((h ≫ π).fiberToSpecResidueField x)
+    ((Category.assoc _ _ _).trans ((h ≫ π).fiber_fac x))
   have hg₁ : g ≫ π.fiberι x = (h ≫ π).fiberι x ≫ h := pullback.lift_fst _ _ _
   have hg₂ : g ≫ π.fiberToSpecResidueField x = (h ≫ π).fiberToSpecResidueField x :=
     pullback.lift_snd _ _ _
@@ -119,8 +118,7 @@ theorem IsRelativelyNef.ratCartierPullback_comp (h : Y ⟶ W) (π : W ⟶ X) [Is
   refine div_nonneg ?_ (Nat.cast_nonneg r)
   rw [invertibleCurveDegree_eq_of_iso _ _ hC.le a]
   refine Int.cast_nonneg (invertibleCurveDegree_pullback_nonneg (X.residueField x)
-    (π.fiberToSpecResidueField x) (i ≫ g) _ (by rw [Category.assoc, hg₂]) hC _ ?_)
-  intro C' i' _ _ hC'
+    (π.fiberToSpecResidueField x) (i ≫ g) _ (by simp [hg₂]) hC _ fun C' i' _ _ hC' ↦ ?_)
   have h0 := hM.2 r E hr hE hl inferInstance x C' i' inferInstance inferInstance hC'
   have hr' : (0 : ℚ) < r := by exact_mod_cast hr
   rw [relativeCurveDegree, ← zero_div (r : ℚ), div_le_div_iff_of_pos_right hr'] at h0

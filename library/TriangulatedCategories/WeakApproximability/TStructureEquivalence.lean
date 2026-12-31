@@ -65,8 +65,7 @@ def rebaseTStructure
       isWeakApproximationData.G_isZeroDetecting := W.G_isZeroDetecting
       isWeakApproximationData.G_mem_le := by
         have hle := shift_aisle_inclusion h₁ (-(W.A + N))
-        rw [show -N - -(W.A + N) = W.A by ring,
-          show 0 - -(W.A + N) = W.A + N by ring] at hle
+        rw [show -N - -(W.A + N) = W.A by ring, show 0 - -(W.A + N) = W.A + N by ring] at hle
         exact hle W.G W.G_mem_le
       isWeakApproximationData.hom_vanishing := by
         intro Y hY f

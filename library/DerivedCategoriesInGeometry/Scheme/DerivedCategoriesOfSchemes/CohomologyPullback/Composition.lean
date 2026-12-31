@@ -107,8 +107,8 @@ theorem cohomologyPullbackMap_comp_app_Q (m : ℤ) (P : CochainComplex Z.Modules
   refine (Category.assoc _ _ _).trans ((congrArg _ e1).trans ?_)
   refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) e8.symm).trans ?_)
   refine (Category.assoc _ _ _).trans ((congrArg _ e4).trans ?_)
-  rw [Functor.map_comp, Category.assoc]
-  rfl
+  rw [Functor.map_comp]
+  exact (Category.assoc _ _ _).symm
 
 /-- The diagram of `DCAG.Duality.map_cohomologyPullbackMap_comp_app_Q`. -/
 private theorem comp_eq_of_squares {C : Type*} [Category C]

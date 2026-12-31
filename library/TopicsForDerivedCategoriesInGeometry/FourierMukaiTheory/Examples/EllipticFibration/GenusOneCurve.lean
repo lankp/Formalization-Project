@@ -3,18 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleLocalRingNoetherian
-import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Curves.GenusZeroPositiveDegree.ProjectiveLineCharacterization
-import SchemeTheory.AlgebraicCurves.ComplementaryCurve.BaseChangeDegree
-import SchemeTheory.AlgebraicCurves.PlaneCubic.Basic
-import SchemeTheory.AlgebraicCurves.PlaneCubic.Genus
-import SchemeTheory.AlgebraicCurves.PlaneCubic.Smooth
-import SchemeTheory.AlgebraicCurves.PlaneCurveSmooth
-import SchemeTheory.Varieties.Curve.SmoothRelativeDimension
-import SchemeTheory.Varieties.Geometrically.ProperGlobalSections
-import SchemeTheory.Varieties.Smooth.GeometricallyRegularNormal
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Defs
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Notions
+module
+
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleLocalRingNoetherian
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Curves.GenusZeroPositiveDegree.ProjectiveLineCharacterization
+public import SchemeTheory.AlgebraicCurves.ComplementaryCurve.BaseChangeDegree
+public import SchemeTheory.AlgebraicCurves.PlaneCubic.Basic
+public import SchemeTheory.AlgebraicCurves.PlaneCubic.Genus
+public import SchemeTheory.AlgebraicCurves.PlaneCubic.Smooth
+public import SchemeTheory.AlgebraicCurves.PlaneCurveSmooth
+public import SchemeTheory.Varieties.Curve.SmoothRelativeDimension
+public import SchemeTheory.Varieties.Geometrically.ProperGlobalSections
+public import SchemeTheory.Varieties.Smooth.GeometricallyRegularNormal
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Defs
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Notions
 
 /-!
 # Non-vacuity of `Elliptic.IsGenusOneCurve` (GL26 Reminder 11.2, `rem:elliptic_fibration`)
@@ -48,7 +50,7 @@ Stacks 072S), `isGeometricallyNormal_of_smooth` (Stacks 056T) and
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 056T, 072S, 0FD3.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry
 

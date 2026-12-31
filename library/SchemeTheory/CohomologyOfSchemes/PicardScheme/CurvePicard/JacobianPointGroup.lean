@@ -89,7 +89,7 @@ theorem classEuler_schemePullbackClass_of_isPullback
 /-- The degree of a line bundle is the difference of its Euler characteristic and that of the
 structure sheaf. -/
 private theorem classEuler_sub_zero_eq_picardDegree {K : Type u} [Field K] {Z : Scheme.{u}}
-    (fZ : Z ⟶ Spec (.of K)) [IsProper fZ] [IsCurve K fZ] (hdim : topologicalKrullDim Z ≤ 1)
+    (fZ : Z ⟶ Spec (.of K)) [IsProper fZ] (hdim : topologicalKrullDim Z ≤ 1)
     (y : DCAG.Picard.ofScheme Z) :
     classEuler fZ y - classEuler fZ 0 =
       picardDegree K fZ hdim (DCAG.GluePicard.picardModelAddEquiv Z.toRingedSpace y) := by
@@ -101,7 +101,7 @@ private theorem classEuler_sub_zero_eq_picardDegree {K : Type u} [Field K] {Z : 
 /-- An extension of the field does not change the degree of a line bundle on a proper curve. -/
 theorem picardDegree_schemePullbackClass_of_isPullback
     (h : IsPullback g' f' fZ (Spec.map (CommRingCat.ofHom (algebraMap k k'))))
-    [IsProper fZ] [IsCurve k fZ] [IsProper f'] [IsCurve k' f']
+    [IsProper fZ] [IsProper f']
     (hdim : topologicalKrullDim Z ≤ 1) (hdim' : topologicalKrullDim Z' ≤ 1)
     (y : DCAG.Picard.ofScheme Z) :
     picardDegree k' f' hdim' (DCAG.GluePicard.picardModelAddEquiv Z'.toRingedSpace

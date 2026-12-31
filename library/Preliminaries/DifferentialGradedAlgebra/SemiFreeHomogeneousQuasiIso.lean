@@ -76,12 +76,10 @@ theorem homogeneousMapClass_eq_iff {f f' : HomogeneousMap B F U n}
       ∃ g : HomogeneousMap B F U (n - 1), (homogeneousMapDifferential B g).1 = f.1 - f'.1 := by
   have hF : (homOfClosed f hf - homOfClosed f' hf').toFun =
       (f - f').1 := by
-    rw [Hom.hom_sub_toFun, homOfClosed_toFun, homOfClosed_toFun]
-    rfl
+    rw [Hom.hom_sub_toFun, homOfClosed_toFun, homOfClosed_toFun, AddSubgroupClass.coe_sub]
   rw [homogeneousMapClass, homogeneousMapClass, cancel_mono, ← sub_eq_zero, ← Functor.map_sub,
     show (toHomotopyCategory B).map _ = 0 ↔ Homotopic _ 0 from toHomotopyCategory_map_eq_iff _ 0,
-    homotopic_zero_iff_exists_homogeneousMapDifferential B (f - f') _ hF]
-  rfl
+    homotopic_zero_iff_exists_homogeneousMapDifferential B (f - f') _ hF, AddSubgroupClass.coe_sub]
 
 /-- The class of the composite of a closed homogeneous map with a homomorphism `φ` of
 differential graded modules is the composite of its class with the shift of the class of `φ`. -/

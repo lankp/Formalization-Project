@@ -139,7 +139,7 @@ private theorem exists_mk_notMem_span_of_lt_finrank [Module.Free S M]
 whose images in `M ⊗ S ⧸ 𝔪` are linearly independent for every maximal ideal `𝔪` of `S`. -/
 private theorem exists_linearIndependent_mk_of_le_finrank [Finite (MaximalSpectrum S)]
     (hmS : Ideal.map (algebraMap R S) (IsLocalRing.maximalIdeal R) ≤ Ring.jacobson S)
-    [Module.Free S M] [Module.Finite S M] {N : Submodule R M}
+    [Module.Free S M] {N : Submodule R M}
     (hN : Submodule.span S (N : Set M) = ⊤) {n : ℕ} (hn : n ≤ Module.finrank S M) :
     ∃ v : Fin n → M, (∀ j, v j ∈ N) ∧ ∀ i : MaximalSpectrum S,
       LinearIndependent (S ⧸ i.asIdeal) fun j ↦ TensorProduct.mk S (S ⧸ i.asIdeal) M 1 (v j) := by

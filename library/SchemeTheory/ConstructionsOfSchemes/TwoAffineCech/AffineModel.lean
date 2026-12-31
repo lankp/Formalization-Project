@@ -64,7 +64,7 @@ private theorem isFinitePresentation_of_isInvertible {Y : Scheme.{u}} (L : Y.Mod
 
 /-- An invertible module on a scheme that is flat over `Z` is flat over `Z`. -/
 private theorem isFlatOver_of_isInvertible {Y Z : Scheme.{u}} (f : Y ⟶ Z) [Flat f] (L : Y.Modules)
-    [L.IsQuasicoherent] (hL : DCAG.SheafOfModules.IsInvertible _ _ L) :
+    (hL : DCAG.SheafOfModules.IsInvertible _ _ L) :
     IsFlatOver f.toLRSHom.toShHom L :=
   haveI : DCAG.SheafOfModules.IsInvertible Y.sheaf.obj Y.ringCatSheaf.property L := hL
   haveI : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} L :=

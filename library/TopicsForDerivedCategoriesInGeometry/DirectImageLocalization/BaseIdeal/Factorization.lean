@@ -206,7 +206,7 @@ theorem kernelIdealSheaf_specQuotientHom (J : Ideal Γ((toScheme B S hS).obj U, 
     (IsClosedImmersion.isAffine_surjective_of_isAffine _).2 A).trans (Eq.trans ?_
       (ringHomIdealSheaf_obj_of_isAffine (φ := globalFunctionsOfMap (𝟙 _)) J A hA).symm)
   rw [siteMapKer, ker_appTop_specQuotientSiteHom]
-  rfl
+  exact congrArg (J.map ·) (RingHom.ext fun _ ↦ rfl)
 
 attribute [local instance] pointTopology in
 /-- The image of `Spec (A / J) ⟶ Spec A` on points is `V(J)`. -/

@@ -61,6 +61,15 @@ private lemma preimageIso_whiskeringLeft_app {C' D' E' : Type*} [Category C'] [C
   Iso.ext (congrArg (fun σ ↦ σ.app X)
     ((CategoryTheory.Localization.fullyFaithfulWhiskeringLeft L W E').map_preimage e.hom))
 
+/-- The lifting of `F ⋙ G`, for a bifunctor `F`, is the image under `G` of that of `F`. -/
+private lemma lifting₂_compRight_iso_inv_app_app {C₁ C₂ D₁ D₂ E E' : Type*} [Category C₁]
+    [Category C₂] [Category D₁] [Category D₂] [Category E] [Category E'] (L₁ : C₁ ⥤ D₁)
+    (L₂ : C₂ ⥤ D₂) (W₁ : MorphismProperty C₁) (W₂ : MorphismProperty C₂) (T : C₁ ⥤ C₂ ⥤ E)
+    (T' : D₁ ⥤ D₂ ⥤ E) [Localization.Lifting₂ L₁ L₂ W₁ W₂ T T'] (G : E ⥤ E') (X : C₁) (Y : C₂) :
+    ((Localization.Lifting₂.iso L₁ L₂ W₁ W₂ (T ⋙ (Functor.whiskeringRight _ _ _).obj G)
+        (T' ⋙ (Functor.whiskeringRight _ _ _).obj G)).inv.app X).app Y =
+      G.map (((Localization.Lifting₂.iso L₁ L₂ W₁ W₂ T T').inv.app X).app Y) := rfl
+
 section OneModel
 
 variable [HasDerivedCategory A] [HasDerivedCategory B] [HasDerivedCategory D]
@@ -172,8 +181,8 @@ theorem derivedBifunctorModelIso_hom_app_app (X : (kFlatObjectsLeft F).FullSubca
           (@kFlatQ_isLocalization _ _ _ _ _ _ _ _ _ F _ _ _ hB₁ resR)).inv.app X).app Y) := by
   dsimp only [derivedBifunctorModelIso, CategoryTheory.Localization.lift₂NatIso]
   rw [CategoryTheory.Localization.lift₂NatTrans_app_app]
-  simp [derivedBifunctorModel₂LiftingIso, kFlatToDerivedModelIso, derivedBifunctorComparisonIso]
-  rfl
+  simp [derivedBifunctorModel₂LiftingIso, kFlatToDerivedModelIso, derivedBifunctorComparisonIso,
+    lifting₂_compRight_iso_inv_app_app]
 
 /-- `derivedBifunctorModelIso_hom_app_app` at the homotopy classes of a left K-flat complex `K` and
 a K-flat complex `L`. -/

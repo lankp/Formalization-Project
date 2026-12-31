@@ -82,17 +82,23 @@ end Triangle
 
 variable {R : Type u} [CommRing R] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
 
+/-- The Koszul complex of the empty sequence is the unit. -/
 @[simp] theorem obj_nil : obj ([] : List R) = 𝟙_ _ := rfl
 
+/-- The Koszul complex of $y, x$ is $K(y)\otimes K(x)$. -/
 @[simp] theorem obj_cons (y : R) (x : List R) : obj (y :: x) = cone y ⊗ obj x := rfl
 
+/-- The dual Koszul complex of the empty sequence is the unit. -/
 @[simp] theorem dualObj_nil : dualObj ([] : List R) = 𝟙_ _ := rfl
 
+/-- The dual Koszul complex of $y, x$ is $K(y)[-1]\otimes K(x)^\vee$. -/
 @[simp] theorem dualObj_cons (y : R) (x : List R) :
     dualObj (y :: x) = (cone y)⟦(-1 : ℤ)⟧ ⊗ dualObj x := rfl
 
+/-- The map `ι` of the empty sequence is the identity. -/
 @[simp] theorem ι_nil : ι ([] : List R) = 𝟙 _ := rfl
 
+/-- The map `π` of the empty sequence is the identity. -/
 @[simp] theorem π_nil : π ([] : List R) = 𝟙 _ := rfl
 
 /-- The morphism `ι` for `y, x₁, …, x_q` is the composite of `ι` for `x₁, …, x_q` and of

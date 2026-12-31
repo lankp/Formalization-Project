@@ -45,6 +45,8 @@ namespace AlgebraicGeometry
 
 variable {W Y : Scheme.{u}} (h : Y ⟶ W)
 
+/-- The value of `pullbackStalkMap` at $a$: the image of $1 \otimes a$ under the stalk at $y$ of
+$h^*H^m(M) \to H^m(\mathbf{L}h^*M)$. -/
 theorem pullbackStalkMap_apply (M : quasiCoherentDerivedCategory W) (y : Y) (m : ℤ)
     (a : (modulesStalkFunctor W (h y)).obj (cohomologySheaf M.obj m)) :
     pullbackStalkMap h M y m a =

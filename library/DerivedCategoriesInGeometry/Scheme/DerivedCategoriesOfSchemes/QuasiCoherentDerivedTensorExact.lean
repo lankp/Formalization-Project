@@ -63,7 +63,7 @@ tensor product of [Stacks, Tag 06YU]. -/
 @[instance_reducible]
 def commShiftDerivedTensorFlipObj (L : DerivedCategory X.Modules) :
     ((derivedTensor X).flip.obj L).CommShift ℤ :=
-  (DCAG.Cohomology.TorAmplitude.derTensor X.toRingedSpace).commShift_left L
+  (DCAG.Cohomology.TorAmplitude.derTensor X.toRingedSpace).commShiftLeft L
 
 /-- `K ↦ K ⊗ᴸ M` on `D(𝒪_X)` is exact: the `exact_left` field of the derived tensor product of
 [Stacks, Tag 06YU]. -/

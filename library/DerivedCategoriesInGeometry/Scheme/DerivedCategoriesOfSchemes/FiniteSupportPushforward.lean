@@ -117,8 +117,8 @@ private theorem exists_pushforward_annihilatorIdeal_iso_of_retract [F.IsQuasicoh
   have hF := (DCAG.ClosedImmersion.pushforward_essImage_iff i F).mp ⟨G, ⟨e⟩⟩
   have := DCAG.ClosedImmersion.isIso_unit_app_of_smul_eq_zero i M fun U a ha m ↦ by
     have h₁ : π.app U (ι.app U (a • m)) = a • m := by
-      rw [← ConcreteCategory.comp_apply, ← Hom.comp_app, h]
-      rfl
+      rw [← ConcreteCategory.comp_apply, ← Hom.comp_app]
+      exact congr(($h).app U (a • m))
     rw [← h₁, Hom.app_smul, hF U a ha, map_zero]
   exact ⟨(pullback i).obj M, inferInstance,
     ⟨(asIso ((pullbackPushforwardAdjunction i).unit.app M)).symm⟩⟩

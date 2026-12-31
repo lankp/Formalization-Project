@@ -131,6 +131,7 @@ def closedPts (X : BigFppfOver B S hS) (T : Closeds ((toScheme B S hS).obj X)) :
     Set (Pts (schemeSpace X)) :=
   schemePointsHomeomorph B S hS X ⁻¹' T
 
+/-- The subset of `|X|` that corresponds to a closed subset of the scheme `X` is closed. -/
 theorem isClosed_closedPts (X : BigFppfOver B S hS) (T : Closeds ((toScheme B S hS).obj X)) :
     IsClosed (closedPts X T) :=
   T.isClosed.preimage (schemePointsHomeomorph B S hS X).continuous

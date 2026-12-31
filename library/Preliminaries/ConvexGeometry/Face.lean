@@ -64,7 +64,8 @@ theorem PointedCone.isFaceOf_hull_singleton {K V : Type*} [Field K] [LinearOrder
 theorem PointedCone.IsFaceOf.exists_mem_of_mem_hull {K V : Type*} [Field K] [LinearOrder K]
     [IsStrictOrderedRing K] [AddCommGroup V] [Module K V] {F : PointedCone K V} {s : Set V}
     (hF : F.IsFaceOf (hull K s)) {x : V} (hx : x ∈ F) (h0 : x ≠ 0) : ∃ y ∈ s, y ∈ F := by
-  by_contra! h
+  by_contra h
+  push Not at h
   refine h0 ?_
   have hxs := hF.le hx
   induction hxs using Submodule.span_induction with

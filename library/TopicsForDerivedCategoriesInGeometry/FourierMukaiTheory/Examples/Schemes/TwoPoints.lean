@@ -3,18 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ConnectedComponents.Correspondence
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Linear
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Kernels.OpenClosed
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonSmoothCubic
-import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.Transport
+module
+
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ConnectedComponents.Correspondence
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Linear
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Kernels.OpenClosed
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonSmoothCubic
+public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.Transport
 
 /-!
 # Two points and their exchange
@@ -52,7 +54,7 @@ functor.
 * [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open DCAG.AlgebraicSpace

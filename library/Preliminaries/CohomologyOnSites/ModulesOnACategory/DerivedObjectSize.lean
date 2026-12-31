@@ -54,7 +54,7 @@ scoped instance isGrothendieckAbelian_presheafOfModules :
 /-- The free `O`-module on the presheaf represented by `U`. The morphisms from it to a module `M`
 are the sections of `M` over `U`. -/
 noncomputable def freeRepresentableModule (U : C) : PresheafOfModules.{max u v r w} O :=
-  DCAG.SheafOfModules.tensorPresheaf.{u, v, max u v w, r} O
+  PresheafOfModules.tensorPresheaf.{max u v w} O
     (DCAG.SheafOfModules.freeRepresentable.{u, v, max r w} U)
 
 /-- The section of `freeRepresentableModule O U` over `U` that belongs to the identity of `U`. -/

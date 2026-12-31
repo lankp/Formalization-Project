@@ -215,7 +215,8 @@ theorem exists_sum_mul_sub_one_le_discrepancy (hW : IsRegular W) (hW' : IsExcell
     have h2 := hrs.2
     rw [ringKrullDim_stalk_eq_coheight] at h2
     have h3 : coheight (h y) = rs.length := by exact_mod_cast h2
-    by_contra! h4
+    by_contra h4
+    push Not at h4
     exact hy.2 (mem_isoOpen_of_coheight_le_one h hh
       (h3.trans_le (by exact_mod_cast Nat.le_of_lt_succ h4)))
   have := (((isRegular_tfae W).out 1 2 rfl rfl).1 hW).2 (h y)

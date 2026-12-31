@@ -3,24 +3,26 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Noetherian
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.Permanence
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ConnectedComponents.Decomposition
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.NonzeroObjects
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Points.PerfectAtPoint
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.BaseChange.Adjoints.ProperProjections
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Equivalence.DescentAscent
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.PartnersEquivalence
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Locus.UnboundedCounterexample
-import TopicsForDerivedCategoriesInGeometry.Perfectness.FibreBounds
-import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.StructureSheaf
+module
+
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Noetherian
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.Permanence
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ConnectedComponents.Decomposition
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.NonzeroObjects
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Points.PerfectAtPoint
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.BaseChange.Adjoints.ProperProjections
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Equivalence.DescentAscent
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.PartnersEquivalence
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Locus.UnboundedCounterexample
+public import TopicsForDerivedCategoriesInGeometry.Perfectness.FibreBounds
+public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.StructureSheaf
 
 /-!
 # Kernels over a base with two parts
@@ -64,7 +66,7 @@ An example is `X = Spec (ℤ × ℤ)`.
 * [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open DCAG.AlgebraicSpace DCAG.CategoricalPreliminaries

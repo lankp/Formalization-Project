@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.BaseChange.IntegralTransformCube
+module
+
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.BaseChange.IntegralTransformCube
 
 /-!
 # Example: constant pullbacks, pushforwards and tensor products
@@ -19,6 +21,8 @@ tensor products used for the cube of [GL26, Setup 2.20].
 
 * [GL26] Setup 2.20.
 -/
+
+@[expose] public section
 
 universe v u v₁ u₁
 

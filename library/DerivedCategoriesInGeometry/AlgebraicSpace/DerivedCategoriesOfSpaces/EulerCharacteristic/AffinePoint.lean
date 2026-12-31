@@ -210,7 +210,7 @@ theorem homologyLength_derivedSections_push_push_single {U : BigFppfOver B S hS}
     finsum_mem_range Nat.cast_injective]
   · refine finsum_congr fun q ↦ ?_
     rw [hl, finrank_homology_derivedSections_push_single hp hG q]
-    rfl
+    exact congrArg (· * _) (Int.coe_negOnePow_natCast q)
   · refine iff_of_true trivial (by_contra fun h ↦ hi ?_)
     have h0 : i < 0 := not_le.1 fun h' ↦ h ⟨i.toNat, Int.toNat_of_nonneg h'⟩
     have := ModuleCat.subsingleton_of_isZero (isZero_homology_derivedSections_push_single hp hG h0)

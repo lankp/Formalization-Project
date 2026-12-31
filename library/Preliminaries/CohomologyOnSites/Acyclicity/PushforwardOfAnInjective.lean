@@ -37,7 +37,6 @@ abelian sheaf, and the inverse image of a free abelian sheaf is torsion-free.
 
 ## Main results
 
-* `DCAG.Cohomology.ext_eq_zero_of_isTorsionFree_largeSite`: the vanishing of `Ext` for `I`.
 * `DCAG.Cohomology.isTotallyAcyclic_pushforwardModules_of_injective_largeSource`: `f_* I` is totally
   acyclic.
 
@@ -56,80 +55,6 @@ open DCAG.SheafOfModules.Tensor (ringSheaf)
 universe m r x v u w v' u' w'
 
 namespace DCAG.Cohomology
-
-/-! ### Torsion-free sheaves and injective sheaves of modules -/
-
-section Tensor
-
-variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
-  [HasSheafify J AddCommGrpCat.{max r m}]
-  [J.WEqualsLocallyBijective AddCommGrpCat.{max r m}]
-  [HasExt.{x} (Sheaf J AddCommGrpCat.{max r m})]
-  [HasInjectiveResolutions (Sheaf J AddCommGrpCat.{max r m})]
-
-omit [J.WEqualsLocallyBijective AddCommGrpCat.{max r m}]
-  [HasExt.{x} (Sheaf J AddCommGrpCat.{max r m})]
-  [HasInjectiveResolutions (Sheaf J AddCommGrpCat.{max r m})] in
-/-- Extension of scalars preserves the injectivity of the first morphism of a short exact sequence
-of abelian sheaves with torsion-free quotient. -/
-private lemma mono_tensorPresheafMap_of_shortExact
-    (R : Cᵒᵖ ⥤ RingCat.{r}) (S : ShortComplex (Sheaf J AddCommGrpCat.{max r m}))
-    (hS : S.ShortExact) (hP : ∀ Z, Module.IsTorsionFree ℤ (S.X₃.obj.obj Z)) :
-    Mono (ModuleSheafCohomology.Univ.tensorPresheafMap.{m} R S.f.hom) := by
-  have := hS.mono_f
-  apply PresheafOfModules.mono_of_injective
-  intro Z
-  have := hP Z
-  let E := sheafToPresheaf J AddCommGrpCat.{max r m} ⋙
-    (evaluation Cᵒᵖ AddCommGrpCat.{max r m}).obj Z
-  exact ModuleSheafCohomology.lTensor_injective_of_exact_of_isTorsionFree
-    (S.f.hom.app Z).hom.toIntLinearMap (S.g.hom.app Z).hom.toIntLinearMap
-    ((AddCommGrpCat.mono_iff_injective _).mp inferInstance)
-    ((ShortComplex.ab_exact_iff_function_exact (S.map E)).mp
-      ((Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono E).mp
-        inferInstance S hS).1) (R.obj Z)
-
-omit [HasExt.{x} (Sheaf J AddCommGrpCat.{max r m})]
-  [HasInjectiveResolutions (Sheaf J AddCommGrpCat.{max r m})] in
-/-- A morphism to an injective sheaf of modules extends along the first morphism of a short exact
-sequence of abelian sheaves with torsion-free quotient. -/
-private lemma exists_extension_of_isTorsionFree
-    (R : Sheaf J RingCat.{r}) (I : SheafOfModules.{max r m} R) [Injective I]
-    (S : ShortComplex (Sheaf J AddCommGrpCat.{max r m})) (hS : S.ShortExact)
-    (hP : ∀ Z, Module.IsTorsionFree ℤ (S.X₃.obj.obj Z))
-    (f : S.X₁ ⟶ (SheafOfModules.toSheaf R).obj I) :
-    ∃ g : S.X₂ ⟶ (SheafOfModules.toSheaf R).obj I, S.f ≫ g = f := by
-  have : Injective I.val := ModuleSheafCohomology.Univ.injective_forget_obj R I
-  have := mono_tensorPresheafMap_of_shortExact.{m} J R.obj S hS hP
-  obtain ⟨φ, hφ⟩ : ∃ φ, ModuleSheafCohomology.Univ.tensorPresheafMap R.obj S.f.hom ≫ φ =
-      ModuleSheafCohomology.Univ.tensorPresheafLift R.obj f.hom :=
-    ⟨_, Injective.comp_factorThru _ _⟩
-  refine ⟨⟨ModuleSheafCohomology.Univ.tensorPresheafUnit R.obj S.X₂.obj ≫
-    (PresheafOfModules.toPresheaf R.obj).map φ⟩, Sheaf.hom_ext ?_⟩
-  refine (Category.assoc _ _ _).symm.trans
-    ((congrArg (· ≫ (PresheafOfModules.toPresheaf R.obj).map φ)
-      (ModuleSheafCohomology.Univ.tensorPresheafUnit_naturality R.obj S.f.hom)).trans
-      ((Category.assoc _ _ _).trans
-        ((congrArg (ModuleSheafCohomology.Univ.tensorPresheafUnit R.obj S.X₁.obj ≫ ·) ?_).trans
-          (ModuleSheafCohomology.Univ.tensorPresheafUnit_comp_lift R.obj f.hom))))
-  exact ((PresheafOfModules.toPresheaf R.obj).map_comp _ _).symm.trans
-    (congrArg (PresheafOfModules.toPresheaf R.obj).map hφ)
-
-/-- The groups `Extⁿ` from a torsion-free abelian sheaf to an injective sheaf of modules are zero
-for `n > 0`. -/
-theorem ext_eq_zero_of_isTorsionFree_largeSite
-    (R : Sheaf J RingCat.{r}) (I : SheafOfModules.{max r m} R) [Injective I]
-    (T : Sheaf J AddCommGrpCat.{max r m})
-    (hT : ∀ Z, Module.IsTorsionFree ℤ (T.obj.obj Z))
-    (n : ℕ) (e : Ext.{x} T ((SheafOfModules.toSheaf R).obj I) (n + 1)) : e = 0 :=
-  ModuleSheafCohomology.ext_eq_zero_of_resolving
-    (fun F : Sheaf J AddCommGrpCat.{max r m} => ∀ Z, Module.IsTorsionFree ℤ (F.obj.obj Z))
-    (fun f _ hG => ModuleSheafCohomology.isTorsionFree_of_mono J f hG)
-    (ModuleSheafCohomology.exists_isTorsionFree_epi J) ((SheafOfModules.toSheaf R).obj I)
-    (ModuleSheafCohomology.ext_one_eq_zero_of_extension _ _
-      (exists_extension_of_isTorsionFree.{m} J R I)) n T hT e
-
-end Tensor
 
 /-! ### Torsion-free sheaves and inverse images -/
 
@@ -286,7 +211,7 @@ theorem ext_eq_zero_abelianPushforward_of_isTorsionFree
     intro S hS hP m
     obtain ⟨g, hg⟩ := exists_extension_of_ext_one_eq_zero
       (ShortComplex.ShortExact.map_of_exact hS (Sites.abelianInverseImage φ)) _
-      (fun e => ext_eq_zero_of_isTorsionFree_largeSite.{w} J R I _
+      (fun e => ModuleSheafCohomology.ext_eq_zero_of_isTorsionFree.{w} J R I _
         (isTorsionFree_abelianInverseImage φ S.X₃ hP) 0 e)
       ((adj.homEquiv _ _).symm m)
     have hg' : (Sites.abelianInverseImage φ).map S.f ≫ g = (adj.homEquiv _ _).symm m := hg

@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""The findings in the files taken from AxiomMath: a list by file and kind that only shrinks.
+"""The findings in the files taken from AxiomMath and in our own: two lists by file and kind that only shrink.
 
-    python3 scripts/check_taken.py [--update]             against `scripts/taken-baseline.tsv`; exit 1 on a new finding
+    python3 scripts/check_taken.py [--update]             against the two lists; exit 1 on a new finding
     python3 scripts/check_taken.py --folder DIR           every finding in the modules in DIR; exit 1 if there is one
     python3 scripts/check_taken.py … --table [PREFIX]     the findings by part and kind; with PREFIX by file below it
     python3 scripts/check_taken.py --self-test
 
-The files are those with AxiomMath's notice.  The baseline
-holds their number too, so none loses its notice unseen.  `--update` writes it after a revision; it refuses a count above
-the old one.  The kinds, each a rule of `AGENTS.md`:
+The files are those with AxiomMath's notice, in `scripts/taken-baseline.tsv`, and the other modules of `library/`, in
+`scripts/own-baseline.tsv`.  The first list holds the number of its files too, so none loses its notice unseen.  `--update`
+writes both after a revision; it refuses a count above the old one.  The kinds, each a rule of `AGENTS.md`; `notice` and
+`theorem-docstring` do not count in our own files:
 
 * `notice`: no origin and licence at the head; `not-a-module`: no `module`; `module-docstring`: none after the imports;
 * `file-length`: over 1 500 lines; `line-length`: a line over 100 characters that can be broken;
@@ -33,7 +34,8 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASELINE = "scripts/taken-baseline.tsv"
+BASELINE, OWN = "scripts/taken-baseline.tsv", "scripts/own-baseline.tsv"
+NOT_OWN = {"notice", "theorem-docstring"}
 FILES = "files", "library"
 MODIFIERS = r"(?:(?:private|protected|noncomputable|nonrec|scoped|local|partial|unsafe|public|meta)\s+)*"
 DECLARATION = re.compile(r"((?:@\[[^\]]*\]\s*)*)(" + MODIFIERS + r")(theorem|lemma|def|abbrev|structure|class\s+inductive|"
@@ -178,6 +180,51 @@ def rows_of(args):
     return ROOT, sorted(taken_files())
 
 
+def own_files(taken):
+    """The modules of `library/` that are ours, without the root files and the list of the examples."""
+    from check_gates import EXAMPLES, git_files, is_root, module
+    return sorted({f for f in git_files() if f.startswith("library/") and f.endswith(".lean") and not is_root(module(f))}
+                  - set(taken) - {EXAMPLES + ".lean"})
+
+
+def count_of(root, files):
+    """The findings of the files, by kind and file."""
+    count, texts = collections.Counter(), {}
+    for f in files:
+        with open(os.path.join(root, f), encoding="utf8") as h:
+            texts[f] = h.read()
+        for kind, n in findings(texts[f])[0].items():
+            count[kind, f] = n
+    for f, n in twice(texts).items():
+        count["declared-twice", f] = n
+    return count
+
+
+def compare(count, files, path, head, update):
+    """The status of the findings against the list at `path`, which `update` writes; `head` is its first row."""
+    base = collections.Counter()
+    if os.path.exists(path):
+        with open(path, encoding="utf8") as h:
+            for line in h:
+                kind, f, n = line.rstrip("\n").split("\t")
+                base[kind, f] = int(n)
+    before = base.pop(FILES, len(files))
+    if before != len(files):
+        print(f"library: {len(files)} files with AxiomMath's notice, in the list {before}; after a removal: --update")
+    worse = [x for x in sorted(count) if count[x] > base[x]] if os.path.exists(path) or not update else []
+    better = sum(count[x] < n for x, n in base.items())
+    for kind, f in worse:
+        print(f"{f}: {kind}: {count[kind, f]}, in the list {base[kind, f]}")
+    print(f"check_taken: {len(worse)} new finding(s), {better} count(s) below {os.path.basename(path)}, "
+          f"{sum(count.values())} in {len(files)} files")
+    if update and not worse:
+        with open(path, "w", encoding="utf8") as h:
+            h.writelines(head)
+            h.writelines(f"{kind}\t{f}\t{n}\n" for (kind, f), n in sorted(count.items(), key=lambda x: (x[0][1], x[0][0])))
+        return 0
+    return bool(worse) or before != len(files)
+
+
 def twice(texts):
     """How many public names of each file an earlier one declares too."""
     sys.path[:0] = [os.path.join(ROOT, "scripts"), os.path.join(os.path.dirname(ROOT), "scripts")]
@@ -240,6 +287,13 @@ def self_test():
         with contextlib.redirect_stdout(io.StringIO()) as out:
             main(["--folder", os.path.join(folder, "library/A"), "--table"])
         assert "| kind | B.lean |" in out.getvalue(), out.getvalue()
+        path, one = os.path.join(folder, "list.tsv"), collections.Counter({("erw", "library/a.lean"): 1})
+        for count, update, status in ((one, True, 0), (one, False, 0), (one + one, False, 1), (one + one, True, 1),
+                                      (collections.Counter(), True, 0), (one, False, 1)):
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert compare(count, ["library/a.lean"], path, "", update) == status, (count, update)
+        with open(path, encoding="utf8") as h:
+            assert not h.read()
     print("check_taken self-test: ok")
 
 
@@ -254,18 +308,10 @@ def main(argv=None):
     if args.self_test:
         return self_test()
     root, files = rows_of(args)
-    count, place = collections.Counter(), {}
+    count, place = count_of(root, files), {}
     if args.places:
         with open(args.places, encoding="utf8") as f:
             place = {m.replace(".", "/") + ".lean": p for m, p in (line.split("\t")[:2] for line in f)}
-    texts = {}
-    for f in files:
-        with open(os.path.join(root, f), encoding="utf8") as h:
-            texts[f] = h.read()
-        for kind, n in findings(texts[f])[0].items():
-            count[kind, f] = n
-    for f, n in twice(texts).items():
-        count["declared-twice", f] = n
     if args.table is not None:
         print(table(count, args.table or None, place))
         return 0
@@ -274,26 +320,11 @@ def main(argv=None):
             print(f"{f}: {kind}: {count[kind, f]}")
         print(f"check_taken: {sum(count.values())} finding(s) in {len(files)} files")
         return bool(count)
-    base, path = collections.Counter(), os.path.join(ROOT, BASELINE)
-    if os.path.exists(path):
-        with open(path, encoding="utf8") as h:
-            for line in h:
-                kind, f, n = line.rstrip("\n").split("\t")
-                base[kind, f] = int(n)
-    before = base.pop(FILES, len(files))
-    if before != len(files):
-        print(f"library: {len(files)} files with AxiomMath's notice, in the list {before}; after a removal: --update")
-    worse = [x for x in sorted(count) if count[x] > base[x]] if os.path.exists(path) or not args.update else []
-    better = sum(count[x] < n for x, n in base.items())
-    for kind, f in worse:
-        print(f"{f}: {kind}: {count[kind, f]}, in the list {base[kind, f]}")
-    print(f"check_taken: {len(worse)} new finding(s), {better} count(s) below the list, {sum(count.values())} in {len(files)} files")
-    if args.update and not worse:
-        with open(path, "w", encoding="utf8") as h:
-            h.write("\t".join(FILES) + f"\t{len(files)}\n")
-            h.writelines(f"{kind}\t{f}\t{n}\n" for (kind, f), n in sorted(count.items(), key=lambda x: (x[0][1], x[0][0])))
-        return 0
-    return bool(worse) or before != len(files)
+    ours = own_files(files)
+    own = collections.Counter({x: n for x, n in count_of(root, ours).items() if x[0] not in NOT_OWN})
+    status = [compare(count, files, os.path.join(ROOT, BASELINE), "\t".join(FILES) + f"\t{len(files)}\n", args.update),
+              compare(own, ours, os.path.join(ROOT, OWN), "", args.update)]
+    return int(any(status))
 
 
 if __name__ == "__main__":

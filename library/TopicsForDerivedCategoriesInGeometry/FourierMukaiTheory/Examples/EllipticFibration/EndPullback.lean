@@ -148,15 +148,13 @@ theorem conj_pull_single_map {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Cont
             (smallEtaleRingedToposHom B S hS g).toModulesHom).inv) := by
   let φ := smallEtaleRingedToposHom B S hS g
   let K := (HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj
-    (SheafOfModules.unit
-      (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Y).O))
+    (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Y).O))
   have hK := DCAG.SheafOfModules.isKFlat_single_unit (smallEtaleRingedTopos B S hS Y).O
   have hfl := fun j : ℤ ↦ isFlat_single_unit_X (Y := smallEtaleRingedTopos B S hS Y) j
   let η := (pull g).mapIso ((DerivedCategory.singleFunctorIsoCompQ _ 0).app _) ≪≫
-    flatPullbackIso φ K hK hfl ≪≫
-    DerivedCategory.Q.mapIso ((HomologicalComplex.singleMapHomologicalComplex
-      φ.toModulesHom.pullbackModules (ComplexShape.up ℤ) 0).app _) ≪≫
-    ((DerivedCategory.singleFunctorIsoCompQ _ 0).app _).symm
+    flatPullbackIso φ K hK hfl ≪≫ DerivedCategory.Q.mapIso
+      ((HomologicalComplex.singleMapHomologicalComplex φ.toModulesHom.pullbackModules
+        (ComplexShape.up ℤ) 0).app _) ≪≫ ((DerivedCategory.singleFunctorIsoCompQ _ 0).app _).symm
   refine conj_map_eq (pull g) (DerivedCategory.singleFunctor _ 0)
     (DerivedCategory.singleFunctor _ 0) φ.toModulesHom.pullbackModules η
     (DCAG.Sheaves.RingedToposModules.pullbackModulesObjUnitIso φ.toModulesHom).symm
@@ -165,10 +163,9 @@ theorem conj_pull_single_map {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Cont
     simp only [η, pullbackSingleUnitIso, DerivedCategory.singleFunctorIsoCompQ, Iso.app_hom,
       Iso.app_inv, Iso.symm_hom, Iso.refl_hom, Iso.refl_inv, NatTrans.id_app, Iso.trans_hom,
       Functor.mapIso_hom, Functor.map_comp, Category.assoc]
-    refine Eq.trans ?_ (congrArg (· ≫ _) (CategoryTheory.Functor.map_id _ _).symm)
-    refine Eq.trans ?_ (Category.id_comp _).symm
-    refine congrArg (_ ≫ ·) (congrArg (_ ≫ ·) ?_)
-    exact (Category.id_comp _).symm
+    refine Eq.trans ?_ ((Category.id_comp _).symm.trans
+      (congrArg (· ≫ _) (CategoryTheory.Functor.map_id _ _).symm))
+    exact congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (Category.id_comp _).symm)
   · exact map_comp_hom_eq (pull g) (DerivedCategory.singleFunctor _ 0)
       (HomologicalComplex.single _ (ComplexShape.up ℤ) 0) DerivedCategory.Q
       (DerivedCategory.singleFunctorIsoCompQ _ 0) (DerivedCategory.singleFunctor _ 0)

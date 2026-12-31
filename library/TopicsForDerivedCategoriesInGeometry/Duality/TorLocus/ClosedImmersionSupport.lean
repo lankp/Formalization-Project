@@ -181,8 +181,7 @@ theorem isZero_pullQc_iff_isZero_upperTimes_of_isClosedImmersion {U V : Algebrai
     exists_isPullback_representedSpaceMap_of_isClosedImmersion i hi hVN
   have hip' := isProper_of_isClosedImmersion B S hS U.2 V.2 i.hom hi
   have hUN := BaseChange.isNoetherianSpace_of_isProperHom i hVN hip'
-  have hTN : IsNoetherian B S hS (representedSpace T).1 :=
-    isNoetherian_yoneda_of_isNoetherian T
+  have hTN := isNoetherian_yoneda_of_isNoetherian T
   have hθf := isFlat_of_isEtale B S hS hθ
   have hσf : IsFlat B S hS σ.hom := isFlat_of_isPullback_of_isAlgebraicSpace B S hS
     (AlgebraicSpaces.isPullback_hom B S hS sq) (representedSpace T).2 V.2 hθf
@@ -202,11 +201,10 @@ theorem isZero_pullQc_iff_isZero_upperTimes_of_isClosedImmersion {U V : Algebrai
     (quasicoherentDerivedModulePullbackCompIso σ i).app H ≪≫
       eqToIso (congrArg (fun k ↦ (pullQc k).obj H) sq.w) ≪≫
         (quasicoherentDerivedModulePullbackCompIso (representedSpaceMap B S hS g) θ).symm.app H
-  have := isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect sq hiq hip' hUN hVN hTN hθf
-    (isPerfect_of_isPullback_of_isFlat B S hS sq hθf hip) H
   let e₂ : (pullQc σ).obj ((upperTimes i hiq).obj H) ≅
       (upperTimes (representedSpaceMap B S hS g) hgq).obj ((pullQc θ).obj H) :=
-    @asIso _ _ _ _ _ this
+    @asIso _ _ _ _ _ (isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect sq hiq hip' hUN hVN hTN
+      hθf (isPerfect_of_isPullback_of_isFlat B S hS sq hθf hip) H)
   rw [← hσ, ← hσ, e₁.isZero_iff, e₂.isZero_iff]
   exact isZero_pullQc_iff_isZero_upperTimes_of_surjective g hgq hφ _
 

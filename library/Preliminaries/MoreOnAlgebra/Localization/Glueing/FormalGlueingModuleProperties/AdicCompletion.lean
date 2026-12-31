@@ -283,6 +283,88 @@ private abbrev HasCanonicalTensorGlueingEquivalence (R S T V : Type u)
         (extendScalarsOfAlgebra S V) (extendScalarsOfAlgebra T V) (ModuleCat.{u} R)).obj
         ⟨extendScalarsOfAlgebra R S, extendScalarsOfAlgebra R T, e⟩).IsEquivalence
 
+private theorem hasCanonicalTensorGlueingEquivalence_adicCompletion (R : Type u) [CommRing R]
+    [IsNoetherianRing R] (f : R) :
+    letI : Algebra (Localization.Away f)
+        (Localization.Away (algebraMap R (AdicCompletion (Ideal.span {f}) R) f)) :=
+      (FormalGlueing.principalLocalizationMap R (AdicCompletion (Ideal.span {f}) R) f).toAlgebra
+    HasCanonicalTensorGlueingEquivalence R (AdicCompletion (Ideal.span {f}) R)
+      (Localization.Away f)
+      (Localization.Away (algebraMap R (AdicCompletion (Ideal.span {f}) R) f)) := by
+  let I := Ideal.span {f}
+  let S := AdicCompletion I R
+  let Rf := Localization.Away f
+  let Sf := Localization.Away (algebraMap R S f)
+  let : Algebra Rf Sf := (FormalGlueing.principalLocalizationMap R S f).toAlgebra
+  have h := FormalGlueing.exists_canonicalModuleGlueingEquivalence.{u,u,u}
+    R S f (AdicCompletion.flat_of_isNoetherian I)
+    (AdicCompletion.quotientMap_bijective I I.fg_of_isNoetherianRing)
+  change @HasCanonicalTensorGlueingEquivalence R S Rf Sf _ _ _ _
+    (algebraMap R S).toAlgebra (algebraMap R Rf).toAlgebra
+    (algebraMap S Sf).toAlgebra (algebraMap Rf Sf).toAlgebra at h
+  simpa +instances only [toAlgebra_algebraMap] using h
+
+section FiniteComparison
+
+variable {R S T V : Type u} [CommRing R] [CommRing S] [CommRing T] [CommRing V] [Algebra R S]
+  [Algebra R T] [Algebra S V] [Algebra T V]
+
+/-- The comparison `e` on finitely generated modules. -/
+private noncomputable def finiteComparison
+    (e : extendScalarsOfAlgebra.{u, u, u} R S ⋙ extendScalarsOfAlgebra.{u, u, u} S V ≅
+      extendScalarsOfAlgebra.{u, u, u} R T ⋙ extendScalarsOfAlgebra.{u, u, u} T V) :
+    finiteExtensionOfScalars R S ⋙ finiteExtensionOfScalars S V ≅
+      finiteExtensionOfScalars R T ⋙ finiteExtensionOfScalars T V :=
+  restrictedComparison (ModuleCat.isFG S) (ModuleCat.isFG T) (ModuleCat.isFG V)
+    (extendScalarsOfAlgebra S V) (extendScalarsOfAlgebra T V)
+    (isFG_extendScalarsOfAlgebra S V) (isFG_extendScalarsOfAlgebra T V)
+    (ModuleCat.isFG R) (extendScalarsOfAlgebra R S) (extendScalarsOfAlgebra R T)
+    (isFG_extendScalarsOfAlgebra R S) (isFG_extendScalarsOfAlgebra R T) e
+
+private theorem isEquivalence_finiteExtensionOfScalars
+    (e : extendScalarsOfAlgebra.{u, u, u} R S ⋙ extendScalarsOfAlgebra.{u, u, u} S V ≅
+      extendScalarsOfAlgebra.{u, u, u} R T ⋙ extendScalarsOfAlgebra.{u, u, u} T V)
+    (he : ((CategoricalPullback.CatCommSqOver.toFunctorToCategoricalPullback
+      (extendScalarsOfAlgebra S V) (extendScalarsOfAlgebra T V) (ModuleCat.{u} R)).obj
+      ⟨extendScalarsOfAlgebra R S, extendScalarsOfAlgebra R T, e⟩).IsEquivalence) :
+    ((CategoricalPullback.CatCommSqOver.toFunctorToCategoricalPullback
+      (finiteExtensionOfScalars S V) (finiteExtensionOfScalars T V) (FGModuleCat.{u} R)).obj
+      ⟨finiteExtensionOfScalars R S, finiteExtensionOfScalars R T,
+        finiteComparison e⟩).IsEquivalence := by
+  apply restricted_isEquivalence (ModuleCat.isFG S) (ModuleCat.isFG T)
+    (ModuleCat.isFG V) (extendScalarsOfAlgebra S V) (extendScalarsOfAlgebra T V)
+    (isFG_extendScalarsOfAlgebra S V) (isFG_extendScalarsOfAlgebra T V)
+    (ModuleCat.isFG R) (extendScalarsOfAlgebra R S) (extendScalarsOfAlgebra R T)
+    (isFG_extendScalarsOfAlgebra R S) (isFG_extendScalarsOfAlgebra R T) e he
+  · intro M hS hT
+    let H := (CategoricalPullback.CatCommSqOver.toFunctorToCategoricalPullback
+      (extendScalarsOfAlgebra S V) (extendScalarsOfAlgebra T V) (ModuleCat.{u} R)).obj
+      ⟨extendScalarsOfAlgebra R S, extendScalarsOfAlgebra R T, e⟩
+    have : H.IsEquivalence := he
+    have : Module.Finite S (TensorProduct R S M) := hS
+    have : Module.Finite T (TensorProduct R T M) := hT
+    exact finite_of_faithful_glueing (extendScalarsOfAlgebra S V) (extendScalarsOfAlgebra T V)
+      e (inferInstanceAs H.Faithful) M
+  all_goals
+    intro X Y i hY
+    exact (Module.Finite.equiv_iff i.symm.toLinearEquiv).mp hY
+
+/-- A comparison that is canonical on `1 ⊗ (1 ⊗ m)` is so on `s ⊗ (1 ⊗ m)`. -/
+private theorem hom_app_tmul_of_one_tmul
+    (e : extendScalarsOfAlgebra.{u, u, u} R S ⋙ extendScalarsOfAlgebra.{u, u, u} S V ≅
+      extendScalarsOfAlgebra.{u, u, u} R T ⋙ extendScalarsOfAlgebra.{u, u, u} T V)
+    (hc : ∀ (M : ModuleCat.{u} R) (m : M), e.hom.app M ((1 : V) ⊗ₜ[S] ((1 : S) ⊗ₜ[R] m)) =
+      (1 : V) ⊗ₜ[T] ((1 : T) ⊗ₜ[R] m)) (M : ModuleCat.{u} R) (m : M) (s : V) :
+    e.hom.app M (s ⊗ₜ[S] ((1 : S) ⊗ₜ[R] m)) = s ⊗ₜ[T] ((1 : T) ⊗ₜ[R] m) := by
+  let φ : TensorProduct S V (TensorProduct R S M) →ₗ[V] TensorProduct T V (TensorProduct R T M) :=
+    (e.hom.app M).hom
+  change φ (s ⊗ₜ[S] ((1 : S) ⊗ₜ[R] m)) = _
+  have hc' : φ ((1 : V) ⊗ₜ[S] ((1 : S) ⊗ₜ[R] m)) = (1 : V) ⊗ₜ[T] ((1 : T) ⊗ₜ[R] m) := hc M m
+  simpa only [← φ.map_smul, TensorProduct.smul_tmul', smul_eq_mul, mul_one] using
+    congrArg (fun x : TensorProduct T V (TensorProduct R T M) ↦ s • x) hc'
+
+end FiniteComparison
+
 /-- Over a Noetherian ring, finitely generated modules are equivalent to pairs of finitely
 generated modules over the `f`-adic completion and over `R[1 / f]`, identified over the
 localization of the completion at `f`. -/
@@ -314,67 +396,24 @@ theorem exists_adicCompletionGlueingEquivalence
   let Rf := Localization.Away f
   let Sf := Localization.Away (algebraMap R S f)
   let : Algebra Rf Sf := (FormalGlueing.principalLocalizationMap R S f).toAlgebra
-  have h : HasCanonicalTensorGlueingEquivalence R S Rf Sf := by
-    have h := FormalGlueing.exists_canonicalModuleGlueingEquivalence.{u,u,u}
-      R S f (AdicCompletion.flat_of_isNoetherian I)
-      (AdicCompletion.quotientMap_bijective I I.fg_of_isNoetherianRing)
-    change @HasCanonicalTensorGlueingEquivalence R S Rf Sf _ _ _ _
-      (algebraMap R S).toAlgebra (algebraMap R Rf).toAlgebra
-      (algebraMap S Sf).toAlgebra (algebraMap Rf Sf).toAlgebra at h
-    simpa +instances only [toAlgebra_algebraMap] using h
-  obtain ⟨e, hc, he⟩ := h
-  let efin : finiteExtensionOfScalars R S ⋙ finiteExtensionOfScalars S Sf ≅
-      finiteExtensionOfScalars R Rf ⋙ finiteExtensionOfScalars Rf Sf :=
-    restrictedComparison (ModuleCat.isFG S) (ModuleCat.isFG Rf) (ModuleCat.isFG Sf)
-      (extendScalarsOfAlgebra S Sf) (extendScalarsOfAlgebra Rf Sf)
-      (isFG_extendScalarsOfAlgebra S Sf) (isFG_extendScalarsOfAlgebra Rf Sf)
-      (ModuleCat.isFG R) (extendScalarsOfAlgebra R S) (extendScalarsOfAlgebra R Rf)
-      (isFG_extendScalarsOfAlgebra R S) (isFG_extendScalarsOfAlgebra R Rf) e
-  have hef : ((CategoricalPullback.CatCommSqOver.toFunctorToCategoricalPullback
-      (finiteExtensionOfScalars S Sf) (finiteExtensionOfScalars Rf Sf)
-      (FGModuleCat.{u} R)).obj
-      ⟨finiteExtensionOfScalars R S, finiteExtensionOfScalars R Rf, efin⟩).IsEquivalence := by
-    apply restricted_isEquivalence (ModuleCat.isFG S) (ModuleCat.isFG Rf)
-      (ModuleCat.isFG Sf) (extendScalarsOfAlgebra S Sf) (extendScalarsOfAlgebra Rf Sf)
-      (isFG_extendScalarsOfAlgebra S Sf) (isFG_extendScalarsOfAlgebra Rf Sf)
-      (ModuleCat.isFG R) (extendScalarsOfAlgebra R S) (extendScalarsOfAlgebra R Rf)
-      (isFG_extendScalarsOfAlgebra R S) (isFG_extendScalarsOfAlgebra R Rf) e he
-    · intro M hS hRf
-      let H := (CategoricalPullback.CatCommSqOver.toFunctorToCategoricalPullback
-        (extendScalarsOfAlgebra S Sf) (extendScalarsOfAlgebra Rf Sf) (ModuleCat.{u} R)).obj
-        ⟨extendScalarsOfAlgebra R S, extendScalarsOfAlgebra R Rf, e⟩
-      have : H.IsEquivalence := he
-      have : Module.Finite S (TensorProduct R S M) := hS
-      have : Module.Finite Rf (TensorProduct R Rf M) := hRf
-      exact finite_of_faithful_glueing (extendScalarsOfAlgebra S Sf) (extendScalarsOfAlgebra Rf Sf)
-        e (inferInstanceAs H.Faithful) M
-    all_goals
-      intro X Y i hY
-      exact (Module.Finite.equiv_iff i.symm.toLinearEquiv).mp hY
+  obtain ⟨e, hc, he⟩ := hasCanonicalTensorGlueingEquivalence_adicCompletion R f
+  have hef := isEquivalence_finiteExtensionOfScalars e he
   let c := CategoryTheory.Functor.isoWhiskerRight (finiteAdicCompletionIsoExtensionOfScalars R I)
-    (finiteExtensionOfScalars S Sf) ≪≫ efin
+    (finiteExtensionOfScalars S Sf) ≪≫ finiteComparison e
   refine ⟨c, ?_, ?_⟩
   · intro M m s
     change e.hom.app M.obj (s ⊗ₜ[S]
       ((finiteAdicCompletionIsoExtensionOfScalars R I).hom.app M
         (AdicCompletion.of I M m))) = _
     rw [finiteAdicCompletionIsoExtensionOfScalars_hom_app_of]
-    let φ : TensorProduct S Sf (TensorProduct R S M) →ₗ[Sf]
-        TensorProduct Rf Sf (TensorProduct R Rf M) := (e.hom.app M.obj).hom
-    change φ (s ⊗ₜ[S] ((1 : S) ⊗ₜ[R] m)) = _
-    have hc' : φ ((1 : Sf) ⊗ₜ[S] ((1 : S) ⊗ₜ[R] m)) =
-        (1 : Sf) ⊗ₜ[Rf] ((1 : Rf) ⊗ₜ[R] m) := hc M.obj m
-    simpa only [← φ.map_smul, TensorProduct.smul_tmul', smul_eq_mul, mul_one] using
-      congrArg (fun x : TensorProduct Rf Sf (TensorProduct R Rf M) ↦ s • x) hc'
+    exact hom_app_tmul_of_one_tmul e hc M.obj m s
   · let T := CategoricalPullback.CatCommSqOver.toFunctorToCategoricalPullback
       (finiteExtensionOfScalars S Sf) (finiteExtensionOfScalars Rf Sf) (FGModuleCat.{u} R)
     have i : (T.obj ⟨finiteAdicCompletion R I, finiteExtensionOfScalars R Rf, c⟩) ≅
-        T.obj ⟨finiteExtensionOfScalars R S, finiteExtensionOfScalars R Rf, efin⟩ :=
+        T.obj ⟨finiteExtensionOfScalars R S, finiteExtensionOfScalars R Rf, finiteComparison e⟩ :=
       T.mapIso (CategoricalPullback.CatCommSqOver.mkIso
         (finiteAdicCompletionIsoExtensionOfScalars R I) (Iso.refl _)
         (by simp [c]; rfl))
-    have : (T.obj ⟨finiteExtensionOfScalars R S,
-      finiteExtensionOfScalars R Rf, efin⟩).IsEquivalence := hef
     exact CategoryTheory.Functor.isEquivalence_of_iso i.symm
 
 end FormalGlueing

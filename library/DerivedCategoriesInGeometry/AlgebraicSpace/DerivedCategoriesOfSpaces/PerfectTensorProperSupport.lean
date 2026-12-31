@@ -70,7 +70,7 @@ theorem isZero_smallEtaleDerivedModulePullback_tensor {W : AlgebraicSpaces B S h
     refine DerivedCategory.Q.map_isZero ?_
     refine (IsZero.iff_id_eq_zero _).2 (HomologicalComplex.hom_ext _ _ fun n ↦ ?_)
     exact (hG n).eq_of_src _ _
-  let := (smallEtaleDerivedTensorProduct B S hS W).commShift_right
+  let := (smallEtaleDerivedTensorProduct B S hS W).commShiftRight
     ((smallEtaleDerivedModulePullback B S hS j).obj E)
   have := (smallEtaleDerivedTensorProduct B S hS W).exact_right
     ((smallEtaleDerivedModulePullback B S hS j).obj E)

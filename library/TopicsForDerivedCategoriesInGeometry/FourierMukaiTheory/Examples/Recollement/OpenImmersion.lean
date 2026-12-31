@@ -3,19 +3,21 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Noetherian
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Points.PerfectAtPoint
-import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.Coherence
-import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.LocallySmall
-import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.NonVacuity
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Locus.OpenSubspace
+module
+
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Noetherian
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Points.PerfectAtPoint
+public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.Coherence
+public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.LocallySmall
+public import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.NonVacuity
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Locus.OpenSubspace
 
 /-!
 # The recollement of an open subspace, with three nonzero terms
@@ -59,7 +61,7 @@ categories with morphisms in `Type u`.
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space

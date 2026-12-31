@@ -3,25 +3,27 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.RegularFibreProduct
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.ClosedSupport
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.TorCharts
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.TorIndependenceSchemeComparison
-import Preliminaries.MoreOnAlgebra.Regular
-import Preliminaries.MoreOnAlgebra.TorIndependence
-import SchemeTheory.Descent.SchemeProperty.Regular
-import SchemeTheory.Divisors.ExceptionalChart
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.ProjectiveBundleZeroKernel
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Schemes.DualNumbers
-import TopicsForDerivedCategoriesInGeometry.Perfectness.ClosedImmersionStalk
-import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.FiniteTorDimension
-import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.ProperFiniteTorDimension
+module
+
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.RegularFibreProduct
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.ClosedSupport
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.TorCharts
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.TorIndependenceSchemeComparison
+public import Preliminaries.MoreOnAlgebra.Regular
+public import Preliminaries.MoreOnAlgebra.TorIndependence
+public import SchemeTheory.Descent.SchemeProperty.Regular
+public import SchemeTheory.Divisors.ExceptionalChart
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.ProjectiveBundleZeroKernel
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Schemes.DualNumbers
+public import TopicsForDerivedCategoriesInGeometry.Perfectness.ClosedImmersionStalk
+public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.FiniteTorDimension
+public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.ProperFiniteTorDimension
 
 /-!
 # Hypersurfaces in an affine scheme
@@ -60,7 +62,7 @@ meet.  The closed immersion `Spec k[ε]/ε ⟶ Spec k[ε]` does not have finite 
 * [Stacks Project, Tag 0660](https://stacks.math.columbia.edu/tag/0660)
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open AlgebraicGeometry (yonedaSpace)

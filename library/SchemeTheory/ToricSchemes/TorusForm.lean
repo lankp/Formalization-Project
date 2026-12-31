@@ -327,7 +327,8 @@ theorem character_smul_torusForm_mem_integralForms [Module.Free ℤ M] [Module.F
   obtain ⟨m, hm⟩ := hu (-b' 0)
   have h1 := (hφ _).2 (hS _ hm)
   rw [map_add, map_neg, map_nsmul, nsmul_eq_mul] at h1
-  by_contra! h
+  by_contra h
+  push Not at h
   nlinarith
 
 end DCAG.Toric

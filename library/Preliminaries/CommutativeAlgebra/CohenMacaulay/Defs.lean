@@ -192,7 +192,7 @@ def IsCohenMacaulayRing (R : Type*) [CommRing R] [IsNoetherianRing R] : Prop :=
   ∀ (P : Ideal R) [P.IsPrime], IsCohenMacaulayLocalRing (Localization.AtPrime P)
 
 /-- A Noetherian ring `R` is Cohen–Macaulay if and only if every localisation `R_𝔭` at a prime
-ideal `𝔭` is a Cohen–Macaulay local ring. -/
+ideal `𝔭` is a maximal Cohen–Macaulay module over itself. -/
 theorem isCohenMacaulayRing_iff (R : Type*) [CommRing R] [IsNoetherianRing R] :
     IsCohenMacaulayRing R ↔
       ∀ (P : Ideal R) [P.IsPrime],

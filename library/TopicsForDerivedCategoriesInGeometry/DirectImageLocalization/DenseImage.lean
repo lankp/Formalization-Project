@@ -370,6 +370,14 @@ theorem eq_top_of_forall_supportedPush_of_isStableUnderRetracts [P.IsStableUnder
     (hZf : Z ⊆ Set.range (ptsMap f)) : P = ⊤ :=
   P.retractClosure_eq_self.symm.trans (isRetractDense_of_forall_supportedPush hX hf hZ P hP hZf)
 
+/-- An object of a full subcategory has a property which is closed under isomorphisms if the
+underlying object is isomorphic to one with it. -/
+private lemma prop_of_prop_map_ι {C : Type*} [Category* C] {Q : ObjectProperty C}
+    {P : ObjectProperty Q.FullSubcategory} [P.IsClosedUnderIsomorphisms] {E : Q.FullSubcategory}
+    (hE : P.map Q.ι E.obj) : P E := by
+  obtain ⟨E', hE', ⟨e⟩⟩ := (P.prop_map_iff _ _).1 hE
+  exact P.prop_of_iso (ObjectProperty.isoMk _ e) hE'
+
 include hP in
 /-- **Theorem 3.11** (`thm:index`), (2): let `f : Y ⟶ X` be a proper morphism to a Noetherian
 algebraic space and `Z` a closed subset of `|X|` such that the fibre of `f` over every point of `Z`
@@ -392,14 +400,10 @@ theorem eq_top_of_forall_hasFibreIndexOne [P.IsClosedUnderIsomorphisms]
     refine (nonempty_pts_pullback_iff_mem_range f hr).1 (not_isEmpty_iff.1 fun _ ↦ ?_)
     exact one_ne_zero (hd.symm.trans eulerIndex_eq_zero_of_isEmpty)
   obtain ⟨H, hH⟩ := (isRetractDense_of_forall_supportedPush hX hf hZ P hP hZf).exists_addSubgroup
-  have hmap (E : (DbCohSupported X Z).FullSubcategory)
-      (hE : P.map (DbCohSupported X Z).ι E.obj) : P E := by
-    obtain ⟨E', hE', ⟨e⟩⟩ := (P.prop_map_iff _ _).1 hE
-    exact P.prop_of_iso (ObjectProperty.isoMk _ e) hE'
   by_contra hne
   obtain ⟨W, i, hO, hi, x, hx, hr⟩ := exists_integral_forall_trW hX hf hZ hZf
     (P.map (DbCohSupported X Z).ι) fun hle ↦
-      hne (eq_top_iff.2 fun E _ ↦ hmap E (hle _ E.property))
+      hne (eq_top_iff.2 fun E _ ↦ prop_of_prop_map_ι (hle _ E.property))
   obtain ⟨r, hrx, hm, hd⟩ := h x hx
   obtain ⟨hp, -, hG⟩ := hr r hrx hm
   let c := K0.cls (⟨freePush i 1, hi 1⟩ : (DbCohSupported X Z).FullSubcategory)

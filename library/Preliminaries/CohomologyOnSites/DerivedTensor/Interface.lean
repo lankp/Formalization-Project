@@ -299,13 +299,13 @@ the projection is then definitionally transparent, which is what lets the `exact
 above — whose type is now spelled through `commShift₂` — continue to be used at this spelling.
 It is not registered as an instance: Mathlib's `CategoryTheory.Functor.CommShift₂.commShiftFlipObj`
 instance already produces it from `commShift₂`. -/
-abbrev commShift_left (L : DerivedModules.{u, v, w, d} X) :
+abbrev commShiftLeft (L : DerivedModules.{u, v, w, d} X) :
     (T.tensor.flip.obj L).CommShift ℤ :=
   T.commShift₂.commShiftFlipObj L
 
 /-- **Fixing the left argument gives a shift-compatible functor.** This is the `commShiftObj`
-half of the two-variable coherence `commShift₂`, and the mirror of `commShift_left`. -/
-abbrev commShift_right (K : DerivedModules.{u, v, w, d} X) :
+half of the two-variable coherence `commShift₂`, and the mirror of `commShiftLeft`. -/
+abbrev commShiftRight (K : DerivedModules.{u, v, w, d} X) :
     (T.tensor.obj K).CommShift ℤ :=
   T.commShift₂.commShiftObj K
 

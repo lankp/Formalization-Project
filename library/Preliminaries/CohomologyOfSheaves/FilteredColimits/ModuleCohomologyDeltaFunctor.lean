@@ -50,14 +50,14 @@ variable {X : Type u} [TopologicalSpace X]
 of modules on `U`. -/
 def sectionsCorepresenting : SheafOfModules.{u} R :=
   (PresheafOfModules.sheafification (𝟙 R.obj)).obj
-    (tensorPresheaf R.obj (yoneda.obj U ⋙ AddCommGrpCat.free))
+    (PresheafOfModules.tensorPresheaf.{u} R.obj (yoneda.obj U ⋙ AddCommGrpCat.free))
 
 /-- Sections over `U` are the morphisms out of `sectionsCorepresenting R U`. -/
 def sectionsCorepresentation :
     secF R U ≅ preadditiveCoyoneda.obj (op (sectionsCorepresenting R U)) :=
   Functor.isoWhiskerLeft (SheafOfModules.toSheaf R)
       (evaluationRepresentation (Opens.grothendieckTopology X) U) ≪≫
-    (tensorSheafHomIso _ R (yoneda.obj U ⋙ AddCommGrpCat.free)).symm
+    (tensorSheafHomIso.{u} _ R (yoneda.obj U ⋙ AddCommGrpCat.free)).symm
 
 /-- The `δ`-functor with components `Hⁿ(U, -)`, obtained from the one of `Ext`. -/
 def cohomologyDeltaFunctor : DeltaFunctor (SheafOfModules.{u} R) AddCommGrpCat.{u} :=

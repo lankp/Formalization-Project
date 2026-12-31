@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Preliminaries.DividedPowerAlgebra.TateResolution.AcyclicClosureExistence
-import Preliminaries.DividedPowerAlgebra.TateResolution.ExteriorHomology
-import Preliminaries.DividedPowerAlgebra.TateResolution.RegularHomogeneousSequence
+module
+
+public import Preliminaries.DividedPowerAlgebra.TateResolution.AcyclicClosureExistence
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ExteriorHomology
+public import Preliminaries.DividedPowerAlgebra.TateResolution.RegularHomogeneousSequence
 
 /-!
 # Non-vacuity of the notions used for Tate resolutions of complete intersections
@@ -39,6 +41,8 @@ closures rest are satisfiable.
 
 regular sequence, quasi-isomorphism, acyclic closure, non-vacuity
 -/
+
+@[expose] public section
 
 namespace DCAG.Examples
 

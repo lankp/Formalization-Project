@@ -28,7 +28,6 @@ public import Preliminaries.CohomologyOnSites.TensorComplex.LocalPureTensorSecti
 public import Preliminaries.DerivedCategories.DerivedCategory.SpliceAtADegree
 public import Preliminaries.ModulesOnSites.Colimits
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
-public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorEssentiallySmall
 public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
 public import Preliminaries.ModulesOnSites.Sheaf.FlatCoproduct
 public import Preliminaries.ModulesOnSites.Sheaf.FlatOpenRestriction

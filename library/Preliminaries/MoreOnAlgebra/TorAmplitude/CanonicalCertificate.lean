@@ -65,9 +65,6 @@ universe u v w
 
 attribute [local instance] HasDerivedCategory.standard
 
--- Complexes under `extendScalars` and their tensor products agree only after unfolding.
-set_option backward.isDefEq.respectTransparency false
-
 variable {R : Type u} [CommRing R]
 
 /-! ### Tensoring with a K-flat complex, descended to the derived category -/
@@ -114,6 +111,19 @@ private theorem flip_map_comp_liftedTensorFactors_inv {T : DerivedTensorProduct 
   exact congrArg (fun z ↦ (T.comparison X.obj.as P X.property hP).hom ≫ z)
     ((liftedTensorFactors P hP).inv.naturality g)
 
+/-- A square `Φ ⟶ Ψ` over `g : x' ⟶ y'` gives one over `f : x ⟶ y`, when `f` and `g` correspond
+under isomorphisms `x ≅ x'` and `y ≅ y'`. -/
+private theorem map_comp_conj_hom {A B : Type*} [Category* A] [Category* B] {Φ Ψ : A ⥤ B}
+    {x y x' y' : A} (ex : x ≅ x') (ey : y ≅ y') {f : x ⟶ y} {g : x' ⟶ y'}
+    (hfg : f ≫ ey.hom = ex.hom ≫ g) {cx : Φ.obj x' ≅ Ψ.obj x'} {cy : Φ.obj y' ≅ Ψ.obj y'}
+    (h : Φ.map g ≫ cy.hom = cx.hom ≫ Ψ.map g) :
+    Φ.map f ≫ (Φ.mapIso ey ≪≫ cy ≪≫ Ψ.mapIso ey.symm).hom =
+      (Φ.mapIso ex ≪≫ cx ≪≫ Ψ.mapIso ex.symm).hom ≫ Ψ.map f := by
+  have hf : ex.inv ≫ f = g ≫ ey.inv := by
+    rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv, hfg]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Category.assoc]
+  rw [← Φ.map_comp_assoc, hfg, Φ.map_comp_assoc, reassoc_of% h, ← Ψ.map_comp, ← Ψ.map_comp, hf]
+
 /-- On the K-flat objects of the homotopy category, the derived tensor product with `Q P` is the
 descent of the ordinary tensor product with `P`. -/
 private noncomputable def tensorFlatComparison (T : DerivedTensorProduct R)
@@ -123,8 +133,8 @@ private noncomputable def tensorFlatComparison (T : DerivedTensorProduct R)
   refine NatIso.ofComponents (fun X ↦
     (T.tensor.flip.obj (DerivedCategory.Q.obj P)).mapIso
       ((DerivedCategory.quotientCompQhIso (ModuleCat.{u} R)).app X.obj.as) ≪≫
-    T.comparison X.obj.as P X.property hP ≪≫
-    ((liftedTensorFactors P hP).app X.obj.as).symm ≪≫
+    (T.comparison X.obj.as P X.property hP ≪≫
+      ((liftedTensorFactors P hP).app X.obj.as).symm) ≪≫
     (liftedTensor P hP).mapIso
       ((DerivedCategory.quotientCompQhIso (ModuleCat.{u} R)).app X.obj.as).symm) ?_
   intro X Y f
@@ -138,15 +148,17 @@ private noncomputable def tensorFlatComparison (T : DerivedTensorProduct R)
     have h := T.comparison_naturality g (𝟙 P) X.property Y.property hP hP
     rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, Category.id_comp] at h
     exact h
-  have hq := DerivedCategory.quotientCompQhIso_hom_naturality (C := ModuleCat.{u} R) g
-  have hqi := (DerivedCategory.quotientCompQhIso (ModuleCat.{u} R)).inv.naturality g
-  dsimp only [Functor.comp_map] at hqi
-  dsimp only [Functor.comp_map, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Iso.app_hom,
-    Iso.app_inv, ObjectProperty.ι_map]
-  rw [← hg, ← Functor.map_comp_assoc, hq, Functor.map_comp_assoc,
-    reassoc_of% (flip_map_comp_liftedTensorFactors_inv hP hcmp)]
-  simp only [Category.assoc]
-  rw [← Functor.map_comp, ← Functor.map_comp, ← hqi]
+  have hq : DerivedCategory.Qh.map f.hom ≫ _ = _ ≫ DerivedCategory.Q.map g :=
+    hg ▸ DerivedCategory.quotientCompQhIso_hom_naturality (C := ModuleCat.{u} R) g
+  exact map_comp_conj_hom (Φ := T.tensor.flip.obj (DerivedCategory.Q.obj P))
+    (Ψ := liftedTensor P hP) (x' := DerivedCategory.Q.obj X.obj.as)
+    (y' := DerivedCategory.Q.obj Y.obj.as)
+    (cx := T.comparison X.obj.as P X.property hP ≪≫ ((liftedTensorFactors P hP).app X.obj.as).symm)
+    (cy := T.comparison Y.obj.as P Y.property hP ≪≫ ((liftedTensorFactors P hP).app Y.obj.as).symm)
+    ((DerivedCategory.quotientCompQhIso (ModuleCat.{u} R)).app X.obj.as)
+    ((DerivedCategory.quotientCompQhIso (ModuleCat.{u} R)).app Y.obj.as) hq
+    ((flip_map_comp_liftedTensorFactors_inv hP hcmp).trans
+    (Category.assoc _ _ _).symm)
 
 /-! ### The comparison map of a certified bifunctor at a module in degree zero -/
 

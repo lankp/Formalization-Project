@@ -81,7 +81,7 @@ theorem rightDerivedCompIso_inv_map_smul_id (F : A ⥤ ModuleCat.{max u_1 u_2} R
       (Iso.refl _) n).inv.naturality (a • 𝟙 M))
   simp only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply] at h
   rw [h, Functor.comp_map, Functor.map_smul, CategoryTheory.Functor.map_id]
-  rfl
+  exact DFunLike.congr_fun (congrArg AddCommGrpCat.Hom.hom (ModuleCat.forget₂_map _ _ _ _)) _
 
 end Abstract
 

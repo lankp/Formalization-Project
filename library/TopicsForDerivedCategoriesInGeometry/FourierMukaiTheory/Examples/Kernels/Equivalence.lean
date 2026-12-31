@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
-import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.FourierMukaiKernel
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.RepresentativeIndependence
-import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.AdjointPair
+module
+
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.FourierMukaiKernel
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.RepresentativeIndependence
+public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.AdjointPair
 
 /-!
 # Kernels of equivalences
@@ -40,7 +42,7 @@ identity functor of a proper morphism.
   Remark 2.7 and Proposition 9.3.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open DCAG.AlgebraicSpace DCAG.CategoricalPreliminaries

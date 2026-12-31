@@ -67,13 +67,6 @@ instance additive_smallEtaleRingedToposHom_pushforwardModules (f : X ⟶ Y) :
   RingedToposHom.pushforwardModules_additive (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f)
 
-/-- The composite of the morphisms of small étale ringed topoi of `f` and `g`. -/
-abbrev smallEtaleRingedToposHomComp (f : X ⟶ Y) (g : Y ⟶ Z) :
-    RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Z) :=
-  RingedToposHom.comp (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y)
-    (Z := smallEtaleRingedTopos B S hS Z) (smallEtaleRingedToposHom B S hS g)
-    (smallEtaleRingedToposHom B S hS f)
-
 /-- The derived pullback along the composite of the morphisms of ringed topoi of `f` and `g`
 exists. -/
 instance hasLeftDerivedFunctor_pullbackOnHomotopy_smallEtaleRingedToposHomComp

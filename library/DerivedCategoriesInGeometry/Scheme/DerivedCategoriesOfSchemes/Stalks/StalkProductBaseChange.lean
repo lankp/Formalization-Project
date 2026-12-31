@@ -153,6 +153,24 @@ section Product
 
 variable (n : ℤ)
 
+omit [Algebra R K] in
+/-- The isomorphism `E_v ⊗ᴸ F_v ⊗ᴸ R ≅ (E ⊗ᴸ F)_v ⊗ᴸ R` sends the product of the classes of `e` and
+`m` to a multiple of the class of their product, by a scalar that depends on the degree only. -/
+private theorem exists_homologyMap_derivedStalkTensorExtensionIso_product
+    (ρ : W.presheaf.stalk v →+* R) (n : ℤ) : ∃ c₂ : R,
+    ∀ {Y : Scheme.{u}} (p : W ⟶ Y) (M : Y.Modules) (E : DerivedCategory W.Modules)
+      (e : (homologyFunctor (ModuleCat.{u} (W.presheaf.stalk v)) n).obj
+        ((derivedStalkFunctor v).obj E)) (m : (modulesStalkFunctor Y (p v)).obj M),
+      (homologyFunctor (ModuleCat.{u} R) (n + 0)).map (derivedStalkTensorExtensionIso ρ E
+          ((dpull p).obj ((singleFunctor _ 0).obj M))).hom
+        (product _ _ n 0 (extendClass ρ _ n e) (extendClass ρ _ 0 (p.pullbackStalkClass v M m))) =
+        c₂ • extendClass ρ _ (n + 0) (p.stalkProduct v E M n e m) := by
+  obtain ⟨c₂, h₂⟩ := exists_map_product_extendClass_eq_smul ρ n
+  refine ⟨c₂, fun p M E e m ↦ ?_⟩
+  refine congr($((homologyFunctor (ModuleCat.{u} R) (n + 0)).map_comp _ _) _).trans
+    ((congrArg _ (h₂ _ _ e _)).trans ?_)
+  exact (map_smul _ _ _).trans (congrArg _ (extendClass_naturality ρ _ (n + 0) _))
+
 /-- The morphism on the products of the images of classes in the stalks at `v`. -/
 private theorem exists_homologyMap_product_extendClass : ∃ c : K,
     ∀ {Y : Scheme.{u}} (p : W ⟶ Y) (M : Y.Modules) (E : DerivedCategory W.Modules)
@@ -165,19 +183,12 @@ private theorem exists_homologyMap_product_extendClass : ∃ c : K,
       c • extendClass ρ' _ (n + 0) (p.stalkProduct x E M n (derivedStalkSpecialization h E n e)
         (M.stalkSpecialization (h.map p.continuous) m)) := by
   obtain ⟨c₁, h₁⟩ := exists_map_product_extendClass_eq_smul (algebraMap R K) n
-  obtain ⟨c₂, h₂⟩ := exists_map_product_extendClass_eq_smul ρ n
+  obtain ⟨c₂, h₂⟩ := exists_homologyMap_derivedStalkTensorExtensionIso_product (v := v) ρ n
   obtain ⟨c₃, h₃⟩ := exists_derivedStalkSpecialization_product_eq h n
   refine ⟨c₁ * algebraMap R K c₂ * ρ' c₃, fun p M E e m ↦ ?_⟩
   let H := homologyFunctor (ModuleCat.{u} K) (n + 0)
   let F := (dpull p).obj ((singleFunctor _ 0).obj M)
   let D' := (totalDerivedExtensionScalars.{u, u, u} (algebraMap R K)).functor
-  have hτ : (homologyFunctor (ModuleCat.{u} R) (n + 0)).map
-      (derivedStalkTensorExtensionIso ρ E F).hom
-        (product _ _ n 0 (extendClass ρ _ n e) (extendClass ρ _ 0 (p.pullbackStalkClass v M m))) =
-        c₂ • extendClass ρ _ (n + 0) (p.stalkProduct v E M n e m) := by
-    refine congr($((homologyFunctor (ModuleCat.{u} R) (n + 0)).map_comp _ _) _).trans
-      ((congrArg _ (h₂ _ _ e _)).trans ?_)
-    exact (map_smul _ _ _).trans (congrArg _ (extendClass_naturality ρ _ (n + 0) _))
   have hs : derivedStalkSpecialization h _ (n + 0) (p.stalkProduct v E M n e m) =
       c₃ • p.stalkProduct x E M n (derivedStalkSpecialization h E n e)
         (M.stalkSpecialization (h.map p.continuous) m) :=
@@ -194,7 +205,7 @@ private theorem exists_homologyMap_product_extendClass : ∃ c : K,
       W.toRingedSpace.sheaf).obj E).obj F))).hom
   have hT := (extendClass_naturality (algebraMap R K)
     (derivedStalkTensorExtensionIso ρ E F).hom (n + 0) _).trans
-      ((congrArg _ hτ).trans (map_smulₛₗ _ c₂ _))
+      ((congrArg _ (h₂ p M E e m)).trans (map_smulₛₗ _ c₂ _))
   have hN := (homologyMap_derivedStalkBaseChange_extendClass h hρ _ (n + 0) _).trans
     ((congrArg _ hs).trans (map_smulₛₗ _ c₃ _))
   refine congr($hc _).trans ((congrArg (N ∘ₗ T) (h₁ _ _ _ _)).trans ?_)

@@ -54,7 +54,7 @@ theorem supp_relativeDualizingModule_eq_univ [IrreducibleSpace Z] :
   rw [(relativeDualizingModule_of_isProper f).2.2]
   refine Set.eq_univ_of_univ_subset (Set.subset_sUnion_of_mem ⟨?_, ?_⟩)
   · rw [irreducibleComponents_eq_singleton]
-    rfl
+    exact Set.mem_singleton _
   · exact IsHomeomorph.topologicalKrullDim_eq _ (Homeomorph.Set.univ Z).isHomeomorph
 
 /-- **[GW23, Proposition 25.138].**  The dualizing module of a normal integral scheme that is proper

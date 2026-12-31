@@ -264,8 +264,7 @@ theorem pushforwardStalkMap_germ [CompactSpace Y] [QuasiSeparatedSpace Y] [Compa
     refine (congrArg (fun w ↦ (modulesStalkFunctor X x).map ((homologyFunctor X.Modules m).map _)
       ((modulesStalkFunctor X x).map ((cohomologyPullbackMap g m).app _) w)) h1).trans ?_
     exact (ConcreteCategory.congr_hom ((modulesStalkFunctor X x).map_comp _ _) _).symm
-  refine h4.trans ((modulesStalkFunctor_map_germ _ _ _ _ _).trans ?_)
-  rw [h2]
-  rfl
+  exact h4.trans ((modulesStalkFunctor_map_germ _ _ _ _ _).trans
+    congr((cohomologySheaf L.obj m).presheaf.germ (g ⁻¹ᵁ U) x hU (($(h2.symm).app U) q)))
 
 end DCAG.Duality

@@ -171,9 +171,8 @@ open CochainComplex.DerivedExtensionScalars
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The ring map `Γ(W₀) ⟶ Γ(U₀)` of the statement (`appLE ⊤ ⊤`) is `appTop`. -/
-theorem appLE_top_top {X Y : Scheme.{u}} (f : X ⟶ Y) : f.appLE ⊤ ⊤ le_top = f.appTop := by
-  rw [Scheme.Hom.appTop, Scheme.Hom.app_eq_appLE]
-  rfl
+theorem appLE_top_top {X Y : Scheme.{u}} (f : X ⟶ Y) : f.appLE ⊤ ⊤ le_top = f.appTop :=
+  (Scheme.Hom.app_eq_appLE ..).symm
 
 /-- The source of `θ` at `𝒪_U`, as an object of `D(𝒪_V)`. -/
 theorem theta_source_eq {U₀ V₀ W₀ : BigFppfOver B S hS}

@@ -704,38 +704,44 @@ lemma exists_nbhd_coords_eq {U : Opens X} {Rel Gen : Type u} [Fintype Rel] [Fint
         (coords_ofCoords f z))
   exact hR.symm.trans (hcoord.symm.trans hA)
 
+section GeneratingSections
+
+variable (M : SheafOfModules.{u} R) {U : Opens X} (σ : (M.over U).GeneratingSections)
+
+/-- Generating sections of the restriction of `M` to `U`, as sections of `M` over `U`. -/
+noncomputable def genGens (k : σ.I) : ToType (M.val.obj (op U)) :=
+  (σ.s k).eval (op (Over.mk (𝟙 U)))
+
+/-- The morphism from the free module of generating sections is that of `genGens`. -/
+lemma genGens_π : σ.π = freeToOver M (genGens M σ) :=
+  freeHomEquiv_symm_eq_freeToOver M _
+
+/-- The morphism from the free module that `genGens` gives is an epimorphism. -/
+lemma epi_freeToOver_genGens : Epi (freeToOver M (genGens M σ)) := by
+  rw [← genGens_π]; exact σ.epi
+
+end GeneratingSections
+
 section Presentation
 
 variable (M : SheafOfModules.{u} R) {U : Opens X} (P : (M.over U).Presentation)
-
-/-- The generators of a presentation, as sections of `M` over `U`. -/
-noncomputable def presGens (k : P.generators.I) : ToType (M.val.obj (op U)) :=
-  (P.generators.s k).eval (op (Over.mk (𝟙 U)))
 
 /-- The matrix of the relations of a presentation. -/
 noncomputable def presRel [DecidableEq P.generators.I] (l : P.relations.I)
     (k : P.generators.I) : ToType (R.obj.obj (op U)) :=
   freeMat (P.relations.π ≫ kernel.ι P.generators.π) l k
 
-/-- The epimorphism of a presentation is `freeToOver` of the generators. -/
-lemma presGens_π : P.generators.π = freeToOver M (presGens M P) :=
-  freeHomEquiv_symm_eq_freeToOver M _
-
-/-- The morphism `freeToOver` of the generators of a presentation is an epimorphism. -/
-lemma epi_freeToOver_presGens : Epi (freeToOver M (presGens M P)) := by
-  rw [← presGens_π]; exact P.generators.epi
-
 /-- The epimorphism of a presentation sends the section with coordinates `c` to `∑ c k • s k`. -/
 lemma presGens_app [Fintype P.generators.I] {V : Opens X} (f : V ⟶ U)
     (c : P.generators.I → ToType (R.obj.obj (op V))) :
     P.generators.π.val.app (op (Over.mk f)) (ofCoords f c)
-      = ∑ k : P.generators.I, c k • res M f (presGens M P k) := by
-  rw [presGens_π]
+      = ∑ k : P.generators.I, c k • res M f (genGens M P.generators k) := by
+  rw [genGens_π]
   exact freeToOver_app_ofCoords M _ f c
 
 /-- The rows of the matrix of the relations are relations of the generators. -/
 lemma presRel_apply [Fintype P.generators.I] [DecidableEq P.generators.I]
-    (l : P.relations.I) : ∑ k : P.generators.I, presRel M P l k • presGens M P k = 0 := by
+    (l : P.relations.I) : ∑ k : P.generators.I, presRel M P l k • genGens M P.generators k = 0 := by
   have hc : (P.relations.π ≫ kernel.ι P.generators.π) ≫ P.generators.π = 0 :=
     (Category.assoc _ _ _).trans
       ((congrArg (fun g ↦ P.relations.π ≫ g) (kernel.condition P.generators.π)).trans comp_zero)
@@ -749,7 +755,7 @@ relations. -/
 lemma presRel_relations [Fintype P.generators.I] [Fintype P.relations.I]
     [DecidableEq P.generators.I] ⦃V : Opens X⦄ (f : V ⟶ U)
     (z : P.generators.I → ToType (R.obj.obj (op V)))
-    (hz : ∑ k : P.generators.I, z k • res M f (presGens M P k) = 0) (y : X) (hy : y ∈ V) :
+    (hz : ∑ k : P.generators.I, z k • res M f (genGens M P.generators k) = 0) (y : X) (hy : y ∈ V) :
     ∃ (W : Opens X) (h : W ⟶ V), y ∈ W ∧
       ∃ b : P.relations.I → ToType (R.obj.obj (op W)),
         ∀ k : P.generators.I, resR R h (z k)
@@ -765,7 +771,7 @@ noncomputable def localPresentationOfPresentation [P.IsFinite] {x : X} (hx : x �
   classical
   haveI : Fintype P.generators.I := Fintype.ofFinite _
   haveI : Fintype P.relations.I := Fintype.ofFinite _
-  have := epi_freeToOver_presGens M P
+  have := epi_freeToOver_genGens M P.generators
   exact
     { nhd := U
       mem_nhd := hx
@@ -773,10 +779,10 @@ noncomputable def localPresentationOfPresentation [P.IsFinite] {x : X} (hx : x �
       Rel := P.relations.I
       fintypeGen := inferInstance
       fintypeRel := inferInstance
-      gens := presGens M P
+      gens := genGens M P.generators
       rel := presRel M P
       rel_apply := presRel_apply M P
-      generates := generates_of_epi M (presGens M P)
+      generates := generates_of_epi M (genGens M P.generators)
       relations := presRel_relations M P }
 
 end Presentation

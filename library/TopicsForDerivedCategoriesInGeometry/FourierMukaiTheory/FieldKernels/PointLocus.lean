@@ -46,10 +46,14 @@ variable {k : Type u} [Field k] {Y₁ Y₂ : Scheme.{u}} {f₁ : Y₁ ⟶ Spec (
   {E : DerivedCategory (pullback f₁ f₂).Modules} (hE : IsPartnerKernel f₁ f₂ E)
 
 omit [IsProper f₁] in
+/-- A point $y$ of $Y_1$ lies in $U_1$ exactly if $\operatorname{Supp}(E) \cap p_1^{-1}(y)$ is
+finite. -/
 theorem mem_pointLocusFst {y : Y₁} : y ∈ hE.pointLocusFst ↔
     (Scheme.Modules.derivedSupp E ∩ pullback.fst f₁ f₂ ⁻¹' {y}).Finite := .rfl
 
 omit [IsProper f₂] in
+/-- A point $y$ of $Y_2$ lies in $U_2$ exactly if $\operatorname{Supp}(E) \cap p_2^{-1}(y)$ is
+finite. -/
 theorem mem_pointLocusSnd {y : Y₂} : y ∈ hE.pointLocusSnd ↔
     (Scheme.Modules.derivedSupp E ∩ pullback.snd f₁ f₂ ⁻¹' {y}).Finite := .rfl
 

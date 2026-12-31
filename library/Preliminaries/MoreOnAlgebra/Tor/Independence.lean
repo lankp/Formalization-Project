@@ -425,6 +425,164 @@ theorem _root_.TensorProduct.subsingleton_of_algHom {R S S' M : Type*} [CommRing
   have : IsScalarTower R S S' := .of_algebraMap_eq fun r ↦ (f.commutes r).symm
   exact (TensorProduct.AlgebraTensorModule.cancelBaseChange R S S S' M).symm.injective.subsingleton
 
+section LocalizationAtPrime
+
+variable {R A B : Type u} [CommRing R] [CommRing A] [CommRing B] [Algebra R A] [Algebra R B]
+  (r : PrimeSpectrum R) (p : PrimeSpectrum A) (q : PrimeSpectrum B)
+  [p.asIdeal.LiesOver r.asIdeal] [q.asIdeal.LiesOver r.asIdeal]
+
+/-- If `A` and `B` are Tor independent over `R`, then `A_p` and `B_q` are Tor independent over `R_r`
+for primes `p` and `q` over `r`. -/
+private theorem TorIndependent.localization_atPrime (h : TorIndependent R A B) :
+    letI : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime p.asIdeal) :=
+      Localization.AtPrime.algebraOfLiesOver r.asIdeal p.asIdeal
+    letI : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime q.asIdeal) :=
+      Localization.AtPrime.algebraOfLiesOver r.asIdeal q.asIdeal
+    TorIndependent (Localization.AtPrime r.asIdeal) (Localization.AtPrime p.asIdeal)
+      (Localization.AtPrime q.asIdeal) := by
+  let : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime p.asIdeal) :=
+    Localization.AtPrime.algebraOfLiesOver r.asIdeal p.asIdeal
+  let : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime q.asIdeal) :=
+    Localization.AtPrime.algebraOfLiesOver r.asIdeal q.asIdeal
+  change TorIndependent _ _ _
+  rw [torIndependent_iff_subsingleton_tor] at h ⊢
+  intro i hi
+  let : Subsingleton (TorChangeOfRings.torObj R i A B) := h i hi
+  let e := TorChangeOfRings.extensionMap R (Localization.AtPrime r.asIdeal) A B
+    (Localization.AtPrime p.asIdeal) (Localization.AtPrime q.asIdeal) i
+    (IsScalarTower.toAlgHom R A _) (IsScalarTower.toAlgHom R B _)
+  have : IsIso e := isIso_torExtensionMap_atPrime R A B r p q i
+  have hz := (asIso e).isZero_iff.mp ((ModuleCat.extendScalars _).map_isZero
+    (ModuleCat.isZero_iff_subsingleton.mpr inferInstance))
+  have hs := ModuleCat.isZero_iff_subsingleton.mp hz
+  exact hs
+
+/-- If `A_p` and `B_q` are Tor independent over `R_r` for primes `p` and `q` over `r`, then the base
+change of `Torᵢ(A, B)` to `A_p ⊗ B_q` over `R_r` is zero for `i > 0`. -/
+private theorem subsingleton_tensorProduct_tor_of_localization_atPrime (i : ℕ) (hi : 0 < i) :
+    letI : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime p.asIdeal) :=
+      Localization.AtPrime.algebraOfLiesOver r.asIdeal p.asIdeal
+    letI : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime q.asIdeal) :=
+      Localization.AtPrime.algebraOfLiesOver r.asIdeal q.asIdeal
+    letI : Algebra (A ⊗[R] B) (Localization.AtPrime p.asIdeal ⊗[Localization.AtPrime r.asIdeal]
+        Localization.AtPrime q.asIdeal) :=
+      (TorChangeOfRings.tensorProductMap R (Localization.AtPrime r.asIdeal) A B
+        (Localization.AtPrime p.asIdeal) (Localization.AtPrime q.asIdeal)
+        (IsScalarTower.toAlgHom R A _) (IsScalarTower.toAlgHom R B _)).toAlgebra
+    letI := TorChangeOfRings.moduleStructure R A B i
+    TorIndependent (Localization.AtPrime r.asIdeal) (Localization.AtPrime p.asIdeal)
+        (Localization.AtPrime q.asIdeal) →
+      Subsingleton ((Localization.AtPrime p.asIdeal ⊗[Localization.AtPrime r.asIdeal]
+        Localization.AtPrime q.asIdeal) ⊗[A ⊗[R] B] TorChangeOfRings.torObj R i A B) := by
+  let : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime p.asIdeal) :=
+    Localization.AtPrime.algebraOfLiesOver r.asIdeal p.asIdeal
+  let : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime q.asIdeal) :=
+    Localization.AtPrime.algebraOfLiesOver r.asIdeal q.asIdeal
+  intro h
+  have hlocal := (torIndependent_iff_subsingleton_tor _ _ _).mp h i hi
+  let e := TorChangeOfRings.extensionMap R (Localization.AtPrime r.asIdeal) A B
+    (Localization.AtPrime p.asIdeal) (Localization.AtPrime q.asIdeal) i
+    (IsScalarTower.toAlgHom R A _) (IsScalarTower.toAlgHom R B _)
+  have : IsIso e := isIso_torExtensionMap_atPrime R A B r p q i
+  exact ((ModuleCat.mono_iff_injective e).mp inferInstance).subsingleton
+
+/-- For a prime `s` of `A ⊗_R B` over `p` and `q`, there is a homomorphism of `A ⊗_R B`-algebras
+from `A_p ⊗ B_q` over `R_r` to `(A ⊗_R B)_s`. -/
+private theorem nonempty_algHom_localization_atPrime (s : PrimeSpectrum (A ⊗[R] B))
+    (hp : p.asIdeal = s.asIdeal.comap (Algebra.TensorProduct.includeLeft : A →ₐ[R] A ⊗[R] B))
+    (hq : q.asIdeal = s.asIdeal.comap (Algebra.TensorProduct.includeRight : B →ₐ[R] A ⊗[R] B)) :
+    letI : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime p.asIdeal) :=
+      Localization.AtPrime.algebraOfLiesOver r.asIdeal p.asIdeal
+    letI : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime q.asIdeal) :=
+      Localization.AtPrime.algebraOfLiesOver r.asIdeal q.asIdeal
+    letI : Algebra (A ⊗[R] B) (Localization.AtPrime p.asIdeal ⊗[Localization.AtPrime r.asIdeal]
+        Localization.AtPrime q.asIdeal) :=
+      (TorChangeOfRings.tensorProductMap R (Localization.AtPrime r.asIdeal) A B
+        (Localization.AtPrime p.asIdeal) (Localization.AtPrime q.asIdeal)
+        (IsScalarTower.toAlgHom R A _) (IsScalarTower.toAlgHom R B _)).toAlgebra
+    Nonempty ((Localization.AtPrime p.asIdeal ⊗[Localization.AtPrime r.asIdeal]
+      Localization.AtPrime q.asIdeal) →ₐ[A ⊗[R] B] Localization.AtPrime s.asIdeal) := by
+  let : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime p.asIdeal) :=
+    Localization.AtPrime.algebraOfLiesOver r.asIdeal p.asIdeal
+  let : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime q.asIdeal) :=
+    Localization.AtPrime.algebraOfLiesOver r.asIdeal q.asIdeal
+  let fA := IsScalarTower.toAlgHom R A (Localization.AtPrime p.asIdeal)
+  let fB := IsScalarTower.toAlgHom R B (Localization.AtPrime q.asIdeal)
+  let f := TorChangeOfRings.tensorProductMap R (Localization.AtPrime r.asIdeal) A B
+    (Localization.AtPrime p.asIdeal) (Localization.AtPrime q.asIdeal) fA fB
+  let := f.toAlgebra
+  let gA := Localization.localAlgHom p.asIdeal s.asIdeal
+    (Algebra.TensorProduct.includeLeft : A →ₐ[R] A ⊗[R] B) hp
+  let gB := Localization.localAlgHom q.asIdeal s.asIdeal
+    (Algebra.TensorProduct.includeRight : B →ₐ[R] A ⊗[R] B) hq
+  let g := (Algebra.TensorProduct.lift gA gB (fun _ _ ↦ Commute.all _ _)).toRingHom.comp
+    (IsLocalization.algebraTensorEquiv r.asIdeal.primeCompl
+      (Localization.AtPrime r.asIdeal)
+      (Localization.AtPrime p.asIdeal) (Localization.AtPrime q.asIdeal)).toRingHom
+  have hg : g.comp f = algebraMap (A ⊗[R] B) (Localization.AtPrime s.asIdeal) := by
+    apply RingHom.ext
+    intro x
+    induction x using TensorProduct.inductionOn with
+    | tmul a b =>
+      have hf : f (a ⊗ₜ[R] b) = fA a ⊗ₜ[Localization.AtPrime r.asIdeal] fB b := by
+        simp [f, TorChangeOfRings.tensorProductMap, Algebra.TensorProduct.tmul_mul_tmul]
+      rw [RingHom.comp_apply, hf]
+      change gA (fA a) * gB (fB b) = _
+      simp [gA, gB, fA, fB, Localization.localAlgHom, Localization.localRingHom_to_map,
+        ← map_mul, Algebra.TensorProduct.tmul_mul_tmul]
+    | add x y hx hy => simp_all only [map_add]
+  exact ⟨{ __ := g, commutes' := fun x ↦ congrArg (fun k : _ →+* _ ↦ k x) hg }⟩
+
+end LocalizationAtPrime
+
+/-- If `A_p` and `B_q` are Tor independent over `R_r` for all primes `p` and `q` over `r`, then the
+localization of `Torᵢ(A, B)` at every prime of `A ⊗_R B` is zero for `i > 0`. -/
+private theorem subsingleton_localizedModule_tor {R A B : Type u} [CommRing R] [CommRing A]
+    [CommRing B] [Algebra R A] [Algebra R B] (s : PrimeSpectrum (A ⊗[R] B))
+    (h : ∀ (r : PrimeSpectrum R) (p : PrimeSpectrum A) (q : PrimeSpectrum B)
+      (hp : r.asIdeal = p.asIdeal.comap (algebraMap R A))
+      (hq : r.asIdeal = q.asIdeal.comap (algebraMap R B)),
+      letI : p.asIdeal.LiesOver r.asIdeal := ⟨hp⟩
+      letI : q.asIdeal.LiesOver r.asIdeal := ⟨hq⟩
+      letI : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime p.asIdeal) :=
+        Localization.AtPrime.algebraOfLiesOver r.asIdeal p.asIdeal
+      letI : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime q.asIdeal) :=
+        Localization.AtPrime.algebraOfLiesOver r.asIdeal q.asIdeal
+      TorIndependent (Localization.AtPrime r.asIdeal)
+        (Localization.AtPrime p.asIdeal) (Localization.AtPrime q.asIdeal))
+    (i : ℕ) (hi : 0 < i) :
+    letI := TorChangeOfRings.moduleStructure R A B i
+    Subsingleton (LocalizedModule s.asIdeal.primeCompl (TorChangeOfRings.torObj R i A B)) := by
+  let r := PrimeSpectrum.comap (algebraMap R (A ⊗[R] B)) s
+  let p := PrimeSpectrum.comap (Algebra.TensorProduct.includeLeft : A →ₐ[R] A ⊗[R] B).toRingHom s
+  let q := PrimeSpectrum.comap (Algebra.TensorProduct.includeRight : B →ₐ[R] A ⊗[R] B).toRingHom s
+  have hp : r.asIdeal = p.asIdeal.comap (algebraMap R A) := by
+    change s.asIdeal.comap _ = (s.asIdeal.comap _).comap _
+    rw [Ideal.comap_comap]
+    congr 1
+  have hq : r.asIdeal = q.asIdeal.comap (algebraMap R B) := by
+    change s.asIdeal.comap _ = (s.asIdeal.comap _).comap _
+    rw [Ideal.comap_comap]
+    congr 1
+    ext b
+    exact (Algebra.TensorProduct.includeRight.commutes b).symm
+  let : p.asIdeal.LiesOver r.asIdeal := ⟨hp⟩
+  let : q.asIdeal.LiesOver r.asIdeal := ⟨hq⟩
+  let : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime p.asIdeal) :=
+    Localization.AtPrime.algebraOfLiesOver r.asIdeal p.asIdeal
+  let : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime q.asIdeal) :=
+    Localization.AtPrime.algebraOfLiesOver r.asIdeal q.asIdeal
+  let : Algebra (A ⊗[R] B) (Localization.AtPrime p.asIdeal ⊗[Localization.AtPrime r.asIdeal]
+      Localization.AtPrime q.asIdeal) :=
+    (TorChangeOfRings.tensorProductMap R (Localization.AtPrime r.asIdeal) A B
+      (Localization.AtPrime p.asIdeal) (Localization.AtPrime q.asIdeal)
+      (IsScalarTower.toAlgHom R A _) (IsScalarTower.toAlgHom R B _)).toAlgebra
+  let := TorChangeOfRings.moduleStructure R A B i
+  have := subsingleton_tensorProduct_tor_of_localization_atPrime r p q i hi (h r p q hp hq)
+  obtain ⟨g⟩ := nonempty_algHom_localization_atPrime r p q s rfl rfl
+  have := TensorProduct.subsingleton_of_algHom (M := TorChangeOfRings.torObj R i A B) g
+  exact (LocalizedModule.equivTensorProduct s.asIdeal.primeCompl _).injective.subsingleton
+
 /-- For `R`-algebras `A` and `B` the following are equivalent:
 
 1. `A` and `B` are Tor independent over `R`;
@@ -453,85 +611,12 @@ theorem torIndependent_localizations_tfae
         letI := TorChangeOfRings.moduleStructure R A B i
         Subsingleton
           (LocalizedModule s.asIdeal.primeCompl (TorChangeOfRings.torObj R i A B)))] := by
-  tfae_have 1 → 2 := by
-    intro h r p q hp hq
-    let : p.asIdeal.LiesOver r.asIdeal := ⟨hp⟩
-    let : q.asIdeal.LiesOver r.asIdeal := ⟨hq⟩
-    let : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime p.asIdeal) :=
-      Localization.AtPrime.algebraOfLiesOver r.asIdeal p.asIdeal
-    let : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime q.asIdeal) :=
-      Localization.AtPrime.algebraOfLiesOver r.asIdeal q.asIdeal
-    change TorIndependent _ _ _
-    rw [torIndependent_iff_subsingleton_tor] at h ⊢
-    intro i hi
-    let : Subsingleton (TorChangeOfRings.torObj R i A B) := h i hi
-    let e := TorChangeOfRings.extensionMap R (Localization.AtPrime r.asIdeal) A B
-      (Localization.AtPrime p.asIdeal) (Localization.AtPrime q.asIdeal) i
-      (IsScalarTower.toAlgHom R A _) (IsScalarTower.toAlgHom R B _)
-    have : IsIso e := isIso_torExtensionMap_atPrime R A B r p q i
-    have hz := (asIso e).isZero_iff.mp ((ModuleCat.extendScalars _).map_isZero
-      (ModuleCat.isZero_iff_subsingleton.mpr inferInstance))
-    have hs := ModuleCat.isZero_iff_subsingleton.mp hz
-    exact hs
-  tfae_have 2 → 3 := by
-    intro h i hi s
-    let r := PrimeSpectrum.comap (algebraMap R (A ⊗[R] B)) s
-    let p := PrimeSpectrum.comap (Algebra.TensorProduct.includeLeft : A →ₐ[R] A ⊗[R] B).toRingHom s
-    let q := PrimeSpectrum.comap (Algebra.TensorProduct.includeRight : B →ₐ[R] A ⊗[R] B).toRingHom s
-    have hp : r.asIdeal = p.asIdeal.comap (algebraMap R A) := by
-      change s.asIdeal.comap _ = (s.asIdeal.comap _).comap _
-      rw [Ideal.comap_comap]
-      congr 1
-    have hq : r.asIdeal = q.asIdeal.comap (algebraMap R B) := by
-      change s.asIdeal.comap _ = (s.asIdeal.comap _).comap _
-      rw [Ideal.comap_comap]
-      congr 1
-      ext b
-      exact (Algebra.TensorProduct.includeRight.commutes b).symm
-    let : p.asIdeal.LiesOver r.asIdeal := ⟨hp⟩
-    let : q.asIdeal.LiesOver r.asIdeal := ⟨hq⟩
-    let : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime p.asIdeal) :=
-      Localization.AtPrime.algebraOfLiesOver r.asIdeal p.asIdeal
-    let : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime q.asIdeal) :=
-      Localization.AtPrime.algebraOfLiesOver r.asIdeal q.asIdeal
-    have hlocal := (torIndependent_iff_subsingleton_tor _ _ _).mp (h r p q hp hq) i hi
-    let fA := IsScalarTower.toAlgHom R A (Localization.AtPrime p.asIdeal)
-    let fB := IsScalarTower.toAlgHom R B (Localization.AtPrime q.asIdeal)
-    let D := Localization.AtPrime p.asIdeal ⊗[Localization.AtPrime r.asIdeal]
-      Localization.AtPrime q.asIdeal
-    let f := TorChangeOfRings.tensorProductMap R (Localization.AtPrime r.asIdeal) A B
-      (Localization.AtPrime p.asIdeal) (Localization.AtPrime q.asIdeal) fA fB
-    let : Algebra (A ⊗[R] B) D := f.toAlgebra
-    let := TorChangeOfRings.moduleStructure R A B i
-    let e := TorChangeOfRings.extensionMap R (Localization.AtPrime r.asIdeal) A B
-      (Localization.AtPrime p.asIdeal) (Localization.AtPrime q.asIdeal) i fA fB
-    have : IsIso e := isIso_torExtensionMap_atPrime R A B r p q i
-    have : Subsingleton (D ⊗[A ⊗[R] B] TorChangeOfRings.torObj R i A B) :=
-      ((ModuleCat.mono_iff_injective e).mp inferInstance).subsingleton
-    let gA := Localization.localAlgHom p.asIdeal s.asIdeal
-      (Algebra.TensorProduct.includeLeft : A →ₐ[R] A ⊗[R] B) rfl
-    let gB := Localization.localAlgHom q.asIdeal s.asIdeal
-      (Algebra.TensorProduct.includeRight : B →ₐ[R] A ⊗[R] B) rfl
-    let g := (Algebra.TensorProduct.lift gA gB (fun _ _ ↦ Commute.all _ _)).toRingHom.comp
-      (IsLocalization.algebraTensorEquiv r.asIdeal.primeCompl
-        (Localization.AtPrime r.asIdeal)
-        (Localization.AtPrime p.asIdeal) (Localization.AtPrime q.asIdeal)).toRingHom
-    have hg : g.comp f = algebraMap (A ⊗[R] B) (Localization.AtPrime s.asIdeal) := by
-      apply RingHom.ext
-      intro x
-      induction x using TensorProduct.inductionOn with
-      | tmul a b =>
-        have hf : f (a ⊗ₜ[R] b) = fA a ⊗ₜ[Localization.AtPrime r.asIdeal] fB b := by
-          simp [f, TorChangeOfRings.tensorProductMap, Algebra.TensorProduct.tmul_mul_tmul]
-        rw [RingHom.comp_apply, hf]
-        change gA (fA a) * gB (fB b) = _
-        simp [gA, gB, fA, fB, Localization.localAlgHom, Localization.localRingHom_to_map,
-          ← map_mul, Algebra.TensorProduct.tmul_mul_tmul]
-      | add x y hx hy => simp_all only [map_add]
-    let g' : D →ₐ[A ⊗[R] B] Localization.AtPrime s.asIdeal :=
-      { __ := g, commutes' := fun x ↦ congrArg (fun k : _ →+* _ ↦ k x) hg }
-    have := TensorProduct.subsingleton_of_algHom (M := TorChangeOfRings.torObj R i A B) g'
-    exact (LocalizedModule.equivTensorProduct s.asIdeal.primeCompl _).injective.subsingleton
+  tfae_have 1 → 2 := fun h r p q hp hq ↦
+    haveI : p.asIdeal.LiesOver r.asIdeal := ⟨hp⟩
+    haveI : q.asIdeal.LiesOver r.asIdeal := ⟨hq⟩
+    h.localization_atPrime r p q
+  tfae_have 2 → 3 := fun h i hi s ↦
+    subsingleton_localizedModule_tor s (fun r p q hp hq ↦ h r p q hp hq) i hi
   tfae_have 3 → 1 := by
     intro h
     rw [torIndependent_iff_subsingleton_tor]

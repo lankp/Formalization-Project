@@ -51,7 +51,7 @@ theorem isFiniteLocallyFree_biprod (M N : SheafOfModules.{u} X.ringCatSheaf)
     [IsFiniteLocallyFree (R := X.ringCatSheaf) M]
     [IsFiniteLocallyFree (R := X.ringCatSheaf) N] :
     IsFiniteLocallyFree (R := X.ringCatSheaf) (M ⊞ N) :=
-  @DCAG.Perfect.BoundedLocallyFreeComplexes.isFiniteLocallyFree_biprod
-    X.toRingedSpace M N _ _ _ _ ‹_› ‹_›
+  DCAG.Perfect.BoundedLocallyFreeComplexes.isFiniteLocallyFree_biprod
+    (Y := X.toRingedSpace) M N (hM := ‹_›) (hN := ‹_›)
 
 end AlgebraicGeometry.SheafOfModules

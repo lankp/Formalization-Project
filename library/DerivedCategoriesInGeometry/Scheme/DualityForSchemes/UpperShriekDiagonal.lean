@@ -9,6 +9,7 @@ module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizingComplex
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekFlatBaseChange
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekPullbackComparisonCanonical
 
 /-!
 # The upper shriek functor of the diagonal
@@ -119,11 +120,6 @@ instance isProper_diagHom_comp_sndRestrict : IsProper (diagHom f D ≫ sndRestri
 /-- The identity of `X` is proper. -/
 instance isProper_id_left : IsProper (𝟙 X : X ⟶ X).left := inferInstanceAs (IsProper (𝟙 X.left))
 
-/-- The structure sheaf as an object of `D⁺_QCoh`. -/
-abbrev structureSheafPlus (Z : Scheme.{u}) : quasiCoherentDerivedCategoryPlusOfModel Z :=
-  ⟨DerivedPushforward.derivedStructureSheaf Z,
-    DCAG.Duality.KoszulRegular.isBoundedBelow_singleFunctor_obj _⟩
-
 end DiagonalUpperShriek
 
 open DiagonalUpperShriek
@@ -141,7 +137,8 @@ def pullbackFstUpperShriekIso :
   @asIso _ _ _ _ ((upperShriekBaseChangeMap (isPullback_fst_snd f) j).app
       (DerivedPushforward.derivedStructureSheaf Y.left))
     (isIso_upperShriekBaseChangeMap_app (isPullback_fst_snd f) j
-      (DerivedPushforward.derivedStructureSheaf Y.left) (structureSheafPlus Y.left).property) ≪≫
+      (DerivedPushforward.derivedStructureSheaf Y.left)
+      (derivedStructureSheafPlus Y.left).property) ≪≫
     (schemeShriek (sndHom f) (baseChangeCompactification (isPullback_fst_snd f) j)).mapIso
       (ObjectProperty.isoMk _ (derivedPullbackStructureSheafIso f.left))
 
@@ -169,10 +166,10 @@ def diagUpperShriekSndRestrictIso :
   (ObjectProperty.ι _).mapIso ((upperShriekCompIso (diagHom f D) (sndRestrict f D)
       (properCompactification (diagHom f D)) (sndRestrictCompactification f j D)
       (properCompactification (diagHom f D ≫ sndRestrict f D))).app
-        (structureSheafPlus X.left)).symm ≪≫
+        (derivedStructureSheafPlus X.left)).symm ≪≫
     (ObjectProperty.ι _).mapIso ((upperShriekPlusCongr (diagHom_comp_sndRestrict f D)
       (properCompactification (diagHom f D ≫ sndRestrict f D))
-      (properCompactification (𝟙 X))).app (structureSheafPlus X.left)) ≪≫
+      (properCompactification (𝟙 X))).app (derivedStructureSheafPlus X.left)) ≪≫
     (upperShriekProperIso (𝟙 X)).app _ ≪≫
     (twistedInverseImageIdIso X.left _).app _
 

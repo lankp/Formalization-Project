@@ -145,14 +145,6 @@ variable {A : Type u} [CommRing A] (I : Ideal A) (X : Over (Spec (.of A)))
 abbrev baseReesAlgebra : SheafOfModules.GradedAlgebra.{u, u} X.left.ringCatSheaf :=
   reesGradedAlgebra (baseIdealSheaf A I X.hom)
 
-/-- The element of `Iᵏ` underlying a homogeneous element of degree `k` of the Rees algebra
-`B = ⨁ₙ Iⁿ`: its `k`-th polynomial coefficient. -/
-def reesElt {k : ℕ} (b : ↥(reesGrading I k)) : A := ((reesGradingEquivPow I k).symm b : A)
-
-/-- The underlying element of a homogeneous element of degree `k` lies in `Iᵏ`. -/
-theorem reesElt_mem {k : ℕ} (b : ↥(reesGrading I k)) : reesElt I b ∈ I ^ k :=
-  ((reesGradingEquivPow I k).symm b).2
-
 /-- The global section of `𝓑ₖ = ℐᵏ` attached to a homogeneous element of degree `k` of
 `B = ⨁ₙ Iⁿ`: `DCAG.Cohomology.FormalFunctions.baseReesSection` at the underlying element of
 `Iᵏ`. -/
@@ -181,15 +173,6 @@ theorem eval_gradedReesSection_zero {k : ℕ} (U : (Opens X.left)ᵒᵖ) :
   refine (add_left_cancel (a := (gradedReesSection I X (0 : ↥(reesGrading I k))).eval U) ?_).symm
   rw [add_zero]
   exact h
-
-/-- The element of `I⁰ = A` underlying the unit of the Rees algebra `B = ⨁ₙ Iⁿ` is `1`. -/
-theorem reesElt_one :
-    reesElt I (GradedMonoid.GOne.one (A := fun n ↦ ↥(reesGrading I n)) :
-      ↥(reesGrading I 0)) = 1 := by
-  change ((reesGradingEquivPow I 0).symm
-      (GradedMonoid.GOne.one (A := fun n ↦ ↥(reesGrading I n))) : A) = 1
-  rw [coe_reesGradingEquivPow_symm, SetLike.coe_gOne, OneMemClass.coe_one,
-    Polynomial.coeff_one_zero]
 
 /-- The element of `Iᵏ⁺ˡ` underlying a product of homogeneous elements of the Rees algebra
 `B = ⨁ₙ Iⁿ` is the product of the underlying elements. -/

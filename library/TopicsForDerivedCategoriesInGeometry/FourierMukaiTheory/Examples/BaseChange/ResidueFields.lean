@@ -3,22 +3,24 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
-import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
-import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
-import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
-import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
-import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
-import TopicsForDerivedCategoriesInGeometry.BaseChange.Properness.PerfectViaCoherent
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Perfectness.Locus
+module
+
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+public import TopicsForDerivedCategoriesInGeometry.BaseChange.Properness.PerfectViaCoherent
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Perfectness.Locus
 
 /-!
 # Perfect complexes tested on residue fields: a Noetherian base
@@ -34,6 +36,8 @@ The hypotheses of [GL26, Lemma 6.5] hold for a Noetherian base scheme and the ze
 
 * [GL26] Lemma 6.5.
 -/
+
+public section
 
 universe u
 

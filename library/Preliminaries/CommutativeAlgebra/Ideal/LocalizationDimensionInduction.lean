@@ -180,9 +180,8 @@ theorem exists_not_le_comap [IsLocalRing S] [IsNoetherianRing S] (d : ℕ) (𝔟
   have hmono (n I J) (h : I ≤ J) : 𝔞 n I ≤ 𝔞 n J := le_of_forall_mul_mem hsmul n h
   induction d using Nat.strong_induction_on generalizing 𝔟 k m with
   | _ d ih =>
-  suffices hF : ∃ n, ¬ 𝔞 n (𝔟.radical.comap (algebraMap R S)) ≤ p by
-    obtain ⟨n, hn⟩ := hF
-    exact exists_not_le_of_radical hmul hle hsmul (a := n) (by rwa [← Ideal.comap_radical])
+  suffices hF : ∃ n, ¬ 𝔞 n (𝔟.radical.comap (algebraMap R S)) ≤ p from hF.elim
+    fun n hn ↦ exists_not_le_of_radical hmul hle hsmul (a := n) (by rwa [← Ideal.comap_radical])
   by_cases hb : 𝔟.radical = maximalIdeal S
   · exact ⟨1, by rwa [hb, ← Ideal.under_def, IsLocalization.AtPrime.under_maximalIdeal S p]⟩
   have hm' := hm.trans (Ideal.map_mono (hmono k _ _ (Ideal.comap_mono 𝔟.le_radical)))

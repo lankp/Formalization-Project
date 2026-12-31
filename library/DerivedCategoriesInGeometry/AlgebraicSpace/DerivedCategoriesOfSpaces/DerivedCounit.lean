@@ -222,7 +222,7 @@ theorem modulePushforwardSingleToDerived_eq_singleUnit :
           ((DCAG.Cohomology.DerivedPushforward.pushforwardOnHomotopy
             (X := smallEtaleRingedTopos B S hS Y') (Y := smallEtaleRingedTopos B S hS Y)
             (smallEtaleRingedToposHom B S hS g)).totalRightDerivedUnit DerivedCategory.Qh
-              (DCAG.Cohomology.DerivedPushforward.sourceQuasiIso
+              (DCAG.Cohomology.DerivedPushforward.moduleQuasiIso
                 (smallEtaleRingedTopos B S hS Y'))) :=
   (modulePushforwardSingleToRightDerived_eq_singleUnit B S hS g _ _).trans
     (DCAG.DerivedFunctor.singleUnit_eqToHom_comp _ _

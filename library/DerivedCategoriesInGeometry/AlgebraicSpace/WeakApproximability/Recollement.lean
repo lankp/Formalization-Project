@@ -163,8 +163,8 @@ lemma exists_distinguished [F₁.Full] (horth : ∀ (N : C₁) (Z : C₂) (n : �
       rw [Preadditive.sub_comp, Category.assoc, ← hφ, hψ, Category.id_comp, sub_self]
     obtain ⟨g, hg⟩ := Triangle.coyoneda_exact₂ _ (inv_rot_of_distTriang _ hT) _ hz
     have hg0 : g = 0 := horthK _ _ g
-    rw [hg, hg0, zero_comp]
-    rfl
+    rw [hg, hg0]
+    exact zero_comp
   refine ⟨w ≫ ψ⟦(1 : ℤ)⟧', isomorphic_distinguished _ hT _ ?_⟩
   refine Triangle.isoMk _ _ ⟨φ, ψ, h₁, h₂⟩ (Iso.refl _) (Iso.refl _) ?_ ?_ ?_
   · simp [hφ]
@@ -950,8 +950,7 @@ theorem isIso_pullPushAdj_unit_app {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     IsIso ((pullPushAdj f).unit.app E) := by
   have e : (etaleDerivedModuleAdjunction B S hS f hf).unit.app E =
       (pullPushAdj f).unit.app E ≫
-        (push f).map ((smallEtaleDerivedModulePullbackIsoEtale B S hS f hf).hom.app E) := by
-    rw [pullPushAdj_eq]
+        (push f).map ((smallEtaleDerivedModulePullbackIsoEtale B S hS f hf).hom.app E) :=
     rfl
   rw [e] at h
   have : IsIso ((push f).map ((smallEtaleDerivedModulePullbackIsoEtale B S hS f hf).hom.app E)) :=
@@ -965,8 +964,7 @@ theorem isIso_pullPushAdj_counit_app {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X
     IsIso ((pullPushAdj f).counit.app F) := by
   have e : (etaleDerivedModuleAdjunction B S hS f hf).counit.app F =
       (smallEtaleDerivedModulePullbackIsoEtale B S hS f hf).inv.app ((push f).obj F) ≫
-        (pullPushAdj f).counit.app F := by
-    rw [pullPushAdj_eq]
+        (pullPushAdj f).counit.app F :=
     rfl
   rw [e] at h
   have : IsIso ((smallEtaleDerivedModulePullbackIsoEtale B S hS f hf).inv.app ((push f).obj F)) :=

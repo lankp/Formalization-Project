@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/DimensionFormula/FunctionField.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: reduced to the declarations that this library needs; names of modules; the
+definition of the map is in `Dominant/FunctionFieldMap`.
 -/
 module
 
+public import SchemeTheory.MorphismsOfSchemes.Dominant.FunctionFieldMap
 public import SchemeTheory.MorphismsOfSchemes.Dominant.IntegralSchemes
 public import Mathlib.RingTheory.Algebraic.Basic
 public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
@@ -18,10 +20,6 @@ import Preliminaries.Tags.EgaSgaAttribute
 
 A dominant morphism `f : X ⟶ Y` of integral schemes carries the generic point of `X` to that of `Y`,
 so that its stalk map there is a map of function fields `R(Y) → R(X)`.
-
-## Main definitions
-
-* `AlgebraicGeometry.Scheme.Hom.functionFieldMap`: the map `R(Y) → R(X)`.
 
 ## Main results
 
@@ -49,19 +47,7 @@ namespace AlgebraicGeometry
 
 variable {X Y : Scheme.{u}}
 
-/-- The image of the generic point of `X` under a dominant morphism of integral schemes
-specializes to the generic point of `Y` — indeed equals it. -/
-lemma specializes_genericPoint_of_isDominant (f : X ⟶ Y) [IsIntegral X] [IsIntegral Y]
-    [IsDominant f] : f (genericPoint X) ⤳ genericPoint Y := by
-  rw [genericPoint_eq_of_isDominant f]
-
-/-- The map `R(Y) → R(X)` on function fields induced by a dominant morphism of integral
-schemes. -/
-@[ega "I 8.2.7", ega "II 6.3.9", ega "II 6.4.9" "partial"]
-noncomputable def Scheme.Hom.functionFieldMap (f : X ⟶ Y) [IsIntegral X] [IsIntegral Y]
-    [IsDominant f] : Y.functionField ⟶ X.functionField :=
-  Y.presheaf.stalkSpecializes (specializes_genericPoint_of_isDominant f) ≫
-    f.stalkMap (genericPoint X)
+attribute [ega "I 8.2.7", ega "II 6.3.9", ega "II 6.4.9" "partial"] Scheme.Hom.functionFieldMap
 
 /-- `functionFieldMap` computes on germs at the generic point. -/
 @[reassoc]

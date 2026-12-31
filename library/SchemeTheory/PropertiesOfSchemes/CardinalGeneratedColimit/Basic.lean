@@ -26,7 +26,8 @@ Gabber's theorem ([Stacks, Tag 077N]).
 
 * `DCAG.AlgebraicGeometry.CardinalGeneration.gsOfSpanningFamily`: a spanning family of `Γ(M, U)`,
   for `U` affine and `M` quasi-coherent, generates `M|_U`.
-* `DCAG.AlgebraicGeometry.GabberColimit.compatibleModule`: the module given by a compatible family.
+* `DCAG.AlgebraicGeometry.GabberColimit.compatibleModule`: the module given by a compatible family,
+  with the inclusion `compatibleModuleι`.
 
 ## Main results
 
@@ -125,6 +126,15 @@ variable {X : Scheme.{u}} (F : X.Modules) [F.IsQuasicoherent]
 /-- The submodule of `F` given by a compatible family, as a module. -/
 def compatibleModule : X.Modules :=
   (sheafSubmodule F N hN).toSheafOfModules
+
+/-- The inclusion into `F` of the subsheaf cut out by a compatible family of submodules of its
+sections. -/
+def compatibleModuleι : compatibleModule F N hN ⟶ F := (sheafSubmodule F N hN).ι
+
+/-- The inclusion of the subsheaf cut out by a compatible family is a monomorphism. -/
+instance mono_compatibleModuleι : Mono (compatibleModuleι F N hN) :=
+  (Scheme.Modules.toPresheafOfModules X).mono_of_mono_map
+    (inferInstanceAs (Mono (sheafSubmodule F N hN).toSubmodule.ι))
 
 /-- A section of `F` that is locally in `N`, as a section of the submodule given by `N`. -/
 def mkSection {W : X.Opens} (s : Γ(F, W)) (hs : IsLocallyIn F N s) :

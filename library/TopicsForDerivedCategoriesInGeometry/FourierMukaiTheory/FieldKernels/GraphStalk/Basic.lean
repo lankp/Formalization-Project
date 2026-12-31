@@ -26,9 +26,11 @@ namespace DCAG.FieldKernels
 variable {S U Y₁ Y₂ : Scheme.{u}} {f₁ : Y₁ ⟶ S} {f₂ : Y₂ ⟶ S} {i : U ⟶ Y₁} {φ : U ⟶ Y₂}
   (w : φ ≫ f₂ = i ≫ f₁)
 
+/-- The first component of the graph $(i, \phi)$ is $i$. -/
 @[reassoc (attr := simp)]
 theorem graphMap_fst : graphMap w ≫ pullback.fst f₁ f₂ = i := pullback.lift_fst _ _ _
 
+/-- The second component of the graph $(i, \phi)$ is $\phi$. -/
 @[reassoc (attr := simp)]
 theorem graphMap_snd : graphMap w ≫ pullback.snd f₁ f₂ = φ := pullback.lift_snd _ _ _
 

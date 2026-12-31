@@ -217,6 +217,14 @@ private theorem prop_ideal_of_prop_structureSheafPushforward (hX : IsNoetherianS
         ((isClosedEmbedding_ptsMap_of_isClosedImmersion i hi).isClosedMap _ hQs)
         (Set.subset_preimage_image _ _))
 
+/-- The direct image of the zero ideal is zero. -/
+private lemma isZero_modulePushforward_of_eq_bot {W : AlgebraicSpaces B S hS} (i : W ⟶ X)
+    {I : QuasicoherentIdeals B S hS W} (h : I.1 = ⊥) :
+    IsZero ((modulePushforward B S hS i).obj I.1.toSheafOfModules) := by
+  have := modulePushforward_additive B S hS i
+  rw [h]
+  exact Functor.map_isZero _ (SheafOfModules.Submodule.isZero_toSheafOfModules_bot _)
+
 /-- **The dévissage in the proof of Theorem 3.11.**  Let `X` be a Noetherian algebraic space, `Z` a
 closed subset of `|X|` and `P` a triangulated subcategory of `D(X)` which does not contain
 `D^b_{coh,Z}(X)`.  Then there is an integral closed subspace `i : W ⟶ X` with `|W| ⊆ Z` such that
@@ -240,32 +248,22 @@ theorem exists_isIntegralSpace_not_structureSheafPushforward (hX : IsNoetherianS
   have hWn := isNoetherianSpace_of_isClosedImmersion hX i hi
   have : Fact _ := ⟨hWn.2.2⟩
   have hie := isClosedEmbedding_ptsMap_of_isClosedImmersion i hi
-  have hI : I.1 ≠ ⊥ := fun h₀ ↦ hIP <| P.prop_of_isZero <|
-    (DerivedCategory.singleFunctor _ 0).map_isZero <|
-      have := modulePushforward_additive B S hS i
-      Functor.map_isZero (modulePushforward B S hS i) <| by
-        rw [h₀]
-        exact SheafOfModules.Submodule.isZero_toSheafOfModules_bot _
+  have hI : I.1 ≠ ⊥ := fun h₀ ↦ hIP (P.prop_of_isZero
+    ((DerivedCategory.singleFunctor _ 0).map_isZero (isZero_modulePushforward_of_eq_bot i h₀)))
   -- the support of `i_* I` is `|W|`, and it is `T` by minimality
   have hTW : Set.range (ptsMap i) = T := by
     have h₁ := (supportedModules_modulePushforward_ideal_iff hX hi hW I hI).1 hIs
-    by_contra hne
-    refine hmin ⟨_, hie.isClosed_range⟩ ⟨h₁.trans hTZ, fun hle ↦ hIP ?_⟩
-      (lt_of_le_of_ne h₁ fun h₂ ↦ hne congr($h₂))
+    refine by_contra fun hne ↦ hmin ⟨_, hie.isClosed_range⟩
+      ⟨h₁.trans hTZ, fun hle ↦ hIP ?_⟩ (h₁.ssubset_of_ne hne)
     exact (dbCohSupported_le_iff P hX).1 hle _
       (isCoherent_modulePushforward_of_isClosedImmersion B S hS hX.2.2 i hi _
         (isCoherent_idealSheaf B S hS W.1 W.2 I.1 I.2))
       ((supportedModules_modulePushforward_ideal_iff hX hi hW I hI).2 subset_rfl)
   have hsmall (T' : Set (Pts W)) (hT' : IsClosed T') (hne : T' ≠ Set.univ) :
       DbCohSupported X (ptsMap i '' T') ≤ P := by
-    by_contra hle
-    have hsub : ptsMap i '' T' ⊆ T := (Set.image_subset_range _ _).trans hTW.subset
-    refine hmin ⟨_, hie.isClosedMap _ hT'⟩ ⟨hsub.trans hTZ, hle⟩
-      (lt_of_le_of_ne hsub fun h₂ ↦ hne ?_)
-    refine Set.eq_univ_of_forall fun w ↦ ?_
-    have h₃ : ptsMap i '' T' = T := congr($h₂)
-    obtain ⟨w', hw', he⟩ := h₃.symm.subset (hTW.subset ⟨w, rfl⟩)
-    exact hie.injective he ▸ hw'
+    have hsub : ptsMap i '' T' ⊂ T :=
+      hTW ▸ Set.image_univ ▸ hie.injective.image_strictMono (Set.ssubset_univ_iff.2 hne)
+    exact by_contra fun hle ↦ hmin ⟨_, hie.isClosedMap _ hT'⟩ ⟨hsub.subset.trans hTZ, hle⟩ hsub
   exact ⟨W, i, hi, hW, hTW.subset.trans hTZ,
     fun hO ↦ hIP (prop_ideal_of_prop_structureSheafPushforward P hX hi hW I hI hsmall hO), hsmall⟩
 

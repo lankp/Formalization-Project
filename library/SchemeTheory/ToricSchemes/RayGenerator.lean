@@ -435,7 +435,8 @@ theorem IsRationalCone.exists_eq_zero_and_pos [Archimedean K] (hσ : IsRationalC
     have hi2 := (ht i).1 hi.2
     exact hi.1 (eq_of_mem_hull_singleton hi2.ne_zero hi2.exists_eq_nsmul hj.exists_eq_nsmul hi'.1)
   obtain ⟨u, hu, hneg⟩ : ∃ u ∈ dualMonoid τ, j u < 0 := by
-    by_contra! h
+    by_contra h
+    push Not at h
     exact hjτ (hτ.mem_iff.2 fun u hu ↦ by simpa [e] using h u hu)
   obtain ⟨u₀, hu₀⟩ := hσ.nonempty_positiveCharacters
   have h0 := hu₀ j hj

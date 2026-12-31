@@ -41,10 +41,6 @@ colimits of those of the diagram.
 
 open CategoryTheory Limits Nerve Bicategory Opposite
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.defeqAttrib.useBackward true
--- the values of a pseudofunctor and of composed functors are unfolded throughout
-
 namespace CategoryTheory.Pseudofunctor.Strictification
 
 section
@@ -105,6 +101,20 @@ def limitLeg (stage : Index) : Stage diagram stage ⥤ LimitStage diagram cone w
     apply InducedCategory.hom_ext
     simp
 
+private theorem inv_comp_eq_of_comp_hom_comp_hom {D : Type*} [Category* D] {W X Y Z : D}
+    (e : X ≅ W) {m : X ⟶ Y} (e₂ : Y ≅ Z) (e₁ : Z ≅ W) (h : m ≫ e₂.hom ≫ e₁.hom = e.hom) :
+    e.inv ≫ m = e₁.inv ≫ e₂.inv := by
+  rw [Iso.inv_comp_eq, ← h]
+  simp
+
+private theorem comp_map_comp_comp_comp {C D : Type*} [Category* C] [Category* D] (L : C ⥤ D)
+    {X X' Y Y' : C} {V V₁ W W₁ : D} {m : X ⟶ X'} {φ : X' ⟶ Y'} {n : Y' ⟶ Y}
+    {a : V ⟶ L.obj X} {a₁ : V ⟶ V₁} {a₂ : V₁ ⟶ L.obj X'} {b : L.obj Y ⟶ W} {b₂ : L.obj Y' ⟶ W₁}
+    {b₁ : W₁ ⟶ W} (ha : a ≫ L.map m = a₁ ≫ a₂) (hb : L.map n ≫ b = b₂ ≫ b₁) {f : V₁ ⟶ W₁}
+    (hf : a₂ ≫ L.map φ ≫ b₂ = f) : a ≫ L.map (m ≫ φ ≫ n) ≫ b = a₁ ≫ f ≫ b₁ := by
+  simp only [L.map_comp, Category.assoc, ← hf]
+  rw [reassoc_of% ha, hb]
+
 /-- The inverse of `cone.comparison` along a composite, followed by the leg of the composition
 isomorphism of `diagram`, is the composite of the inverses along each arrow. -/
 @[reassoc]
@@ -115,16 +125,12 @@ lemma cone_composition_inv {source middle target : Index}
           ((diagram.mapComp first.toLoc second.toLoc).hom.toNatTrans.app object) =
       (cone.comparison first).inv.app object ≫
         (cone.comparison second).inv.app ((diagram.map first.toLoc).toFunctor.obj object) := by
-  apply (cancel_mono
-    ((cone.comparison second).hom.app ((diagram.map first.toLoc).toFunctor.obj object) ≫
-      (cone.comparison first).hom.app object)).mp
-  simp only [Category.assoc]
-  rw [cone.comp]
-  simp
+  exact inv_comp_eq_of_comp_hom_comp_hom ((cone.comparison (first ≫ second)).app object)
+    ((cone.comparison second).app _) ((cone.comparison first).app object)
+    (cone.comp first second object)
 
 /-- The leg of the inverse composition isomorphism of `diagram`, followed by `cone.comparison`
 along the composite, is the composite of `cone.comparison` along each arrow. -/
-@[reassoc]
 lemma cone_composition_hom {source middle target : Index}
     (first : source ⟶ middle) (second : middle ⟶ target) (object : diagram.obj ⟨source⟩) :
     (cone.leg target).map
@@ -141,12 +147,11 @@ lemma limitLeg_naturality {source target : Index} (arrow : source ⟶ target) :
   refine CategoryTheory.Functor.ext (fun _ ↦ rfl) ?_
   intro sourceObject targetObject morphism
   apply InducedCategory.hom_ext
-  dsimp [limitLeg, push, comparison, Cat.Hom.toNatIso]
-  simp only [CategoryTheory.Functor.map_comp, Category.assoc]
-  rw [cone_composition_inv_assoc, cone_composition_hom]
-  refine (congrArg (_ ≫ ·) (congrArg (_ ≫ ·)
-    ((cone.comparison arrow).hom.naturality_assoc morphism.hom _))).trans ?_
-  simp
+  exact (comp_map_comp_comp_comp (cone.leg target)
+    (cone_composition_inv diagram cone sourceObject.arrow arrow sourceObject.object)
+    (cone_composition_hom diagram cone targetObject.arrow arrow targetObject.object)
+    (NatIso.naturality_1 (cone.comparison arrow) morphism.hom)).trans
+      ((Category.id_comp _).trans (Category.comp_id _)).symm
 
 /-- The cocone over `strictDiagram diagram` with apex `LimitStage diagram cone` and legs
 `limitLeg diagram cone`. -/
@@ -177,8 +182,8 @@ def canonicalLegIso (stage : Index) :
       limitEvaluation diagram cone ≅ cone.leg stage :=
   NatIso.ofComponents (fun _ ↦ Iso.refl _) (by
     intro source target morphism
-    simpa [canonicalInverse, strictCocone, limitLeg, limitEvaluation] using
-      NatIso.naturality_1 (cone.comparison (𝟙 stage)) morphism)
+    exact (Category.comp_id _).trans ((NatIso.naturality_1 (cone.comparison (𝟙 stage))
+      morphism).trans (Category.id_comp _).symm))
 
 /-- Over a filtered index category, two presentations at `stage` with the same image under
 `limitLeg` become equal after pushing along some arrow out of `stage`. -/
@@ -249,17 +254,23 @@ lemma canonicalLeg_compatibility
         (cone.leg target).map ((canonicalTransitionIso diagram arrow).hom.app object) ≫
         (cone.comparison arrow).hom.app object := by
   dsimp only
-  simp only [strictCocone, limitLeg, Functor.comp_obj, Functor.const_obj_obj, Cat.of_α,
-    Functor.toCatHom_toFunctor, canonicalStageEquivalence, canonicalInverse, canonicalUnitIso,
-    Functor.id_obj, inducedFunctor_obj, Cat.Hom.id_toFunctor, inducedFunctor_map,
-    InducedCategory.homMk_hom, eqToIso.hom, eqToHom_app, eqToHom_refl, InducedCategory.id_hom,
-    canonicalLegIso, NatIso.ofComponents_hom_app, Iso.refl_hom, Category.comp_id,
-    InducedCategory.isoMk_hom, Iso.symm_hom, Iso.app_inv, Cat.Hom.toNatIso_inv, Functor.comp_map,
-    Quiver.Hom.id_toLoc, unit, ← Functor.map_comp, Cat.Hom.inv_hom_id_toNatTrans_app,
-    Functor.map_id, canonicalTransitionIso_hom_app, eqToHom_map, Category.id_comp]
-  simp only [strictDiagram, push, pushObject, inducedFunctor_obj, Cat.of_α,
-    Functor.toCatHom_toFunctor, Quiver.Hom.comp_toLoc, Quiver.Hom.id_toLoc]
-  exact (cone_comparison_transport diagram cone (Category.id_comp arrow) object).symm
+  have h₁ : (limitEvaluation diagram cone).map ((eqToIso (congrArg Cat.Hom.toFunctor
+      ((strictCocone diagram cone).w arrow))).hom.app
+        ((canonicalStageEquivalence diagram source).inverse.obj object)) = 𝟙 _ :=
+    congrArg (limitEvaluation diagram cone).map (eqToHom_app
+      (congrArg Cat.Hom.toFunctor ((strictCocone diagram cone).w arrow)) _)
+  have h₂ : (((strictCocone diagram cone).ι.app target).toFunctor ⋙
+      limitEvaluation diagram cone).map ((canonicalStageEquivalence diagram target).unitIso.hom.app
+        (((strictDiagram diagram).map arrow).toFunctor.obj
+          ((canonicalStageEquivalence diagram source).inverse.obj object))) =
+      (cone.comparison (𝟙 source ≫ arrow)).inv.app object :=
+    (_ ≫= (_ ≫= unit target _)).trans ((_ ≫= ((cone.leg target).mapIso
+      ((Cat.Hom.toNatIso (diagram.mapId ⟨target⟩)).app _)).inv_hom_id).trans (Category.comp_id _))
+  have h₃ := (congrArg (cone.leg target).map (canonicalTransitionIso_hom_app diagram arrow
+    object)).trans (eqToHom_map _ _)
+  exact (((Category.comp_id _).trans h₁).trans
+    (cone_comparison_transport diagram cone (Category.id_comp arrow) object).symm).trans
+      (congrArg₂ (· ≫ ·) h₂.symm ((congrArg (· ≫ _) h₃.symm).trans (Category.id_comp _).symm))
 
 end
 
@@ -363,31 +374,30 @@ lemma nerveLevel_two_eventually_equal
       (nerveLevel 1).map (cone.ι.app stage) (ComposableArrows.mk₁ (first.map' i j ordered bound)) =
         (nerveLevel 1).map (cone.ι.app stage)
           (ComposableArrows.mk₁ (second.map' i j ordered bound)) := fun i j ordered bound ↦ by
-    simpa only [nerveLevel_map_mk₁, nerveLevel_map_map'] using
-      congrArg (fun simplex : ComposableArrows cone.pt 2 ↦
-        ComposableArrows.mk₁ (simplex.map' i j ordered bound)) equality
+    exact (nerveLevel_map_mk₁ _ _).trans ((congrArg (fun simplex : ComposableArrows cone.pt 2 ↦
+      ComposableArrows.mk₁ (simplex.map' i j ordered bound)) equality).trans
+        (nerveLevel_map_mk₁ _ _).symm)
   obtain ⟨middle, firstArrow, firstEq⟩ := (Types.FilteredColimit.isColimit_eq_iff' arrows _ _).mp
       (simplexEquality 0 1 (by decide) (by decide))
   obtain ⟨later, secondArrow, secondEq⟩ := (Types.FilteredColimit.isColimit_eq_iff' arrows
       ((nerveLevel 1).map (diagram.map firstArrow) (ComposableArrows.mk₁ (first.map' 1 2)))
       ((nerveLevel 1).map (diagram.map firstArrow) (ComposableArrows.mk₁ (second.map' 1 2)))).mp
-      (by
-        change (nerveLevel 1).map (cone.ι.app middle) _ = (nerveLevel 1).map (cone.ι.app middle) _
-        rw [nerveLevel_leg_map, nerveLevel_leg_map]
-        exact simplexEquality 1 2 (by decide) (by decide))
+      ((nerveLevel_leg_map diagram cone 1 firstArrow _).trans
+        ((simplexEquality 1 2 (by decide) (by decide)).trans
+          (nerveLevel_leg_map diagram cone 1 firstArrow _).symm))
   change (nerveLevel 1).map (diagram.map firstArrow) _ =
     (nerveLevel 1).map (diagram.map firstArrow) _ at firstEq
   have firstEq' := congrArg ((nerveLevel 1).map (diagram.map secondArrow)) firstEq
-  change (nerveLevel 1).map (diagram.map secondArrow) _ =
-    (nerveLevel 1).map (diagram.map secondArrow) _ at secondEq
   refine ⟨later, firstArrow ≫ secondArrow, ?_⟩
   apply ComposableArrows.ext₂_of_arrow
-  · rw [← nerveLevel_map_comp, ← nerveLevel_map_comp] at firstEq'
-    simpa only [nerveLevel_map_mk₁, nerveLevel_map_map', arrowEquiv_mk₁] using
-      congrArg ComposableArrows.arrowEquiv firstEq'
-  · rw [← nerveLevel_map_comp, ← nerveLevel_map_comp] at secondEq
-    simpa only [nerveLevel_map_mk₁, nerveLevel_map_map', arrowEquiv_mk₁] using
-      congrArg ComposableArrows.arrowEquiv secondEq
+  · exact congrArg ComposableArrows.arrowEquiv ((nerveLevel_map_mk₁ _ _).symm.trans
+      ((nerveLevel_map_comp diagram 1 firstArrow secondArrow _).trans (firstEq'.trans
+        ((nerveLevel_map_comp diagram 1 firstArrow secondArrow _).symm.trans
+          (nerveLevel_map_mk₁ _ _)))))
+  · exact congrArg ComposableArrows.arrowEquiv ((nerveLevel_map_mk₁ _ _).symm.trans
+      ((nerveLevel_map_comp diagram 1 firstArrow secondArrow _).trans (secondEq.trans
+        ((nerveLevel_map_comp diagram 1 firstArrow secondArrow _).symm.trans
+          (nerveLevel_map_mk₁ _ _)))))
 
 /-- If the objects and the 1-simplices of the apex of `cone` are the colimits of those of the
 stages, every 2-simplex of the apex comes from some stage. -/
@@ -469,8 +479,10 @@ def smallCatPseudofunctor : Cat.{v, u} ⥤ᵖ Cat.{max w v u, max w v u} where
   mapComp first second := eqToIso (by apply Cat.Hom.ext; rfl)
   map₂_id _ := Cat.hom₂_ext_down fun _ ↦ rfl
   map₂_comp _ _ := Cat.hom₂_ext_down fun _ ↦ rfl
-  map₂_whisker_left _ _ _ _ := Cat.hom₂_ext_down fun _ ↦ by simp
-  map₂_whisker_right _ _ := Cat.hom₂_ext_down fun _ ↦ by simp
+  map₂_whisker_left _ _ _ _ := Cat.hom₂_ext_down fun _ ↦
+    ((Category.id_comp _).trans (Category.comp_id _)).symm
+  map₂_whisker_right _ _ := Cat.hom₂_ext_down fun _ ↦
+    ((Category.id_comp _).trans (Category.comp_id _)).symm
   map₂_associator _ _ _ := Cat.hom₂_ext_down fun _ ↦ by simp
   map₂_left_unitor _ := Cat.hom₂_ext_down fun _ ↦ by simp
   map₂_right_unitor _ := Cat.hom₂_ext_down fun _ ↦ by simp
@@ -525,6 +537,9 @@ structure HomDescent where
       (diagram.map arrow.toLoc).toFunctor.map first =
         (diagram.map arrow.toLoc).toFunctor.map second
 
+private theorem inv_comp_hom_comp_comp_inv_comp_hom {D : Type*} [Category* D] {X Y Z W : D}
+    (e : X ≅ Y) (e' : W ≅ Z) (f : Y ⟶ Z) : e.inv ≫ (e.hom ≫ f ≫ e'.inv) ≫ e'.hom = f := by simp
+
 omit [IsFiltered Index] in
 /-- Descent of morphisms through the legs of `cone` implies descent of morphisms through
 `limitLeg diagram cone`. -/
@@ -541,14 +556,11 @@ theorem HomDescent.toMorphismDescent
         (comparison diagram arrow target).inv)
     refine ⟨later, arrow, lifted, ?_⟩
     apply InducedCategory.hom_ext
-    dsimp [lifted, limitLeg, comparison, Cat.Hom.toNatIso, push, pushObject]
-    simp only [Functor.map_comp, Category.assoc]
-    rw [cone_composition_inv_assoc, cone_composition_hom]
-    have transported := congrArg (fun value ↦
-      (cone.comparison source.arrow).inv.app source.object ≫ value ≫
-        (cone.comparison target.arrow).hom.app target.object) equality
-    simp only [Category.assoc, Iso.inv_hom_id_app_assoc, Iso.inv_hom_id_app] at transported
-    exact transported.trans (Category.comp_id morphism.hom)
+    refine (comp_map_comp_comp_comp (cone.leg later)
+      (cone_composition_inv diagram cone source.arrow arrow source.object)
+      (cone_composition_hom diagram cone target.arrow arrow target.object) equality).trans ?_
+    exact inv_comp_hom_comp_comp_inv_comp_hom ((cone.comparison source.arrow).app source.object)
+      ((cone.comparison target.arrow).app target.object) morphism.hom
   eventually_injective stage source target first second equality := by
     have underlying : (cone.leg stage).map first.hom = (cone.leg stage).map second.hom := by
       apply (cancel_epi ((cone.comparison source.arrow).inv.app source.object)).mp
@@ -582,10 +594,8 @@ lemma strictCocone_arrows_surjective
     ⟨targetStage, IsFiltered.rightToMax sourceStage targetStage, targetObject⟩
   obtain ⟨later, arrow, model, equality⟩ := descent.surjective stage source target morphism
   refine ⟨later, ComposableArrows.mk₁ model, ?_⟩
-  rw [nerveLevel_map_mk₁]
-  change ComposableArrows.mk₁ morphism =
-    ComposableArrows.mk₁ ((limitLeg diagram cone later).map model)
-  rw [equality]
+  exact (congrArg ComposableArrows.mk₁ equality.symm).trans
+    (nerveLevel_map_mk₁ ((strictCocone diagram cone).ι.app later) model).symm
 
 omit [IsFiltered Index] in
 /-- Under `MorphismDescent`, two 1-simplices at a stage with the same endpoints and equal images

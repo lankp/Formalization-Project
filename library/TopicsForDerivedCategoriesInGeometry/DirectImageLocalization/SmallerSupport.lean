@@ -66,6 +66,29 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] pointTopology
 
+/-- The images of the two directions of an isomorphism of functors cancel. -/
+private lemma map_inv_app_comp_map_hom_app {C D E : Type*} [Category* C] [Category* D] [Category* E]
+    {F G : C ⥤ D} (i : F ≅ G) (L : D ⥤ E) (X : C) :
+    L.map (i.inv.app X) ≫ L.map (i.hom.app X) = 𝟙 _ :=
+  (Functor.map_comp _ _ _).symm.trans
+    ((congrArg _ (Iso.inv_hom_id_app _ X)).trans (CategoryTheory.Functor.map_id _ _))
+
+/-- A morphism is the composite `a ≫ b` if the images under a functor which is injective on such
+morphisms agree, where the image of the first factor is given. -/
+private lemma comp_eq_of_map_eq_left {C D : Type*} [Category* C] [Category* D] {F : C ⥤ D}
+    {X Y Z : C} (h : Function.Injective (F.map (X := X) (Y := Z))) {a : X ⟶ Y} {b : Y ⟶ Z}
+    {c : X ⟶ Z} {a' : F.obj X ⟶ F.obj Y} (ha : F.map a = a') (hc : a' ≫ F.map b = F.map c) :
+    a ≫ b = c :=
+  h ((F.map_comp _ _).trans ((congrArg (· ≫ _) ha).trans hc))
+
+/-- A morphism is the composite `a ≫ b` if the images under a functor which is injective on such
+morphisms agree, where the image of the second factor is given. -/
+private lemma comp_eq_of_map_eq_right {C D : Type*} [Category* C] [Category* D] {F : C ⥤ D}
+    {X Y Z : C} (h : Function.Injective (F.map (X := X) (Y := Z))) {a : X ⟶ Y} {b : Y ⟶ Z}
+    {c : X ⟶ Z} {b' : F.obj Y ⟶ F.obj Z} (hb : F.map b = b') (hc : F.map a ≫ b' = F.map c) :
+    a ≫ b = c :=
+  h ((F.map_comp _ _).trans ((congrArg (_ ≫ ·) hb).trans hc))
+
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
   {f : Y ⟶ X} {V : BigFppfOver B S hS} [IsAffine ((toScheme B S hS).obj V)]
   {j : Affine.space V ⟶ X} {U : Subfunctor X.1}
@@ -174,12 +197,11 @@ theorem exists_supported_and_forall_exists_comp_eq {A D : D B S hS Y}
         ∃ s, s ≫ (pull j).map ((push f).map e) = (pull j).map u := by
   have hj : IsFlatHom j := isFlat_of_isEtale B S hS hsq.isEtale
   have hV := BaseChange.isNoetherianSpace_yonedaSpace_of_isEtale hX V ‹_› j hsq.isEtale
-  have hp : IsProperHom (pullback.snd f j) := BaseChange.isProperHom_snd hf
   obtain ⟨β, hβ, hn⟩ := exists_baseChange (f := f) hf hj
   have hAq := ((supportedPull (pullback.fst f j) (isFlatHom_fst (f := f) hj)
     (preimage_ptsMap_fst_eq f j T').subset).obj ⟨A, hA⟩).property
-  obtain ⟨M, π, hM, hM₀, h₁, h₂⟩ := exists_dbCohSupported_and_forall_exists_comp_eq hV hp
-    (hT'.preimage (continuous_pointsMap B S hS j.hom)) hAq
+  obtain ⟨M, π, hM, hM₀, h₁, h₂⟩ := exists_dbCohSupported_and_forall_exists_comp_eq hV
+    (BaseChange.isProperHom_snd hf) (hT'.preimage (continuous_pointsMap B S hS j.hom)) hAq
       (dbCoh_pull_of_isFlat (pullback.fst f j) (isFlatHom_fst hj) hD)
   obtain ⟨K, ε, hK⟩ := exists_iso_pull_fst hsq hX hf hT' hT'U hM
   have hq := isElementaryDistinguishedSquare_pullback_fst hsq f
@@ -418,15 +440,8 @@ theorem exists_quotientPush_map_eq (hZ : IsClosed Z) (h : T' ⊆ Z)
       (supportedInclusion h).map ((quotientPush f hX hf hT').map w) ≫ c.inv.app _ := by
     rw [← Functor.comp_map, ← Functor.comp_map, ← c.hom.naturality_assoc, Iso.hom_inv_id_app,
       Category.comp_id]
-  -- the comparison isomorphisms cancel
-  have hk (E) : (quotientPush f hX hf hZ).map ((quotientInclusionIso f h).inv.app E) ≫
-      (quotientPush f hX hf hZ).map ((quotientInclusionIso f h).hom.app E) = 𝟙 _ :=
-    (Functor.map_comp _ _ _).symm.trans
-      ((congrArg _ (Iso.inv_hom_id_app _ E)).trans (CategoryTheory.Functor.map_id _ _))
-  have hi (E) : (supportedInclusion h).map ((quotientPushIso f hX hf hT').inv.app E) ≫
-      (supportedInclusion h).map ((quotientPushIso f hX hf hT').hom.app E) = 𝟙 _ :=
-    (Functor.map_comp _ _ _).symm.trans
-      ((congrArg _ (Iso.inv_hom_id_app _ E)).trans (CategoryTheory.Functor.map_id _ _))
+  have hk := map_inv_app_comp_map_hom_app (quotientInclusionIso f h) (quotientPush f hX hf hZ)
+  have hi := map_inv_app_comp_map_hom_app (quotientPushIso f hX hf hT') (supportedInclusion h)
   rw [Functor.map_comp, Functor.map_comp, hc, hw, quotientInclusionCompQuotientPushIso_hom_app,
     quotientInclusionCompQuotientPushIso_inv_app]
   simp only [Functor.map_comp, Category.assoc]
@@ -454,15 +469,12 @@ theorem fullFrom_quotientPush (hZ : IsClosed Z) (h : T' ⊆ Z) [(quotientPush f 
   obtain ⟨t, w, hts, hw⟩ :=
     exists_quotientPush_map_eq hsq hX hf hT' hT'U hZ h hV ⟨A.obj, A.property.1, hA⟩ K s
   -- the morphisms on `X` agree because their restrictions to `V` do
-  have ht : t ≫ (push f).map e = u'.hom :=
-    (bijective_pull_map_of_supp_subset_source hsq
-      ((dbCohSupported_push f hX hf hT' _ ⟨A.property.1, hA⟩).2.trans hT'U) _).1
-        (((pull j).map_comp _ _).trans ((congrArg (· ≫ _) hts).trans hs))
+  have ht := comp_eq_of_map_eq_left (F := pull j) (bijective_pull_map_of_supp_subset_source hsq
+    ((dbCohSupported_push f hX hf hT' _ ⟨A.property.1, hA⟩).2.trans hT'U) _).1 hts hs
   let e' : (supportedInclusion (Set.preimage_mono h)).obj K ⟶ D := ObjectProperty.homMk e
-  have ht' : (supportedInclusion h).map
-      (X := (supportedPush f hX hf hT').obj ⟨A.obj, A.property.1, hA⟩)
-        (Y := (supportedPush f hX hf hT').obj K) (ObjectProperty.homMk t) ≫
-          (supportedPush f hX hf hZ).map e' = u' :=
+  let t' : (supportedPush f hX hf hT').obj ⟨A.obj, A.property.1, hA⟩ ⟶
+    (supportedPush f hX hf hT').obj K := ObjectProperty.homMk t
+  have ht' : (supportedInclusion h).map t' ≫ (supportedPush f hX hf hZ).map e' = u' :=
     ObjectProperty.hom_ext _ ht
   refine ⟨w ≫ q.map e' ≫ e₀.hom, ?_⟩
   have hn := i.inv.naturality e'
@@ -494,10 +506,9 @@ theorem fullTo_quotientPush (hZ : IsClosed Z) (h : T' ⊆ Z) [(quotientPush f hX
   obtain ⟨s, hs⟩ := he u'.hom
   obtain ⟨t, w, hts, hw⟩ :=
     exists_quotientPush_map_eq hsq hX hf hT' hT'U hZ h hV K ⟨D.obj, D.property.1, hD⟩ s
-  have ht : (push f).map e ≫ t = u'.hom :=
-    (bijective_pull_map_of_supp_subset_target hsq
-      ((dbCohSupported_push f hX hf hT' _ ⟨D.property.1, hD⟩).2.trans hT'U) _).1
-        (((pull j).map_comp _ _).trans ((congrArg (_ ≫ ·) hts).trans hs))
+  -- the morphisms on `X` agree because their restrictions to `V` do
+  have ht := comp_eq_of_map_eq_right (F := pull j) (bijective_pull_map_of_supp_subset_target hsq
+    ((dbCohSupported_push f hX hf hT' _ ⟨D.property.1, hD⟩).2.trans hT'U) _).1 hts hs
   let e' : A ⟶ (supportedInclusion (Set.preimage_mono h)).obj K := ObjectProperty.homMk e
   have ht' : (supportedPush f hX hf hZ).map e' ≫ (supportedInclusion h).map
       (X := (supportedPush f hX hf hT').obj K)

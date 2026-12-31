@@ -67,9 +67,8 @@ noncomputable def baseChangeHom : R ⊗[R'] A' →ₐ[R] A :=
 /-- The homomorphism $R\otimes_{R'}P'\langle X'\rangle\to P\langle X\rangle$ sends $r\otimes a$ to
 $r\,\theta(a)$. -/
 @[simp]
-theorem baseChangeHom_tmul (r : R) (a : A') : h.baseChangeHom hρ (r ⊗ₜ a) = r • θ a := by
-  rw [Algebra.smul_def]
-  rfl
+theorem baseChangeHom_tmul (r : R) (a : A') : h.baseChangeHom hρ (r ⊗ₜ a) = r • θ a :=
+  (Algebra.smul_def r (θ a)).symm
 
 /-- The homomorphism from the base change commutes with the differentials if the change of
 coefficients does. -/

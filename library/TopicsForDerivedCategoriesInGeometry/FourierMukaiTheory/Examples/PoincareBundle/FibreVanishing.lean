@@ -150,7 +150,7 @@ theorem isZero_H1_of_additive
   rw [← Over.comp_left]
   have : lift (𝟙 A) 1 ≫ μ[A] = 𝟙 A := by rw [← Hom.mul_def, mul_one]
   rw [this]
-  rfl
+  exact Over.id_left _
 
 include hP hadd in
 /-- **[Mum70, p. 76, (vii)]**, in degrees at most one. -/

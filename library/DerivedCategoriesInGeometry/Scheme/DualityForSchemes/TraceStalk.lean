@@ -412,8 +412,7 @@ private theorem mem_range_evalOne_iff_of_isAffineOpen [IsNormal X] [M.IsQuasicoh
   have ⟨_, _, _⟩ := isScalarTower_preimage g V M U
   have := isScalarTower_functionField_stalk g (N := N) hξ
   have ⟨_, _, _⟩ := finitePresentation_preimage g hU
-  have : IsLocalization.AtPrime X.functionField q :=
-    isLocalization_functionField g hU hξ
+  have : IsLocalization.AtPrime X.functionField q := isLocalization_functionField g hU hξ
   have : IsLocalizedModule q.primeCompl (germₗ N hξ) := isLocalizedModule_germₗ N hU hξ
   have := isLocalizedModule_genericValueₗ g φ hU hξ hφ hφ'
   let := stalkFunctionFieldAlgebra g h
@@ -425,12 +424,10 @@ private theorem mem_range_evalOne_iff_of_isAffineOpen [IsNormal X] [M.IsQuasicoh
   have : IsLocalization.AtPrime (Z.presheaf.stalk z) p := hU.isLocalization_stalk ⟨z, hz⟩
   have : IsLocalizedModule p.primeCompl (germₗ N hz) := isLocalizedModule_germₗ N hU hz
   have ⟨_, _, _⟩ := isScalarTower_stalk g (N := N) hz h
-  have : IsIntegralClosure Γ(X, g ⁻¹ᵁ U) Γ(Z, U) X.functionField :=
-    isIntegralClosure_functionField g hU
+  have := isIntegralClosure_functionField g hU
   refine (integralClosure.mem_range_evalOne_iff_of_trace q (genericValueₗ g φ U) (germₗ N hξ) p
-    (germₗ N hz) (stalkSpecializesₗ N h) (stalkSpecializesₗ_germ N hz h)
-    (fun b t ↦ genericValue_smul φ _ b t) (τ := traceₗ g τ U)
-    (fun h ↦ hτ U hU h.toAddMonoidHom fun r a ↦ h.map_smul r a) hδ β).trans ?_
+    (germₗ N hz) (stalkSpecializesₗ N h) (stalkSpecializesₗ_germ N hz h) (genericValue_smul φ _)
+    (τ := traceₗ g τ U) (fun h ↦ hτ U hU h.toAddMonoidHom fun r a ↦ h.map_smul r a) hδ β).trans ?_
   exact exists_congr fun s ↦ and_congr_left' (notMem_primeIdealOf_iff hU hz s)
 
 end Affine

@@ -192,6 +192,27 @@ private theorem full_of_comp_iso_quotientPush_comp_supportedPull (hU : IsNoether
       ((ObjectProperty.inverseImage_trW_iff K L₁ σ).2 hσ))
     fun _ _ u ↦ exists_trW_supportedPush_map_comp_eq hU _ _ u
 
+/-- A property of the images of the complexes supported over `T'` holds on the essential image of
+the quotient for `T'`. -/
+private lemma prop_of_essImage_quotientInclusion {f : Y ⟶ X} {Z T' : Set (Pts X)} (h : T' ⊆ Z)
+    (P : ObjectProperty (SupportedQuotient f Z)) [P.IsClosedUnderIsomorphisms]
+    (H : ∀ A : (DbCohSupported Y (ptsMap f ⁻¹' Z)).FullSubcategory, supp Y A.obj ⊆ ptsMap f ⁻¹' T' →
+      P ((toSupportedQuotient f Z).obj A)) {T : SupportedQuotient f Z}
+    (hT : (quotientInclusion f h).essImage T) : P T := by
+  obtain ⟨E, ⟨e⟩⟩ := exists_iso_of_essImage_quotientInclusion h hT
+  exact P.prop_of_iso e (H _ E.property.2)
+
+/-- If all sums `n ⊞ n[1]` are images of objects of `A`, then all `n` are retracts of such
+images. -/
+private lemma le_retractClosure_map_of_iso_biprod {C D : Type*} [Category* C] [Category* D]
+    [Preadditive D] [HasBinaryBiproducts D] [HasShift D ℤ] {F : C ⥤ D} {A : ObjectProperty C}
+    {Q : ObjectProperty D}
+    (h : ∀ n, Q n → ∃ T, A T ∧ Nonempty (F.obj T ≅ n ⊞ n⟦(1 : ℤ)⟧)) :
+    Q ≤ (A.map F).retractClosure := fun n hn ↦ by
+  obtain ⟨T, hT, ⟨e⟩⟩ := h n hn
+  exact ⟨_, ObjectProperty.prop_map_obj _ _ hT,
+    ⟨Retract.trans ⟨biprod.inl, biprod.fst, biprod.inl_fst⟩ (.ofIso e.symm)⟩⟩
+
 include hi in
 /-- **The gluing step of the proof of Theorem 4.14.**  Let `i : U ⟶ X` be an open immersion, and set
 `T' = Z ∩ (|X| ∖ |U|)`.  Suppose that the functor `Φ` of the projection `Y ×_X U ⟶ U` for `|i|⁻¹(Z)`
@@ -224,22 +245,15 @@ theorem full_and_faithful_quotientPush_of_isOpenImmersion (h : IsStructureUnitIs
   let Φ := quotientPush f hX hf hZ
   let A' := (DbCohSupported X T').inverseImage (DbCohSupported X Z).ι
   let A := I.essImage
-  have hA₁ (T) (hT : A T) : Φ.fullFrom T := by
-    obtain ⟨E, ⟨e⟩⟩ := exists_iso_of_essImage_quotientInclusion hT'Z hT
-    exact Φ.fullFrom.prop_of_iso e (H₁ _ E.property.2)
-  have hA₂ (T) (hT : A T) : Φ.fullTo T := by
-    obtain ⟨E, ⟨e⟩⟩ := exists_iso_of_essImage_quotientInclusion hT'Z hT
-    exact Φ.fullTo.prop_of_iso e (H₂ _ E.property.2)
+  have hA₁ (T) (hT : A T) : Φ.fullFrom T := prop_of_essImage_quotientInclusion hT'Z _ H₁ hT
+  have hA₂ (T) (hT : A T) : Φ.fullTo T := prop_of_essImage_quotientInclusion hT'Z _ H₂ hT
   have hA₃ (T) (hT : A T) : A' (Φ.obj T) := by
     obtain ⟨E, ⟨e⟩⟩ := hT
     exact A'.prop_of_iso (c.symm.app E ≪≫ Φ.mapIso e) ((quotientPush f hX hf hT').obj E).property
   have hn (n) (hn : A' n) : ∃ T, A T ∧ Nonempty (Φ.obj T ≅ n ⊞ n⟦(1 : ℤ)⟧) := by
     obtain ⟨E, e⟩ := exists_iso_biprod_shift hX hf hZ h hT' hT'Z hn
     exact ⟨_, I.obj_mem_essImage E, e⟩
-  have hd : A' ≤ (A.map Φ).retractClosure := fun n hn' ↦ by
-    obtain ⟨T, hT, ⟨e⟩⟩ := hn n hn'
-    exact ⟨_, ObjectProperty.prop_map_obj _ _ hT,
-      ⟨Retract.trans ⟨biprod.inl, biprod.fst, biprod.inl_fst⟩ (.ofIso e.symm)⟩⟩
+  have hd := le_retractClosure_map_of_iso_biprod hn
   let r := supportedPull i hi' (subset_refl (ptsMap i ⁻¹' Z))
   have : r.IsLocalization A'.trW := isLocalization_supportedPull hX i hi hZ
   have hAr : A ≤ (Φ ⋙ r).kernel := fun T hT ↦

@@ -51,11 +51,6 @@ Koszul-regular in `A` and the images of `g₁, …, g_m` are Koszul-regular in `
 
 @[expose] public section
 
--- The comparison maps below are assembled from `ModuleCat` quotients, `total` complexes and
--- `extend`/`restriction` wrappers, and the `rw`/`change` steps that identify their
--- components unfold those wrappers through reducible-transparency defeq.
-set_option backward.isDefEq.respectTransparency false
-
 namespace Koszul
 
 universe u
@@ -227,8 +222,7 @@ private theorem reverseDoubleXIso_inv_d₁
       (Z.d p p').f q ≫
         ((Z.X p').extendXIso (ComplexShape.embeddingUpIntLE b) (i := q) rfl).inv := by
     rw [extendMap_f (Z.d p p') (ComplexShape.embeddingUpIntLE b) rfl, Iso.inv_hom_id_assoc]
-  simp only [reverseDoubleXIso, Iso.trans_inv, Functor.mapIso_inv, eval_map, Category.assoc]
-  exact (congrArg (_ ≫ ·) (congrArg (Hom.f · (b - q)) h₁)).trans
+  exact (Category.assoc _ _ _).trans <| (congrArg (_ ≫ ·) (congrArg (Hom.f · (b - q)) h₁)).trans
     ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h₂).trans (Category.assoc _ _ _)))
 
 omit [HasCountableCoproducts C] in
@@ -243,9 +237,8 @@ private theorem reverseDoubleXIso_inv_d₂
       (Z.X p).d q q' ≫
         ((Z.X p).extendXIso (ComplexShape.embeddingUpIntLE b) (i := q') rfl).inv := by
     rw [extend_d_eq (Z.X p) (ComplexShape.embeddingUpIntLE b) rfl rfl, Iso.inv_hom_id_assoc]
-  simp only [reverseDoubleXIso, Iso.trans_inv, Functor.mapIso_inv, eval_map, Category.assoc]
-  exact (congrArg (_ ≫ ·) (((reverseColumns Z b).extendXIso ComplexShape.embeddingDownNat
-      (i := p) rfl).inv.comm (b - q) (b - q'))).trans
+  exact (Category.assoc _ _ _).trans <| (congrArg (_ ≫ ·) (((reverseColumns Z b).extendXIso
+      ComplexShape.embeddingDownNat (i := p) rfl).inv.comm (b - q) (b - q'))).trans
     ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h).trans (Category.assoc _ _ _)))
 
 private theorem reverseTotalMap_d₁
@@ -321,14 +314,17 @@ private noncomputable def reverseTotalIso
     intro p q h
     change p + q = j + 1 at h
     change _ ≫ reverseTotalMap Z b (j + 1) ≫ _ = _ ≫ _ ≫ reverseTotalMap Z b j
-    rw [← Category.assoc, ι_reverseTotalMap Z b p q (j + 1) h]
-    rw [HomologicalComplex.restriction_d]
-    rw [HomologicalComplex₂.total_d, HomologicalComplex₂.total_d]
-    simp only [Preadditive.comp_add, Preadditive.add_comp, Category.assoc,
-      HomologicalComplex₂.ι_D₁_assoc, HomologicalComplex₂.ι_D₂_assoc]
-    exact congrArg₂ (· + ·)
-      ((congrArg (_ ≫ ·) (HomologicalComplex₂.ι_D₁ ..)).trans (reverseTotalMap_d₁ Z b p q j h))
-      ((congrArg (_ ≫ ·) (HomologicalComplex₂.ι_D₂ ..)).trans (reverseTotalMap_d₂ Z b p q j h)))
+    refine ((Category.assoc _ _ _).symm.trans (ι_reverseTotalMap Z b p q (j + 1) h =≫ _)).trans ?_
+    refine ((_ ≫= HomologicalComplex₂.total_d _ _ _ _).trans
+      ((Preadditive.comp_add _ _ _ _ _ _).trans (congrArg₂ (· + ·)
+        ((Category.assoc _ _ _).trans ((_ ≫= HomologicalComplex₂.ι_D₁ _ _ _ _ _ _ _).trans
+          (reverseTotalMap_d₁ Z b p q j h)))
+        ((Category.assoc _ _ _).trans ((_ ≫= HomologicalComplex₂.ι_D₂ _ _ _ _ _ _ _).trans
+          (reverseTotalMap_d₂ Z b p q j h)))))).trans ?_
+    exact (((Category.assoc _ _ _).symm.trans (((_ ≫= HomologicalComplex₂.total_d _ _ _ _).trans
+      ((Preadditive.comp_add _ _ _ _ _ _).trans (congrArg₂ (· + ·)
+        (HomologicalComplex₂.ι_D₁ _ _ _ _ _ _ _) (HomologicalComplex₂.ι_D₂ _ _ _ _ _ _ _))))
+          =≫ _)).trans (Preadditive.add_comp _ _ _ _ _ _)).symm)
 
 /-- For `i ≠ 0`, the homology of the total complex of `Z` in degree `i` is that of the total complex
 of the reversed double complex in degree `b - i`. -/
@@ -355,6 +351,11 @@ private noncomputable abbrev reverseDoubleMap
     (ComplexShape.down ℕ)).map f) ComplexShape.embeddingDownNat
 
 omit [HasCountableCoproducts C] in
+private theorem quasiIso_iso_hom_comp_comp_iso_inv {ι : Type*} {c : ComplexShape ι}
+    {K K' L L' : HomologicalComplex C c} (e : K ≅ K') (e' : L ≅ L') {g : K' ⟶ L'}
+    (h : QuasiIso g) : QuasiIso (e.hom ≫ g ≫ e'.inv) := inferInstance
+
+omit [HasCountableCoproducts C] in
 private theorem reverseDoubleMap_quasiIso
     {Z Z' : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ)}
     (f : Z ⟶ Z') (b p : ℤ) (hf : ∀ i, QuasiIso (f.f i)) :
@@ -363,7 +364,7 @@ private theorem reverseDoubleMap_quasiIso
   · rw [reverseDoubleMap, extendMap_f _ _ (embeddingDownNat_f_toNat_neg p hp)]
     have h : QuasiIso (extendMap (f.f (-p).toNat) (ComplexShape.embeddingUpIntLE b)) :=
       (quasiIso_extendMap_iff _ _).mpr (hf _)
-    exact quasiIso_comp _ _ (hφ' := quasiIso_comp _ _ (hφ := h))
+    exact quasiIso_iso_hom_comp_comp_iso_inv _ _ h
   · have hZ := reverseDouble_isZero_X_of_pos Z b p (by lia)
     have hZ' := reverseDouble_isZero_X_of_pos Z' b p (by lia)
     have : IsIso ((reverseDoubleMap f b).f p) := hZ.isIso hZ' _
@@ -492,8 +493,8 @@ private theorem exactAt_seqComplexTensor_of_isKoszulRegular_map {A S : Type*} [C
     (by simp) (by simp),
     CategoryTheory.ShortComplex.moduleCat_exact_iff_range_eq_ker] at hex
   dsimp only [HomologicalComplex.sc', HomologicalComplex.shortComplexFunctor'] at hex ⊢
-  simp only [Koszul.seqComplex_d, ModuleCat.hom_ofHom] at hex
-  simp only [Koszul.seqComplexTensor_d, ModuleCat.hom_ofHom]
+  simp only [Koszul.seqComplex_d] at hex
+  simp only [Koszul.seqComplexTensor_d]
   change LinearMap.range
       (Koszul.d (Koszul.seqDual (fun j ↦ algebraMap A S (f j))) (k + 1)) =
     LinearMap.ker (Koszul.d (Koszul.seqDual (fun j ↦ algebraMap A S (f j))) k) at hex
@@ -565,7 +566,8 @@ private noncomputable def tensorSingleXIso {A : Type*} [CommRing A]
       inv_hom_id := ?_ }
   · apply HomologicalComplex.mapBifunctor.hom_ext
     intro p q h
-    rw [← Category.assoc, HomologicalComplex.ι_mapBifunctorDesc]
+    refine ((Category.assoc _ _ _).symm.trans
+      (HomologicalComplex.ι_mapBifunctorDesc _ _ _ _ =≫ _)).trans ?_
     by_cases hq : q = 0
     · subst q
       obtain rfl : p = n := h

@@ -217,8 +217,8 @@ theorem h1QuotientEquiv_toH1 (hR : Function.Surjective (algebraMap Q R)) (hreg :
   have : ((toH1 R s).quotKerEquivOfSurjective (toH1_surjective s hR)).symm (toH1 R s w) =
       Submodule.Quotient.mk w :=
     (LinearEquiv.symm_apply_eq _).2 rfl
-  rw [h1QuotientEquiv, LinearEquiv.trans_apply, this]
-  rfl
+  exact congrArg ((Submodule.quotEquivOfEq _ _ (ker_toH1 s hR hreg)).trans
+    ((toKerQuotient R s).quotKerEquivOfSurjective (toKerQuotient_surjective s hs))) this
 
 end
 
@@ -278,8 +278,10 @@ theorem h1QuotientEquiv_h1Map (hR' : Function.Surjective (algebraMap Q R'))
         (Submodule.smul_top_le_comap_smul_top _ _)
         (h1QuotientEquiv R' s hR' hreg ((ker_algebraMap_le Q R' R).trans hs) x) := by
   obtain ⟨w, rfl⟩ := toH1_surjective s hR' x
-  rw [h1Map_toH1, h1QuotientEquiv_toH1, h1QuotientEquiv_toH1]
-  rfl
+  rw [h1Map_toH1, h1QuotientEquiv_toH1]
+  exact (congrArg (Submodule.mapQ _ _ (Submodule.inclusion (ker_algebraMap_le Q R' R))
+    (Submodule.smul_top_le_comap_smul_top _ _))
+      (h1QuotientEquiv_toH1 (R := R') s hR' hreg _ w)).symm
 
 /-- If the map $\mathfrak A'/\mathfrak M\mathfrak A'\to\mathfrak A/\mathfrak M\mathfrak A$ is
 injective, so is the map $H_1(E')\to H_1(E)$, by the commutative diagram `h1QuotientEquiv_h1Map`. -/

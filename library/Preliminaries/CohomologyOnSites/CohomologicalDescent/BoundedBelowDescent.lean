@@ -153,7 +153,6 @@ end Exact
 every `q`, then `Lf^* Rf_* K ⟶ K` is an isomorphism. -/
 @[stacks 0D7S]
 theorem isIso_derivedCounit_app_of_isIso_homology
-    [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     (hmos : f.u.IsMorphismOfSites Y.J X.J)
     (hf : SheafOfModules.IsFlatMapULift.{w, w, w}

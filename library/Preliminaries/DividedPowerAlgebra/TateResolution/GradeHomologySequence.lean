@@ -154,8 +154,7 @@ theorem gradeComplex_d_mk {n : ℕ} (x : 𝒜 (n + 1)) :
   have h : (gradeComplex h𝒜).d (n + 1) n = ModuleCat.ofHom (dA.restrict (h𝒜.map_mem n)) :=
     ChainComplex.of_d (fun n ↦ ModuleCat.of R (𝒜 n))
       (fun n ↦ ModuleCat.ofHom (dA.restrict (h𝒜.map_mem n))) n
-  rw [h]
-  rfl
+  exact ConcreteCategory.congr_hom h _
 
 /-- An element is a cycle of the complex if and only if its differential vanishes. -/
 theorem gradeComplex_d_mk_eq_zero_iff {n : ℕ} (x : 𝒜 n) :
@@ -164,8 +163,7 @@ theorem gradeComplex_d_mk_eq_zero_iff {n : ℕ} (x : 𝒜 n) :
   cases n with
   | zero =>
     refine iff_of_true ?_ (h𝒜.map_zero_grade x x.2)
-    rw [HomologicalComplex.shape _ _ _ (by simp)]
-    rfl
+    exact ConcreteCategory.congr_hom (HomologicalComplex.shape _ _ _ (by simp)) _
   | succ n =>
     rw [ChainComplex.next_nat_succ, gradeComplex_d_mk]
     exact Subtype.ext_iff

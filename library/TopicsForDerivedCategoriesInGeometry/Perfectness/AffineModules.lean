@@ -66,7 +66,7 @@ variable (X : AlgebraicSpaces B S hS)
 
 /-- The tensor product of `D(𝒪_X)` commutes with shifts in the second variable. -/
 instance instCommShiftTensorLeft (E : D B S hS X) : (tensorLeft E).CommShift ℤ :=
-  (smallEtaleDerivedTensorProduct B S hS X).commShift_right E
+  (smallEtaleDerivedTensorProduct B S hS X).commShiftRight E
 
 /-- The tensor product of `D(𝒪_X)` is triangulated in the second variable. -/
 instance instIsTriangulatedTensorLeft (E : D B S hS X) : (tensorLeft E).IsTriangulated :=
@@ -74,7 +74,7 @@ instance instIsTriangulatedTensorLeft (E : D B S hS X) : (tensorLeft E).IsTriang
 
 /-- The tensor product of `D(𝒪_X)` commutes with shifts in the first variable. -/
 instance instCommShiftTensorRight (E : D B S hS X) : (tensorRight E).CommShift ℤ :=
-  (smallEtaleDerivedTensorProduct B S hS X).commShift_left E
+  (smallEtaleDerivedTensorProduct B S hS X).commShiftLeft E
 
 /-- The tensor product of `D(𝒪_X)` is triangulated in the first variable. -/
 instance instIsTriangulatedTensorRight (E : D B S hS X) : (tensorRight E).IsTriangulated :=

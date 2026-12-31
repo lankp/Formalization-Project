@@ -216,6 +216,16 @@ theorem isZero_edsDerivedRestrictSnd_of_supp_subset {M : D B S hS V}
     ((cohomologySupportedOn_iff_supp_subset V _ M).2 hM)
 
 include hsq in
+/-- The direct image of an object supported in the preimage of `|W| ∖ |U|` restricts to zero on
+`U`. -/
+private lemma isZero_pull_edsOpenHom_push {M : D B S hS V}
+    (hM : supp V M ⊆ ptsMap j ⁻¹' edsComplementPoints B S hS U) :
+    IsZero ((pull (edsOpenHom B S hS hsq)).obj ((push j).obj M)) :=
+  (isZero_restrictOpen_derivedPushforwardEtale B S hS hsq M
+    (isZero_edsDerivedRestrictSnd_of_supp_subset hsq hM)).of_iso
+      ((smallEtaleDerivedModulePullbackIsoEtale B S hS _ (isEtale_edsOpenHom B S hS hsq)).app _)
+
+include hsq in
 /-- For an elementary distinguished square `(U ⊆ W, j : V ⟶ W)` of Noetherian algebraic spaces and a
 closed subset `Z` of `|W| ∖ |U|`, the functor `Rj_*` sends `D^b_{coh,|j|⁻¹(Z)}(V)` to
 `D^b_{coh,Z}(W)`: the direct image restricts to zero on `U` and to the given object on `V`. -/
@@ -224,11 +234,7 @@ theorem dbCohSupported_push_obj (hW : IsNoetherianSpace W) (hV : IsNoetherianSpa
     (hM : DbCohSupported V (ptsMap j ⁻¹' Z) M) : DbCohSupported W Z ((push j).obj M) := by
   have hε := isIso_counit_app_of_supp_subset hsq (hM.2.trans (Set.preimage_mono hZT))
   let e : (pull j).obj ((push j).obj M) ≅ M := asIso ((pullPushAdj j).counit.app M)
-  -- the direct image restricts to zero on `U`
-  have h₀ : IsZero ((pull (edsOpenHom B S hS hsq)).obj ((push j).obj M)) :=
-    (isZero_restrictOpen_derivedPushforwardEtale B S hS hsq M
-      (isZero_edsDerivedRestrictSnd_of_supp_subset hsq (hM.2.trans (Set.preimage_mono hZT)))).of_iso
-        ((smallEtaleDerivedModulePullbackIsoEtale B S hS _ (isEtale_edsOpenHom B S hS hsq)).app _)
+  have h₀ := isZero_pull_edsOpenHom_push hsq (hM.2.trans (Set.preimage_mono hZT))
   -- the étale covering of `W` by `U` and `V`
   let O (b : Bool) : AlgebraicSpaces B S hS := b.rec V (edsOpen B S hS hsq)
   let φ (b : Bool) : O b ⟶ W := b.rec j (edsOpenHom B S hS hsq)

@@ -258,7 +258,7 @@ theorem isIso_projectionFormulaMap_tildeD_obj (M : DerivedCategory (ModuleCat.{u
     (inferInstance : ((tilde.functor R).mapDerivedCategory).IsTriangulated)
     (projectionFormulaSource p.toLRSHom.toShHom E)
     (projectionFormulaTarget p.toLRSHom.toShHom E)
-    ((canonicalDerivedTensorProduct (Spec R).toRingedSpace.sheaf).commShift_right _)
+    ((canonicalDerivedTensorProduct (Spec R).toRingedSpace.sheaf).commShiftRight _)
     (projectionFormulaTargetCommShift p.toLRSHom.toShHom E)
     ((canonicalDerivedTensorProduct (Spec R).toRingedSpace.sheaf).exact_right _)
     (projectionFormulaTarget_isTriangulated p.toLRSHom.toShHom E)

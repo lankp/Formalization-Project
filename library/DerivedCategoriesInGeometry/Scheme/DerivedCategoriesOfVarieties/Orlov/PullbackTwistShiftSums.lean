@@ -79,7 +79,7 @@ abbrev kernelTensorFactor (M : DerivedCategory X.Modules) :
 /-- `L pr_1^*M ⊗^𝐋 -` commutes with the shift. -/
 instance commShift_kernelTensorFactor (M : DerivedCategory X.Modules) :
     (kernelTensorFactor f g M).CommShift ℤ :=
-  (canonicalDerivedTensorProduct (pullback f g).toRingedSpace.sheaf).commShift_right _
+  (canonicalDerivedTensorProduct (pullback f g).toRingedSpace.sheaf).commShiftRight _
 
 /-- `L pr_1^*M ⊗^𝐋 -` is exact. -/
 instance isTriangulated_kernelTensorFactor (M : DerivedCategory X.Modules) :
@@ -110,7 +110,7 @@ abbrev twistTensorFactor (B : DerivedCategory X.Modules) :
 /-- `- ⊗^𝐋 B` commutes with the shift. -/
 instance commShift_twistTensorFactor (B : DerivedCategory X.Modules) :
     (twistTensorFactor B).CommShift ℤ :=
-  (canonicalDerivedTensorProduct X.toRingedSpace.sheaf).commShift_left B
+  (canonicalDerivedTensorProduct X.toRingedSpace.sheaf).commShiftLeft B
 
 /-- `- ⊗^𝐋 B` is exact. -/
 instance isTriangulated_twistTensorFactor (B : DerivedCategory X.Modules) :

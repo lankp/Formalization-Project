@@ -95,10 +95,11 @@ namespace SheafOfModules
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   {R : Sheaf J RingCat.{r}}
 
-/-- The universe lift of the sections of a sheaf of modules to their own universe is isomorphic to
-the sheaf. -/
-noncomputable def uliftForPresentationSelfIso (M : SheafOfModules.{m} R) :
-    uliftForPresentation.{u, v, r, m, m} M ≅ M :=
+universe t in
+/-- The universe lift of the sections of a sheaf of modules by an amount contained in their universe
+is isomorphic to the sheaf. -/
+noncomputable def uliftForPresentationSelfIso (M : SheafOfModules.{max t m} R) :
+    uliftForPresentation.{u, v, r, max t m, t} M ≅ M :=
   (SheafOfModules.fullyFaithfulForget R).preimageIso
     (PresheafOfModules.isoMk
       (fun X ↦ (ULift.moduleEquiv (R := R.obj.obj X) (M := M.val.obj X)).toModuleIso)
@@ -119,7 +120,7 @@ theorem HasGlobalPresentation.nonempty_presentation {M : SheafOfModules.{max u v
   obtain ⟨I, K, P, Q, ι, κ, ⟨hP⟩, ⟨hQ⟩, a, b, hab, ⟨hb⟩⟩ := hM
   set eU : SheafOfModules.unit R ≅
       uliftForPresentation.{u, v, max u v w, max u v w, max u v w} (SheafOfModules.unit R) :=
-    (uliftForPresentationSelfIso _).symm with heU
+    (uliftForPresentationSelfIso.{u, v, max u v w, max u v w, max u v w} _).symm with heU
   have hP' : IsColimit (Cofan.mk P (fun i ↦ eU.hom ≫ ι i)) :=
     isColimitCofanCompIso eU ι hP
   have hQ' : IsColimit (Cofan.mk Q (fun k ↦ eU.hom ≫ κ k)) :=
@@ -128,7 +129,7 @@ theorem HasGlobalPresentation.nonempty_presentation {M : SheafOfModules.{max u v
     (isColimitFreeCofan I).coconePointUniqueUpToIso hP' with heP
   set eQ : (free K : SheafOfModules.{max u v w} R) ≅ Q :=
     (isColimitFreeCofan K).coconePointUniqueUpToIso hQ' with heQ
-  set eM := uliftForPresentationSelfIso.{u, v, max u v w, max u v w} M with heM
+  set eM := uliftForPresentationSelfIso.{u, v, max u v w, max u v w, max u v w} M with heM
   have hfg : (eQ.hom ≫ a ≫ eP.inv) ≫ (eP.hom ≫ b ≫ eM.hom) = 0 := by
     rw [Category.assoc, Category.assoc, Iso.inv_hom_id_assoc, ← Category.assoc a b, hab,
       zero_comp, comp_zero]
@@ -144,9 +145,9 @@ theorem HasGlobalPresentation.nonempty_presentation {M : SheafOfModules.{max u v
 /-- A sheaf of modules with a presentation by generators and relations is globally presented. -/
 theorem HasGlobalPresentation.of_presentation {M : SheafOfModules.{max u v w} R}
     (p : M.Presentation) : M.HasGlobalPresentation := by
-  set eU := uliftForPresentationSelfIso.{u, v, max u v w, max u v w} (SheafOfModules.unit R)
-    with heU
-  set eM := uliftForPresentationSelfIso.{u, v, max u v w, max u v w} M with heM
+  set eU := uliftForPresentationSelfIso.{u, v, max u v w, max u v w, max u v w}
+    (SheafOfModules.unit R) with heU
+  set eM := uliftForPresentationSelfIso.{u, v, max u v w, max u v w, max u v w} M with heM
   exact ⟨p.generators.I, p.relations.I, free p.generators.I, free p.relations.I,
     fun i ↦ eU.hom ≫ ιFree i, fun k ↦ eU.hom ≫ ιFree k,
     ⟨isColimitCofanCompIso eU _ (isColimitFreeCofan _)⟩,

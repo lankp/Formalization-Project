@@ -375,9 +375,8 @@ theorem pushQcQcHomUpperTimesIsoOfAdj_evaluation (hf : IsQcqsHom f)
   rw [pushQcQcHomUpperTimesIsoOfAdj_hom]
   refine Eq.trans h ?_
   rw [projIsoQc_hom_app, pushPairing_eq, Category.assoc]
-  refine congrArg _ ?_
-  simp only [Adjunction.comp_counit_app]
-  rfl
+  exact congrArg _ ((Adjunction.comp_counit_app ..).trans
+    (congrArg (_ ≫ ·) (Adjunction.comp_counit_app ..)))
 
 /-- **The second diagram of [GL26, proof of Proposition 5.16]**: for `M ∈ D_qc(Y)` and
 `L ∈ D_qc(X)`, with `η` the isomorphism of [GL26, Lemma 5.9], the composite

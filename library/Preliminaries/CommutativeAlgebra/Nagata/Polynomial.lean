@@ -272,7 +272,7 @@ private theorem module_finite_integralClosure_of_injective
 private theorem module_finite_integralClosure_of_isJapaneseRing (R : Type u)
     [CommRing R] [IsDomain R] [IsNoetherianRing R] (h : IsJapaneseRing R) (F : Type u) [Field F]
     [Algebra R[X] F] [IsFractionRing R[X] F] (L : Type u) [Field L] [Algebra F L] [Algebra R[X] L]
-    [IsScalarTower R[X] F L] [FiniteDimensional F L] [IsPurelyInseparable F L] (Ω : Type u)
+    [FiniteDimensional F L] [IsPurelyInseparable F L] (Ω : Type u)
     [Field Ω] [IsAlgClosed Ω] [Algebra L Ω] [Algebra R Ω] [Algebra R[X] Ω]
     [Algebra (FractionRing R) Ω] [IsScalarTower R (FractionRing R) Ω] [IsScalarTower R R[X] Ω]
     [IsScalarTower R[X] L Ω] (p : ℕ) [ExpChar F p] [ExpChar Ω p]

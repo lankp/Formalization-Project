@@ -61,29 +61,24 @@ open CochainComplex.ExtendScalars ModuleCat
 
 variable {k R : Type u} [CommRing k] [CommRing R] [Algebra k R] (P : Algebra.Extension.{u} k R)
 
-set_option quotPrecheck false in
 /-- The homomorphism `A → R` of the extension. -/
 local notation "φ" => algebraMap P.Ring R
 
-set_option quotPrecheck false in
 /-- The first inclusion `A → A ⊗[k] R`. -/
 local notation "j₁" =>
-  (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := P.Ring) (B := R)).toRingHom
+  AlgHom.toRingHom (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := P.Ring) (B := R))
 
-set_option quotPrecheck false in
 /-- The second inclusion `R → A ⊗[k] R`. -/
 local notation "j₂" =>
-  (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring) (B := R)).toRingHom
+  AlgHom.toRingHom (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring) (B := R))
 
-set_option quotPrecheck false in
 /-- The first inclusion `R → R ⊗[k] R`. -/
 local notation "ι₁" =>
-  (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := R) (B := R)).toRingHom
+  AlgHom.toRingHom (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := R) (B := R))
 
-set_option quotPrecheck false in
 /-- The second inclusion `R → R ⊗[k] R`. -/
 local notation "ι₂" =>
-  (Algebra.TensorProduct.includeRight (R := k) (A := R) (B := R)).toRingHom
+  AlgHom.toRingHom (Algebra.TensorProduct.includeRight (R := k) (A := R) (B := R))
 
 /-! ### Homomorphisms of rings -/
 

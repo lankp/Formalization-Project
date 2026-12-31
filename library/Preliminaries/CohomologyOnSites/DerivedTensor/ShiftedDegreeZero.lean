@@ -25,7 +25,7 @@ degree `c`, with the degree-zero cohomology of the unshifted product, as the com
 standard isomorphisms:
 
 * the right factor can be shifted out of the tensor product, because `K ⊗^L_O -` commutes with
-  the shift — that is the field `DerivedTensorProduct.commShift_right`;
+  the shift — that is the field `DerivedTensorProduct.commShiftRight`;
 * `H^c` of a `(-c)`-shift is `H^0`, by the shift sequence on the homology functors of a derived
   category.
 

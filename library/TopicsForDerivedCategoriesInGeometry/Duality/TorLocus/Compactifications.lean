@@ -154,8 +154,7 @@ is open in `X''`, over `X`, and in `X'`, where its inverse image in `X''` is `V`
 closed in the projective bundle of a module of finite presentation over `Z`, and `q` and `q'` are
 projective over affine schemes. -/
 theorem exists_compactifications {X Z : AlgebraicSpaces B S hS}
-    (hX : IsNoetherian B S hS X.1) (hN :
-      IsNoetherian B S hS Z.1) (g : X ⟶ Z)
+    (hX : IsNoetherian B S hS X.1) (hN : IsNoetherian B S hS Z.1) (g : X ⟶ Z)
     (hg : IsProper B S hS g.hom) (T : BigFppfOver B S hS)
     [Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj T)] (α : representedSpace T ⟶ X)
     (hα : IsFiniteType B S hS α.hom) :
@@ -175,14 +174,11 @@ theorem exists_compactifications {X Z : AlgebraicSpaces B S hS}
   let π₂ : P₂ ⟶ Z := projectiveBundleπ Z E₂ hE₂ hb₂
   have hπ₂ : IsProper B S hS π₂.hom := isProper_projectiveBundleπ Z E₂ hE₂ hb₂ inferInstance
   obtain ⟨X'', X', i, c, c', g', hi, hd, hc, hc', hig, hic, hgc⟩ :=
-    exists_closures δ (δ ≫ r) r rfl hδ hδr (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS
-        R.2 (representedSpace T).2
-          (AlgebraicGeometry.Space.isNoetherian_of_isProper R.2 X.2 hX _ hρ) _
-          hδ)
-      (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS P₂.2
-        (representedSpace T).2
-        (AlgebraicGeometry.Space.isNoetherian_of_isProper P₂.2 Z.2 hN π₂.hom
-          hπ₂) _ hδr)
+    exists_closures δ (δ ≫ r) r rfl hδ hδr
+      (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS R.2 (representedSpace T).2
+        (AlgebraicGeometry.Space.isNoetherian_of_isProper R.2 X.2 hX _ hρ) _ hδ)
+      (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS P₂.2 (representedSpace T).2
+        (AlgebraicGeometry.Space.isNoetherian_of_isProper P₂.2 Z.2 hN π₂.hom hπ₂) _ hδr)
   have hq' : IsProper B S hS (c ≫ ρ).hom := isProper_comp' B S hS _ _ R.2 X.2
     (isProper_of_isClosedImmersion B S hS X''.2 R.2 _ hc) hρ
   have hq : IsProper B S hS (c' ≫ π₂).hom := isProper_comp' B S hS _ _ P₂.2 Z.2

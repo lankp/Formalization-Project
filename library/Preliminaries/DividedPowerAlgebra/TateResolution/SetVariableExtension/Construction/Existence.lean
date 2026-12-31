@@ -449,8 +449,7 @@ theorem exists_setVariableDividedPowerExtension
                     (∀ (n : ℕ) (x : C), x ∈ positiveEvenPart Cᵢ →
                       ε.dpow n (g x) = g (δ.dpow n x))) := by
   classical
-  let A₀ : GradedDPAlgebra R := ⟨A, inferInstance, inferInstance, Aᵢ, inferInstance,
-    inferInstance, γ⟩
+  let A₀ : GradedDPAlgebra R := ⟨A, ‹_›, ‹_›, Aᵢ, ‹_›, ‹_›, γ⟩
   let B := setVariableAlgebra A₀ deg hdeg
   obtain ⟨C, F, K, hKF, hFK⟩ := exists_equiv_max_universe B
   let ι := F.comp (setVariableCoefficient A₀ deg hdeg)
@@ -464,17 +463,13 @@ theorem exists_setVariableDividedPowerExtension
     have h := map_mem_of_mem_finiteVariableStage F (f := setVariableCoefficient A₀ deg hdeg)
       (f' := ι) (t' := fun j ↦ F.hom (setVariableGenerator A₀ deg hdeg j)) (S' := S)
       (fun _ ↦ rfl) (fun j hj ↦ ⟨j, hj, rfl⟩) hS
-    rw [hFK] at h
-    exact ⟨S, h⟩
+    exact ⟨S, hFK x ▸ h⟩
   · obtain ⟨aS, hmapS, Sᵢ, gS, cS, δS, hδ, hE⟩ :=
       setVariable_successor_realization A₀ deg hdeg C F K hKF S j hj
+    dsimp only at hE
     refine ⟨aS, hmapS, Sᵢ, gS, cS, δS, hδ, fun ho ↦ ?_, fun he ↦ ?_⟩
-    · dsimp only at hE
-      rw [oneVariableExtension, dite_eq_left ho] at hE
-      exact hE
-    · dsimp only at hE
-      rw [oneVariableExtension, dite_eq_right (Nat.not_odd_iff_even.2 he)] at hE
-      exact hE
+    · rwa [oneVariableExtension, dite_eq_left ho] at hE
+    · rwa [oneVariableExtension, dite_eq_right (Nat.not_odd_iff_even.2 he)] at hE
   · let D₀ : GradedDPAlgebra R := ⟨D, ringD, algebraD, Dᵢ, gradedD, strictD, ε⟩
     obtain ⟨g, hg, hu⟩ := setVariableAlgebra_existsUnique_lift A₀ deg hdeg D₀ ⟨f, hf, hγ⟩ t ht
     refine ⟨(g.comp K).hom, ⟨fun a ↦ (congrArg g.hom (hKF _)).trans (hg.1 a),

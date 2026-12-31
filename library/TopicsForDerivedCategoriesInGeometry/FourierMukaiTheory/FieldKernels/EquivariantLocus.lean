@@ -71,8 +71,7 @@ theorem exists_imagePoint_mem_snd [IsAlgClosed k] (hE : IsPartnerKernel f₁ f�
         (skyscraperObj Y₂ (imagePoint y'))⟦m⟧) := by
   obtain ⟨φ, w, -, s, -, -, h, -⟩ := hE.exists_iso_pointLocus
   have h1 : LocallyOfFiniteType (Over.mk f₁).hom := inferInstanceAs (LocallyOfFiniteType f₁)
-  have h2 : LocallyOfFiniteType (overOpen (Z := Over.mk f₁)
-      hE.pointLocusFst).hom :=
+  have h2 : LocallyOfFiniteType (overOpen (Z := Over.mk f₁) hE.pointLocusFst).hom :=
     inferInstanceAs (LocallyOfFiniteType (hE.pointLocusFst.ι ≫ f₁))
   obtain ⟨z, rfl⟩ := exists_comp_overOpenι_eq y hy
   let φ' : overOpen (Z := Over.mk f₁) hE.pointLocusFst ⟶
@@ -91,8 +90,7 @@ theorem exists_imagePoint_mem_fst [IsAlgClosed k] (hE : IsPartnerKernel f₁ f�
         (skyscraperObj Y₂ (imagePoint y'))⟦m⟧) := by
   obtain ⟨φ, w, -, s, -, -, h, -⟩ := hE.exists_iso_pointLocus
   have h1 : LocallyOfFiniteType (Over.mk f₂).hom := inferInstanceAs (LocallyOfFiniteType f₂)
-  have h2 : LocallyOfFiniteType (overOpen (Z := Over.mk f₁)
-      hE.pointLocusFst).hom :=
+  have h2 : LocallyOfFiniteType (overOpen (Z := Over.mk f₁) hE.pointLocusFst).hom :=
     inferInstanceAs (LocallyOfFiniteType (hE.pointLocusFst.ι ≫ f₁))
   obtain ⟨z, rfl⟩ := exists_comp_overOpenι_eq y' hy'
   let φ' : overOpen (Z := Over.mk f₂) hE.pointLocusSnd ⟶
@@ -165,17 +163,13 @@ theorem isModHom_of_forall_iso [IsReduced G.left] [IsReduced Y₂]
   have i1 := h₁.isModHom_overOpenι
   have i2 := h₂.isModHom_overOpenι
   have hf2 : LocallyOfFiniteType (Over.mk f₂).hom := inferInstanceAs (LocallyOfFiniteType f₂)
-  have hl1 : LocallyOfFiniteType (overOpen (Z := Over.mk f₁)
-      hE.pointLocusFst).hom :=
+  have hl1 : LocallyOfFiniteType (overOpen (Z := Over.mk f₁) hE.pointLocusFst).hom :=
     inferInstanceAs (LocallyOfFiniteType (hE.pointLocusFst.ι ≫ f₁))
-  have hl2 : LocallyOfFiniteType (overOpen (Z := Over.mk f₂)
-      hE.pointLocusSnd).hom :=
+  have hl2 : LocallyOfFiniteType (overOpen (Z := Over.mk f₂) hE.pointLocusSnd).hom :=
     inferInstanceAs (LocallyOfFiniteType (hE.pointLocusSnd.ι ≫ f₂))
-  have hs2 : IsSeparated (overOpen (Z := Over.mk f₂)
-      hE.pointLocusSnd).hom :=
+  have hs2 : IsSeparated (overOpen (Z := Over.mk f₂) hE.pointLocusSnd).hom :=
     inferInstanceAs (IsSeparated (hE.pointLocusSnd.ι ≫ f₂))
-  have hr : IsReduced (overOpen (Z := Over.mk f₁)
-      hE.pointLocusFst).left := by
+  have hr : IsReduced (overOpen (Z := Over.mk f₁) hE.pointLocusFst).left := by
     obtain ⟨ψ, -⟩ := hE.exists_iso_pointLocus
     exact isReduced_of_isOpenImmersion ψ.hom
   refine isModHom_of_forall_translate_comp φ fun t ↦ Over.hom_ext_of_points fun y ↦ ?_

@@ -104,7 +104,7 @@ private def pullbackTensor : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
 
 /-- The functor `- ⊗ T` commutes with shifts. -/
 private instance : ((smallEtaleDerivedTensor B S hS X).flip.obj T).CommShift ℤ :=
-  (smallEtaleDerivedTensorProduct B S hS X).commShift_left T
+  (smallEtaleDerivedTensorProduct B S hS X).commShiftLeft T
 
 /-- The functor `- ⊗ T` is triangulated. -/
 private instance : ((smallEtaleDerivedTensor B S hS X).flip.obj T).IsTriangulated :=

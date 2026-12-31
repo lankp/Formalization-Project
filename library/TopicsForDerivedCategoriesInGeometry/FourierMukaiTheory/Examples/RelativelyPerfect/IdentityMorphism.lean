@@ -3,27 +3,29 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
-import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
-import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
-import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
-import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
-import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
-import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
-import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
-import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupIsomorphismOffCentre
-import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Affine
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.NonVacuity
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.AlgebraicSpace.Conservative
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonVacuity
-import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.Locality
+module
+
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupIsomorphismOffCentre
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Affine
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.NonVacuity
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.AlgebraicSpace.Conservative
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonVacuity
+public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.Locality
 
 /-!
 # Non-vacuity of the hypotheses of `library/TopicsForDerivedCategoriesInGeometry/RelativelyPerfect/`
@@ -67,7 +69,7 @@ So Lemmas 4.3, 4.4 (factorized), Propositions 4.5, 4.6, Corollary 4.7 and Theore
 * [Stacks Project](https://stacks.math.columbia.edu), Tag 08GB.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry ZeroObject
 open AlgebraicGeometry (yonedaSpace)
@@ -141,16 +143,13 @@ theorem nonVacuity_isRelativelyPerfect (T₀ : BigFppfOver B S hS)
     fun U V p q g _ _ _ _ _ _ _ ↦
       isRelativelyPerfect_of_isZero g (isZero_pull_obj q (isZero_zero _))
   refine ⟨hXqc, hXqs, isQcqsScheme_of_isAffine hT₀,
-    dbqc_push_of_isQuasiCompact_of_isQuasiSeparated (𝟙 X) hqc hqs hXqc (dbqc_of_isZero
-        (isZero_zero _)),
-    pushReflectsBounded_comp_of_factorization (𝟙 X) (𝟙 X) hoi
-        hqc
-      hafi,
+    dbqc_push_of_isQuasiCompact_of_isQuasiSeparated (𝟙 X) hqc hqs hXqc
+      (dbqc_of_isZero (isZero_zero _)),
+    pushReflectsBounded_comp_of_factorization (𝟙 X) (𝟙 X) hoi hqc hafi,
     isRelativelyPerfect_pull_of_factorization
       (𝟙 X) (𝟙 X) (𝟙 X) hoi hqc hafi (IsPullback.of_hasPullback _ _) (hcomp ▸ hqc)
       (hcomp ▸ hqs) hXqc (hcomp ▸ hfl) h0,
-    isRelativelyPerfect_of_pull_of_isPullback (𝟙 X) (𝟙 X)
-        (IsPullback.of_hasPullback _ _) hfl
+    isRelativelyPerfect_of_pull_of_isPullback (𝟙 X) (𝟙 X) (IsPullback.of_hasPullback _ _) hfl
       hsurj hD0 (isRelativelyPerfect_of_isZero _ (isZero_pull_obj _ (isZero_zero _))),
     hflat, ?_⟩
   -- Theorem 4.8: the affine `X` is separated

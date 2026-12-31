@@ -118,6 +118,14 @@ variable {X A B P H Z₁ Z₂ D₁ D₂ W : Scheme.{u}} {q₁ : A ⟶ X} {q₂ :
   {i₂ : Z₂ ⟶ B} [IsClosedImmersion i₂] {j₂ : D₂ ⟶ H} [IsClosedImmersion j₂] {p₂ : D₂ ⟶ Z₂}
   [IsEffectiveCartierDivisor j₂.ker] {a₁ : W ⟶ D₁} {a₂ : W ⟶ D₂}
 
+/-- A projective line bundle over a Noetherian scheme is proper, smooth and Noetherian. -/
+private lemma IsProjectiveLineBundle.isProper_and_smooth_and_isNoetherian {A X : Scheme.{u}}
+    [IsNoetherian X] {q : A ⟶ X} {L : A.Modules} (h : IsProjectiveLineBundle q L) :
+    IsProper q ∧ Smooth q ∧ IsNoetherian A :=
+  have := h.isProper
+  ⟨h.isProper, h.smooth, { LocallyOfFiniteType.isLocallyNoetherian q with
+    toCompactSpace := QuasiCompact.compactSpace_of_compactSpace q }⟩
+
 /-- Let $A$ and $B$ be projective line bundles over a regular scheme of finite type over a field, $H
 \subset A \times_X B$ a divisor of class $\mathcal{O}(1, 1)$, and $D_i \subset H$ the inverse image
 of $Z_i$, a divisor. Suppose that $D_1 + \mathcal{O}(0, 1)$ is $\mathcal{O}(1, 0)$ up to a twist
@@ -148,27 +156,15 @@ theorem isEquivalenceOn_pull_push_of_divisorSheaf_iso {k : Type u} [Field k] [Is
   have h₁' := h₁.of_isPullback sq
   have hD₁ := h₂'.of_isPullback sq₁
   have hD₂ := h₁'.of_isPullback sq₂
-  have := h₁.isProper
-  have := h₂.isProper
-  have := h₁.smooth
-  have := h₂.smooth
-  have := h₁'.smooth
-  have := h₂'.smooth
-  have := h₁'.isProper
-  have := h₂'.isProper
-  have := hD₁.smooth
-  have := hD₂.smooth
-  have := hD₁.isProper
-  have := hD₂.isProper
+  obtain ⟨_, _, _⟩ := h₁.isProper_and_smooth_and_isNoetherian
+  obtain ⟨_, _, _⟩ := h₂.isProper_and_smooth_and_isNoetherian
+  obtain ⟨_, _, _⟩ := h₁'.isProper_and_smooth_and_isNoetherian
+  obtain ⟨_, _, _⟩ := h₂'.isProper_and_smooth_and_isNoetherian
+  obtain ⟨_, _, _⟩ := hD₁.isProper_and_smooth_and_isNoetherian
+  obtain ⟨_, _, _⟩ := hD₂.isProper_and_smooth_and_isNoetherian
   have : IsClosedImmersion a₁ := MorphismProperty.of_isPullback sqW.flip inferInstance
   have : IsClosedImmersion a₂ := MorphismProperty.of_isPullback sqW inferInstance
-  have : QuasiCompact f := inferInstance
-  have := Scheme.isNoetherian_of_locallyOfFiniteType_of_quasiCompact k (q₁ ≫ f)
-  have := Scheme.isNoetherian_of_locallyOfFiniteType_of_quasiCompact k (q₂ ≫ f)
-  have := Scheme.isNoetherian_of_locallyOfFiniteType_of_quasiCompact k (pr₁ ≫ q₁ ≫ f)
   have := Scheme.isNoetherian_of_locallyOfFiniteType_of_quasiCompact k (ι ≫ pr₁ ≫ q₁ ≫ f)
-  have := Scheme.isNoetherian_of_locallyOfFiniteType_of_quasiCompact k (j₁ ≫ ι ≫ pr₁ ≫ q₁ ≫ f)
-  have := Scheme.isNoetherian_of_locallyOfFiniteType_of_quasiCompact k (j₂ ≫ ι ≫ pr₁ ≫ q₁ ≫ f)
   have : JacobsonSpace H := LocallyOfFiniteType.jacobsonSpace (ι ≫ pr₁ ≫ q₁ ≫ f)
   have := h₁.isInvertible
   have := h₂.isInvertible

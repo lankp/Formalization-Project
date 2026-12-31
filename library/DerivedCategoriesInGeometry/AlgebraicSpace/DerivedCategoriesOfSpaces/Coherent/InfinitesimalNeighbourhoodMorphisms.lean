@@ -66,16 +66,19 @@ def nthOrderNeighbourhoodMap (Z : ClosedSubspaces B S hS X.1) {n m : ℕ} (h : n
       closedSubspaceSpace B S hS X (nthOrderNeighbourhood B S hS X Z m) :=
   ObjectProperty.homMk (Subfunctor.homOfLe (nthOrderNeighbourhood_mono B S hS X Z h))
 
+/-- The immersion `Zₙ ⟶ Zₘ` followed by the inclusion of `Zₘ` in `X` is the inclusion of `Zₙ`. -/
 @[reassoc (attr := simp)]
 theorem nthOrderNeighbourhoodMap_comp_inclusion (Z : ClosedSubspaces B S hS X.1) {n m : ℕ}
     (h : n ≤ m) : nthOrderNeighbourhoodMap Z h ≫ nthOrderNeighbourhoodInclusion B S hS X Z m =
       nthOrderNeighbourhoodInclusion B S hS X Z n :=
   ObjectProperty.hom_ext _ (Subfunctor.homOfLe_ι (nthOrderNeighbourhood_mono B S hS X Z h))
 
+/-- The morphism `Zₙ ⟶ Zₘ` is a closed immersion. -/
 theorem isClosedImmersion_nthOrderNeighbourhoodMap (Z : ClosedSubspaces B S hS X.1) {n m : ℕ}
     (h : n ≤ m) : IsClosedImmersion B S hS (nthOrderNeighbourhoodMap Z h).hom :=
   isClosedImmersion_homOfLe B S hS _ (nthOrderNeighbourhood_mono B S hS X Z h)
 
+/-- The inclusion of the infinitesimal neighbourhood `Zₙ` in `X` is a closed immersion. -/
 theorem isClosedImmersion_nthOrderNeighbourhoodInclusion (Z : ClosedSubspaces B S hS X.1)
     (n : ℕ) :
     IsClosedImmersion B S hS (nthOrderNeighbourhoodInclusion B S hS X Z n).hom :=
@@ -106,6 +109,8 @@ def nthOrderNeighbourhoodPreimageMap {Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
   ObjectProperty.homMk (Subfunctor.homOfLe (nthOrderNeighbourhood_preimage_le f Z n) ≫
     (nthOrderNeighbourhood B S hS X Z n).1.fromPreimage f.hom)
 
+/-- The morphism `f⁻¹(Z)ₙ ⟶ Zₙ` is the restriction of `f`: the square with the inclusions in `Y` and
+`X` commutes. -/
 @[reassoc (attr := simp)]
 theorem nthOrderNeighbourhoodPreimageMap_comp_inclusion {Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (Z : ClosedSubspaces B S hS X.1) (n : ℕ) :

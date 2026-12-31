@@ -179,20 +179,20 @@ theorem pushHtpyComp_assoc {W : AlgebraicSpaces B S hS} (a : W ⟶ X) (b : X ⟶
 /-- The canonical map `R(f ≫ g)_* ⟶ Rg_* Rf_*` (Stacks 0D6E): the map induced by `pushCompUnit`. -/
 def pushCompHom (f : X ⟶ Y) (g : Y ⟶ Z) : push (f ≫ g) ⟶ push f ⋙ push g :=
   (push (f ≫ g)).rightDerivedDesc (pushUnit (f ≫ g))
-    (sourceQuasiIso (smallEtaleRingedTopos B S hS X)) _ (pushCompUnit f g)
+    (moduleQuasiIso (smallEtaleRingedTopos B S hS X)) _ (pushCompUnit f g)
 
 /-- The canonical map `R(f ≫ g)_* ⟶ Rg_* Rf_*` is characterized by its composite with the unit. -/
 theorem pushUnit_comp_pushCompHom (f : X ⟶ Y) (g : Y ⟶ Z) (K : HtpyMod X) :
     (pushUnit (f ≫ g)).app K ≫ (pushCompHom f g).app (DerivedCategory.Qh.obj K) =
       (pushCompUnit f g).app K :=
   (push (f ≫ g)).rightDerived_fac_app (pushUnit (f ≫ g))
-    (sourceQuasiIso (smallEtaleRingedTopos B S hS X)) _ (pushCompUnit f g) K
+    (moduleQuasiIso (smallEtaleRingedTopos B S hS X)) _ (pushCompUnit f g) K
 
 /-- Two maps out of `Rf_*` agree if they agree after the unit `f_* ⟶ Rf_*`. -/
 theorem push_hom_ext {f : X ⟶ Y} {G : D B S hS X ⥤ D B S hS Y} {γ₁ γ₂ : push f ⟶ G}
     (h : ∀ K : HtpyMod X, (pushUnit f).app K ≫ γ₁.app (DerivedCategory.Qh.obj K) =
       (pushUnit f).app K ≫ γ₂.app (DerivedCategory.Qh.obj K)) : γ₁ = γ₂ :=
-  (push f).rightDerived_ext (pushUnit f) (sourceQuasiIso (smallEtaleRingedTopos B S hS X)) G _ _
+  (push f).rightDerived_ext (pushUnit f) (moduleQuasiIso (smallEtaleRingedTopos B S hS X)) G _ _
     (NatTrans.ext (funext h))
 
 /-- The canonical map, followed by the conjugate of `L(f ≫ g)^* ≅ Lf^* Lg^*`, is the identity. -/

@@ -66,10 +66,14 @@ section Stalks
 variable [IsOpenImmersion i] [IsOpenImmersion φ] (u : U)
 
 omit [IsOpenImmersion φ] in
+/-- The isomorphism `graphStalkEquivFst` is the pullback along the first projection, followed by
+that along the graph. -/
 theorem graphStalkEquivFst_apply (c) : graphStalkEquivFst w u c =
     ((graphMap w).stalkMap u).hom (((pullback.fst f₁ f₂).stalkMap (graphMap w u)).hom c) := rfl
 
 omit [IsOpenImmersion i] in
+/-- The isomorphism `graphStalkEquivSnd` is the pullback along the second projection, followed by
+that along the graph. -/
 theorem graphStalkEquivSnd_apply (c) : graphStalkEquivSnd w u c =
     ((graphMap w).stalkMap u).hom (((pullback.snd f₁ f₂).stalkMap (graphMap w u)).hom c) := rfl
 

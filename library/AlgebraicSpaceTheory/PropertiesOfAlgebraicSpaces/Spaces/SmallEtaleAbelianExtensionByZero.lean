@@ -40,7 +40,7 @@ geometric point of `Y` to `X` and to the charts of `X` are described, for the st
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-universe u
+universe v u
 
 namespace AlgebraicGeometry.Space
 
@@ -60,9 +60,9 @@ instance hasPointwiseLeftKanExtension_smallEtalePostcomp (f : X ⟶ Y)
 Y`. -/
 @[stacks 03LP "restriction of abelian sheaves"]
 abbrev abelianEtaleRestriction (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
-    Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u} ⥤
-      Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u} :=
-  (smallEtalePostcomp B S hS f hf).sheafPushforwardContinuous AddCommGrpCat.{u}
+    Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{v} ⥤
+      Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{v} :=
+  (smallEtalePostcomp B S hS f hf).sheafPushforwardContinuous AddCommGrpCat.{v}
     (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
 
 /-- The extension by zero of abelian sheaves on the small étale sites along an étale morphism

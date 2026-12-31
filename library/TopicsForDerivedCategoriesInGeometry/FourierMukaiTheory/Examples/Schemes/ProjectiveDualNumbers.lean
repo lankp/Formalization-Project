@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.LocallyFree
-import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.FibreProjectiveSpace
-import SchemeTheory.MoreOnMorphisms.SmoothAscent
-import SchemeTheory.Schemes.ResidueField
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Kernels.ProjectiveBundle
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Schemes.CuspidalCubic
+module
+
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.LocallyFree
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.FibreProjectiveSpace
+public import SchemeTheory.MoreOnMorphisms.SmoothAscent
+public import SchemeTheory.Schemes.ResidueField
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Kernels.ProjectiveBundle
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Schemes.CuspidalCubic
 
 /-!
 # Projective space over the dual numbers
@@ -37,7 +39,7 @@ equidimensional of dimension `r`, and not regular.
 * [Stacks Project, Tag 045J](https://stacks.math.columbia.edu/tag/045J)
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open AlgebraicGeometry (yonedaSpace)

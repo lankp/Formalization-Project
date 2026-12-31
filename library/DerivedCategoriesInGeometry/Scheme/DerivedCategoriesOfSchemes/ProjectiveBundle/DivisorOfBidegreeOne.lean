@@ -118,6 +118,12 @@ def pullbackTwistIso {Y Y' Y'' : Scheme.{u}} (f : Y ⟶ Y') (g : Y' ⟶ Y'') {�
 
 variable [JacobsonSpace H] {ω : Std H} (hω : IsDualizing ω) (hA : IsRegular A) (hB : IsRegular B)
 
+/-- The compositions of a morphism to a fibre product with the two morphisms to the base agree. -/
+private lemma comp_comp_eq_of_isPullback {P H A B X : Scheme.{u}} (ι : H ⟶ P)
+    {pr₁ : P ⟶ A} {pr₂ : P ⟶ B} {q₁ : A ⟶ X} {q₂ : B ⟶ X} (sq : IsPullback pr₁ pr₂ q₁ q₂) :
+    (ι ≫ pr₁) ≫ q₁ = (ι ≫ pr₂) ≫ q₂ := by
+  simp only [Category.assoc, sq.w]
+
 include sq h₁ h₂ k sq₁ sq₂ e₁ e₂ m₁ m₂ hU₁ hU₂ hω hA hB in
 /-- **The two parts of $D^b_{\mathrm{coh}}(H)$ are equivalent** ([JL22, Theorem 3.1]): the functor
 $p_{1*}(j_1^*(-) \otimes \mathcal{O}(0, -2))$ is an equivalence from the objects $j_{2*}p_2^*G$ to
@@ -142,13 +148,11 @@ theorem isEquivalenceOn_orlovPart_of_two :
   have (K : quasiCoherentDerivedCategory B) := isIso_unit_projection h₁' h₂.isInvertible k₁ K
   have := isTriangulated_orlovPart sq₁ h₂' ε₂ l₂ hlam₁ m₁
   have := isTriangulated_orlovPart sq₂ h₁' ε₁ l₁ hlam₂ m₂
-  have w : (ι ≫ pr₁) ≫ q₁ = (ι ≫ pr₂) ≫ q₂ := by simp only [Category.assoc, sq.w]
   exact isEquivalenceOn_of_two_projectiveLineBundles (adjQ q₁) (adjQ q₂) (adjQ (ι ≫ pr₁))
-    (adjQ (ι ≫ pr₂)) (pullbackSquareIso w) (pushforwardSquareIso w) e₁ e₂
-    (h₁.isZero_pushforward_inv e₁) (h₂.isZero_pushforward_inv e₂)
-    h₁.isZero_of_isZero_pushforward h₂.isZero_of_isZero_pushforward
-    (D₁ := orlovPart p₁ j₁) (D₂ := orlovPart p₂ j₂)
-    (fun K ↦ isZero_push_orlovPart_tensor sq₁ h₂' ε₂ l₂)
+    (adjQ (ι ≫ pr₂)) (pullbackSquareIso (comp_comp_eq_of_isPullback ι sq))
+    (pushforwardSquareIso (comp_comp_eq_of_isPullback ι sq)) e₁ e₂ (h₁.isZero_pushforward_inv e₁)
+    (h₂.isZero_pushforward_inv e₂) h₁.isZero_of_isZero_pushforward
+    h₂.isZero_of_isZero_pushforward (fun K ↦ isZero_push_orlovPart_tensor sq₁ h₂' ε₂ l₂)
     (fun K ↦ isZero_push_orlovPart_tensor sq₂ h₁' ε₁ l₁)
     (essImage_pullback_le_rightOrthogonal sq₁ h₂' ε₂ l₂ hlam₁ m₁)
     (essImage_pullback_le_rightOrthogonal sq₂ h₁' ε₁ l₁ hlam₂ m₂)

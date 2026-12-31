@@ -271,6 +271,51 @@ theorem hasRegularCodimension_inverseImage_right
         ?_).of_isPullback sq₂.flip
   rw [h₂.topologicalKrullDim_eq, ← d₂, add_assoc, one_add_one_eq_two]
 
+/-- A scheme with the dimension of a non-empty scheme is non-empty. -/
+private lemma nonempty_of_topologicalKrullDim_eq {D X : Scheme.{u}} [Nonempty X]
+    (h : topologicalKrullDim D = topologicalKrullDim X) : Nonempty D := by
+  rwa [← not_isEmpty_iff, ← topologicalKrullDim_eq_bot_iff_isEmpty, h,
+    topologicalKrullDim_eq_bot_iff_isEmpty, not_isEmpty_iff]
+
+/-- A projective line bundle over a regular scheme is regular. -/
+private lemma IsProjectiveLineBundle.isRegular {X A : Scheme.{u}} {q : A ⟶ X} {L : A.Modules}
+    (h : IsProjectiveLineBundle q L) (hX : IsRegular X) : IsRegular A :=
+  isRegular_of_smooth q h.smooth hX
+
+/-- A projective line bundle over an integral locally Noetherian scheme is smooth over it, integral
+and locally Noetherian. -/
+private lemma IsProjectiveLineBundle.smooth_and_isIntegral_and_isLocallyNoetherian
+    {X A : Scheme.{u}} [IsLocallyNoetherian X] [IsIntegral X] {q : A ⟶ X} {L : A.Modules}
+    (h : IsProjectiveLineBundle q L) : Smooth q ∧ IsIntegral A ∧ IsLocallyNoetherian A :=
+  have := h.smooth
+  ⟨h.smooth, h.isIntegral, LocallyOfFiniteType.isLocallyNoetherian q⟩
+
+/-- A projective line bundle over a projective line bundle over $X$ has dimension $\dim X + 2$. -/
+private lemma IsProjectiveLineBundle.topologicalKrullDim_add_three_le {W X A P : Scheme.{u}}
+    [IsLocallyNoetherian X] [IsLocallyNoetherian A]
+    {q : A ⟶ X} {L : A.Modules} {p : P ⟶ A} {M : P.Modules} (h' : IsProjectiveLineBundle p M)
+    (h : IsProjectiveLineBundle q L) (d : topologicalKrullDim W + 1 = topologicalKrullDim X) :
+    topologicalKrullDim W + 3 ≤ topologicalKrullDim P := by
+  rw [h'.topologicalKrullDim_eq, h.topologicalKrullDim_eq, ← d, add_assoc, add_assoc,
+    one_add_one_eq_two, add_comm (1 : WithBot ℕ∞), two_add_one_eq_three]
+
+/-- A finite locally free module of rank two is reflexive. -/
+private lemma isIso_toDoubleDual_of_isFiniteLocallyFreeOfRank {P : Scheme.{u}} {M : P.Modules}
+    (hM : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} M 2) : IsIso (toDoubleDual M) :=
+  have := hM.isFiniteLocallyFree
+  isIso_toDoubleDual_of_isFiniteLocallyFree M
+
+/-- An isomorphism between tensor products with pullbacks along `ι` of pullbacks along `p` and `p'`,
+written with the pullbacks along `ι ≫ p` and `ι ≫ p'`. -/
+private def tensorPullbackCompIso {H P A B : Scheme.{u}} (ι : H ⟶ P) (p : P ⟶ A) (p' : P ⟶ B)
+    {M : A.Modules} {N : B.Modules} {Δ Λ Λ' : H.Modules}
+    (m : Δ ⊗ (Scheme.Modules.pullback ι).obj ((Scheme.Modules.pullback p).obj M) ≅
+      (Scheme.Modules.pullback ι).obj ((Scheme.Modules.pullback p').obj N) ⊗ Λ) (w : Λ ≅ Λ') :
+    Δ ⊗ (Scheme.Modules.pullback (ι ≫ p)).obj M ≅
+      (Scheme.Modules.pullback (ι ≫ p')).obj N ⊗ Λ' :=
+  whiskerLeftIso _ ((Scheme.Modules.pullbackComp ι p).app M).symm ≪≫ m ≪≫
+    ((Scheme.Modules.pullbackComp ι p').app N ⊗ᵢ w)
+
 include hF hE z₁ z₂ sq f hX in
 /-- **The incidence hypersurface of two projective line bundles** ([JL22, Theorem 3.1]). The inverse
 images $D_1$ and $D_2$ of $Z_1$ and $Z_2$ are Tor-independent Cartier divisors in the hypersurface
@@ -313,44 +358,28 @@ theorem exists_incidenceHypersurface_projectiveBundle
   have h₂' := h₂.of_isPullback sq.flip
   have h₁' := h₁.of_isPullback sq
   have hD₁ := h₂'.of_isPullback sq₁
-  have := h₁.smooth
-  have := h₂'.smooth
-  have := h₁.isIntegral
-  have := h₂'.isIntegral
-  have := LocallyOfFiniteType.isLocallyNoetherian (projectiveBundleToBase X (dualSheaf F))
+  obtain ⟨_, _, _⟩ := h₁.smooth_and_isIntegral_and_isLocallyNoetherian
+  obtain ⟨_, _, _⟩ := h₂'.smooth_and_isIntegral_and_isLocallyNoetherian
   have := LocallyOfFiniteType.isLocallyNoetherian i₁
-  have := LocallyOfFiniteType.isLocallyNoetherian pr₁
-  have : Nonempty D₁ := by
-    rw [← not_isEmpty_iff, ← topologicalKrullDim_eq_bot_iff_isEmpty, hD₁.topologicalKrullDim_eq, d₁,
-      topologicalKrullDim_eq_bot_iff_isEmpty, not_isEmpty_iff]
-    infer_instance
+  have : Nonempty D₁ := nonempty_of_topologicalKrullDim_eq (hD₁.topologicalKrullDim_eq.trans d₁)
   have hA := isFiniteLocallyFreeOfRank_pullback_obj pr₁ _ 2
     (isFiniteLocallyFreeOfRank_pullback_obj (projectiveBundleToBase X (dualSheaf F)) F 2 hF)
-  have := hA.isFiniteLocallyFree
-  have := isIso_toDoubleDual_of_isFiniteLocallyFree ((Scheme.Modules.pullback pr₁).obj
-    ((Scheme.Modules.pullback (projectiveBundleToBase X (dualSheaf F))).obj F))
+  have := isIso_toDoubleDual_of_isFiniteLocallyFreeOfRank hA
   obtain ⟨H, ι, h, j₁, j₂, c₁, c₂, e, e₁, e₂, hj₁, hj₂, z, sqW, hT, k₀, ⟨m₁⟩, ⟨m₂⟩⟩ :=
     exists_incidenceHypersurface (pr₁ ≫ projectiveBundleToBase X (dualSheaf F) ≫ f)
-      (AlgebraicGeometry.isCohenMacaulay_of_isRegular (isRegular_of_smooth pr₁ inferInstance
-        (isRegular_of_smooth (projectiveBundleToBase X (dualSheaf F)) inferInstance hX))) hA
+      (AlgebraicGeometry.isCohenMacaulay_of_isRegular (h₂'.isRegular (h₁.isRegular hX))) hA
       (isFiniteLocallyFreeOfRank_pullback_obj pr₂ _ 2
         (isFiniteLocallyFreeOfRank_pullback_obj _ E 2 hE))
-      (isFiniteLocallyFreeOfRank_dualSheaf _ 2 hA) h₁'.isInvertible h₂'.isInvertible
-      (pullbackMorphism θ sq.w) (pullbackDualQuotient hF.isFiniteLocallyFree pr₁
-        (tautologicalDatumUniv (dualSheaf F)))
-      ((Scheme.Modules.pullback pr₂).map (tautologicalDatumUniv E))
+      (isFiniteLocallyFreeOfRank_dualSheaf _ 2 hA) h₁'.isInvertible h₂'.isInvertible _ _ _
       (isZeroLocus_inverseImage_left hF hE z₁ sq sq₁) (isZeroLocus_inverseImage_right z₂ sq sq₂) sqD
       (hasRegularCodimension_inverseImage_left hF hE z₁ sq f hX d₁ sq₁)
       (hasRegularCodimension_inverseImage_right hF hE z₂ sq f hX d₂ sq₂)
-      (by rw [h₂'.topologicalKrullDim_eq, h₁.topologicalKrullDim_eq, ← d, add_assoc, add_assoc,
-        one_add_one_eq_two, add_comm (1 : WithBot ℕ∞), two_add_one_eq_three])
+      (h₂'.topologicalKrullDim_add_three_le h₁ d)
   rw [← incidencePairing_eq] at z
   obtain ⟨⟨w₁⟩, ⟨w₂⟩⟩ := nonempty_exteriorPower_incidence hF sq ι
-  let u₁ := (Scheme.Modules.pullbackComp ι pr₁).app (tautologicalDatumTwist (dualSheaf F))
-  let u₂ := (Scheme.Modules.pullbackComp ι pr₂).app (tautologicalDatumTwist E)
   exact ⟨H, ι, h, j₁, j₂, c₁, c₂, e, e₁, e₂, hj₁, hj₂, sqW, hT, isIso_incidence_left hF hE z₁ sq z,
-    isIso_incidence_right hF hE z₂ sq z, k₀, ⟨whiskerLeftIso _ u₂.symm ≪≫ m₁ ≪≫ (u₁ ⊗ᵢ w₁)⟩,
-    ⟨whiskerLeftIso _ u₁.symm ≪≫ m₂ ≪≫ (u₂ ⊗ᵢ w₂)⟩⟩
+    isIso_incidence_right hF hE z₂ sq z, k₀,
+    ⟨tensorPullbackCompIso ι pr₂ pr₁ m₁ w₁⟩, ⟨tensorPullbackCompIso ι pr₁ pr₂ m₂ w₂⟩⟩
 
 end Dimension
 

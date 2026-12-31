@@ -192,8 +192,7 @@ theorem exists_tensorComparisonQc_of_isQuasiPerfect {X Y : AlgebraicSpaces B S h
   refine ⟨c, fun G A c' ↦ ?_, fun g A ↦ tensorComparison_naturality_left _ _ adjR g A,
     fun G _ _ a ↦ tensorComparison_naturality _ _ adjR G a, fun G A ↦ ?_⟩
   · refine (eq_tensorComparison_iff (pullQcPushQcAdj f hf.qc hf.qs) (Duality.upperTimesAdj f hf)
-    adjL G A
-      c').trans ?_
+    adjL G A c').trans ?_
     refine (Dqc X).ι.map_injective.eq_iff.symm.trans (Iff.of_eq (congrArg₂ Eq ?_ rfl))
     exact congrArg (· ≫ (push f).map ((smallEtaleDerivedTensorAssociator Y E.obj
         (H.obj ((Duality.upperTimes f hf).obj G)).obj ((pull f).obj A.obj)).hom ≫

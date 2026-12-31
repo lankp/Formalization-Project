@@ -197,7 +197,7 @@ private theorem nonempty_shift_iso_of_derivedTensor_iso {X : Scheme.{u}}
     exact congrArg (fun F ↦ (F.obj A).obj B) (curriedTensor_canonicalDerivedMonoidal_eq X)
   have hU : 𝟙_ (DerivedCategory X.Modules) = U := tensorUnit_canonicalDerivedMonoidal_eq X
   let hcs : (T.obj ω).CommShift ℤ :=
-    (DCAG.Cohomology.TorAmplitude.derTensor X.toRingedSpace).commShift_right ω
+    (DCAG.Cohomology.TorAmplitude.derTensor X.toRingedSpace).commShiftRight ω
   have sh : (T.obj ω).obj (U⟦(-1 : ℤ)⟧) ≅ ω⟦(-1 : ℤ)⟧ :=
     (Functor.commShiftIso (self := hcs) (T.obj ω) (-1 : ℤ)).app U ≪≫
       (shiftFunctor _ (-1 : ℤ)).mapIso (eqToIso (by rw [← hT, ← hU]) ≪≫ ρ_ ω)

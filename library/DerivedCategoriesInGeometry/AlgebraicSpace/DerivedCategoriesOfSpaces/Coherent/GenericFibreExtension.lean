@@ -177,6 +177,24 @@ private noncomputable def affineResidueCone : Cone (affineNhds (hS := hS) t) whe
 
 variable {t}
 
+/-- The preimage of a smaller neighbourhood of `t` in an open subscheme of the target is an open
+subspace of the source. -/
+private lemma isOpenImmersion_baseChangeProjection_stageTestSystem (D : CoherentSituation B S hS)
+    {j : AlgebraicGeometry.yonedaSpace B S hS T ⟶ D.Y} (hj : IsOpenImmersion B S hS j.hom)
+    (V : AffineOpenNhds ((BigFppfOver.toScheme B S hS).obj T) t) (k) :
+    IsOpenImmersion B S hS (baseChangeProjection D.f ((D.stageTestSystem (affineNhds (hS := hS) t)
+      ((schemeSpaceFunctor B S hS).map (openSiteObjectHom B S hS T V.obj.1) ≫ j :
+        (schemeSpaceFunctor B S hS).obj ((BigAffineFppf.inclusion B S hS).obj
+          ((affineNhds (hS := hS) t).obj V)) ⟶ D.Y)).obj k)).hom := by
+  have h₁ : IsOpenImmersion B S hS (yoneda.map (openSiteObjectHom B S hS T V.obj.1)) :=
+    isOpenImmersion_yoneda_map B S hS _
+      (inferInstanceAs (AlgebraicGeometry.IsOpenImmersion (Scheme.Opens.ι V.obj.1)))
+  have h₂ : IsOpenImmersion B S hS (yoneda.map ((affineNhdsSystem B S hS T t).map k.hom)) :=
+    isOpenImmersion_yoneda_map B S hS _ (inferInstanceAs (AlgebraicGeometry.IsOpenImmersion
+      (Scheme.homOfLE _ (leOfHom ((affineOpenNhds _ t).ι.map k.hom)))))
+  exact isOpenImmersion_of_isPullback B S hS (isPullback_baseChangeSpace D.f _).flip
+    (isOpenImmersion_comp B S hS _ _ h₂ (isOpenImmersion_comp B S hS _ _ h₁ hj))
+
 /-- Let `T` be an open subscheme of the target of a morphism `X ⟶ Y` of finite presentation, `X`
 Noetherian, and `t` a point of `T` whose local ring is a field.  Every coherent module on the fibre
 of `X` over `t` is the inverse image of a coherent module on `X`. -/
@@ -209,17 +227,7 @@ private theorem exists_isCoherent_nonempty_modulePullback_sourceProjection_iso
     (D.isQuasiCompactSpace_stageSpaceSystem E g)
     (D.isAbsolutelyQuasiSeparated_stageSpaceSystem E g) F
     ((isCoherent_iff_isFinitePresentationOnSite B S hS _ _ F).1 hF)
-  -- the preimage of the neighbourhood is an open subspace
-  have hk : IsOpenImmersion B S hS
-      (baseChangeProjection D.f ((D.stageTestSystem E g).obj k)).hom := by
-    have h₁ : IsOpenImmersion B S hS (yoneda.map (openSiteObjectHom B S hS T V.obj.1)) :=
-      isOpenImmersion_yoneda_map B S hS _
-        (inferInstanceAs (AlgebraicGeometry.IsOpenImmersion (Scheme.Opens.ι V.obj.1)))
-    have h₂ : IsOpenImmersion B S hS (yoneda.map ((affineNhdsSystem B S hS T t).map k.hom)) :=
-      isOpenImmersion_yoneda_map B S hS _ (inferInstanceAs (AlgebraicGeometry.IsOpenImmersion
-        (Scheme.homOfLE _ (leOfHom ((affineOpenNhds _ t).ι.map k.hom)))))
-    exact isOpenImmersion_of_isPullback B S hS (isPullback_baseChangeSpace D.f _).flip
-      (isOpenImmersion_comp B S hS _ _ h₂ (isOpenImmersion_comp B S hS _ _ h₁ hj))
+  have hk := isOpenImmersion_baseChangeProjection_stageTestSystem D hj V k
   have hk' := isEtale_of_isOpenImmersion B S hS hk
   have : Fact (HasEtaleLocalProperty B S hS
       ((D.stageTestSystem E g ⋙ baseChangeOver D.f ⋙ Over.forget D.X).obj k).1
@@ -278,6 +286,18 @@ private theorem exists_iso_residueToAffineNhds_comp_eq (hW : IsNoetherianSpace W
     exists_iso_hom_comp_eq_of_mono (hk := z.contained) (σ := z.toBase) r (z.hom ≫ j) h₁
   exact ⟨e, hz ▸ he⟩
 
+/-- If `φ` is a section of `ψ` and `a = φ ≫ p`, then an isomorphism of `p^*G` with `ψ^*F` gives one
+of `a^*G` with `F`. -/
+private lemma nonempty_modulePullback_iso_of_comp_eq_id {P Q R : AlgebraicSpaces B S hS} {a : Q ⟶ P}
+    {p : R ⟶ P} {φ : Q ⟶ R} {ψ : R ⟶ Q} (h : φ ≫ p = a) (h' : φ ≫ ψ = 𝟙 Q)
+    {G : Space.Modules.{u, u} B S hS P.1 P.2} {F : Space.Modules.{u, u} B S hS Q.1 Q.2}
+    (e : (modulePullback B S hS p).obj G ≅ (modulePullback B S hS ψ).obj F) :
+    Nonempty ((modulePullback B S hS a).obj G ≅ F) :=
+  ⟨(eqToIso (congrArg (modulePullback B S hS) h)).symm.app G ≪≫
+    (modulePullbackCompIso B S hS _ _).symm.app G ≪≫ (modulePullback B S hS φ).mapIso e ≪≫
+    (modulePullbackCompIso B S hS _ _).app F ≪≫
+    (eqToIso (congrArg (modulePullback B S hS) h')).app F ≪≫ (modulePullbackIdIso B S hS Q).app F⟩
+
 /-- Let `f : P ⟶ W` be a proper morphism to an integral Noetherian algebraic space and `Q` its fibre
 over a monomorphism `r` representing the generic point of `W`.  Every coherent module on `Q` is the
 inverse image of a coherent module on `P`. -/
@@ -315,10 +335,7 @@ theorem exists_isCoherent_nonempty_modulePullback_iso (hW : IsNoetherianSpace W)
   obtain ⟨G, hG, ⟨e'⟩⟩ := exists_isCoherent_nonempty_modulePullback_sourceProjection_iso D
     (BaseChange.isNoetherianSpace_of_isProperHom f hW hf) ht hj V (A := A) rfl hN
     (isCoherent_modulePullback B S hS ψ F hF)
-  exact ⟨G, hG, ⟨(eqToIso (congrArg (modulePullback B S hS) (sqA.lift_fst _ _ _))).symm.app G ≪≫
-    (modulePullbackCompIso B S hS _ _).symm.app G ≪≫ (modulePullback B S hS φ).mapIso e' ≪≫
-    (modulePullbackCompIso B S hS _ _).app F ≪≫
-    (eqToIso (congrArg (modulePullback B S hS) (IsIso.hom_inv_id φ))).app F ≪≫
-    (modulePullbackIdIso B S hS Q).app F⟩⟩
+  exact ⟨G, hG, nonempty_modulePullback_iso_of_comp_eq_id (sqA.lift_fst _ _ _)
+    (IsIso.hom_inv_id φ) e'⟩
 
 end DCAG.AlgebraicSpace

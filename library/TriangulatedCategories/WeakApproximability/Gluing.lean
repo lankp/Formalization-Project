@@ -304,21 +304,14 @@ theorem exists_gluingSetup_of_le (R : Recollement DZ D DU)
     htZ hGUc hGUg htU hGc
     (eventually_hom_biprod_shift_jShriek_eq_zero R G' GU m hG'c hG'g hG' hGUc) htD
   exact ⟨
-    { R := R
-      tD := tD
-      tZ := tZ
-      tU := tU
-      GU := GU
-      G' := G'
+    { R, tD, tZ, tU, GU, G', m, A
       G'_compact := hG'c
       G'_isZeroDetecting := hG'g
       G'_eventual := hG'
-      m := m
       jStar_G'_mem := hm
       tZ_compactlyGenerated := htZ
       tU_compactlyGenerated := htU
       tD_glued := le_zero_eq_gluedLe_of_le_zero_eq_coprod R tD tZ tU G' GU m hm htD htZ htU
-      A := A
       approxZ := ha₁
       approxU := ha₂
       G_hom_vanishing := fun {Y} hY ↦ ha₃ Y hY },

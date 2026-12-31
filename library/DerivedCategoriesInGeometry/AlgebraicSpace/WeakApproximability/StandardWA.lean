@@ -332,8 +332,7 @@ theorem exists_weakApproximationData_dqcZ_standard
   funext Y
   apply propext
   rw [hW₁]
-  rw [Functor.asEquivalence_functor, hW, toDqcSupported_obj_obj, standardTStructure_le_iff_ιZ]
-  rfl
+  exact (hW _).trans (standardTStructure_le_iff_ιZ X T Y 0).symm
 
 section AffineBase
 

@@ -168,9 +168,7 @@ theorem exists_iso_fittingRankStratum :
   let σ := inv b ≫ c
   have hσ : σ ≫ q = Z.hom := by rw [Category.assoc, hbc.w, IsIso.inv_hom_id_assoc]
   have hτσ : τ.left ≫ σ = W.ι := by
-    have h1 := hbc.lift_snd W.ι τ.left hτ.symm
-    have h2 := hbc.lift_fst W.ι τ.left hτ.symm
-    rw [← h1, Category.assoc, IsIso.hom_inv_id_assoc, h2]
+    rw [← hbc.lift_snd W.ι τ.left hτ.symm, Category.assoc, IsIso.hom_inv_id_assoc, hbc.lift_fst]
   have hσW : Set.range σ ⊆ Set.range W.ι := by
     rw [Scheme.Opens.range_ι]
     rintro _ ⟨x, rfl⟩

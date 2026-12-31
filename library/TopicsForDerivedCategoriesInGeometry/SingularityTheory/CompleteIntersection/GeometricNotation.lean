@@ -144,17 +144,15 @@ lemma associatedSheafTensorIso_naturality (A : Type u) [CommRing A]
 /-! ### The integral transform -/
 
 -- the first inclusion `R → R ⊗[k] R`, whose spectrum is the first projection
-set_option quotPrecheck false in
 local notation "ι₁" =>
-  (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := R) (B := R)).toRingHom
+  AlgHom.toRingHom (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := R) (B := R))
 
 -- the second inclusion `R → R ⊗[k] R`, whose spectrum is the second projection
-set_option quotPrecheck false in
-local notation "ι₂" => (Algebra.TensorProduct.includeRight (R := k) (A := R) (B := R)).toRingHom
+local notation "ι₂" =>
+  AlgHom.toRingHom (Algebra.TensorProduct.includeRight (R := k) (A := R) (B := R))
 
 -- the multiplication `R ⊗[k] R → R`, whose spectrum is the diagonal
-set_option quotPrecheck false in
-local notation "μ" => (Algebra.TensorProduct.lmul' k (S := R)).toRingHom
+local notation "μ" => AlgHom.toRingHom (Algebra.TensorProduct.lmul' k (S := R))
 
 /-- The functor $P \mapsto \widetilde P$ from complexes of `R`-bimodules to the derived category of
 modules on `Spec (R ⊗[k] R)`. -/

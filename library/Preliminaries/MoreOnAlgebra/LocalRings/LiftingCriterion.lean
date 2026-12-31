@@ -540,7 +540,7 @@ end
 /-- Lifts along a surjection `p : B → C` with a kernel of square zero exist if a power of the
 nilradical of `B` annihilates the kernel. -/
 private theorem LiftsLocalSmallExtension.hasLift {R : Type v} {S : Type w} [CommRing R]
-    [IsLocalRing R] [CommRing S] [IsLocalRing S] [IsNoetherianRing S] {φ : R →+* S} [IsLocalHom φ]
+    [CommRing S] [IsLocalRing S] [IsNoetherianRing S] {φ : R →+* S} [IsLocalHom φ]
     (hφ : LiftsLocalSmallExtension.{u} φ) (k : ℕ) {B C : Type u} [CommRing B] [CommRing C]
     {p : B →+* C} {f : R →+* B} {g : S →+* C} {n : ℕ} (hp : Function.Surjective p)
     (hk : RingHom.ker p ^ 2 = ⊥) (hm : nilradical B ^ k * RingHom.ker p = ⊥)

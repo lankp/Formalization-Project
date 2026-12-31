@@ -3,32 +3,34 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
-import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
-import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
-import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeroneseNaturality
-import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SymmetricAlgebraGrading
-import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
-import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenScalars
-import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
-import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
-import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
-import Preliminaries.CohomologyOnSites.Slice.FlatLocality
-import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
-import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
-import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
-import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.NonVacuity
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineDerivedPushforwardPullbackTensor
-import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
+module
+
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeroneseNaturality
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SymmetricAlgebraGrading
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenScalars
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.NonVacuity
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineDerivedPushforwardPullbackTensor
+public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
 
 /-!
 # Generation by box products: affine spaces
@@ -52,6 +54,8 @@ of the space of an affine scheme.
 
 * [GL26] Lemma 5.4.
 -/
+
+public section
 
 universe u
 

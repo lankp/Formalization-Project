@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.MateRestrict
+module
+
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.MateRestrict
 
 /-!
 # Mates and full subcategories: the subcategories of all objects
@@ -16,6 +18,8 @@ all objects.
 * `DCAG.Examples.mateEquiv_resTwoCell_top`: non-vacuity of `mateEquiv_resTwoCell`: the
   subcategories of all objects.
 -/
+
+public section
 
 universe v₁ v₂ v₃ v₄ u₁ u₂ u₃ u₄
 

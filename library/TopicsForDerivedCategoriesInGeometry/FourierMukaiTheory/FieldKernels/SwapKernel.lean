@@ -137,6 +137,7 @@ theorem fourierMukaiSwapKernelIso_commSq {M N : DerivedCategory Y₂.Modules} (m
   ⟨(congrArg (_ ≫ ·) (fourierMukaiSwapKernelIso_hom_app f₁ f₂ B N)).trans
     (h.w.trans (congrArg (· ≫ _) (fourierMukaiSwapKernelIso_hom_app f₁ f₂ A M).symm))⟩
 
+/-- The complex of the value of `swapKernelFunctor` at $A$ is $\mathbf Ls^*A$. -/
 @[simp]
 theorem swapKernelFunctor_obj_obj (A : QuasicoherentDerivedCategory (pullback f₁ f₂)) :
     ((swapKernelFunctor f₁ f₂).obj A).obj = swapKernel f₁ f₂ A.obj := rfl

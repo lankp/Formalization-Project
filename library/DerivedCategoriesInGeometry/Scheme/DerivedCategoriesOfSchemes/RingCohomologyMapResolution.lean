@@ -201,7 +201,7 @@ instance isIso_resolutionTensorToDerived
   let γ := resolutionTensorToDerived g F hF q
   suffices ∀ Y, IsIso (γ.app Y) from NatIso.isIso_of_isIso_app γ
   intro Y
-  obtain ⟨X, hX, ⟨e⟩⟩ := CochainComplex.DerivedExtensionScalars.exists_kFlat_model.{u, u, u} Y
+  obtain ⟨X, hX, ⟨e⟩⟩ := CochainComplex.DerivedExtensionScalars.exists_kFlat_model.{u, u} Y
   have := isIso_resolutionTensorToDerived_app_Q g F hF q X hX
   have h := γ.naturality e.inv
   have h' : γ.app Y = (resolutionTensorLift F hF).map e.hom ≫ γ.app (DerivedCategory.Q.obj X) ≫

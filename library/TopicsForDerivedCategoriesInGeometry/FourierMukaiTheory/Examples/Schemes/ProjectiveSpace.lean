@@ -3,26 +3,28 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
-import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.ProperOverField
-import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteSchemeCoverChartSquares
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.ClosedSupport
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.FiniteSupport
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Perfect.SquareZeroQuotient
-import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedCohomologyGrowth
-import SchemeTheory.ChowHomologyAndChernClasses.ProjectiveBundle.Flat
-import SchemeTheory.CohomologyOfSchemes.CoherentOfFiniteType
-import SchemeTheory.ConstructionsOfSchemes.TwistInvertibleOverBase.Basic
-import SchemeTheory.Schemes.ResidueField
-import SchemeTheory.Varieties.NumericalIntersections.PositivityZeroDim
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Coherence
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonSmoothCubic
+module
+
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.ProperOverField
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteSchemeCoverChartSquares
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.ClosedSupport
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.FiniteSupport
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Perfect.SquareZeroQuotient
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedCohomologyGrowth
+public import SchemeTheory.ChowHomologyAndChernClasses.ProjectiveBundle.Flat
+public import SchemeTheory.CohomologyOfSchemes.CoherentOfFiniteType
+public import SchemeTheory.ConstructionsOfSchemes.TwistInvertibleOverBase.Basic
+public import SchemeTheory.Schemes.ResidueField
+public import SchemeTheory.Varieties.NumericalIntersections.PositivityZeroDim
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Coherence
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonSmoothCubic
 
 /-!
 # Projective space over a field
@@ -63,7 +65,7 @@ module `𝒪(1)`.
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Lemma 5.4.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open AlgebraicGeometry (yonedaSpace)

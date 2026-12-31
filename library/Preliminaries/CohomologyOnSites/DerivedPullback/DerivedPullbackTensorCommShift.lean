@@ -289,12 +289,12 @@ theorem derivedPullbackTensorIso_hom_app_comp_tensorRightIso
 /-- **The isomorphism `Lf^*(K ⊗^L L) ≅ Lf^*K ⊗^L Lf^*L` commutes with the shift in `K`.** -/
 theorem derivedPullbackTensorFlipObjIso_commShift
     (L : DerivedCategory (SheafOfModules.{u} (ringSheaf Y.O))) :
-    letI := TX.commShift_left
-    letI := TY.commShift_left
+    letI := TX.commShiftLeft
+    letI := TY.commShiftLeft
     NatTrans.CommShift
       (Functor.flipObjIsoOfUncurryIso (derivedPullbackTensorIso f TX TY) L).hom ℤ := by
-  let := TX.commShift_left
-  let := TY.commShift_left
+  let := TX.commShiftLeft
+  let := TY.commShiftLeft
   obtain ⟨P, hP, ⟨e⟩⟩ := exists_flatKFlatComplexes_iso L
   have : ((flatKFlatComplexes Y).ι ⋙ DerivedCategory.Q).EssSurj := ⟨fun M ↦ by
     obtain ⟨K, hK, ⟨e'⟩⟩ := exists_flatKFlatComplexes_iso M
@@ -328,8 +328,8 @@ theorem derivedPullbackTensorFlipObjIso_commShift_of_eq
       (derivedPullback f).prod (derivedPullback f) ⋙ Functor.uncurry.obj TX.tensor)
     (he : e = derivedPullbackTensorIso f TX TY)
     (L : DerivedCategory (SheafOfModules.{u} (ringSheaf Y.O))) :
-    letI := TX.commShift_left
-    letI := TY.commShift_left
+    letI := TX.commShiftLeft
+    letI := TY.commShiftLeft
     NatTrans.CommShift (Functor.flipObjIsoOfUncurryIso e L).hom ℤ := by
   subst hX hY he
   exact derivedPullbackTensorFlipObjIso_commShift f _ _ L

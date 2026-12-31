@@ -100,7 +100,7 @@ theorem supportedSectionsUnit_obj_postcomp (can : W' ⟶ W) (hcan : IsEtale B S 
         (SheafOfModules.unit (structureRingSheaf B S hS W))).toSubmodule.obj
         (op ((smallEtalePostcomp B S hS can hcan).obj V)) := by
   subst hT
-  exact SetLike.ext fun s ↦ sectionSupportedOn_etaleAbelianRestriction_iff B S hS can hcan T
+  exact SetLike.ext fun s ↦ sectionSupportedOn_abelianEtaleRestriction_iff B S hS can hcan T
     (moduleAddSheaf B S hS W.1 W.2 (SheafOfModules.unit (structureRingSheaf B S hS W))) V s
 
 end Chartwise

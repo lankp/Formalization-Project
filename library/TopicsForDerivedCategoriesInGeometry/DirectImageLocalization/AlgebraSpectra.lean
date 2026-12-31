@@ -80,6 +80,7 @@ def specAlgHom : specAlg e C hC ⟶ T :=
   have : IsAffine ((toScheme B S hS).obj T) := .of_isIso e.hom
   Perfectness.specOverHom T hC ((algebraMap R C).comp (functionsEquiv e).symm.toRingHom)
 
+/-- The morphism of schemes of `specAlgHom` is the spectrum of the structure map `R ⟶ C`. -/
 theorem toScheme_map_specAlgHom : (toScheme B S hS).map (specAlgHom e hC) ≫ e.hom =
     (specAlgIso e hC).hom ≫ Spec.map (CommRingCat.ofHom (algebraMap R C)) := by
   have : IsAffine ((toScheme B S hS).obj T) := .of_isIso e.hom
@@ -115,6 +116,7 @@ def specAlgLift : T' ⟶ specAlg e C hC :=
         Spec.map_comp]
       simp only [Category.assoc, Iso.inv_hom_id_assoc])
 
+/-- The morphism of schemes of `specAlgLift` is the spectrum of `φ : C ⟶ A`. -/
 theorem toScheme_map_specAlgLift :
     (toScheme B S hS).map (specAlgLift e hC e' hc φ) ≫ (specAlgIso e hC).hom =
       e'.hom ≫ Spec.map (CommRingCat.ofHom (φ : C →+* A)) := by
@@ -128,6 +130,7 @@ theorem specAlg_hom_ext {g g' : T' ⟶ specAlg e C hC}
       (toScheme B S hS).map g' ≫ (specAlgIso e hC).hom) : g = g' :=
   map_toScheme_injective B S hS ((cancel_mono _).1 h)
 
+/-- The lift is a morphism over `T`: followed by `specAlgHom` it is the given `T' ⟶ T`. -/
 theorem specAlgLift_comp_specAlgHom : specAlgLift e hC e' hc φ ≫ specAlgHom e hC = c := by
   have h : (toScheme B S hS).map (specAlgLift e hC e' hc φ ≫ specAlgHom e hC) ≫ e.hom =
       (toScheme B S hS).map c ≫ e.hom := by
@@ -136,6 +139,8 @@ theorem specAlgLift_comp_specAlgHom : specAlgLift e hC e' hc φ ≫ specAlgHom e
       φ.comp_algebraMap]
   exact map_toScheme_injective B S hS ((cancel_mono _).1 h)
 
+/-- The lifts are compatible with a homomorphism `ψ : C ⟶ C'`: the lift along `φ'` followed by the
+morphism of `ψ` is the lift along `φ' ∘ ψ`. -/
 theorem specAlgLift_comp_specAlgLift {φ' : C' →ₐ[R] A} (ψ : C →ₐ[R] C') (h : φ'.comp ψ = φ) :
     specAlgLift e hC' e' hc φ' ≫
       specAlgLift e hC (specAlgIso e hC') (toScheme_map_specAlgHom e hC') ψ =
@@ -161,6 +166,7 @@ theorem exists_comp_specAlgHom_eq {A : Type u} [CommRing A] {T' : BigFppfOver B 
   ⟨specAlgLift e hC e' hc φ, specAlgLift_comp_specAlgHom e hC e' hc φ,
     toScheme_map_specAlgLift e hC e' hc φ⟩
 
+/-- The lift along the identity of `C` is the identity. -/
 theorem specAlgLift_id :
     specAlgLift e hC (specAlgIso e hC) (toScheme_map_specAlgHom e hC) (AlgHom.id R C) = 𝟙 _ := by
   apply specAlg_hom_ext
@@ -196,11 +202,14 @@ def spectraSystem : LimitSystem T J where
   proj_toBase _ := specAlgLift_comp_specAlgHom e _ _ _ _
   proj_transition h := specAlgLift_comp_specAlgLift e _ _ _ _ _ _ (hφ _ _ h)
 
+/-- The transition of the system of spectra from an index to itself is the identity. -/
 theorem spectraSystem_transition_self (h₀ : ∀ j, map (le_refl j) = AlgHom.id R (C j)) (j : J) :
     (spectraSystem e e' hc hC map map_comp φ hφ).transition (le_refl j) = 𝟙 _ :=
   (congrArg (specAlgLift e _ _ (toScheme_map_specAlgHom e (hC j))) (h₀ j)).trans
     (specAlgLift_id e (hC j))
 
+/-- If a morphism of schemes corresponds to the spectrum of `ψ : C ⟶ D`, then its pullback of global
+functions corresponds to `ψ`. -/
 theorem appTop_functionsEquiv {X Y : Scheme.{u}} {C D : Type u} [CommRing C] [CommRing D]
     (e : X ≅ Spec (.of C)) (e' : Y ≅ Spec (.of D)) (g : Y ⟶ X) (ψ : C →+* D)
     (h : g ≫ e.hom = e'.hom ≫ Spec.map (CommRingCat.ofHom ψ)) (x : C) :

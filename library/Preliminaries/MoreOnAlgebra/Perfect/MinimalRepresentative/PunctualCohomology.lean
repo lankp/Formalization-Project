@@ -74,9 +74,8 @@ theorem reductionMap_f_surjective (i : ℤ) : Function.Surjective ((reductionMap
   have h (z : (R ⧸ I) ⊗[R] (K.X i)) : ∃ x : K.X i, (1 : R ⧸ I) ⊗ₜ[R] x = z := by
     obtain ⟨x, hx⟩ := Submodule.Quotient.mk_surjective _
       (TensorProduct.quotTensorEquivQuotSMul (K.X i) I z)
-    refine ⟨x, ?_⟩
-    rw [← (TensorProduct.quotTensorEquivQuotSMul (K.X i) I).symm_apply_apply z, ← hx]
-    rfl
+    exact ⟨x, (congrArg (TensorProduct.quotTensorEquivQuotSMul (K.X i) I).symm hx).trans
+      ((TensorProduct.quotTensorEquivQuotSMul (K.X i) I).symm_apply_apply z)⟩
   exact h
 
 /-- An element reduces to zero modulo `r` if and only if it is divisible by `r`. -/

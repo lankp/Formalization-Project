@@ -145,10 +145,60 @@ private theorem exists_linearMap_image_range_extendClass {V : Type u} [AddCommGr
     rw [LinearMap.range_eq_map, ← p.span_range_extendClass_pullbackStalkClass v M ρ,
       Submodule.map_span, ← Set.range_comp]
     exact congrArg (fun f ↦ Submodule.span R (Set.range f)) (funext hL)
-  rw [← h₁, ← Set.range_comp]
-  rfl
+  rw [← h₁]
+  exact (Set.range_comp _ _).symm
+
+/-- The base change of the stalk of `Lp^*M` is an isomorphism, for quasi-coherent `M`. -/
+private theorem isIso_derivedStalkBaseChange_pullback [M.IsQuasicoherent] :
+    IsIso ((derivedStalkBaseChange h hρ).app ((dpull p).obj ((singleFunctor Y.Modules 0).obj M))) :=
+  isIso_derivedStalkBaseChange_app h hρ _
+    (ProjectionFormulaQCohCoproducts.isDQCoh_derivedPullback_obj p _
+      (TopDegreeBaseChange.isDQCoh_singleFunctor M inferInstance))
+
+/-- The complex `(Lp^*M)_v ⊗ᴸ R` has no cohomology in positive degrees. -/
+private theorem isLE_extendScalars_derivedStalk_pullback :
+    ((totalDerivedExtensionScalars.{u, u, u} ρ).functor.obj ((derivedStalkFunctor v).obj
+      ((dpull p).obj ((singleFunctor Y.Modules 0).obj M)))).IsLE 0 :=
+  have := p.isLE_derivedStalk_pullback v M
+  (totalDerivedExtensionScalars.{u, u, u} ρ).maps_t_le _ 0
+
+/-- The base change of the stalk of `E ⊗ᴸ Lp^*M` is an isomorphism, for quasi-coherent `M`. -/
+private theorem isIso_derivedStalkTensorBaseChange_pullback [M.IsQuasicoherent]
+    {E : DerivedCategory W.Modules}
+    (hE : ∀ i, ((homologyFunctor W.Modules i).obj E).IsQuasicoherent) :
+    IsIso (derivedStalkTensorBaseChange h hρ E
+      ((dpull p).obj ((singleFunctor Y.Modules 0).obj M))) :=
+  isIso_derivedStalkTensorBaseChange h hρ
+    (ProjectionFormulaQCohCoproducts.isDQCoh_derivedTensor_obj W E _ hE
+      (ProjectionFormulaQCohCoproducts.isDQCoh_derivedPullback_obj p _
+        (TopDegreeBaseChange.isDQCoh_singleFunctor M inferInstance)))
+
+include h hρ in
+/-- The cohomology of `((Lp^*M)_v ⊗ᴸ R) ⊗ᴸ_R K` is zero in the degrees other than `0`, if
+`𝒪_{Y,p(x)} → K` is bijective. -/
+private theorem isZero_homology_extendScalars_derivedStalk [M.IsQuasicoherent]
+    (hp : Function.Bijective (ρ'.comp (p.stalkMap x).hom)) (i : ℤ) (hi : i ≠ 0) :
+    IsZero ((homologyFunctor (ModuleCat.{u} K) i).obj
+      ((totalDerivedExtensionScalars.{u, u, u} (algebraMap R K)).functor.obj
+        ((totalDerivedExtensionScalars.{u, u, u} ρ).functor.obj ((derivedStalkFunctor v).obj
+          ((dpull p).obj ((singleFunctor Y.Modules 0).obj M)))))) :=
+  have := isIso_derivedStalkBaseChange_pullback h hρ p M
+  (p.isZero_homology_extendScalars_pullback x M ρ' (.of_bijective hp) hi).of_iso
+    ((homologyFunctor (ModuleCat.{u} K) i).mapIso (asIso ((derivedStalkBaseChange h hρ).app _)))
 
 end Pullback
+
+/-- If the stalk of `E` at `x` has no cohomology above degree `n`, then neither has
+`(E_v ⊗ᴸ R) ⊗ᴸ_R K`, which is the base change to `K` of the stalk at `x`. -/
+private theorem isLE_extendScalars_derivedStalk (E : DerivedCategory W.Modules) (n : ℤ)
+    [((derivedStalkFunctor x).obj E).IsLE n] [IsIso ((derivedStalkBaseChange h hρ).app E)] :
+    ((totalDerivedExtensionScalars.{u, u, u} (algebraMap R K)).functor.obj
+      ((totalDerivedExtensionScalars.{u, u, u} ρ).functor.obj
+        ((derivedStalkFunctor v).obj E))).IsLE n :=
+  have : ((derivedStalkFunctor x ⋙ (totalDerivedExtensionScalars.{u, u, u} ρ').functor).obj
+      E).IsLE n :=
+    (totalDerivedExtensionScalars.{u, u, u} ρ').maps_t_le ((derivedStalkFunctor x).obj E) n
+  TStructure.t.isLE_of_iso (asIso ((derivedStalkBaseChange h hρ).app E)).symm n
 
 variable {E : DerivedCategory W.Modules} {n : ℤ}
   {Y₁ Y₂ : Scheme.{u}} {p₁ : W ⟶ Y₁} {p₂ : W ⟶ Y₂} {M₁ : Y₁.Modules} {M₂ : Y₂.Modules}
@@ -179,27 +229,19 @@ private theorem map_product_eq_product [((derivedStalkFunctor x).obj E).IsLE n]
         (derivedTensorBaseChangeIso (algebraMap R K)
           (totalDerivedExtensionScalars.{u, u, u} (algebraMap R K)) _ _).inv)
         (product _ _ n 0 a w₁) = product _ _ n 0 a w₂ := by
-  have hF {Y : Scheme.{u}} (p : W ⟶ Y) (M : Y.Modules) [M.IsQuasicoherent] :=
-    ProjectionFormulaQCohCoproducts.isDQCoh_derivedPullback_obj p _
-      (TopDegreeBaseChange.isDQCoh_singleFunctor M inferInstance)
-  have hT {Y : Scheme.{u}} (p : W ⟶ Y) (M : Y.Modules) [M.IsQuasicoherent] :=
-    ProjectionFormulaQCohCoproducts.isDQCoh_derivedTensor_obj W E _ hE (hF p M)
-  have := hE n
   have := isIso_derivedStalkBaseChange_app h hρ E hE
-  have := isIso_derivedStalkBaseChange_app h hρ _ (hF p₁ M₁)
-  have := isIso_derivedStalkBaseChange_app h hρ _ (hF p₂ M₂)
-  have := isIso_derivedStalkTensorBaseChange h hρ (hT p₂ M₂)
+  have := isIso_derivedStalkBaseChange_pullback h hρ p₁ M₁
+  have := isIso_derivedStalkBaseChange_pullback h hρ p₂ M₂
+  have := isIso_derivedStalkTensorBaseChange_pullback h hρ p₂ M₂ hE
   obtain ⟨c, hc⟩ := exists_homologyMap_derivedStalkTensorBaseChange_product h hρ n
   let H := homologyFunctor (ModuleCat.{u} K) (n + 0)
   let Φ₂ := (H.map (derivedStalkTensorBaseChange h hρ E
     ((dpull p₂).obj ((singleFunctor _ 0).obj M₂)))).hom
-  have hΦ₂ : Function.Injective Φ₂ := (ConcreteCategory.bijective_of_isIso (H.map _)).1
   let Θ := (derivedTensorBaseChangeIso (algebraMap R K)
       (totalDerivedExtensionScalars.{u, u, u} (algebraMap R K)) _ _).hom ≫
     (totalDerivedExtensionScalars.{u, u, u} (algebraMap R K)).functor.map
-      (derivedStalkTensorExtensionMapIso ρ θ).hom ≫
-        (derivedTensorBaseChangeIso (algebraMap R K)
-          (totalDerivedExtensionScalars.{u, u, u} (algebraMap R K)) _ _).inv
+      (derivedStalkTensorExtensionMapIso ρ θ).hom ≫ (derivedTensorBaseChangeIso (algebraMap R K)
+        (totalDerivedExtensionScalars.{u, u, u} (algebraMap R K)) _ _).inv
   have hΘ := (H.map_comp _ _).symm.trans ((congrArg H.map
     (derivedStalkTensorExtensionMapIso_comp_baseChange h hρ θ)).trans (H.map_comp _ _))
   let ε := ((homologyFunctor (ModuleCat.{u} K) n).mapIso
@@ -209,14 +251,14 @@ private theorem map_product_eq_product [((derivedStalkFunctor x).obj E).IsLE n]
   have hL : L₁ = L₂ := by
     refine LinearMap.ext_on (span_range_extendClass_eq_top ρ' ((derivedStalkFunctor x).obj E) n) ?_
     rintro _ ⟨e, rfl⟩
-    have he := ε.apply_symm_apply (extendClass ρ' _ n e)
-    refine congr($hΘ _).trans ((congrArg (H.map _) (hc p₁ M₁ E _ w₁ e m₁ he hw₁)).trans ?_)
-    refine Eq.trans ?_ (hc p₂ M₂ E _ w₂ e m₂ he hw₂).symm
-    refine (map_smul _ c _).trans congr(c • $((extendClass_naturality ρ' _ (n + 0) _).trans ?_))
-    exact congrArg _ (hθ e)
-  refine hΦ₂ (Eq.trans ?_ (congr($hL (ε a)).trans ?_))
-  · exact congr(Φ₂ (H.map Θ (product _ _ n 0 $((ε.symm_apply_apply a).symm) w₁)))
-  · exact congr(Φ₂ (product _ _ n 0 $(ε.symm_apply_apply a) w₂))
+    refine congr($hΘ _).trans
+      ((congrArg (H.map _) (hc p₁ M₁ E _ w₁ e m₁ (ε.apply_symm_apply _) hw₁)).trans ?_)
+    refine Eq.trans ?_ (hc p₂ M₂ E _ w₂ e m₂ (ε.apply_symm_apply _) hw₂).symm
+    exact (map_smul _ c _).trans
+      congr(c • $((extendClass_naturality ρ' _ (n + 0) _).trans (congrArg _ (hθ e))))
+  exact (ConcreteCategory.bijective_of_isIso (H.map _)).1
+    (congr(Φ₂ (H.map Θ (product _ _ n 0 $((ε.symm_apply_apply a).symm) w₁))).trans
+      (congr($hL (ε a)).trans congr(Φ₂ (product _ _ n 0 $(ε.symm_apply_apply a) w₂))))
 
 include hρ in
 /-- **Lattices in the stalks at a generalization.**  Let `x` be a generalization of `v` in `W`, let
@@ -254,53 +296,33 @@ theorem span_range_stalkSpecialization_eq [IsLocallyNoetherian W] [IsDomain R]
     Submodule.span R (Set.range fun m ↦ j₁ (M₁.stalkSpecialization (h.map p₁.continuous) m)) =
       Submodule.span R
         (Set.range fun m ↦ j₂ (M₂.stalkSpecialization (h.map p₂.continuous) m)) := by
-  have hE' : ∀ i, ((homologyFunctor W.Modules i).obj E).IsQuasicoherent :=
-    fun i ↦ @SheafOfModules.isQuasicoherent_of_isCoherent _ _ _ _ (hE.2 i)
+  have hE' (i) := @SheafOfModules.isQuasicoherent_of_isCoherent _ _ _ _ (hE.2 i)
   have hEn : ((derivedStalkFunctor x).obj E).IsLE n := (isLE_iff _ n).mpr hn
-  have hF {Y : Scheme.{u}} (p : W ⟶ Y) (M : Y.Modules) [M.IsQuasicoherent] :=
-    isIso_derivedStalkBaseChange_app h hρ _
-      (ProjectionFormulaQCohCoproducts.isDQCoh_derivedPullback_obj p _
-        (TopDegreeBaseChange.isDQCoh_singleFunctor M inferInstance))
   have := isIso_derivedStalkBaseChange_app h hρ E hE'
   have := finite_homology_derivedExtensionScalars_derivedStalk v hE ρ n
-  have := hF p₁ M₁
-  have := hF p₂ M₂
-  let D := (totalDerivedExtensionScalars.{u, u, u} ρ).functor
-  let D' := (totalDerivedExtensionScalars.{u, u, u} (algebraMap R K)).functor
+  have := isIso_derivedStalkBaseChange_pullback h hρ p₁ M₁
+  have := isIso_derivedStalkBaseChange_pullback h hρ p₂ M₂
   let β := derivedStalkBaseChange h hρ
-  have hA : (D'.obj (D.obj ((derivedStalkFunctor v).obj E))).IsLE n :=
-    have : ((derivedStalkFunctor x ⋙ (totalDerivedExtensionScalars.{u, u, u} ρ').functor).obj
-        E).IsLE n :=
-      (totalDerivedExtensionScalars.{u, u, u} ρ').maps_t_le ((derivedStalkFunctor x).obj E) n
-    TStructure.t.isLE_of_iso (asIso (β.app E)).symm n
+  have hA := isLE_extendScalars_derivedStalk h hρ E n
   have hA' := (((homologyFunctor (ModuleCat.{u} K) n).mapIso
     (asIso (β.app E))).toLinearEquiv.finrank_eq).trans
       (finrank_homology_derivedExtensionScalars_eq_one ρ' t)
-  have hB {Y : Scheme.{u}} (p : W ⟶ Y) (M : Y.Modules) :=
-    have := p.isLE_derivedStalk_pullback v M
-    (totalDerivedExtensionScalars.{u, u, u} ρ).maps_t_le
-      ((derivedStalkFunctor v).obj ((dpull p).obj ((singleFunctor Y.Modules 0).obj M))) 0
-  have hB₁ := hB p₁ M₁
-  have hB₂ := hB p₂ M₂
-  have hB' {Y : Scheme.{u}} (p : W ⟶ Y) (M : Y.Modules) [M.IsQuasicoherent]
-      (hp : Function.Bijective (ρ'.comp (p.stalkMap x).hom)) (i : ℤ) (hi : i ≠ 0) :=
-    have := hF p M
-    (p.isZero_homology_extendScalars_pullback x M ρ' (.of_bijective hp) hi).of_iso
-      ((homologyFunctor (ModuleCat.{u} K) i).mapIso (asIso (β.app _)))
+  have hB₁ := isLE_extendScalars_derivedStalk_pullback (ρ := ρ) p₁ M₁
+  have hB₂ := isLE_extendScalars_derivedStalk_pullback (ρ := ρ) p₂ M₂
   obtain ⟨b₁, hb₁, hb₁'⟩ := exists_linearMap_image_range_extendClass h hρ p₁ M₁ j₁
   obtain ⟨b₂, hb₂, hb₂'⟩ := exists_linearMap_image_range_extendClass h hρ p₂ M₂ j₂
-  let N₁ := (homologyFunctor (ModuleCat.{u} K) 0).map (β.app
-    ((dpull p₁).obj ((singleFunctor Y₁.Modules 0).obj M₁)))
-  let N₂ := (homologyFunctor (ModuleCat.{u} K) 0).map (β.app
-    ((dpull p₂).obj ((singleFunctor Y₂.Modules 0).obj M₂)))
+  let H := homologyFunctor (ModuleCat.{u} K) 0
+  let N₁ := H.map (β.app ((dpull p₁).obj ((singleFunctor _ 0).obj M₁)))
+  let N₂ := H.map (β.app ((dpull p₂).obj ((singleFunctor _ 0).obj M₂)))
   choose m hm using fun w ↦ exists_extendClass_pullbackStalkClass_eq p₁ M₁ hp₁.2 (N₁ w)
   choose Ψ hΨ using fun w ↦ (ConcreteCategory.bijective_of_isIso N₂).2
     (extendClass ρ' _ 0 (p₂.pullbackStalkClass x M₂ (ψ (m w))))
-  have key := Dualizing.image_range_extendClass_eq K hA' (hB' p₁ M₁ hp₁) (hB' p₂ M₂ hp₂)
+  have key := Dualizing.image_range_extendClass_eq K hA'
+    (isZero_homology_extendScalars_derivedStalk h hρ p₁ M₁ hp₁)
+    (isZero_homology_extendScalars_derivedStalk h hρ p₂ M₂ hp₂)
     (derivedStalkTensorExtensionMapIso ρ θ) Ψ fun a w ↦
       map_product_eq_product h hρ hE' θ (fun e ↦ hθ e (m w)) (hm w).symm (hΨ w) a
-  have hΨb (w) : b₂ (Ψ w) = b₁ w := by
-    rw [hb₂ _ _ (hΨ w), hψ, hb₁ _ _ (hm w).symm]
+  have hΨb (w) := (hb₂ _ _ (hΨ w)).trans ((hψ _).trans (hb₁ _ _ (hm w).symm).symm)
   refine SetLike.coe_injective (hb₁'.symm.trans (Eq.trans ?_ hb₂'))
   rw [← key, Set.image_image]
   exact Set.image_congr fun w _ ↦ (hΨb w).symm

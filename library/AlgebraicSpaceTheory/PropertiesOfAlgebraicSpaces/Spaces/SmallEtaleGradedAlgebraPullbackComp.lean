@@ -20,8 +20,8 @@ those along `g` and `f`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.compRingedToposHom`: the composite of the two morphisms of small étale
-  ringed topoi of Stacks 03G8.
+* `AlgebraicGeometry.Space.smallEtaleRingedToposHomComp`: the composite of the two morphisms of
+  small étale ringed topoi of Stacks 03G8.
 * `AlgebraicGeometry.Space.gradedAlgebraPushforwardCompTransport`: the direct image of sheaves of
   graded algebras of that composite, identified with the direct image along the morphism of ringed
   topoi of the composite morphism of algebraic spaces.
@@ -48,11 +48,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 topoi of `f ≫ g`. -/
 noncomputable def gradedAlgebraPushforwardCompTransport (f : X ⟶ Y) (g : Y ⟶ Z) :
     pushforwardGradedAlgebraFunctor (X := smallEtaleRingedTopos B S hS X)
-        (Y := smallEtaleRingedTopos B S hS Z) (compRingedToposHom B S hS f g) ≅
+        (Y := smallEtaleRingedTopos B S hS Z) (smallEtaleRingedToposHomComp B S hS f g) ≅
       pushforwardGradedAlgebraFunctor (X := smallEtaleRingedTopos B S hS X)
         (Y := smallEtaleRingedTopos B S hS Z)
         (smallEtaleRingedToposHom B S hS (f ≫ g)) :=
-  pushforwardGradedAlgebraFunctorIsoOfNatIso (compRingedToposHom B S hS f g)
+  pushforwardGradedAlgebraFunctorIsoOfNatIso (smallEtaleRingedToposHomComp B S hS f g)
     (smallEtaleRingedToposHom B S hS (f ≫ g))
     (smallToposMorphismTypeUComp B S hS f g)
     (smallEtaleRingedToposHom_comp_fSharpRing B S hS f g)

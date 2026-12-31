@@ -93,8 +93,8 @@ theorem fst_snd_fibreInclusionSnd_apply [IsAlgClosed k] (y : Y₁) :
     pullback.fst f₁ f₂ (fibreInclusionSnd f₁ f₂ hy' y) = y ∧
       pullback.snd f₁ f₂ (fibreInclusionSnd f₁ f₂ hy' y) = y' := by
   constructor
-  · rw [← Scheme.Hom.comp_apply, fibreInclusionSnd_fst]
-    rfl
+  · rw [← Scheme.Hom.comp_apply]
+    exact congr($(fibreInclusionSnd_fst f₁ f₂ hy') y)
   · have h : fibreInclusionSnd f₁ f₂ hy' y ∈ pullback.snd f₁ f₂ ⁻¹' {y'} :=
       range_fibreInclusionSnd f₁ f₂ hy' ▸ Set.mem_range_self y
     exact h

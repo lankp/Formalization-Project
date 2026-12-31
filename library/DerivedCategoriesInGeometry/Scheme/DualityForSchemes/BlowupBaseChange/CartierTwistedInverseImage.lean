@@ -137,7 +137,7 @@ theorem nonempty_derivedSheafHomExactSupport_single_iso_standard (G : W.Modules)
   have hG : DCAG.SheafOfModules.IsKFlat (DCAG.SheafOfModules.ringedSite W.sheaf).O
       ((CochainComplex.singleFunctor _ 0).obj G) :=
     DCAG.SheafOfModules.KFlatResolution.kFlat_single_of_isFlat _ G hflat 0
-  let := T.commShift_right ((DerivedCategory.singleFunctor _ 0).obj G)
+  let := T.commShiftRight ((DerivedCategory.singleFunctor _ 0).obj G)
   let e₁ : (modulePushforward Q.i).mapDerivedCategory.obj A ≅
       (DerivedCategory.singleFunctor _ 1).obj
         (((DCAG.SheafOfModules.Tensor.sheafTensor

@@ -132,9 +132,59 @@ theorem pullComp_symm {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ 
 /-- `L(f ≫ g)^* ≅ Lf^* Lg^*` is the inverse of AxiomMath's composition isomorphism
 `smallEtaleDerivedModulePullbackCompIso`. -/
 theorem pullComp_hom {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    (pullComp B S hS f g).hom = (smallEtaleDerivedModulePullbackCompIso B S hS f g).inv := by
-  rw [smallEtaleDerivedModulePullbackCompIso_eq_canonical_iso]
-  rfl
+    (pullComp B S hS f g).hom = (smallEtaleDerivedModulePullbackCompIso B S hS f g).inv :=
+  (congrArg Iso.inv (smallEtaleDerivedModulePullbackCompIso_eq_canonical_iso B S hS f g)).symm
+
+/-- The associativity of the composition isomorphisms `pullComp`. -/
+private lemma pullComp_assoc {W X Y Z : AlgebraicSpaces B S hS} (a : W ⟶ X) (b : X ⟶ Y)
+    (c : Y ⟶ Z) :
+    (pullComp B S hS (a ≫ b) c).hom ≫ whiskerLeft (pull c) (pullComp B S hS a b).hom =
+      eqToHom (by rw [Category.assoc]) ≫ (pullComp B S hS a (b ≫ c)).hom ≫
+        whiskerRight (pullComp B S hS b c).hom (pull a) ≫
+          (Functor.associator (pull c) (pull b) (pull a)).hom := by
+  ext x
+  have h := congrArg Iso.inv ((DerivedPullbackComposition.canonical B S hS).iso_assoc a b c
+    (b ≫ c) (a ≫ b) (a ≫ b ≫ c)
+    rfl rfl (Category.assoc a b c) rfl x)
+  rw [canonical_iso_eq (a ≫ b) c (a ≫ b ≫ c) (Category.assoc a b c)] at h
+  simp only [Iso.trans_inv, Iso.app_inv, Functor.mapIso_inv, eqToIso.inv, eqToHom_app,
+    NatTrans.comp_app, Category.assoc] at h
+  simp only [pullComp, Iso.symm_hom, NatTrans.comp_app, whiskerLeft_app, whiskerRight_app,
+    associator_hom_app, eqToHom_app, Category.comp_id]
+  rw [← h]
+  simp
+
+/-- The left unit law of the composition isomorphisms `pullComp`. -/
+private lemma pullComp_id_comp {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
+    (pullComp B S hS (𝟙 X) f).hom ≫
+        whiskerLeft (pull f) ((DerivedPullbackComposition.canonical B S hS).idIso X).hom =
+      eqToHom (by rw [Category.id_comp]) ≫ (Functor.rightUnitor (pull f)).inv := by
+  ext x
+  have h := (DerivedPullbackComposition.canonical B S hS).iso_id f (Category.id_comp f)
+  rw [canonical_iso_eq (𝟙 _) f f (Category.id_comp f)] at h
+  have hx := congr_app (congrArg Iso.hom h) x
+  simp only [Iso.trans_hom, eqToIso.hom, NatTrans.comp_app, eqToHom_app, isoWhiskerLeft_hom,
+    whiskerLeft_app, rightUnitor_hom_app] at hx
+  simp only [pullComp, Iso.symm_hom, NatTrans.comp_app, whiskerLeft_app, rightUnitor_inv_app,
+    eqToHom_app, Category.comp_id]
+  rw [← cancel_epi (((DerivedPullbackComposition.canonical B S hS).iso (𝟙 _) f (𝟙 _ ≫ f)
+    rfl).hom.app x),
+    Iso.hom_inv_id_app_assoc]
+  simpa using hx.symm
+
+/-- The right unit law of the composition isomorphisms `pullComp`. -/
+private lemma pullComp_comp_id {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
+    (pullComp B S hS f (𝟙 Y)).hom ≫
+        whiskerRight ((DerivedPullbackComposition.canonical B S hS).idIso Y).hom (pull f) =
+      eqToHom (by rw [Category.comp_id]) ≫ (Functor.leftUnitor (pull f)).inv := by
+  ext x
+  have h := canonical_iso_comp_id f x
+  rw [canonical_iso_eq f (𝟙 _) f (Category.comp_id f)] at h
+  simp only [Iso.trans_hom, eqToIso.hom, NatTrans.comp_app, eqToHom_app] at h
+  simp only [pullComp, Iso.symm_hom, NatTrans.comp_app, whiskerRight_app, leftUnitor_inv_app,
+    eqToHom_app, Category.comp_id]
+  rw [← h]
+  simp
 
 /-- **The pullback pseudofunctor of algebraic spaces**: `D(𝒪_X)`, `Lf^*`, `Rf_*`,
 `Lf^* ⊣ Rf_*` (Stacks 07A6), and AxiomMath's canonical composition and unit isomorphisms of
@@ -152,40 +202,9 @@ def pullPseudofunctor : PullPseudofunctor (AlgebraicSpaces B S hS) where
   adj f := pullPushAdj f
   pullId X := (DerivedPullbackComposition.canonical B S hS).idIso X
   pullComp f g := pullComp B S hS f g
-  pull_assoc a b c := by
-    ext x
-    have h := congrArg Iso.inv ((DerivedPullbackComposition.canonical B S hS).iso_assoc a b c
-      (b ≫ c) (a ≫ b) (a ≫ b ≫ c)
-      rfl rfl (Category.assoc a b c) rfl x)
-    rw [canonical_iso_eq (a ≫ b) c (a ≫ b ≫ c) (Category.assoc a b c)] at h
-    simp only [Iso.trans_inv, Iso.app_inv, Functor.mapIso_inv, eqToIso.inv, eqToHom_app,
-      NatTrans.comp_app, Category.assoc] at h
-    simp only [pullComp, Iso.symm_hom, NatTrans.comp_app, whiskerLeft_app, whiskerRight_app,
-      associator_hom_app, eqToHom_app, Category.comp_id]
-    rw [← h]
-    simp
-  pull_id_comp f := by
-    ext x
-    have h := (DerivedPullbackComposition.canonical B S hS).iso_id f (Category.id_comp f)
-    rw [canonical_iso_eq (𝟙 _) f f (Category.id_comp f)] at h
-    have hx := congr_app (congrArg Iso.hom h) x
-    simp only [Iso.trans_hom, eqToIso.hom, NatTrans.comp_app, eqToHom_app, isoWhiskerLeft_hom,
-      whiskerLeft_app, rightUnitor_hom_app] at hx
-    simp only [pullComp, Iso.symm_hom, NatTrans.comp_app, whiskerLeft_app, rightUnitor_inv_app,
-      eqToHom_app, Category.comp_id]
-    rw [← cancel_epi (((DerivedPullbackComposition.canonical B S hS).iso (𝟙 _) f (𝟙 _ ≫ f)
-      rfl).hom.app x),
-      Iso.hom_inv_id_app_assoc]
-    simpa using hx.symm
-  pull_comp_id f := by
-    ext x
-    have h := canonical_iso_comp_id f x
-    rw [canonical_iso_eq f (𝟙 _) f (Category.comp_id f)] at h
-    simp only [Iso.trans_hom, eqToIso.hom, NatTrans.comp_app, eqToHom_app] at h
-    simp only [pullComp, Iso.symm_hom, NatTrans.comp_app, whiskerRight_app, leftUnitor_inv_app,
-      eqToHom_app, Category.comp_id]
-    rw [← h]
-    simp
+  pull_assoc a b c := by exact pullComp_assoc B S hS a b c
+  pull_id_comp f := by exact pullComp_id_comp B S hS f
+  pull_comp_id f := by exact pullComp_comp_id B S hS f
 
 instance (X : AlgebraicSpaces B S hS) : HasShift ((pullPseudofunctor B S hS).obj X) ℤ :=
   inferInstanceAs (HasShift (D B S hS X) ℤ)

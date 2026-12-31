@@ -81,22 +81,13 @@ attribute [local instance] isQuasiAffineHom_respectsIso
 
 section Lemma219
 
-/-- The morphism `S ⟶ Spec ℤ` of the big fppf site. -/
-def toIntegers : B.obj hS ⟶ B.obj B.contains_terminal :=
-  ⟨terminal.from S⟩
-
-/-- The morphism of schemes underlying `toIntegers` is the morphism from `S` to the terminal scheme
-`Spec ℤ`. -/
-@[simp]
-theorem toIntegers_hom : (toIntegers (hS := hS)).hom = terminal.from S :=
-  rfl
-
 /-- `ΛF`, an algebraic space over `S` viewed over `Spec ℤ` (Stacks 03I4 (3), 03I5).  An
 abbreviation, so that the fibre products of algebraic spaces over `Spec ℤ` exist for it. -/
 abbrev overIntegers (X : AlgebraicSpaces B S hS) : AlgebraicSpaces B (⊤_ Scheme.{u})
     B.contains_terminal :=
-  ⟨(relocalizePresheafFunctor toIntegers).obj X.1,
-    isAlgebraicSpace_relocalize B (B.obj hS) (B.obj B.contains_terminal) toIntegers X.1 X.2⟩
+  ⟨(relocalizePresheafFunctor (integersMap B S hS)).obj X.1,
+    isAlgebraicSpace_relocalize B (B.obj hS) (B.obj B.contains_terminal)
+      (integersMap B S hS) X.1 X.2⟩
 
 /-- `Spec ℤ` is terminal among algebraic spaces over `Spec ℤ`. -/
 theorem isTerminal_integersSpace_hom {F : (BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤
@@ -155,7 +146,7 @@ quasi-affine. -/
 theorem isQuasiAffineHom_toIntegersSpace_of_isQuasiAffine (U : BigFppfOver B S hS)
     (hU : Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj U)) :
     IsQuasiAffineHom (toIntegersSpace (overIntegers (yonedaSpace B S hS U))) := by
-  set k := toIntegers (hS := hS)
+  set k := integersMap B S hS
   let m : (Over.map k).obj U ⟶ Over.mk (𝟙 (B.obj B.contains_terminal)) := Over.mkIdTerminal.from _
   have hm : AlgebraicGeometry.IsQuasiAffineHom
       ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map m) :=
@@ -173,6 +164,18 @@ theorem isQuasiAffineHom_toIntegersSpace_of_isQuasiAffine (U : BigFppfOver B S h
   rw [heq]
   exact isQuasiAffineHom_of_presheaf hpre
 
+/-- A representable morphism of presheaves over `S` is representable over `Spec ℤ`. -/
+private theorem relativelyRepresentable_map_relocalize {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (φ : F ⟶ G) (hrep : yoneda.relativelyRepresentable φ) :
+    yoneda.relativelyRepresentable
+      ((relocalizePresheafFunctor (integersMap B S hS)).map φ) :=
+  (presheaf_map_relocalize (integersMap B S hS)
+    (P₁ := MorphismProperty.inverseImage (⊤ : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS))
+    (P₂ := MorphismProperty.inverseImage (⊤ : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal))
+    (fun _ _ ↦ trivial) ⟨hrep, fun _ _ _ _ _ _ ↦ trivial⟩).rep
+
 /-- **Lemma 2.19** (`lem:quasi_affine_diagonal`): let `X` be a quasi-separated algebraic space.
 Then every morphism `f : U ⟶ X` from a quasi-affine scheme `U` is quasi-affine.
 
@@ -183,7 +186,7 @@ theorem isQuasiAffineHom_of_isQuasiAffine {X : AlgebraicSpaces B S hS} (hX :
     IsQuasiSeparatedSpace X)
     (U : BigFppfOver B S hS) (hU : Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj U))
     (f : yonedaSpace B S hS U ⟶ X) : IsQuasiAffineHom f := by
-  set k := toIntegers (hS := hS)
+  set k := integersMap B S hS
   -- Step 4: `Λf` is quasi-affine, by Lemma 2.18 over `Spec ℤ`.
   let Λf : overIntegers (yonedaSpace B S hS U) ⟶ overIntegers X :=
     ObjectProperty.homMk ((relocalizePresheafFunctor k).map f.hom)
@@ -199,16 +202,7 @@ theorem isQuasiAffineHom_of_isQuasiAffine {X : AlgebraicSpaces B S hS} (hX :
     Over.ConstructProducts.over_binaryProduct_of_pullback
   have hrep : yoneda.relativelyRepresentable f.hom :=
     Functor.relativelyRepresentable.of_diag X.2.diagonal_representable f.hom
-  have htop : (MorphismProperty.inverseImage (⊤ : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf f.hom :=
-    ⟨hrep, fun _ _ _ _ _ _ ↦ trivial⟩
-  have hrep' : yoneda.relativelyRepresentable ((relocalizePresheafFunctor k).map f.hom) :=
-    (presheaf_map_relocalize k
-      (P₁ := MorphismProperty.inverseImage (⊤ : MorphismProperty Scheme.{u})
-        (BigFppfOver.toScheme B S hS))
-      (P₂ := MorphismProperty.inverseImage (⊤ : MorphismProperty Scheme.{u})
-        (BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal))
-      (fun _ _ ↦ trivial) htop).rep
+  have hrep' := relativelyRepresentable_map_relocalize f.hom hrep
   have _ : (qaProp (⊤_ Scheme.{u}) B.contains_terminal).RespectsIso :=
     MorphismProperty.RespectsIso.inverseImage _ _
   have h5 : (qaProp S hS).presheaf f.hom :=

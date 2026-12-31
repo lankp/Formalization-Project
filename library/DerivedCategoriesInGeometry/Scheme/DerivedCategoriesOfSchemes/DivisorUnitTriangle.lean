@@ -70,6 +70,36 @@ private theorem epi_homology_of_distinguished {I : P.Modules} [I.IsQuasicoherent
   exact ((DerivedCategory.homologyFunctor P.Modules 0).shiftIso (1 : ℤ) 0 1 (by simp)).app
     ((DerivedCategory.singleFunctor P.Modules 0).obj I)
 
+/-- Let `t` be the endomorphism of `M` that corresponds to an endomorphism `s` of `Li^*𝒪_P ≅ M`. If
+`s`, after the unit `𝒪_P ⟶ Ri_*Li^*𝒪_P`, is surjective on `H⁰`, then `t` is surjective. -/
+private theorem epi_of_epi_homology_unit_comp [CompactSpace P] {M : V.Modules} [M.IsQuasicoherent]
+    {s : (Lp i).obj (𝟙_ (quasiCoherentDerivedCategory P)) ⟶ (Lp i).obj (𝟙_ _)}
+    (u : (Lp i).obj (𝟙_ _) ≅ singleQuasiCoherentDegreeZero M) {t : M ⟶ M}
+    (ht : u.inv ≫ s ≫ u.hom = quasiCoherentSingleMap t)
+    (hs : Epi ((DerivedCategory.homologyFunctor P.Modules 0).map
+      ((adjQ i).unit.app (𝟙_ _) ≫ (Rp i).map s).hom)) : Epi t := by
+  refine epi_of_epi_homology_pushforward i t ?_
+  have h₁ : ((adjQ i).unit.app _ ≫ (Rp i).map s) ≫ (Rp i).map u.hom =
+      ((adjQ i).unit.app _ ≫ (Rp i).map u.hom) ≫ (Rp i).map (quasiCoherentSingleMap t) := by
+    rw [← ht]
+    simp only [Category.assoc, ← Functor.map_comp, Iso.hom_inv_id_assoc]
+  have h₂ : Epi ((DerivedCategory.homologyFunctor P.Modules 0).map
+      (((adjQ i).unit.app _ ≫ (Rp i).map s) ≫ (Rp i).map u.hom).hom) := by
+    have hc : IsIso ((Rp i).map u.hom).hom :=
+      inferInstanceAs (IsIso ((ObjectProperty.ι _).map ((Rp i).map u.hom)))
+    change Epi ((DerivedCategory.homologyFunctor P.Modules 0).map
+      (((adjQ i).unit.app _ ≫ (Rp i).map s).hom ≫ ((Rp i).map u.hom).hom))
+    rw [Functor.map_comp]
+    infer_instance
+  rw [h₁] at h₂
+  have h₃ : Epi ((DerivedCategory.homologyFunctor P.Modules 0).map
+      ((adjQ i).unit.app _ ≫ (Rp i).map u.hom).hom ≫
+    (DerivedCategory.homologyFunctor P.Modules 0).map
+      ((Rp i).map (quasiCoherentSingleMap t)).hom) := by
+    rw [← Functor.map_comp]
+    exact h₂
+  exact @epi_of_epi _ _ _ _ _ _ _ h₃
+
 /-- An endomorphism $s$ of $\mathcal{O}_V$ is an isomorphism, if
 $\mathcal{O}_P \to i_*\mathcal{O}_V$ followed by $i_*s$ is an epimorphism on cohomology in degree
 zero. -/
@@ -89,34 +119,23 @@ theorem isIso_of_epi_homology_unit_comp [CompactSpace P]
   have ht : u.inv ≫ s ≫ u.hom = quasiCoherentSingleMap t := by
     ext
     exact ((DerivedCategory.singleFunctor V.Modules 0).map_preimage _).symm
-  have : Epi t := by
-    refine epi_of_epi_homology_pushforward i t ?_
-    have h₁ : ((adjQ i).unit.app _ ≫ (Rp i).map s) ≫ (Rp i).map u.hom =
-        ((adjQ i).unit.app _ ≫ (Rp i).map u.hom) ≫ (Rp i).map (quasiCoherentSingleMap t) := by
-      rw [← ht]
-      simp only [Category.assoc, ← Functor.map_comp, Iso.hom_inv_id_assoc]
-    have h₂ : Epi ((DerivedCategory.homologyFunctor P.Modules 0).map
-        (((adjQ i).unit.app _ ≫ (Rp i).map s) ≫ (Rp i).map u.hom).hom) := by
-      have hc : IsIso ((Rp i).map u.hom).hom :=
-        inferInstanceAs (IsIso ((ObjectProperty.ι _).map ((Rp i).map u.hom)))
-      change Epi ((DerivedCategory.homologyFunctor P.Modules 0).map
-        (((adjQ i).unit.app _ ≫ (Rp i).map s).hom ≫ ((Rp i).map u.hom).hom))
-      rw [Functor.map_comp]
-      infer_instance
-    rw [h₁] at h₂
-    have h₃ : Epi ((DerivedCategory.homologyFunctor P.Modules 0).map
-        ((adjQ i).unit.app _ ≫ (Rp i).map u.hom).hom ≫
-      (DerivedCategory.homologyFunctor P.Modules 0).map
-        ((Rp i).map (quasiCoherentSingleMap t)).hom) := by
-      rw [← Functor.map_comp]
-      exact h₂
-    exact @epi_of_epi _ _ _ _ _ _ _ h₃
+  have : Epi t := epi_of_epi_homology_unit_comp i u ht hs
   have : IsIso t := DCAG.Chow.GenuineChern.isIso_of_epi_of_isInvertible t hV hV
   have : IsIso (quasiCoherentSingleMap t) :=
     inferInstanceAs (IsIso (quasiCoherentSingleIso (asIso t)).hom)
   rw [← ht] at this
   have h₄ : s = u.hom ≫ (u.inv ≫ s ≫ u.hom) ≫ u.inv := by simp
   rw [h₄]
+  infer_instance
+
+/-- Composition with isomorphisms preserves surjectivity on `H⁰`. -/
+private theorem epi_homologyMap_iso_comp {X X' Y Y' : quasiCoherentDerivedCategory P} (β : X ≅ X')
+    (g : X' ⟶ Y') (γ : Y' ≅ Y) [Epi ((DerivedCategory.homologyFunctor P.Modules 0).map g.hom)] :
+    Epi ((DerivedCategory.homologyFunctor P.Modules 0).map (β.hom ≫ g ≫ γ.hom).hom) := by
+  have hb : IsIso β.hom.hom := inferInstanceAs (IsIso ((ObjectProperty.ι _).map β.hom))
+  have hc : IsIso γ.hom.hom := inferInstanceAs (IsIso ((ObjectProperty.ι _).map γ.hom))
+  change Epi ((DerivedCategory.homologyFunctor P.Modules 0).map (β.hom.hom ≫ g.hom ≫ γ.hom.hom))
+  rw [Functor.map_comp, Functor.map_comp]
   infer_instance
 
 /-- Let $i \colon V \to P$ be a closed immersion and $0 \to I \to \mathcal{O}_P \to F \to 0$ exact
@@ -155,12 +174,7 @@ theorem exists_distinguished_unit_of_shortExact [CompactSpace P] {I B F : P.Modu
     refine isIso_of_epi_homology_unit_comp i s ?_
     rw [hs]
     have := epi_homology_of_distinguished hT
-    have hb : IsIso β.inv.hom := inferInstanceAs (IsIso ((ObjectProperty.ι _).map β.inv))
-    have hc : IsIso γ.hom.hom := inferInstanceAs (IsIso ((ObjectProperty.ι _).map γ.hom))
-    change Epi ((DerivedCategory.homologyFunctor P.Modules 0).map
-      (β.inv.hom ≫ g'.hom ≫ γ.hom.hom))
-    rw [Functor.map_comp, Functor.map_comp]
-    infer_instance
+    exact epi_homologyMap_iso_comp β.symm g' γ
   refine ⟨f' ≫ β.hom, (Rp i).map s ≫ γ.inv ≫ d, isomorphic_distinguished _ hT _ ?_⟩
   exact Triangle.isoMk _ _ (Iso.refl _) β.symm (asIso ((Rp i).map s) ≪≫ γ.symm)
     (by simp) (by simp [reassoc_of% hs]) (by simp)

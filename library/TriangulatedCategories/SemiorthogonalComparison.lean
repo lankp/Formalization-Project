@@ -70,6 +70,29 @@ private theorem isIso_map_mor₂ (L : C ⥤ D) [L.CommShift ℤ] [L.IsTriangulat
     (hT : T ∈ distTriang C) (h : IsZero (L.obj T.obj₁)) : IsIso (L.map T.mor₂) :=
   (Triangle.isZero₁_iff_isIso₂ _ (L.map_distinguished T hT)).1 h
 
+/-- For semiorthogonal decompositions as in `isEquivalenceOn_of_semiorthogonal`, every object `K` of
+$D_1$ is the projection to $D_1$ of an object `P` of $D_2$. -/
+private theorem exists_distTriang_iso_of_semiorthogonal [IsTriangulated C]
+    {D₁ D₂ V₁ U₁ U₂ : ObjectProperty C} [D₁.IsTriangulated] [U₂.IsTriangulated]
+    [D₁.IsClosedUnderIsomorphisms] [U₂.IsClosedUnderIsomorphisms]
+    (h₁ : D₁ ≤ V₁.rightOrthogonal) (h₁' : D₂ ≤ V₁.extensionProduct D₁)
+    (hU₁ : U₁ ≤ D₁.rightOrthogonal) (h₂ : D₁ ≤ D₂.extensionProduct U₂)
+    (hV : ∀ T ∈ distTriang C, V₁ T.obj₁ → D₂ T.obj₂ → D₁ T.obj₃ → U₂ T.obj₁)
+    (hU : D₁ ⊓ U₂ ≤ U₁) {K : C} (hK : D₁ K) :
+    ∃ (P V Q : C) (f : V ⟶ P) (g : P ⟶ Q) (h : Q ⟶ V⟦(1 : ℤ)⟧), D₂ P ∧ V₁ V ∧
+      Triangle.mk f g h ∈ distTriang C ∧ Nonempty (Q ≅ K) := by
+  obtain ⟨P, U, m, n, h, hT, hP, hU'⟩ := h₂ K hK
+  obtain ⟨V, Q, f, g, h', hT', hv, hQ⟩ := h₁' P hP
+  obtain ⟨k, hk⟩ := (bijective_mor₂_comp_of_leftOrthogonal hT' (fun _ k hk ↦ h₁ _ hk k hv) hK).2 m
+  obtain ⟨Z, a, b, hZ⟩ := distinguished_cocone_triangle k
+  have o := Triangulated.someOctahedron hk (rot_of_distTriang _ hT') hZ hT
+  have hZ₂ : U₂ Z := U₂.ext_of_isTriangulatedClosed₃ _ o.mem
+    (U₂.le_shift 1 _ (hV _ hT' hv hP hQ)) hU'
+  have hZ₁ : D₁ Z := D₁.ext_of_isTriangulatedClosed₃ _ hZ hQ hK
+  have hZ₀ : IsZero Z := (IsZero.iff_id_eq_zero _).2 (hU₁ _ (hU _ ⟨hZ₁, hZ₂⟩) _ hZ₁)
+  have : IsIso k := (Triangle.isZero₃_iff_isIso₁ _ hZ).1 hZ₀
+  exact ⟨P, V, Q, f, g, h', hP, hv, hT', ⟨asIso k⟩⟩
+
 /-- **The chess game with one row and one column** ([JLX17, Theorem 3.12]). Let
 $\langle D_1, V_1\rangle$ and $\langle U_2, D_2\rangle$ be semiorthogonal decompositions, and let
 $U_1$ be right orthogonal to $D_1$. Suppose that the projection to $V_1$ of an object of $D_2$ lies
@@ -94,14 +117,12 @@ theorem isEquivalenceOn_of_semiorthogonal [IsTriangulated C]
   refine isEquivalenceOn_of_fullyFaithfulOn (fullyFaithfulOn_of_bijective (fun A hA ↦ ?_)
     fun A B hA hB ↦ ?_) fun Y hY ↦ ?_
   · obtain ⟨V, Q, f, g, h, hT, hv, hQ⟩ := h₁' A hA
-    have := isIso_map_mor₂ L hT (hL _ hv)
-    dsimp only [Triangle.mk_mor₂] at this
+    have : IsIso (L.map g) := isIso_map_mor₂ L hT (hL _ hv)
     exact E.prop_of_iso (asIso (L.map g)).symm (hL₁.prop_obj _ hQ)
   · obtain ⟨V, Q, f, g, h, hT, hv, hQ⟩ := h₁' A hA
     obtain ⟨V', Q', f', g', h', hT', hv', hQ'⟩ := h₁' B hB
-    have := isIso_map_mor₂ L hT (hL _ hv)
-    have := isIso_map_mor₂ L hT' (hL _ hv')
-    dsimp only [Triangle.mk_mor₂] at *
+    have : IsIso (L.map g) := isIso_map_mor₂ L hT (hL _ hv)
+    have : IsIso (L.map g') := isIso_map_mor₂ L hT' (hL _ hv')
     have b := bijective_comp_mor₂_of_rightOrthogonal hT' (hU₂ _ (hV _ hT' hv' hB hQ')) hA
     let e := (Equiv.ofBijective _ b).trans (Equiv.ofBijective _ (hproj hv hT hQ')).symm
     have he (k : A ⟶ B) : g ≫ e k = k ≫ g' :=
@@ -114,18 +135,9 @@ theorem isEquivalenceOn_of_semiorthogonal [IsTriangulated C]
     exact ((asIso (L.map g)).homCongr (asIso (L.map g'))).symm.bijective.comp
       ((hL₁.fullyFaithfulOn.map_bijective hQ hQ').comp e.bijective)
   · obtain ⟨K, hK, ⟨y⟩⟩ := hL₁.exists_iso hY
-    obtain ⟨P, U, m, n, h, hT, hP, hU'⟩ := h₂ K hK
-    obtain ⟨V, Q, f, g, h', hT', hv, hQ⟩ := h₁' P hP
-    obtain ⟨k, hk⟩ := (hproj hv hT' hK).2 m
-    obtain ⟨Z, a, b, hZ⟩ := distinguished_cocone_triangle k
-    have o := Triangulated.someOctahedron hk (rot_of_distTriang _ hT') hZ hT
-    have hZ₂ : U₂ Z := U₂.ext_of_isTriangulatedClosed₃ _ o.mem
-      (U₂.le_shift 1 _ (hV _ hT' hv hP hQ)) hU'
-    have hZ₁ : D₁ Z := D₁.ext_of_isTriangulatedClosed₃ _ hZ hQ hK
-    have hZ₀ : IsZero Z := (IsZero.iff_id_eq_zero _).2 (hU₁ _ (hU _ ⟨hZ₁, hZ₂⟩) _ hZ₁)
-    have : IsIso k := (Triangle.isZero₃_iff_isIso₁ _ hZ).1 hZ₀
-    have := isIso_map_mor₂ L hT' (hL _ hv)
-    dsimp only [Triangle.mk_mor₂] at this
-    exact ⟨P, hP, ⟨y ≪≫ (L.mapIso (asIso k)).symm ≪≫ (asIso (L.map g)).symm⟩⟩
+    obtain ⟨P, V, Q, f, g, h, hP, hv, hT, ⟨k⟩⟩ :=
+      exists_distTriang_iso_of_semiorthogonal h₁ h₁' hU₁ h₂ hV hU hK
+    have : IsIso (L.map g) := isIso_map_mor₂ L hT (hL _ hv)
+    exact ⟨P, hP, ⟨y ≪≫ (L.mapIso k).symm ≪≫ (asIso (L.map g)).symm⟩⟩
 
 end CategoryTheory.ObjectProperty

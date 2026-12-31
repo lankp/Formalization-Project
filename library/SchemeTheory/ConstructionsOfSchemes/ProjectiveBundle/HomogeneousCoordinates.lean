@@ -156,8 +156,7 @@ theorem pullback_map_coordinateSection (f : T ⟶ projectiveBundle X (freeModule
   rw [coordinateSection, pullbackUnitIso_inv_comp_map_hyperplaneSectionHom, affineCoordinate]
   split_ifs with hi
   · subst hi
-    rw [Scheme.unitScalar_one, Category.id_comp]
-    rfl
+    exact ((congrArg (· ≫ _) Scheme.unitScalar_one).trans (Category.id_comp _)).symm
   · have h1 := (basisMap_freeSheafOmitBasis (X := X) j ⟨i, hi⟩).symm
     have h2 := (UnitSplitting.ofFreeSheaf j).map_σ'_comp_overQuotientMap f rfl hf
     have h3 : (Scheme.Modules.pullbackUnitIso (f ≫ projectiveBundleToBase X _)).inv ≫
@@ -169,7 +168,7 @@ theorem pullback_map_coordinateSection (f : T ⟶ projectiveBundle X (freeModule
       (UnitSplitting.unitHomEquivTop_app_top_eq_self _).symm
     rw [h1, Functor.map_comp, Category.assoc, h2, ← h3]
     simp only [Category.assoc]
-    rfl
+    exact congrArg (fun φ ↦ _ ≫ _ ≫ _ ≫ _ ≫ φ) (UnitSplitting.splitHyperplaneIso_hom ..).symm
 
 theorem affineCoordinate_self (f : T ⟶ projectiveBundle X (freeModule (T := X) I))
     (hf : Set.range f.base ⊆ coordinateOpen X j) :
@@ -250,7 +249,7 @@ theorem range_subset_coordinateOpen_of_isUnit (f : T ⟶ projectiveBundle X (fre
 /-- Every point has a coordinate which does not vanish. -/
 theorem exists_mem_coordinateOpen (y : projectiveBundle X (freeModule (T := X) I)) :
     ∃ j, y ∈ coordinateOpen X j := by
-  by_contra! h
+  refine not_forall_not.1 fun h ↦ ?_
   let P := projectiveBundle X (freeModule (T := X) I)
   let f := P.fromSpecResidueField y
   let q := (tautologicalDatum (freeModule (T := X) I)).overQuotientMap f rfl
@@ -261,13 +260,11 @@ theorem exists_mem_coordinateOpen (y : projectiveBundle X (freeModule (T := X) I
         (hyperplaneSectionHom (Scheme.freeSheafInj (X := X) i)) = 0 := by
       rw [← unitHomEquivTop_hyperplaneSection]
       by_contra hne
-      refine h i ?_
-      have := Scheme.Modules.mem_nonvanishingLocus_of_pullback_fromSpecResidueField_ne_zero
-        _ _ y hne
-      exact (nonvanishingLocus_hyperplaneSection (Scheme.freeSheafOmit i)
+      exact h i ((nonvanishingLocus_hyperplaneSection (Scheme.freeSheafOmit i)
         (UnitSplitting.ofFreeSheaf i).σ (UnitSplitting.ofFreeSheaf i).τ
         (UnitSplitting.ofFreeSheaf i).σ' (UnitSplitting.ofFreeSheaf i).hsplit
-          (UnitSplitting.ofFreeSheaf i).hσu).subset this
+          (UnitSplitting.ofFreeSheaf i).hσu).subset
+        (Scheme.Modules.mem_nonvanishingLocus_of_pullback_fromSpecResidueField_ne_zero _ _ y hne))
     have h2 := pullbackUnitIso_inv_comp_map_hyperplaneSectionHom (Scheme.freeSheafInj (X := X) i) f
     rw [h1, comp_zero] at h2
     exact (Preadditive.IsIso.comp_left_eq_zero _ _).mp h2.symm
@@ -276,9 +273,7 @@ theorem exists_mem_coordinateOpen (y : projectiveBundle X (freeModule (T := X) I
       (Iso.refl (freeModule (T := X) I)) (f ≫ projectiveBundleToBase X _)) _ _ fun i ↦ ?_
     have hb : UnitSplitting.basisMap (Iso.refl (freeModule (T := X) I)) i =
         Scheme.freeSheafInj i := Category.comp_id _
-    have := h0 i
-    rw [← hb] at this
-    exact this.trans comp_zero.symm
+    exact (hb ▸ h0 i).trans comp_zero.symm
   have := isInvertible_tautologicalDatumTwist (freeModule (T := X) I)
   have hL := AlgebraicGeometry.isInvertible_pullbackObj f
       (tautologicalDatumTwist (freeModule (T := X) I))

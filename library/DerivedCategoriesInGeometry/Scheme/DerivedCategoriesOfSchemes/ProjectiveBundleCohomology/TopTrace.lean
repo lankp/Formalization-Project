@@ -21,7 +21,7 @@ surjection gives `π_* 𝒪 ≅ Rⁿ π_* 𝒪(-n-1) ⊗ ⋀ⁿ⁺¹ E`, and so,
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjectiveBundleCohomology.isoDualSheaf_of_tensor_iso_unit`: an
+* `DCAG.AlgebraicGeometry.ProjectiveBundleCohomology.isoDualSheafOfTensorIsoUnit`: an
   object whose tensor product with an invertible module is the structure sheaf is the dual of
   that module.
 -/
@@ -44,7 +44,7 @@ variable {X : Scheme.{u}}
 
 /-- **An object whose tensor product with an invertible module is the structure sheaf is the
 dual of that module**: `R ⊗ N ≅ 𝒪` gives `R ≅ SheafHom(N, 𝒪)`. -/
-public def isoDualSheaf_of_tensor_iso_unit (N R : X.Modules)
+public def isoDualSheafOfTensorIsoUnit (N R : X.Modules)
     [DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
     (e : (DCAG.ProjectionFormula.tensorRightInvertible X N).obj R ≅ SheafOfModules.unit _) :
     R ≅ DCAG.SheafOfModules.dualSheaf X.presheaf X.ringCatSheaf.2 N :=
@@ -85,7 +85,7 @@ public def koszulBottomIso :
       SheafOfModules.unit S.ringCatSheaf :=
   ((bundlePushforward E hqc).rightDerived 0).mapIso (koszulTermZeroIso E hqc D) ≪≫
     (DCAG.DerivedIndexing.rightDerivedIso (bundlePushforward E hqc) 0).app _ ≪≫
-    zeroIso E hqc D (n := n) (by omega) hfree 0 ≪≫ DCAG.SymGraded.pieceZeroIso E
+    zeroIso E hqc D (n := n) (by lia) hfree 0 ≪≫ DCAG.SymGraded.pieceZeroIso E
 
 /-- **`Rⁿ π_* 𝒪(-n-1) ⊗ ⋀ⁿ⁺¹ E ≅ 𝒪_S`**, the trace of the Koszul filtration. -/
 public def topTraceIso :
@@ -109,7 +109,7 @@ public def topTwistIsoDualDet :
       DCAG.SheafOfModules.dualSheaf S.presheaf S.ringCatSheaf.2
         (Scheme.Modules.exteriorPower E ((n + 1 : ℕ) : ℤ)) :=
   haveI := isInvertible_det E hfree
-  isoDualSheaf_of_tensor_iso_unit _ _ (topTraceIso E hqc D hn hfree)
+  isoDualSheafOfTensorIsoUnit _ _ (topTraceIso E hqc D hn hfree)
 
 end Trace
 

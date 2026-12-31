@@ -109,6 +109,17 @@ variable (P C : ObjectProperty A) [P.IsClosedUnderIsomorphisms] [P.IsClosedUnder
   [P.IsClosedUnderCokernels]
   [C.IsClosedUnderIsomorphisms] [C.IsClosedUnderExtensions]
 
+omit [P.IsClosedUnderCokernels] [C.IsClosedUnderIsomorphisms] [C.IsClosedUnderExtensions] in
+/-- The zero subobject of an object with `P` has `C`, if `C` is nonempty and closed under quotients
+with `P`. -/
+private lemma prop_coe_bot (hq : ∀ ⦃M N : A⦄ (p : M ⟶ N) [Epi p], C M → P N → C N) {K : A}
+    (hK : P K) (hC : ∃ M, C M) : C ((⊥ : Subobject K) : A) := by
+  obtain ⟨M, hM⟩ := hC
+  have hz : IsZero ((⊥ : Subobject K) : A) := (isZero_zero A).of_iso Subobject.botCoeIsoZero
+  have : Epi (0 : M ⟶ ((⊥ : Subobject K) : A)) := ⟨fun _ _ _ ↦ hz.eq_of_src _ _⟩
+  exact hq (0 : M ⟶ _) hM
+    (P.prop_of_iso ((isZero_kernel_of_mono (𝟙 K)).iso hz) (P.prop_kernel _ hK hK))
+
 /-- If the subobjects of `K` with `P` satisfy the ascending chain condition, there is a
 subobject `a` of `K` with `C` such that every morphism from an object with `C` to `K / a` is
 zero. -/
@@ -123,14 +134,9 @@ lemma exists_mono_forall_hom_cokernel_eq_zero (hCP : C ≤ P)
     intro G
     obtain ⟨n, hn⟩ := hacc (fun n ↦ (G n).1) (fun n ↦ hCP _ (G n).2) fun i j h ↦ G.monotone h
     exact ⟨n, fun m hm ↦ Subtype.ext (hn m hm).symm⟩
-  have h0 : C ((⊥ : Subobject K) : A) := by
-    obtain ⟨M, hM⟩ := hC
-    have hz : IsZero ((⊥ : Subobject K) : A) := (isZero_zero A).of_iso Subobject.botCoeIsoZero
-    have : Epi (0 : M ⟶ ((⊥ : Subobject K) : A)) := ⟨fun _ _ _ ↦ hz.eq_of_src _ _⟩
-    exact hq (0 : M ⟶ _) hM
-      (P.prop_of_iso ((isZero_kernel_of_mono (𝟙 K)).iso hz) (P.prop_kernel _ hK hK))
   obtain ⟨⟨B, hB⟩, -, hmax⟩ := WellFounded.has_min
-    (wellFounded_gt (α := {B : Subobject K // C (B : A)})) Set.univ ⟨⟨⊥, h0⟩, trivial⟩
+    (wellFounded_gt (α := {B : Subobject K // C (B : A)})) Set.univ
+      ⟨⟨⊥, prop_coe_bot P C hq hK hC⟩, trivial⟩
   refine ⟨B, B.arrow, inferInstance, hB, fun M g hM ↦ ?_⟩
   have hI : C (Abelian.image g) :=
     hq (Abelian.factorThruImage g) hM
@@ -155,6 +161,27 @@ lemma exists_mono_forall_hom_cokernel_eq_zero (hCP : C ≤ P)
   rw [← Abelian.image.fac g, hι, comp_zero]
 
 variable {B : Type u₂} [Category.{v₂} B] [Abelian B] {L : B ⥤ A} {R : A ⥤ B}
+
+/-- If the right adjoint `R` kills the kernel of `ε` modulo `a`, then the image under `R` of the
+morphism that `ε` induces on the quotient by `a` is a monomorphism. -/
+private lemma Adjunction.mono_map_cokernelDesc (adj : L ⊣ R) {A' E F : A} (ε : E ⟶ F)
+    (a : A' ⟶ kernel ε) [Mono a] (hRD : IsZero (R.obj (cokernel a))) :
+    Mono (R.map (cokernel.desc (a ≫ kernel.ι ε) ε (by simp))) := by
+  have := adj.isLeftAdjoint
+  have := adj.isRightAdjoint
+  have : L.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint L
+  have : R.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isRightAdjoint R
+  refine Preadditive.mono_of_cancel_zero _ fun {W} t ht ↦ ?_
+  have := mono_cokernelDesc ε a
+  have hzero' (N : A) : (adj.homEquiv W N).symm 0 = 0 := by
+    rw [adj.homEquiv_counit, L.map_zero, zero_comp]
+  have ht' : (adj.homEquiv _ _).symm t ≫ cokernel.desc (a ≫ kernel.ι ε) ε (by simp) = 0 := by
+    rw [← adj.homEquiv_naturality_right_symm, ht, hzero']
+  let x := (exact_cokernelDesc ε a).lift _ ht'
+  have hx : x = 0 := (adj.homEquiv _ _).injective (hRD.eq_of_tgt _ _)
+  apply (adj.homEquiv _ _).symm.injective
+  rw [← (exact_cokernelDesc ε a).lift_f _ ht', hzero']
+  exact (congrArg (· ≫ _) hx).trans zero_comp
 
 /-- Let `L ⊣ R` be an adjunction of abelian categories, `P` closed under kernels and cokernels,
 and `C ≤ P` closed under extensions and under quotients with `P`, with `C (L (R M))` for all `M`
@@ -183,18 +210,7 @@ theorem Adjunction.exists_cokernel_hom_isIso_map (adj : L ⊣ R) (hCP : C ≤ P)
   let c : cokernel (a ≫ kernel.ι ε) ⟶ F := cokernel.desc _ ε (by simp)
   have hc : cokernel.π (a ≫ kernel.ι ε) ≫ c = ε := cokernel.π_desc _ _ _
   refine ⟨A', a ≫ kernel.ι ε, c, inferInstance, hA', hc, ?_⟩
-  have : Mono (R.map c) := by
-    refine Preadditive.mono_of_cancel_zero _ fun {W} t ht ↦ ?_
-    have := mono_cokernelDesc ε a
-    have hzero' (N : A) : (adj.homEquiv W N).symm 0 = 0 := by
-      rw [adj.homEquiv_counit, L.map_zero, zero_comp]
-    have ht' : (adj.homEquiv _ _).symm t ≫ c = 0 := by
-      rw [← adj.homEquiv_naturality_right_symm, ht, hzero']
-    let x := (exact_cokernelDesc ε a).lift _ ht'
-    have hx : x = 0 := (adj.homEquiv _ _).injective (hRD.eq_of_tgt _ _)
-    apply (adj.homEquiv _ _).symm.injective
-    rw [← (exact_cokernelDesc ε a).lift_f _ ht', hzero']
-    exact (congrArg (· ≫ _) hx).trans zero_comp
+  have : Mono (R.map c) := adj.mono_map_cokernelDesc ε a hRD
   have : IsSplitEpi (R.map c) :=
     ⟨⟨adj.unit.app _ ≫ R.map (cokernel.π _), by
       rw [Category.assoc, ← R.map_comp, hc, adj.right_triangle_components]⟩⟩

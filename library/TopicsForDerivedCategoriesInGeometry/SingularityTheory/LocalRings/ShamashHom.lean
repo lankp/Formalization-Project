@@ -160,6 +160,7 @@ def components [DecidableEq ℕ] (n : ℕ) :
     (grade R T n →ₗ[R] K) →ₗ[R] (∀ j : Fin (n + 1), T j →ₗ[R] K) :=
   LinearMap.pi fun j ↦ LinearMap.lcomp R K (incl R T n j)
 
+/-- The component $j$ of $\varphi$ is $\varphi$ composed with the inclusion of $T_j$. -/
 theorem components_apply [DecidableEq ℕ] (n : ℕ) (φ : grade R T n →ₗ[R] K) (j : Fin (n + 1)) :
     components R T K n φ j = φ ∘ₗ incl R T n j := rfl
 

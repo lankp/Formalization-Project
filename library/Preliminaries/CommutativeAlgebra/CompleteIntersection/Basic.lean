@@ -146,7 +146,7 @@ theorem le_ringKrullDim_localizationAway_quotient_span_range
 /-- A nonzero localization `S_g` of a global complete intersection `S ≅ k[x₁, …, xₙ]/(f₁, …, f_c)`
 over `k` with `dim S = n - c` again has dimension `n - c`. -/
 theorem ringKrullDim_localizationAway_quotient_span_range
-    (S : Type*) [CommRing S] [Algebra k S] [Algebra.FiniteType k S] (g : S)
+    (S : Type*) [CommRing S] [Algebra k S] (g : S)
     (n c : ℕ) (f : Fin c → MvPolynomial (Fin n) k)
     (e : S ≃ₐ[k] (MvPolynomial (Fin n) k ⧸ Ideal.span (Set.range f)))
     (hdim : ringKrullDim S = ((n - c : ℕ) : WithBot ℕ∞))

@@ -83,6 +83,23 @@ theorem hasTranscendenceDegreeAt_zero_of_isLocallyQuasiFinite {f : Y ⟶ X}
   exact isLocallyQuasiFinite_comp B S hS ht.1 Y.2 X.2 _ _
     (isLocallyQuasiFinite_of_isEtale B S hS Y.2 (isEtale_ι_of_isOpenSubspace ht)) hf
 
+/-- The generic point of an integral closed subspace with set of points `closure {x}` maps to
+`x`. -/
+private theorem pointsMap_genericPoint_eq (hX : IsDecentSpace B S hS X.1)
+    (Z : IntegralClosedSubspace B S hS X.1) {x : Pts X}
+    (hZ : subspacePointSet B S hS X.1 Z.subspace = closure {x}) :
+    pointsMap B S hS _ Z.subspace.ι (Z.genericPoint B S hS) = x := by
+  have := t0Space_points_of_isDecentSpace B S hS X.2 hX
+  refine IsGenericPoint.eq (S := closure {x}) ?_ isGenericPoint_closure
+  rw [← hZ]
+  exact isGenericPoint_pointsMap_genericPoint B S hS X.2 Z
+
+/-- The inclusion of an integral closed subspace is locally quasi-finite. -/
+private theorem isLocallyQuasiFinite_ι (Z : IntegralClosedSubspace B S hS X.1) :
+    IsLocallyQuasiFinite B S hS Z.subspace.ι :=
+  isLocallyQuasiFinite_of_isImmersion B S hS _
+    (isImmersion_of_isClosedImmersion B S hS Z.isClosedSubspace.2)
+
 /-- **The dimension of the closure of a point** (Stacks, Tag 0EDC).  Let $f \colon Y \to X$ be a
 proper morphism of algebraic spaces with $X$ Noetherian and let $y$ be a point of $Y$ whose
 transcendence degree over $f(y)$ is $r$.  Then
@@ -104,15 +121,7 @@ theorem topologicalKrullDim_closure_singleton_eq_add {f : Y ⟶ X} (hX : IsNoeth
   have hW : subspacePointSet B S hS X.1 W.subspace = closure {ptsMap f y} := by
     rw [IntegralClosedSubspace.subspacePointSet_closureImage, hZ,
       closure_image_closure (continuous_pointsMap B S hS f.hom), Set.image_singleton]
-  have hη : pointsMap B S hS _ Z.subspace.ι (Z.genericPoint B S hS) = y := by
-    have := t0Space_points_of_isDecentSpace B S hS Y.2 hYd
-    refine IsGenericPoint.eq (S := closure {y}) ?_ isGenericPoint_closure
-    rw [← hZ]
-    exact isGenericPoint_pointsMap_genericPoint B S hS Y.2 Z
-  have hqf (V : AlgebraicSpaces B S hS) (T : IntegralClosedSubspace B S hS V.1) :
-      IsLocallyQuasiFinite B S hS T.subspace.ι :=
-    isLocallyQuasiFinite_of_isImmersion B S hS _
-      (isImmersion_of_isClosedImmersion B S hS T.isClosedSubspace.2)
+  have hη := pointsMap_genericPoint_eq hYd Z hZ
   let g := Z.toClosureImage B S hS X.2 hXd f.hom
   have hg : HasTranscendenceDegreeAt B S hS g (Z.genericPoint B S hS) r := by
     have h₁ := (residueFieldTranscendenceDegreeAt_eq_iff B S hS g Z.isClosedSubspace.1
@@ -120,10 +129,10 @@ theorem topologicalKrullDim_closure_singleton_eq_add {f : Y ⟶ X} (hX : IsNoeth
     have h₂ := hasTranscendenceDegreeAt_comp B S hS Z.isClosedSubspace.1 W.isClosedSubspace.1 X.2
       g W.subspace.ι _ _ 0 h₁ (hasTranscendenceDegreeAt_zero_of_isLocallyQuasiFinite
         (f := (ObjectProperty.homMk W.subspace.ι :
-          (⟨_, W.isClosedSubspace.1⟩ : AlgebraicSpaces B S hS) ⟶ X)) (hqf X W) _)
+          (⟨_, W.isClosedSubspace.1⟩ : AlgebraicSpaces B S hS) ⟶ X)) (isLocallyQuasiFinite_ι W) _)
     rw [Z.toClosureImage_ι B S hS X.2 hXd f.hom, add_zero,
       hasTranscendenceDegreeAt_comp_iff_of_isLocallyQuasiFinite B S hS Z.isClosedSubspace.1 Y.2 X.2
-        _ _ (hqf Y Z), hη] at h₂
+        _ _ (isLocallyQuasiFinite_ι Z), hη] at h₂
     rwa [← (residueFieldTranscendenceDegreeAt_eq_iff B S hS f.hom Y.2 X.2 y _).2 hr,
       (residueFieldTranscendenceDegreeAt_eq_iff B S hS f.hom Y.2 X.2 y _).2 h₂]
   rw [← dimension_integralClosedSubspace hYd Z hZ, ← dimension_integralClosedSubspace hXd W hW,

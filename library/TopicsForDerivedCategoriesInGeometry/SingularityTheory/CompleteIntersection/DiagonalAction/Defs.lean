@@ -87,13 +87,12 @@ attribute [local instance 10000] HasDerivedCategory.standard
 variable (k R : Type u) [CommRing k] [CommRing R] [Algebra k R]
 
 -- the first inclusion `R → R ⊗[k] R`
-set_option quotPrecheck false in
 local notation "ι₁" =>
-  (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := R) (B := R)).toRingHom
+  AlgHom.toRingHom (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := R) (B := R))
 
 -- the second inclusion `R → R ⊗[k] R`
-set_option quotPrecheck false in
-local notation "ι₂" => (Algebra.TensorProduct.includeRight (R := k) (A := R) (B := R)).toRingHom
+local notation "ι₂" =>
+  AlgHom.toRingHom (Algebra.TensorProduct.includeRight (R := k) (A := R) (B := R))
 
 /-! ### The tensor product over the right action -/
 
@@ -271,13 +270,9 @@ complex has a K-flat resolution. -/
 instance instIsIsoTensorDiagonalHom : IsIso (tensorDiagonalHom k R) := by
   have h₀ (L : CochainComplex (ModuleCat.{u} (R ⊗[k] R)) ℤ) (hL : L.KFlat) :
       IsIso ((tensorDiagonalToTermwise k R).app L) := by
-    have h : toTensor (curriedTensor (ModuleCat.{u} (R ⊗[k] R))) (OneSided.exists_kFlat_quasiIso _)
-        (diagonalComplex k R) L =
-          (comparisonRight (curriedTensor (ModuleCat.{u} (R ⊗[k] R))) (diagonalComplex k R) L
-            hL).hom :=
-      toTensor_eq_comparisonRight (curriedTensor (ModuleCat.{u} (R ⊗[k] R))) _ _ hL
     simp only [tensorDiagonalToTermwise, NatTrans.comp_app, Functor.whiskerLeft_app,
-      toTensorSecond_app, Functor.whiskerRight_app, h]
+      toTensorSecond_app, Functor.whiskerRight_app,
+      toTensor_eq_comparisonRight (curriedTensor (ModuleCat.{u} (R ⊗[k] R))) _ _ hL]
     infer_instance
   have h₁ (M : CochainComplex (ModuleCat.{u} R) ℤ) (hM : M.KFlat) :
       IsIso ((tensorDiagonalComparison k R).app M) := by
@@ -286,15 +281,8 @@ instance instIsIsoTensorDiagonalHom : IsIso (tensorDiagonalHom k R) := by
     have : IsIso ((tensorDiagonalToTermwise k R).app
         (((ModuleCat.extendScalars ι₂).mapHomologicalComplex (ComplexShape.up ℤ)).obj M)) :=
       h₀ _ (kFlat_baseChange ι₂ M hM)
-    have : IsIso ((tensorDiagonalComparisonExtend k R).app M) := by
-      dsimp only [tensorDiagonalComparisonExtend, NatTrans.comp_app, Functor.whiskerRight_app]
-      infer_instance
-    have : IsIso ((tensorDiagonalComparisonTensor k R).app
-        (((ModuleCat.extendScalars ι₂).mapHomologicalComplex (ComplexShape.up ℤ)).obj M)) := by
-      dsimp only [tensorDiagonalComparisonTensor, NatTrans.comp_app, Functor.whiskerRight_app,
-        Functor.whiskerLeft_app]
-      infer_instance
-    dsimp only [tensorDiagonalComparison, NatTrans.comp_app, Functor.whiskerRight_app,
+    dsimp only [tensorDiagonalComparison, tensorDiagonalComparisonExtend,
+      tensorDiagonalComparisonTensor, NatTrans.comp_app, Functor.whiskerRight_app,
       Functor.whiskerLeft_app]
     infer_instance
   rw [NatTrans.isIso_iff_isIso_app]

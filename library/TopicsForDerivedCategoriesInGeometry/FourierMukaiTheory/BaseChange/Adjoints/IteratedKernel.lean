@@ -102,9 +102,8 @@ theorem nonempty_pull_rightAdjointKernel_iso :
     (isProperHom_snd hg₁) (isProperHom_snd hg₂)
   let adjU := coheratorAdj _ hWU.1 hWU.2.1
   -- `((E_T)_R)_U` is the relative dual of `(E_T)_U`
-  obtain ⟨⟨e₁⟩, -⟩ := DCAG.BaseChange.rightAdjointKernel_baseChange
-    g₁ g₂ s hT hU hs hg₁ (isFlatHom_snd f₁ t hfl₁) hg₂
-    ((pullQc (cubeMap f₁ f₂ t)).obj E)
+  obtain ⟨⟨e₁⟩, -⟩ := DCAG.BaseChange.rightAdjointKernel_baseChange g₁ g₂ s hT hU hs hg₁
+    (isFlatHom_snd f₁ t hfl₁) hg₂ ((pullQc (cubeMap f₁ f₂ t)).obj E)
     (isPseudoCoherent_smallEtaleDerivedModulePullback _ _ hE.2)
     (isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hE₂)
     (isQcqsHom_snd_of_isProperHom g₁ g₂ hT hg₁ hg₂) adjZT hpU adjU
@@ -114,8 +113,7 @@ theorem nonempty_pull_rightAdjointKernel_iso :
     AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback (AlgebraicSpaces.isPullback_hom B S hS
       ((IsPullback.of_hasPullback g₂ s).paste_horiz (IsPullback.of_hasPullback f₂ t)).flip) hst
   obtain ⟨e₂⟩ := nonempty_pullQc_qcHom_iso sq hY₂ hY₂U (isProperHom_snd hf₁)
-    (isFlatHom_snd f₁ f₂ hfl₁)
-    (isProperHom_snd (isProperHom_snd hg₁)) hq
+    (isFlatHom_snd f₁ f₂ hfl₁) (isProperHom_snd (isProperHom_snd hg₁)) hq
     (isQcqsHom_snd_of_isProperHom f₁ f₂ hS' hf₁ hf₂) hpU adjZ adjU E hE hE₂
   let κ (A : (Dqc (pullback f₁ f₂)).FullSubcategory) :
       (pullQc (cubeMap g₁ g₂ s ≫ cubeMap f₁ f₂ t)).obj A ≅

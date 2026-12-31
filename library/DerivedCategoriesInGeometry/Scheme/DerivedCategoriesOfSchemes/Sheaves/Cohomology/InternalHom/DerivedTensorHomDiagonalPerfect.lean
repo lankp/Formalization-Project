@@ -17,7 +17,6 @@ public import Preliminaries.CohomologyOnSites.Perfect.PerfectObjects
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectHomFiniteFree
 public import Preliminaries.DerivedCategories.ComponentIso
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
-public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorEssentiallySmall
 public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
 public import Preliminaries.ModulesOnSites.Sheaf.InternalHomRestriction
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomSlice

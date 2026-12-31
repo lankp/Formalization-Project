@@ -107,6 +107,14 @@ theorem areFourierMukaiPartners_schemeSpaceMap
       ((isEquivalenceOn_transformOver_schemeKernel_iff f₁ f₂ E hEq).2
         (CategoricalPreliminaries.isEquivalenceOn_iff_exists.2 ⟨fun M hM ↦ h ⟨M, hM⟩, hΦ⟩))⟩
 
+/-- The base change of a proper morphism to a Noetherian scheme is Noetherian. -/
+private lemma isNoetherian_toScheme_obj_fibreProduct {X P Q : BigFppfOver B S hS} (f : X ⟶ P)
+    (t : Q ⟶ P) [AlgebraicGeometry.IsNoetherian ((toScheme B S hS).obj Q)]
+    [AlgebraicGeometry.IsProper ((toScheme B S hS).map f)] :
+    AlgebraicGeometry.IsNoetherian ((toScheme B S hS).obj (BigFppfOver.fibreProduct f t)) := by
+  rw [BigFppfOver.toScheme_obj_fibreProduct]
+  exact isNoetherian_pullback ((toScheme B S hS).map f) ((toScheme B S hS).map t)
+
 /-- Let `T₁`, `T₂` be proper and flat over a Noetherian scheme `P` and Fourier–Mukai `P`-partners,
 and let `Q ⟶ P` be a morphism of Noetherian schemes with `Q` a scheme over `Spec k`.  Then there
 is an exact `k`-linear equivalence `D^b_coh(T₁ ×_P Q) ⥤ D^b_coh(T₂ ×_P Q)`, by
@@ -148,14 +156,8 @@ theorem exists_linear_equivalence_fibreProduct
   have hW := isNoetherianSpace_of_isProperHom (pullback.snd (pullback.snd (schemeSpaceMap f₁)
     (schemeSpaceMap t)) (pullback.snd (schemeSpaceMap f₂) (schemeSpaceMap t))) hY₂
     (isProperHom_snd hq₁)
-  have : AlgebraicGeometry.IsNoetherian
-      ((toScheme B S hS).obj (BigFppfOver.fibreProduct f₁ t)) := by
-    rw [BigFppfOver.toScheme_obj_fibreProduct]
-    exact isNoetherian_pullback ((toScheme B S hS).map f₁) ((toScheme B S hS).map t)
-  have : AlgebraicGeometry.IsNoetherian
-      ((toScheme B S hS).obj (BigFppfOver.fibreProduct f₂ t)) := by
-    rw [BigFppfOver.toScheme_obj_fibreProduct]
-    exact isNoetherian_pullback ((toScheme B S hS).map f₂) ((toScheme B S hS).map t)
+  have := isNoetherian_toScheme_obj_fibreProduct f₁ t
+  have := isNoetherian_toScheme_obj_fibreProduct f₂ t
   exact exists_linear_equivalence_boundedCoherentDerived k p _ _ _ _ (𝟙 _)
     (schemeSpaceFibreProductIso f₁ t) (schemeSpaceFibreProductIso f₂ t)
     (by rw [schemeSpaceFibreProductIso_eq, Category.comp_id, IsPullback.isoPullback_hom_snd])

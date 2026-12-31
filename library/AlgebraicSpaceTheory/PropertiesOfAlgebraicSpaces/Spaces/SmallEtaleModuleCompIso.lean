@@ -20,8 +20,8 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.compRingedToposHom`: the composite of the morphisms of small étale ringed
-  topoi of `f : X ⟶ Y` and `g : Y ⟶ Z`.
+* `AlgebraicGeometry.Space.smallEtaleRingedToposHomComp`: the composite of the morphisms of small
+  étale ringed topoi of `f : X ⟶ Y` and `g : Y ⟶ Z`.
 
 ## Implementation notes
 
@@ -46,7 +46,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y Z : AlgebraicSpaces B S hS}
 
 /-- The composite of the morphisms of small étale ringed topoi of `f : X ⟶ Y` and `g : Y ⟶ Z`. -/
-noncomputable def compRingedToposHom (f : X ⟶ Y) (g : Y ⟶ Z) :
+noncomputable abbrev smallEtaleRingedToposHomComp (f : X ⟶ Y) (g : Y ⟶ Z) :
     RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Z) :=
   RingedToposHom.comp (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Y) (Z := smallEtaleRingedTopos B S hS Z)

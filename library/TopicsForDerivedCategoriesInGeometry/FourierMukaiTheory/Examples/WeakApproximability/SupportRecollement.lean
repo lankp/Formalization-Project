@@ -3,21 +3,23 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
-import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
-import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
-import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
-import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
-import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
-import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
-import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.LocallySmall
-import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.Recollement
+module
+
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.LocallySmall
+public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.Recollement
 
 /-!
 # Recollements of derived categories with support: affine spaces
@@ -43,6 +45,8 @@ and the recollement so obtained has weakly approximable outer terms.
 * [GL26] Lemma A.9, Lemmas A.4 and A.6.
 * [LP26] Corollary 1.2.
 -/
+
+public section
 
 universe u
 

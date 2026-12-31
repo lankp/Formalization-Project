@@ -69,9 +69,8 @@ variable {C₁ C₂ D S : Type u} [CommRing C₁] [CommRing C₂] [CommRing D] [
   (hδ : θ.hom.f 0 δ = singleMk (show S from 1))
   (hP : IsIso ((extendScalarsComparison i₁).app P))
 
-set_option quotPrecheck false in
 /-- The inclusion of the K-flat complexes of `C₂`-modules. -/
-local notation "ιᶠ" => (kFlatComplexes (curriedTensor (ModuleCat C₂))).ι
+local notation "ιᶠ" => ObjectProperty.ι (kFlatComplexes (curriedTensor (ModuleCat C₂)))
 
 include hP in
 /-- If the derived extension of scalars of the complex `P` along `i₁` is computed by `D ⊗_{C₁} P`,

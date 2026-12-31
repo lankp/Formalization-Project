@@ -181,12 +181,11 @@ private theorem exists_pointedChainIsBaseChange (hs : h s' = s)
         (Pstage.g_y hxbase) (P'.g_y hxbase')
       exact ⟨.more x' _ _ _ _ _ P' Pt', .more hstage hP' htail'⟩
 
-/-- Let a cartesian square over `h : S' ⟶ S` with `S'` affine be given, where `h` induces an
-isomorphism of residue fields at the image of `x'`. A base change of a nonempty complete dévissage
-at the image of `x'` is a complete dévissage at `x'`, whose distinguished points map to the given
-ones. -/
+/-- Let a cartesian square over `h : S' ⟶ S` be given, where `h` induces an isomorphism of residue
+fields at the image of `x'`. A base change of a nonempty complete dévissage at the image of `x'` is
+a complete dévissage at `x'`, whose distinguished points map to the given ones. -/
 theorem exists_completeDevissageAt_baseChange {X X' : Scheme.{u}} {f : X ⟶ S} {f' : X' ⟶ S'}
-    {F : X.Modules} {F' : X'.Modules} {x : X} {x' : X'} [IsAffine S']
+    {F : X.Modules} {F' : X'.Modules} {x : X} {x' : X'}
     [LocallyOfFiniteType f] [F.IsQuasicoherent] [F.IsFiniteType] [LocallyOfFiniteType f']
     [F'.IsQuasicoherent] [F'.IsFiniteType] (hs : h (f' x') = f x)
     (hres : IsIso (h.residueFieldMap (f' x'))) (D : NonemptyCompleteDevissageAt f F x) (pX : X' ⟶ X)

@@ -43,6 +43,7 @@ namespace AlgebraicGeometry
 
 variable {W Y : Scheme.{u}} [IsNoetherian W] [IsNormal W] {ω ω' : quasiCoherentDerivedCategory W}
 
+/-- The coefficient of $K_W + \Delta$ at a point is the sum of those of $K_W$ and $\Delta$. -/
 theorem logCanonicalDivisor_apply (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj)
     (Δ : AlgebraicCycle W ℚ) (w : W) : logCanonicalDivisor hω s Δ w = s.divisor hω w + Δ w := rfl
 
@@ -74,8 +75,7 @@ theorem discrepancy_eq_sub_ratCartierPullback [IsNoetherian Y] [IsNormal Y] (h :
         ratCartierPullback h hh.isMaximallyDominating hΔ := by
     rw [← ratCartierPullback_add h hh.isMaximallyDominating h0 hΔ (e ▸ hs)]
     congr 1
-  rw [discrepancy, discrepancy, h1, sub_sub]
-  rfl
+  rw [discrepancy, discrepancy, h1, sub_sub, Function.locallyFinsuppWithin.coe_add, Pi.add_apply]
 
 /-- **Definition 9.9 (4)** (`def:pairs`), the strict transforms.
 

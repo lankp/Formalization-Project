@@ -55,12 +55,12 @@ variable {C : Type u'} [Category.{u} C] (J : GrothendieckTopology C)
 /-- The sheaf of modules associated to `R ⊗ ℤ[Hom(-, U)]`. It represents the sections over `U`. -/
 abbrev sectionObject (R : Sheaf J RingCat.{u}) (U : C) : SheafOfModules.{u} R :=
   (PresheafOfModules.sheafification (𝟙 R.obj)).obj
-    (tensorPresheaf R.obj (yoneda.obj U ⋙ AddCommGrpCat.free))
+    (PresheafOfModules.tensorPresheaf.{u} R.obj (yoneda.obj U ⋙ AddCommGrpCat.free))
 
 /-- Morphisms from `sectionObject` to `M` are the sections of `M` over `U`. -/
 private def sectionHomAddEquiv (R : Sheaf J RingCat.{u}) (U : C) (M : SheafOfModules.{u} R) :
     (sectionObject J R U ⟶ M) ≃+ M.val.obj (op U) :=
-  (Iso.addCommGroupIsoToAddEquiv ((tensorSheafHomIso J R
+  (Iso.addCommGroupIsoToAddEquiv ((tensorSheafHomIso.{u} J R
     (yoneda.obj U ⋙ AddCommGrpCat.free)).app M)).trans
       (((sheafificationAdjunction J Ab.{u}).homAddEquiv
         (yoneda.obj U ⋙ AddCommGrpCat.free) ((SheafOfModules.toSheaf R).obj M)).trans
@@ -72,19 +72,19 @@ private lemma sectionHomAddEquiv_comp (R : Sheaf J RingCat.{u}) (U : C)
     sectionHomAddEquiv J R U N (a ≫ f) =
       f.val.app (op U) (sectionHomAddEquiv J R U M a) := by
   have h := ConcreteCategory.congr_hom
-    ((tensorSheafHomIso J R (yoneda.obj U ⋙ AddCommGrpCat.free)).hom.naturality f) a
+    ((tensorSheafHomIso.{u} J R (yoneda.obj U ⋙ AddCommGrpCat.free)).hom.naturality f) a
   change freeEvaluationHomAddEquiv U N.val.presheaf
       ((sheafificationAdjunction J Ab.{u}).homEquiv _ _
-        (((tensorSheafHomIso J R (yoneda.obj U ⋙ AddCommGrpCat.free)).hom.app N) (a ≫ f))) =
+        (((tensorSheafHomIso.{u} J R (yoneda.obj U ⋙ AddCommGrpCat.free)).hom.app N) (a ≫ f))) =
     f.val.app (op U) (freeEvaluationHomAddEquiv U M.val.presheaf
       ((sheafificationAdjunction J Ab.{u}).homEquiv _ _
-        (((tensorSheafHomIso J R (yoneda.obj U ⋙ AddCommGrpCat.free)).hom.app M) a)))
-  rw [show ((tensorSheafHomIso J R (yoneda.obj U ⋙ AddCommGrpCat.free)).hom.app N)
-      (a ≫ f) = ((tensorSheafHomIso J R (yoneda.obj U ⋙ AddCommGrpCat.free)).hom.app M) a ≫
+        (((tensorSheafHomIso.{u} J R (yoneda.obj U ⋙ AddCommGrpCat.free)).hom.app M) a)))
+  rw [show ((tensorSheafHomIso.{u} J R (yoneda.obj U ⋙ AddCommGrpCat.free)).hom.app N)
+      (a ≫ f) = ((tensorSheafHomIso.{u} J R (yoneda.obj U ⋙ AddCommGrpCat.free)).hom.app M) a ≫
       (SheafOfModules.toSheaf R).map f from h]
   exact congrArg (freeEvaluationHomAddEquiv U N.val.presheaf)
     ((sheafificationAdjunction J Ab.{u}).homEquiv_naturality_right
-      (((tensorSheafHomIso J R (yoneda.obj U ⋙ AddCommGrpCat.free)).hom.app M) a)
+      (((tensorSheafHomIso.{u} J R (yoneda.obj U ⋙ AddCommGrpCat.free)).hom.app M) a)
       ((SheafOfModules.toSheaf R).map f))
 
 end Corepresentation
@@ -107,10 +107,10 @@ private lemma sectionObject_ext_subsingleton (R : Sheaf J RingCat.{u})
   let P := yoneda.obj U ⋙ AddCommGrpCat.free
   let X := (presheafToSheaf J Ab.{u}).obj P
   let G := preadditiveCoyoneda.obj (op X)
-  let β := tensorSheafHomIso J R P
+  let β := tensorSheafHomIso.{u} J R P
   have h : ∀ (I : SheafOfModules.{u} R) [Injective I] (m : ℕ)
       (e : Ext.{max u' u} X ((SheafOfModules.toSheaf R).obj I) (m + 1)), e = 0 :=
-    fun I _ m e ↦ ext_eq_zero_of_isTorsionFree J R I _
+    fun I _ m e ↦ ext_eq_zero_of_isTorsionFree.{u} J R I _
       (isTorsionFree_sheafify_free J (yoneda.obj U)) m e
   let c : extFunctorObj (sectionObject J R U) n ≅
       SheafOfModules.toSheaf R ⋙ extFunctorObj X n :=

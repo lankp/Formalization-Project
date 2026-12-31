@@ -69,7 +69,7 @@ def spanTransformMap {M N : D B S hS W} (w : M ⟶ N) : spanTransform p q M ⟶ 
 `Lp^*`, `- ⊗^L K` and `Rq_*`, which are AxiomMath's. -/
 instance instCommShiftSpanTransform (K : D B S hS W) : (spanTransform p q K).CommShift ℤ :=
   letI : ((tensor W).flip.obj K).CommShift ℤ :=
-    (smallEtaleDerivedTensorProduct B S hS W).commShift_left K
+    (smallEtaleDerivedTensorProduct B S hS W).commShiftLeft K
   Functor.CommShift.ofIso (spanTransformIsoComp p q K).symm ℤ
 
 end Span
@@ -158,7 +158,7 @@ def diagCounit (A : D B S hS Y) : (transformOver f f (diagKernel f)).obj A ⟶ A
 def diagShiftCounit (n : ℤ) (A : D B S hS Y) :
     (transformOver f f ((diagKernel f)⟦n⟧)).obj A ⟶ A⟦n⟧ :=
   letI : ((tensor (pullback f f)).obj ((pull (pullback.fst f f)).obj A)).CommShift ℤ :=
-    (smallEtaleDerivedTensorProduct B S hS (pullback f f)).commShift_right _
+    (smallEtaleDerivedTensorProduct B S hS (pullback f f)).commShiftRight _
   (((tensor (pullback f f)).obj ((pull (pullback.fst f f)).obj A) ⋙
       push (pullback.snd f f)).commShiftIso n).hom.app (diagKernel f) ≫ (diagCounit f A)⟦n⟧'
 

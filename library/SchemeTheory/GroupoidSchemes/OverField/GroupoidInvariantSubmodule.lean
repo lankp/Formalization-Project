@@ -228,15 +228,6 @@ abbrev IsTransitionInvariant : Prop :=
 
 variable [F.IsQuasicoherent] (hN : IsCompatible F N)
 
-/-- The inclusion into `F` of the subsheaf cut out by a compatible family of submodules of its
-sections. -/
-def compatibleModuleι : compatibleModule F N hN ⟶ F := (sheafSubmodule F N hN).ι
-
-/-- The inclusion of the subsheaf cut out by a compatible family is a monomorphism. -/
-instance mono_compatibleModuleι : Mono (compatibleModuleι F N hN) :=
-  (Scheme.Modules.toPresheafOfModules U).mono_of_mono_map
-    (inferInstanceAs (Mono (sheafSubmodule F N hN).toSubmodule.ι))
-
 include hN in
 /-- The projection to the cokernel of `s^*𝒢 → s^*F` kills the pullback along `s` of a section of
 `F` which lies in the family. -/

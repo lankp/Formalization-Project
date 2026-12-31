@@ -51,11 +51,11 @@ theorem exists_comp_map_eq_comp_map {I : Type*} [Category I] {J : Type*} [Catego
     (StructuredArrow.w (IsFiltered.leftToMax A B)).trans
       (StructuredArrow.w (IsFiltered.rightToMax A B)).symm⟩
 
-/-- Let `H : I ⥤ J` be a cofinal functor between filtered categories. For `uJ : H(j) ⟶ kJ`,
+/-- Let `H : I ⥤ J` be a cofinal functor from a filtered category. For `uJ : H(j) ⟶ kJ`,
 `vJ : i₀ ⟶ kJ` and `t : i₀ ⟶ H(i₀')` there are an object `c` and morphisms `u : j ⟶ c`,
 `v : i₀' ⟶ c` and `z : kJ ⟶ H(c)` with `H(u) = uJ ≫ z` and `t ≫ H(v) = vJ ≫ z`. -/
 theorem exists_lift_cospan {I : Type*} [Category I] {J : Type*} [Category J]
-    [IsFiltered I] [IsFiltered J] (H : I ⥤ J) [H.Final] {j i₀' : I} {i₀ kJ : J}
+    [IsFiltered I] (H : I ⥤ J) [H.Final] {j i₀' : I} {i₀ kJ : J}
     (t : i₀ ⟶ H.obj i₀') (uJ : H.obj j ⟶ kJ) (vJ : i₀ ⟶ kJ) :
     ∃ (c : I) (u : j ⟶ c) (v : i₀' ⟶ c) (z : kJ ⟶ H.obj c),
       H.map u = uJ ≫ z ∧ t ≫ H.map v = vJ ≫ z := by

@@ -176,8 +176,8 @@ theorem gammaDifferentialsDecompose_single (G : GradedDividedPowerPolynomial �
         (G.gammaDifferentialsSingle j q ⟨b, hb⟩) := by
   rw [gammaDifferentialsDecompose, Finsupp.liftAddHom_apply_single, AddMonoidHom.comp_apply]
   change DirectSum.toAddMonoid _ (DirectSum.decompose (cohomologicalGrade 𝒜) b) = _
-  rw [DirectSum.decompose_of_mem _ hb, DirectSum.toAddMonoid_of]
-  rfl
+  rw [DirectSum.decompose_of_mem _ hb]
+  exact DirectSum.toAddMonoid_of _ _ _
 
 /-- The sum of the homogeneous components of an element of `D` is the element. -/
 theorem coeAddMonoidHom_comp_gammaDifferentialsDecompose

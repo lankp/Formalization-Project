@@ -3,17 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.NonVacuity
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Points.Support
-import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.NonVacuity
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.BaseChange.BoundedCoherent
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Locus.RelativelyPerfect
+module
+
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.NonVacuity
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Points.Support
+public import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.NonVacuity
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.BaseChange.BoundedCoherent
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Locus.RelativelyPerfect
 
 /-!
 # Non-vacuity of the statements of
@@ -57,7 +59,7 @@ Every hypothesis-carrying notion of
 * [GL26] Proposition 12.8.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

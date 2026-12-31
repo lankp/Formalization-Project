@@ -410,7 +410,22 @@ private theorem reductionCokernelIso_π
     (cokernelIsCokernel (CochainComplex.mappingCone.triangleRotateShortComplex δ).f)
     (shortExact_triangleRotateShortComplex δ).gIsCokernel WalkingParallelPair.one
 
-set_option backward.isDefEq.respectTransparency false in
+private theorem mappingCone_desc_comp_eq_map_comp_desc {C : Type*} [Category* C] [Preadditive C]
+    [HasBinaryBiproducts C] {K A M B S : CochainComplex C ℤ} {φ : K ⟶ A} {j : K ⟶ M} {e : A ⟶ M}
+    (he : φ ≫ e = 𝟙 K ≫ j) {p : A ⟶ B} {i : B ⟶ S} {s : M ⟶ S}
+    (hp : CochainComplex.HomComplex.δ (-1) 0 (0 : CochainComplex.HomComplex.Cochain K B (-1)) =
+      CochainComplex.HomComplex.Cochain.ofHom (φ ≫ p))
+    (hs : j ≫ s = 0)
+    (h : p ≫ i = e ≫ s) :
+    CochainComplex.mappingCone.desc φ 0 p hp ≫ i =
+      CochainComplex.mappingCone.map φ j (𝟙 K) e he ≫ CochainComplex.mappingCone.desc j 0 s
+          (by rw [hs, CochainComplex.HomComplex.δ_zero,
+            CochainComplex.HomComplex.Cochain.ofHom_zero]) := by
+  ext n : 1
+  apply CochainComplex.mappingCone.ext_from _ (n + 1) n rfl
+  · simp [CochainComplex.mappingCone.map]
+  · simpa [CochainComplex.mappingCone.map] using HomologicalComplex.congr_hom h n
+
 private theorem reductionCokernelIso_comp_rotate
     {R : Type u} [CommRing R] (I : Ideal R)
     {K A : CochainComplex (ModuleCat.{max v u} R) ℤ}
@@ -435,16 +450,8 @@ private theorem reductionCokernelIso_comp_rotate
   rw [← CochainComplex.mappingCone.mapHomologicalComplexIso_hom_descShortComplex]
   refine (Category.assoc _ _ _).trans (Eq.trans ?_ (Category.assoc _ _ _).symm)
   refine congrArg (_ ≫ ·) ?_
-  change CochainComplex.mappingCone.desc (FC.map f) 0 (FC.map (cokernel.π f)) _ ≫
-    (reductionCokernelIso I δ f e he).hom = ψ ≫ r.inv
-  ext n : 1
-  simp only [HomologicalComplex.comp_f]
-  apply CochainComplex.mappingCone.ext_from _ (n + 1) n rfl
-  · simp [ψ, r, CochainComplex.mappingCone.map,
-      CochainComplex.mappingCone.rotateHomotopyEquiv]
-  · simpa [ψ, r, CochainComplex.mappingCone.map,
-      CochainComplex.mappingCone.rotateHomotopyEquiv, ← HomologicalComplex.comp_f] using
-      congrArg (fun g => g.f n) (reductionCokernelIso_π I δ f e he)
+  exact mappingCone_desc_comp_eq_map_comp_desc _ _
+    (CochainComplex.mappingCone.inr_triangleδ δ) (reductionCokernelIso_π I δ f e he)
 
 private theorem map_triangle_mor₃_eq
     {R : Type u} [CommRing R] (I : Ideal R)
@@ -566,7 +573,184 @@ private theorem map_unshift_homotopy
   simpa only [Functor.map_neg, Functor.map_comp, neg_neg, Iso.trans_hom,
     Functor.mapIso_hom, Iso.app_hom, Category.assoc] using congrArg Neg.neg hh
 
-set_option backward.isDefEq.respectTransparency false in
+/-- The reduction modulo `I` of modules. -/
+private noncomputable abbrev reduction {R : Type u} [CommRing R] (I : Ideal R) :
+    ModuleCat.{max v u} R ⥤ ModuleCat.{max v u} (R ⧸ I) :=
+  ModuleCat.extendScalars.{u, u, max v u} (Ideal.Quotient.mk I)
+
+/-- The reduction modulo `I` of complexes. -/
+private noncomputable abbrev reductionComplex {R : Type u} [CommRing R] (I : Ideal R) :
+    CochainComplex (ModuleCat.{max v u} R) ℤ ⥤ CochainComplex (ModuleCat.{max v u} (R ⧸ I)) ℤ :=
+  (reduction.{u, v} I).mapHomologicalComplex (ComplexShape.up ℤ)
+
+private theorem exists_isStrictlyLE_mappingCone {C D : Type*} [Category* C] [Category* D]
+    [Abelian C] [Abelian D] (F : C ⥤ D) [F.Additive] {E : CochainComplex D ℤ}
+    {K : CochainComplex C ℤ} (δ : E ⟶ (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)
+    (hE : ∃ b, E.IsStrictlyLE b) (bK : ℤ) [K.IsStrictlyLE bK] :
+    ∃ b, (CochainComplex.mappingCone δ).IsStrictlyLE b := by
+  obtain ⟨bE, hbE⟩ := hE
+  refine ⟨max bE bK, (CochainComplex.isStrictlyLE_iff _ _).2 fun i hi ↦
+    (CochainComplex.mappingCone.isZero_X_iff δ i).2 ?_⟩
+  exact ⟨E.isZero_of_isStrictlyLE bE _ (by lia),
+    F.map_isZero (K.isZero_of_isStrictlyLE bK i (by lia))⟩
+
+/-- The terms of the mapping cone of `δ : E ⟶ F(K)`, when those of `E[1]` are values of `F`. -/
+private noncomputable def mappingConeXIso {C D : Type*} [Category* C] [Category* D]
+    [Abelian C] [Abelian D] (F : C ⥤ D) [F.Additive] {E : CochainComplex D ℤ}
+    {K : CochainComplex C ℤ} (δ : E ⟶ (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)
+    (i : ℤ) {T : C} (eT : (E⟦(1 : ℤ)⟧).X i ≅ F.obj T) :
+    F.obj (K.X i) ⊞ F.obj T ≅ (CochainComplex.mappingCone δ).X i :=
+  biprod.mapIso (Iso.refl _) eT.symm ≪≫
+    (CochainComplex.mappingCone.triangleRotateShortComplexSplitting δ i).isoBinaryBiproduct.symm
+
+private theorem inl_mappingConeXIso_hom {C D : Type*} [Category* C] [Category* D]
+    [Abelian C] [Abelian D] (F : C ⥤ D) [F.Additive] {E : CochainComplex D ℤ}
+    {K : CochainComplex C ℤ} (δ : E ⟶ (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)
+    (i : ℤ) {T : C} (eT : (E⟦(1 : ℤ)⟧).X i ≅ F.obj T) :
+    biprod.inl ≫ (mappingConeXIso F δ i eT).hom = (CochainComplex.mappingCone.inr δ).f i :=
+  (biprod.inl_map_assoc _ _ _).trans ((Category.id_comp _).trans (biprod.inl_desc _ _))
+
+/-- The mapping cone of `δ` lifts to an acyclic complex, together with the inclusion of the
+reduction of `K`. -/
+private theorem exists_acyclic_lift_mappingCone {R : Type u} [CommRing R] (I : Ideal R)
+    (P : ModuleCat.{max v u} R → Prop) (hPprojective : ∀ M, P M → Module.Projective R M)
+    (hPsum : ∀ M₁ M₂, (P M₁ ∧ P (M₁ ⊞ M₂)) ↔ (P M₁ ∧ P M₂))
+    (hPsurjective : ∀ (M₁ M₂ : ModuleCat.{max v u} R) (f : M₁ ⟶ M₂), P M₁ → P M₂ →
+      Function.Surjective ((reduction I).map f).hom → Function.Surjective f.hom)
+    {K : CochainComplex (ModuleCat.{max v u} R) ℤ} [K.IsKProjective] [∀ i, Projective (K.X i)]
+    (hK : ∀ i, P (K.X i)) (bK : ℤ) [K.IsStrictlyLE bK]
+    {E : CochainComplex (ModuleCat.{max v u} (R ⧸ I)) ℤ} (hE : ∃ b, E.IsStrictlyLE b)
+    (δ : E ⟶ (reductionComplex I).obj K) [QuasiIso δ] {T : ℤ → ModuleCat.{max v u} R}
+    (hT : ∀ i, P (T i)) (eT : ∀ i, (E⟦(1 : ℤ)⟧).X i ≅ (reduction I).obj (T i)) :
+    ∃ (A : CochainComplex (ModuleCat.{max v u} R) ℤ) (f : K ⟶ A)
+      (eA : (reductionComplex I).obj A ≅ CochainComplex.mappingCone δ),
+      (∀ i, P (A.X i)) ∧ (∃ b, A.IsStrictlyLE b) ∧ (∀ i, A.ExactAt i) ∧
+        (reductionComplex I).map f ≫ eA.hom = CochainComplex.mappingCone.inr δ := by
+  have hC : ∀ i, (CochainComplex.mappingCone δ).ExactAt i := exactAt_mappingCone_of_quasiIso δ
+  obtain ⟨A, hA, hAbdd, hAexact, ⟨eA⟩⟩ :=
+    LiftAcyclic.exists_lift_acyclic_complex I P hPprojective
+      (fun M N hM hMN ↦ ((hPsum M N).1 ⟨hM, hMN⟩).2) hPsurjective _
+      (exists_isStrictlyLE_mappingCone (reduction I) δ hE bK) hC fun i ↦
+        ⟨K.X i ⊞ T i, ((hPsum _ _).2 ⟨hK i, hT i⟩).2,
+          ⟨(mappingConeXIso (reduction I) δ i (eT i)).symm ≪≫
+            ((reduction I).mapBiprod _ _).symm⟩⟩
+  obtain ⟨f, hf⟩ := exists_complex_map_of_reduction I K A hAexact
+    (fun i ↦ (hC i).of_iso eA.symm) (CochainComplex.mappingCone.inr δ ≫ eA.inv)
+  exact ⟨A, f, eA, hA, hAbdd, hAexact, (hf =≫ eA.hom).trans
+    ((Category.assoc _ _ _).trans ((_ ≫= eA.inv_hom_id).trans (Category.comp_id _)))⟩
+
+/-- The terms of the acyclic lift `A` split off those of `K`. -/
+private theorem exists_biprod_iso_of_lift {R : Type u} [CommRing R] (I : Ideal R)
+    (P : ModuleCat.{max v u} R → Prop) (hPprojective : ∀ M, P M → Module.Projective R M)
+    (hPsum : ∀ M₁ M₂, (P M₁ ∧ P (M₁ ⊞ M₂)) ↔ (P M₁ ∧ P M₂))
+    (hPsurjective : ∀ (M₁ M₂ : ModuleCat.{max v u} R) (f : M₁ ⟶ M₂), P M₁ → P M₂ →
+      Function.Surjective ((reduction I).map f).hom → Function.Surjective f.hom)
+    {K A : CochainComplex (ModuleCat.{max v u} R) ℤ} (hK : ∀ i, P (K.X i)) (hA : ∀ i, P (A.X i))
+    {E : CochainComplex (ModuleCat.{max v u} (R ⧸ I)) ℤ} (δ : E ⟶ (reductionComplex I).obj K)
+    {T : ℤ → ModuleCat.{max v u} R} (hT : ∀ i, P (T i))
+    (eT : ∀ i, (E⟦(1 : ℤ)⟧).X i ≅ (reduction I).obj (T i)) (f : K ⟶ A)
+    (eA : (reductionComplex I).obj A ≅ CochainComplex.mappingCone δ)
+    (hf : (reductionComplex I).map f ≫ eA.hom = CochainComplex.mappingCone.inr δ) (i : ℤ) :
+    ∃ a : K.X i ⊞ T i ≅ A.X i, biprod.inl ≫ a.hom = f.f i := by
+  apply exists_biprod_iso_of_reduction I P hPprojective
+    (fun M N hM hN ↦ ((hPsum M N).2 ⟨hM, hN⟩).2) hPsurjective (hK i) (hA i) (hT i) (f.f i)
+    (mappingConeXIso (reduction I) δ i (eT i) ≪≫ (HomologicalComplex.Hom.isoApp eA i).symm)
+  have h : (reduction I).map (f.f i) ≫ (HomologicalComplex.Hom.isoApp eA i).hom =
+    (CochainComplex.mappingCone.inr δ).f i := HomologicalComplex.congr_hom hf i
+  exact ((Category.assoc _ _ _).symm.trans (inl_mappingConeXIso_hom (reduction I) δ i (eT i)
+    =≫ _)).trans ((Iso.comp_inv_eq _).2 h.symm)
+
+private theorem isIso_of_isIso_comp_hom {C : Type*} [Category* C] {X Y Z : C} {f : X ⟶ Y}
+    (e : Y ≅ Z) (h : IsIso (f ≫ e.hom)) : IsIso f :=
+  IsIso.of_isIso_comp_right f e.hom
+
+private theorem shortExact_cokernelSequence {C : Type*} [Category* C] [Abelian C] {X Y : C}
+    (f : X ⟶ Y) [Mono f] : (ShortComplex.cokernelSequence f).ShortExact where
+  exact := ShortComplex.cokernelSequence_exact f
+  mono_f := (inferInstance : Mono f)
+
+/-- The connecting morphism of a monomorphism into an acyclic complex is a quasi-isomorphism. -/
+private theorem quasiIso_mappingCone_triangle_mor₃ {C : Type*} [Category* C] [Abelian C]
+    [HasDerivedCategory C] {K A : CochainComplex C ℤ} (f : K ⟶ A) [Mono f]
+    (hA : ∀ i, A.ExactAt i) : QuasiIso (CochainComplex.mappingCone.triangle f).mor₃ := by
+  have hS := shortExact_cokernelSequence f
+  have := CochainComplex.mappingCone.quasiIso_descShortComplex hS
+  have h₁ : IsIso (DerivedCategory.Q.map (CochainComplex.mappingCone.descShortComplex
+    (ShortComplex.cokernelSequence f))) := inferInstance
+  have h₂ : IsIso (DerivedCategory.triangleOfSESδ hS) :=
+    ((DerivedCategory.triangleOfSES hS).isZero₂_iff_isIso₃
+      (DerivedCategory.triangleOfSES_distinguished hS)).1 (isZero_derived_of_exact A hA)
+  have h : IsIso (DerivedCategory.Q.map (CochainComplex.mappingCone.triangle f).mor₃ ≫
+      (DerivedCategory.Q.commShiftIso 1).hom.app K) :=
+    DerivedCategory.descShortComplex_triangleOfSESδ hS ▸ IsIso.comp_isIso' h₁ h₂
+  exact (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).1
+    (isIso_of_isIso_comp_hom ((DerivedCategory.Q.commShiftIso 1).app K) h)
+
+/-- The reduction of the shift of `cokernel f` is `E`. -/
+private noncomputable def reductionCokernelShiftIso {R : Type u} [CommRing R] (I : Ideal R)
+    {K A : CochainComplex (ModuleCat.{max v u} R) ℤ}
+    {E : CochainComplex (ModuleCat.{max v u} (R ⧸ I)) ℤ} (δ : E ⟶ (reductionComplex I).obj K)
+    (f : K ⟶ A) (e : (reductionComplex I).obj A ≅ CochainComplex.mappingCone δ)
+    (he : (reductionComplex I).map f ≫ e.hom = CochainComplex.mappingCone.inr δ) :
+    (reductionComplex I).obj ((cokernel f)⟦(-1 : ℤ)⟧) ≅ E :=
+  ((reductionComplex I).commShiftIso (-1)).app _ ≪≫
+    (shiftFunctor _ (-1 : ℤ)).mapIso (reductionCokernelIso I δ f e he) ≪≫
+      (shiftFunctorCompIsoId _ (1 : ℤ) (-1) (by lia)).app E
+
+private theorem quasiIso_shift_descShortComplex {C : Type*} [Category* C] [Abelian C]
+    {K A : CochainComplex C ℤ} (f : K ⟶ A) [Mono f] :
+    QuasiIso ((CochainComplex.mappingCone.descShortComplex
+      (ShortComplex.cokernelSequence f))⟦(-1 : ℤ)⟧') := by
+  have := CochainComplex.mappingCone.quasiIso_descShortComplex (shortExact_cokernelSequence f)
+  infer_instance
+
+private theorem quasiIso_neg_shift_comp {C : Type*} [Category* C] [Abelian C]
+    [HasDerivedCategory C] {X K : CochainComplex C ℤ} {a : X ⟶ K⟦(1 : ℤ)⟧} (_ : QuasiIso a) :
+    QuasiIso (-(a⟦(-1 : ℤ)⟧' ≫
+      (shiftFunctorCompIsoId _ (1 : ℤ) (-1) (by lia)).hom.app K)) := by
+  rw [← DerivedCategory.isIso_Q_map_iff_quasiIso, Functor.map_neg]
+  let g := DerivedCategory.Q.map (a⟦(-1 : ℤ)⟧' ≫
+    (shiftFunctorCompIsoId _ (1 : ℤ) (-1) (by lia)).hom.app K)
+  have : IsIso g := inferInstance
+  exact ⟨⟨-inv g, by simp [g], by simp [g]⟩⟩
+
+/-- Two quasi-isomorphisms `q : X ⟶ B` and `a : X ⟶ K` give an isomorphism of `B` and `K` in the
+derived category, compatible with a morphism `r` between the reductions. -/
+private theorem exists_iso_comparison_comp {R : Type u} [CommRing R] {I : Ideal R}
+    (D : TotalDerivedExtensionScalars.{u, v, u} (Ideal.Quotient.mk I))
+    {X B K : CochainComplex (ModuleCat.{max v u} R) ℤ} {q : X ⟶ B} {a : X ⟶ K} (_ : QuasiIso q)
+    (_ : QuasiIso a) {r : DerivedCategory.Q.obj ((reductionComplex I).obj B) ⟶
+      DerivedCategory.Q.obj ((reductionComplex I).obj K)}
+    (h : DerivedCategory.Q.map ((reductionComplex I).map a) =
+      DerivedCategory.Q.map ((reductionComplex I).map q) ≫ r) :
+    ∃ e : DerivedCategory.Q.obj B ≅ DerivedCategory.Q.obj K,
+      D.comparison.app B ≫ r = D.functor.map e.hom ≫ D.comparison.app K := by
+  let eq := asIso (DerivedCategory.Q.map q)
+  refine ⟨eq.symm ≪≫ asIso (DerivedCategory.Q.map a),
+    (cancel_epi (D.functor.mapIso eq).hom).1 ?_⟩
+  refine ((Category.assoc _ _ _).symm.trans (D.comparison.naturality q =≫ r)).trans
+    ((Category.assoc _ _ _).trans ((_ ≫= h.symm).trans ?_))
+  refine (D.comparison.naturality a).symm.trans ?_
+  refine Eq.trans (congrArg (· ≫ _) ?_) (Category.assoc _ _ _)
+  exact (congrArg D.functor.map (eq.hom_inv_id_assoc _).symm).trans (D.functor.map_comp _ _)
+
+private theorem comp_comp_eq_map_comp {D₁ D₂ : Type*} [Category* D₁] [Category* D₂] (G : D₁ ⥤ D₂)
+    {L B K K₀ : D₁} {u : L ⟶ B} {v : B ⟶ K} (k : K ≅ K₀) {L' B' K' E : D₂} {cL : G.obj L ⟶ L'}
+    {cB : G.obj B ⟶ B'} {cK : G.obj K ⟶ K'} (hc : IsIso cK) {u' : L' ⟶ B'} {r : B' ⟶ E}
+    {g : E ⟶ G.obj K₀} {d : E ⟶ K'} (hu : G.map u ≫ cB = cL ≫ u')
+    (hB : cB ≫ r ≫ d = G.map v ≫ cK) (hg : g ≫ G.map k.inv ≫ cK = d) :
+    cL ≫ (u' ≫ r) ≫ g = G.map (u ≫ v ≫ k.hom) := by
+  rw [← cancel_mono (G.map k.inv ≫ cK)]
+  simp only [Category.assoc, hg, G.map_comp, Iso.hom_inv_id_map_assoc, ← hB]
+  rw [← reassoc_of% hu]
+
+private theorem isStrictlyLE_shift_cokernel {C : Type*} [Category* C] [Abelian C]
+    {K A : CochainComplex C ℤ} (f : K ⟶ A) (b : ℤ) [A.IsStrictlyLE b] :
+    ((cokernel f)⟦(-1 : ℤ)⟧).IsStrictlyLE (b + 1) := by
+  have : (cokernel f).IsStrictlyLE b := (CochainComplex.isStrictlyLE_iff _ _).2 fun i hi ↦
+    IsZero.of_epi ((cokernel.π f).f i) (A.isZero_of_isStrictlyLE b i hi)
+  exact (cokernel f).isStrictlyLE_shift b (-1) (b + 1) (by lia)
+
 /-- Lift a prescribed derived identification along with the reduced complex. The comparison
 square commutes for the chosen complex isomorphism and the chosen derived representative. -/
 theorem exists_boundedAbove_lift_representing_iso
@@ -601,174 +785,36 @@ theorem exists_boundedAbove_lift_representing_iso
         (D).comparison.app PC ≫
             DerivedCategory.Q.map eRed.hom ≫ eGiven.hom =
         (D).functor.map eK.hom := by
-  classical
-  let F := ModuleCat.extendScalars.{u, u, max v u} (Ideal.Quotient.mk I)
-  let FC := F.mapHomologicalComplex (ComplexShape.up ℤ)
   obtain ⟨KC, hKC, ⟨bK, hbK⟩, ⟨eK⟩⟩ := hKrep
-  have : KC.IsStrictlyLE bK := hbK
-  have hproj : ∀ i : ℤ, Projective (KC.X i) := fun i => by
-    have := hPprojective _ (hKC i)
-    infer_instance
+  have (i : ℤ) : Module.Projective R (KC.X i) := hPprojective _ (hKC i)
   have : KC.IsKProjective := CochainComplex.isKProjective_of_projective KC bK
-  have : E.IsKProjective := isKProjective_of_reduction_terms I P E
-    hPprojective hEbdd hEterms
+  have : E.IsKProjective := isKProjective_of_reduction_terms I P E hPprojective hEbdd hEterms
   have hc : IsIso (D.comparison.app KC) := D.comparison_isIso_of_projective KC bK
-  let e : DerivedCategory.Q.obj E ≅ DerivedCategory.Q.obj (FC.obj KC) :=
-    eGiven ≪≫ D.functor.mapIso eK.symm ≪≫ @asIso _ _ _ _ (D.comparison.app KC) hc
-  obtain ⟨δ, hδ, hδeq⟩ := exists_quasiIso_of_derived_iso E (FC.obj KC) e
-  let C := CochainComplex.mappingCone δ
-  have hCexact : ∀ i, C.ExactAt i := exactAt_mappingCone_of_quasiIso δ
-  have hCbdd : ∃ b, C.IsStrictlyLE b := by
-    obtain ⟨bE, hbE⟩ := hEbdd
-    refine ⟨max bE bK, (CochainComplex.isStrictlyLE_iff _ _).2 ?_⟩
-    intro i hi
-    apply (CochainComplex.mappingCone.isZero_X_iff δ i).2
-    exact ⟨E.isZero_of_isStrictlyLE bE _ (by lia),
-      F.map_isZero (KC.isZero_of_isStrictlyLE bK i (by lia))⟩
-  have hshiftTerms : ∀ i, ∃ M, P M ∧ Nonempty ((E⟦(1 : ℤ)⟧).X i ≅ F.obj M) := by
-    intro i
-    obtain ⟨M, hM, ⟨eM⟩⟩ := hEterms (i + 1)
-    exact ⟨M, hM, ⟨E.shiftFunctorObjXIso 1 i (i + 1) rfl ≪≫ eM⟩⟩
-  choose T hT ε using hshiftTerms
-  let eT (i : ℤ) := (ε i).some
-  let b (i : ℤ) :=
-    (CochainComplex.mappingCone.triangleRotateShortComplexSplitting δ i).isoBinaryBiproduct
-  have hsum (M N) (hM : P M) (hN : P N) : P (M ⊞ N) :=
-    ((hPsum M N).2 ⟨hM, hN⟩).2
-  have hCterms : ∀ i, ∃ M, P M ∧ Nonempty (C.X i ≅ F.obj M) := fun i =>
-    ⟨KC.X i ⊞ T i, hsum _ _ (hKC i) (hT i),
-      ⟨b i ≪≫ biprod.mapIso (Iso.refl _) (eT i) ≪≫ (F.mapBiprod _ _).symm⟩⟩
-  obtain ⟨A, hA, ⟨bA, hbA⟩, hAexact, ⟨eA⟩⟩ :=
-    LiftAcyclic.exists_lift_acyclic_complex I P hPprojective
-      (fun M N hM hMN => ((hPsum M N).1 ⟨hM, hMN⟩).2)
-      hPsurjective C hCbdd hCexact hCterms
-  have : A.IsStrictlyLE bA := hbA
-  have hFAexact : ∀ i, (FC.obj A).ExactAt i :=
-    fun i => (hCexact i).of_iso eA.symm
-  obtain ⟨f, hf⟩ := exists_complex_map_of_reduction I KC A hAexact hFAexact
-    (CochainComplex.mappingCone.inr δ ≫ eA.inv)
-  have hf' : FC.map f ≫ eA.hom = CochainComplex.mappingCone.inr δ := by rw [hf]; simp
-  have ha : ∀ i, ∃ a : KC.X i ⊞ T i ≅ A.X i, biprod.inl ≫ a.hom = f.f i := by
-    intro i
-    let ei : F.obj (KC.X i) ⊞ F.obj (T i) ≅ F.obj (A.X i) :=
-      biprod.mapIso (Iso.refl _) (eT i).symm ≪≫ (b i).symm ≪≫
-        (HomologicalComplex.Hom.isoApp eA i).symm
-    apply exists_biprod_iso_of_reduction I P hPprojective hsum hPsurjective
-      (hKC i) (hA i) (hT i) (f.f i) ei
-    have hfi := congrArg (fun g => g.f i) hf
-    change F.map (f.f i) = _ at hfi
-    rw [hfi]
-    simp only [CochainComplex.shiftFunctor_obj_X', ShortComplex.map_X₂,
-      HomologicalComplex.eval_obj, ShortComplex.map_X₁, ShortComplex.map_X₃,
-      Functor.mapHomologicalComplex_obj_X, Iso.trans_hom, biprod.mapIso_hom,
-      Iso.refl_hom, Iso.symm_hom, ShortComplex.Splitting.isoBinaryBiproduct_inv,
-      ShortComplex.map_f, CochainComplex.mappingCone.triangleRotateShortComplex_f,
-      Pretriangulated.Triangle.rotate_mor₁, CochainComplex.mappingCone.triangle_mor₂,
-      HomologicalComplex.eval_map,
-      CochainComplex.mappingCone.triangleRotateShortComplexSplitting_s,
-      Int.reduceNeg, HomologicalComplex.Hom.isoApp_inv, biprod.inl_map_assoc,
-      biprod.inl_desc_assoc, HomologicalComplex.comp_f, ei, b]
-    exact Category.id_comp _
-  choose a ha using ha
-  have : Mono f := HomologicalComplex.mono_of_mono_f f (fun i => by
-    rw [← ha i]
-    infer_instance)
-  let B := cokernel f
-  have hBterms (i : ℤ) : Nonempty (B.X i ≅ T i) :=
-    exists_cokernel_term_iso f i (T i) (a i) (ha i)
-  have hBbdd : B.IsStrictlyLE bA := by
-    rw [CochainComplex.isStrictlyLE_iff]
-    intro i hi
-    exact IsZero.of_epi ((cokernel.π f).f i) (A.isZero_of_isStrictlyLE bA i hi)
-  have hBSbdd : (B⟦(-1 : ℤ)⟧).IsStrictlyLE (bA + 1) :=
-    B.isStrictlyLE_shift bA (-1) (bA + 1) (by lia)
-  obtain ⟨PC, hPC, ⟨ePC⟩⟩ := exists_iso_with_terms P (B⟦(-1 : ℤ)⟧) (fun i =>
-    ⟨T (i + -1), hT _, ⟨((B.shiftFunctorObjXIso (-1) i (i + -1) rfl) ≪≫
-      (hBterms (i + -1)).some).symm⟩⟩)
-  let S := ShortComplex.cokernelSequence f
-  have hS : S.ShortExact := {
-    exact := ShortComplex.cokernelSequence_exact f
-    mono_f := (show Mono f from inferInstance) }
-  let q : CochainComplex.mappingCone f ⟶ B := CochainComplex.mappingCone.descShortComplex S
-  let a : CochainComplex.mappingCone f ⟶ KC⟦(1 : ℤ)⟧ :=
-    (CochainComplex.mappingCone.triangle f).mor₃
-  have : QuasiIso q := CochainComplex.mappingCone.quasiIso_descShortComplex hS
-  have ha : QuasiIso a := by
-    have hzero := isZero_derived_of_exact A hAexact
-    have : IsIso (DerivedCategory.triangleOfSESδ hS) :=
-      ((DerivedCategory.triangleOfSES hS).isZero₂_iff_isIso₃
-        (DerivedCategory.triangleOfSES_distinguished hS)).1 hzero
-    have h : DerivedCategory.Q.map q ≫ DerivedCategory.triangleOfSESδ hS =
-        DerivedCategory.Q.map a ≫ (DerivedCategory.Q.commShiftIso 1).hom.app KC :=
-      DerivedCategory.descShortComplex_triangleOfSESδ hS
-    have : IsIso (DerivedCategory.Q.map a ≫
-        (DerivedCategory.Q.commShiftIso 1).hom.app KC) := by
-      rw [← h]
-      infer_instance
-    have : IsIso (DerivedCategory.Q.map a) :=
-      IsIso.of_isIso_comp_right _ ((DerivedCategory.Q.commShiftIso 1).hom.app KC)
-    exact (DerivedCategory.isIso_Q_map_iff_quasiIso _ a).1 this
-  let q' := q⟦(-1 : ℤ)⟧'
-  -- Rotation ends in -δ[1]; negate the connecting map to recover δ itself.
-  let a' := -(a⟦(-1 : ℤ)⟧' ≫
-    (shiftFunctorCompIsoId _ (1 : ℤ) (-1) (by lia)).hom.app KC)
-  have : QuasiIso q' := inferInstance
-  have : QuasiIso a' := by
-    rw [← DerivedCategory.isIso_Q_map_iff_quasiIso]
-    dsimp only [a']
-    rw [Functor.map_neg]
-    let g := DerivedCategory.Q.map (a⟦(-1 : ℤ)⟧' ≫
-      (shiftFunctorCompIsoId _ (1 : ℤ) (-1) (by lia)).hom.app KC)
-    have : IsIso g := inferInstance
-    exact ⟨⟨-inv g, by simp [g], by simp [g]⟩⟩
-  let eB := (asIso (DerivedCategory.Q.map q')).symm ≪≫
-    asIso (DerivedCategory.Q.map a')
-  let redB := (FC.commShiftIso (-1)).app B ≪≫
-    (shiftFunctor _ (-1 : ℤ)).mapIso (reductionCokernelIso I δ f eA hf') ≪≫
-    (shiftFunctorCompIsoId _ (1 : ℤ) (-1) (by lia)).app E
-  have hn : DerivedCategory.Q.map (FC.map a') =
-      DerivedCategory.Q.map (FC.map q') ≫ DerivedCategory.Q.map redB.hom ≫
-        DerivedCategory.Q.map δ :=
-    map_unshift_homotopy F q a (reductionCokernelIso I δ f eA hf') δ
-      (reductionConeHomotopy I δ f eA hf')
-  have hBcompat : D.comparison.app (B⟦(-1 : ℤ)⟧) ≫
-      DerivedCategory.Q.map redB.hom ≫ DerivedCategory.Q.map δ =
-        D.functor.map eB.hom ≫ D.comparison.app KC := by
-    apply (cancel_epi (D.functor.map (DerivedCategory.Q.map q'))).1
-    dsimp only [eB, Iso.trans_hom, Iso.symm_hom, asIso_hom, asIso_inv]
-    have hnat : D.functor.map (DerivedCategory.Q.map q') ≫
-        D.comparison.app (B⟦(-1 : ℤ)⟧) =
-          D.comparison.app ((CochainComplex.mappingCone f)⟦(-1 : ℤ)⟧) ≫
-            DerivedCategory.Q.map (FC.map q') := D.comparison.naturality q'
-    rw [← Category.assoc, ← Category.assoc, hnat]
-    simp only [Category.assoc]
-    rw [← hn]
-    have hnat' : D.functor.map (DerivedCategory.Q.map a') ≫ D.comparison.app KC =
-        D.comparison.app ((CochainComplex.mappingCone f)⟦(-1 : ℤ)⟧) ≫
-          DerivedCategory.Q.map (FC.map a') := D.comparison.naturality a'
-    rw [← hnat']
-    simp [Category.assoc]
-  let eRed := FC.mapIso ePC ≪≫ redB
-  let eLift := DerivedCategory.Q.mapIso ePC ≪≫ eB ≪≫ eK
+  obtain ⟨δ, hδ, hδeq⟩ := exists_quasiIso_of_derived_iso E ((reductionComplex I).obj KC)
+    (eGiven ≪≫ D.functor.mapIso eK.symm ≪≫ @asIso _ _ _ _ (D.comparison.app KC) hc)
+  have hT (i : ℤ) : ∃ T, P T ∧ Nonempty ((E⟦(1 : ℤ)⟧).X i ≅ (reduction I).obj T) :=
+    (hEterms (i + 1)).imp fun M hM ↦
+      ⟨hM.1, hM.2.map fun e ↦ E.shiftFunctorObjXIso 1 i (i + 1) rfl ≪≫ e⟩
+  choose T hT eT using hT
+  obtain ⟨A, f, eA, hA, ⟨bA, hbA⟩, hAexact, hf⟩ := exists_acyclic_lift_mappingCone I P hPprojective
+    hPsum hPsurjective hKC bK hEbdd δ hT fun i ↦ (eT i).some
+  choose a ha using exists_biprod_iso_of_lift I P hPprojective hPsum hPsurjective hKC hA δ hT
+    (fun i ↦ (eT i).some) f eA hf
+  have : Mono f := HomologicalComplex.mono_of_mono_f f fun i ↦ ha i ▸ inferInstance
+  obtain ⟨PC, hPC, ⟨ePC⟩⟩ := exists_iso_with_terms P ((cokernel f)⟦(-1 : ℤ)⟧) fun i ↦
+    ⟨T (i + -1), hT _, ⟨((cokernel f).shiftFunctorObjXIso (-1) i (i + -1) rfl ≪≫
+      (exists_cokernel_term_iso f _ _ (a _) (ha _)).some).symm⟩⟩
+  obtain ⟨eB, heB⟩ := exists_iso_comparison_comp D
+    (quasiIso_shift_descShortComplex f)
+    (quasiIso_neg_shift_comp (quasiIso_mappingCone_triangle_mor₃ f hAexact))
+    (map_unshift_homotopy (reduction I) _ _ (reductionCokernelIso I δ f eA hf) δ
+      (reductionConeHomotopy I δ f eA hf))
+  have := isStrictlyLE_shift_cokernel f bA
   refine ⟨PC, hPC, ⟨bA + 1, CochainComplex.isStrictlyLE_of_iso ePC.symm _⟩,
-    eRed, eLift, ?_⟩
-  change D.comparison.app PC ≫ DerivedCategory.Q.map eRed.hom ≫ eGiven.hom =
-    D.functor.map eLift.hom
-  apply (cancel_mono (D.functor.map eK.inv ≫ D.comparison.app KC)).1
-  have heq : eGiven.hom ≫ D.functor.map eK.inv ≫ D.comparison.app KC =
-      DerivedCategory.Q.map δ := by
-    simpa only [e, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, asIso_hom] using hδeq.symm
-  dsimp only [eRed, eLift, Iso.trans_hom, Functor.mapIso_hom]
-  simp only [Functor.map_comp, Category.assoc]
-  rw [heq]
-  have hnat : D.functor.map (DerivedCategory.Q.map ePC.hom) ≫
-      D.comparison.app (B⟦(-1 : ℤ)⟧) =
-        D.comparison.app PC ≫ DerivedCategory.Q.map (FC.map ePC.hom) :=
-    D.comparison.naturality ePC.hom
-  rw [← Category.assoc, ← Category.assoc, ← hnat]
-  simp only [Category.assoc]
-  rw [hBcompat]
-  simp
+    (reductionComplex I).mapIso ePC ≪≫
+      reductionCokernelShiftIso I δ f eA hf, DerivedCategory.Q.mapIso ePC ≪≫ eB ≪≫ eK, ?_⟩
+  exact (_ ≫= (DerivedCategory.Q.map_comp _ _ =≫ _)).trans (comp_comp_eq_map_comp D.functor eK hc
+    (D.comparison.naturality ePC.hom) heB hδeq.symm)
 
 /-- The general form of [stacks 0BCA], for an arbitrary total derived extension-of-scalars datum
 `D` along `R → R ⧸ I`: let `I ⊆ R` and let `P` be a class of projective `R`-modules, closed under

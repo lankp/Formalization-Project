@@ -3,43 +3,45 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.AlgebraicCurves.PlaneCubic.Smooth
-import SchemeTheory.AlgebraicCurves.PlaneCubic.Basic
-import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
-import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
-import SchemeTheory.MoreOnMorphisms.Duality.GorensteinMorphisms.Composition
-import SchemeTheory.MoreOnMorphisms.Duality.GorensteinMorphisms.Syntomic
-import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.MinimalDegreeFibreBound
-import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleCharts
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Gorenstein.EtaleCharts
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.IsoInvariance
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AlternatingCech.DiagonalComplementQuasiSeparated
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.GeometricPointNeighborhoodLift
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedTfae
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.LocalProperties.EtaleLocalList
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteEtaleAtlasQuasiSeparated
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.MonomorphismPoints
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SiteContainsSpec
-import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinMorphisms.OverAField
-import Preliminaries.Categories.MorphismProperty.NatIsoTransport
-import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
-import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
-import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
-import Preliminaries.MoreOnAlgebra.BaseChange
-import Preliminaries.SetTheory.Cutoff
-import Preliminaries.Topology.Specialization.Lifting
-import SchemeTheory.Descent.AffineFlatChartCandidate
-import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
-import SchemeTheory.GroupoidSchemes.InvariantSubobject
-import SchemeTheory.PropertiesOfSchemes.Duality.GorensteinSchemes.Regular
-import SchemeTheory.Schemes.IdealSheafComapMul
-import SchemeTheory.TopologiesOnSchemes.Fpqc.Subcanonical
-import SchemeTheory.Varieties.Defs.Fibre
-import SchemeTheory.Varieties.Smooth.Regular
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.FibreScheme
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.GenusOneCurve
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
+module
+
+public import SchemeTheory.AlgebraicCurves.PlaneCubic.Smooth
+public import SchemeTheory.AlgebraicCurves.PlaneCubic.Basic
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
+public import SchemeTheory.MoreOnMorphisms.Duality.GorensteinMorphisms.Composition
+public import SchemeTheory.MoreOnMorphisms.Duality.GorensteinMorphisms.Syntomic
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.MinimalDegreeFibreBound
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleCharts
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Gorenstein.EtaleCharts
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.IsoInvariance
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AlternatingCech.DiagonalComplementQuasiSeparated
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.GeometricPointNeighborhoodLift
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedTfae
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.LocalProperties.EtaleLocalList
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteEtaleAtlasQuasiSeparated
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.MonomorphismPoints
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SiteContainsSpec
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinMorphisms.OverAField
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.SetTheory.Cutoff
+public import Preliminaries.Topology.Specialization.Lifting
+public import SchemeTheory.Descent.AffineFlatChartCandidate
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.GroupoidSchemes.InvariantSubobject
+public import SchemeTheory.PropertiesOfSchemes.Duality.GorensteinSchemes.Regular
+public import SchemeTheory.Schemes.IdealSheafComapMul
+public import SchemeTheory.TopologiesOnSchemes.Fpqc.Subcanonical
+public import SchemeTheory.Varieties.Defs.Fibre
+public import SchemeTheory.Varieties.Smooth.Regular
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.FibreScheme
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.GenusOneCurve
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
 
 /-!
 # An elliptic fibration with nonempty base (GL26 Reminder 11.2, Theorem 1.7)
@@ -112,7 +114,7 @@ fibrations with nonempty base exist in every big fppf site.
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 03ZM, 072S, 0E14.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

@@ -355,6 +355,26 @@ abbrev U' : AlgebraicSpaces B S hS := pullback D.c₃.p D.c₂.j
 abbreviation: Mathlib's `pullback.lift_fst` and `pullback.lift_snd` are applied to it. -/
 abbrev i : D.c₁.space ⟶ D.U' := pullback.lift D.c₃.j D.c₁.p D.c₃.fac
 
+/-- `L(j₃ ∘ j₁)^* ≅ Lj₁^* Li^* Lu'^*` on `D_qc`, from `j₃ = u' ∘ i` for the projection
+`u' : U' ⟶ W` (Stacks 0D6D, twice). -/
+def pullQcCompIso : pullQc (D.c₁.j ≫ D.c₃.j) ≅
+    pullQc (pullback.fst D.c₃.p D.c₂.j) ⋙ pullQc D.i ⋙ pullQc D.c₁.j :=
+  let e₃ : pullQc D.c₃.j ≅ pullQc (pullback.fst D.c₃.p D.c₂.j) ⋙ pullQc D.i :=
+    eqToIso (by rw [pullback.lift_fst]) ≪≫
+      (quasicoherentDerivedModulePullbackCompIso D.i (pullback.fst D.c₃.p D.c₂.j)).symm
+  (quasicoherentDerivedModulePullbackCompIso D.c₁.j D.c₃.j).symm ≪≫
+    Functor.isoWhiskerRight e₃ (pullQc D.c₁.j)
+
+/-- `Li^* p'^× ≅ p₁^×` for the projection `p' : U' ⟶ Y` and an isomorphism `e : i^× ≅ Li^*`: the
+inverse of `e` followed by `δ(i,p')`, from `p₁ = p' ∘ i`. -/
+def upperTimesIso (hi : IsQcqsHom D.i) (hp' : IsQcqsHom (pullback.snd D.c₃.p D.c₂.j))
+    (hp₁ : IsQcqsHom D.c₁.p) (hip : IsQcqsHom (D.i ≫ pullback.snd D.c₃.p D.c₂.j))
+    (e : upperTimes D.i hi ≅ pullQc D.i) :
+    upperTimes (pullback.snd D.c₃.p D.c₂.j) hp' ⋙ pullQc D.i ≅ upperTimes D.c₁.p hp₁ :=
+  Functor.isoWhiskerLeft _ e.symm ≪≫
+    (DCAG.Duality.upperTimesCompIso D.i (pullback.snd D.c₃.p D.c₂.j) hi hp' hip).symm ≪≫
+    upperTimesCongr (pullback.lift_snd _ _ _) hip hp₁
+
 end RhoData
 
 /-- **The map `ρ(f,g) : (g ∘ f)^! ⟶ f^! ∘ g^!`** ([Nee23, Theorem 1.8.6]) for the datum `D`,
@@ -395,24 +415,13 @@ def rhoOfIso {Z Y X : AlgebraicSpaces B S hS} {f : Z ⟶ Y} {g : Y ⟶ X} (D : R
   have hj₂f : IsFlat B S hS D.c₂.j.hom :=
     isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS D.c₂.isOpenImmersion_j)
   let γ := upperTimesBaseChange (IsPullback.of_hasPullback D.c₃.p D.c₂.j) hp₃ hYN.1 hYN.2.1 hj₂f
-  let e₃ : pullQc D.c₃.j ≅ pullQc (pullback.fst D.c₃.p D.c₂.j) ⋙ pullQc D.i :=
-    eqToIso (by rw [pullback.lift_fst]) ≪≫
-      (quasicoherentDerivedModulePullbackCompIso D.i (pullback.fst D.c₃.p D.c₂.j)).symm
-  let eJ : pullQc (D.c₁.j ≫ D.c₃.j) ≅
-      pullQc (pullback.fst D.c₃.p D.c₂.j) ⋙ pullQc D.i ⋙ pullQc D.c₁.j :=
-    (quasicoherentDerivedModulePullbackCompIso D.c₁.j D.c₃.j).symm ≪≫
-      Functor.isoWhiskerRight e₃ (pullQc D.c₁.j)
-  let eP : upperTimes (pullback.snd D.c₃.p D.c₂.j) hp' ⋙ pullQc D.i ≅ upperTimes D.c₁.p hp₁ :=
-    Functor.isoWhiskerLeft _ e.symm ≪≫
-      (DCAG.Duality.upperTimesCompIso D.i
-        (pullback.snd D.c₃.p D.c₂.j) hi hp' hip).symm ≪≫
-      upperTimesCongr (pullback.lift_snd _ _ _) hip hp₁
   (Functor.isoWhiskerRight (DCAG.Duality.upperTimesCompIso
       D.c₃.p D.c₂.p hp₃ hp₂ hp₃₂) (pullQc (D.c₁.j ≫ D.c₃.j))).hom ≫
-    (Functor.isoWhiskerLeft (upperTimes D.c₂.p hp₂ ⋙ upperTimes D.c₃.p hp₃) eJ).hom ≫
+    (Functor.isoWhiskerLeft (upperTimes D.c₂.p hp₂ ⋙ upperTimes D.c₃.p hp₃)
+      D.pullQcCompIso).hom ≫
     Functor.whiskerLeft (upperTimes D.c₂.p hp₂)
       (Functor.whiskerRight γ (pullQc D.i ⋙ pullQc D.c₁.j)) ≫
     (Functor.isoWhiskerLeft (upperTimes D.c₂.p hp₂ ⋙ pullQc D.c₂.j)
-      (Functor.isoWhiskerRight eP (pullQc D.c₁.j))).hom
+      (Functor.isoWhiskerRight (D.upperTimesIso hi hp' hp₁ hip e) (pullQc D.c₁.j))).hom
 
 end DCAG.Duality

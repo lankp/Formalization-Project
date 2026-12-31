@@ -98,8 +98,8 @@ private theorem singleMapHomologicalComplex_square {A B C D : Type*} [Category* 
     HomologicalComplex.single_map_f_self, Functor.map_comp, Category.assoc,
     NatIso.mapHomologicalComplex_hom_app_f, Iso.symm_hom]
   rw [← reassoc_of% h]
-  simp only [Iso.inv_hom_id_map_assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id_app_assoc]
-  rfl
+  simp only [Iso.inv_hom_id_map_assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id_app_assoc,
+    Functor.comp_obj]
 
 /-- The comparison of an exact functor with the inclusions of the modules in degree zero, through
 complexes. -/

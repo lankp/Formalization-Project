@@ -362,7 +362,6 @@ public import Preliminaries.DerivedCategories.MapTotalComplex
 public import Preliminaries.Injectives.KInjective.RightDerivedCriterion
 public import Preliminaries.Injectives.Spaltenstein.RightDerivedFunctor
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
-public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorEssentiallySmall
 public import Preliminaries.ModulesOnSites.Flat
 public import Preliminaries.ModulesOnSites.GlobalSmulFunctoriality
 public import Preliminaries.ModulesOnSites.RingedSite

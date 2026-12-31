@@ -189,8 +189,8 @@ theorem hom_structureShiftDb_eq_zero
   rw [hext (m - n) (sub_ne_zero.mpr h.symm) g₀, Functor.map_zero] at hg₀
   have hg : g.hom = (g.hom ≫ e.hom) ≫ e.inv := by
     rw [Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  rw [hg, ← hg₀, zero_comp]
-  rfl
+  rw [hg, ← hg₀]
+  exact zero_comp
 
 /-- Every endomorphism of `𝒪_C[n]` is induced by an endomorphism of `𝒪_P[n]`, if every
 endomorphism of `𝒪_C` is the pullback of one of `𝒪_P`. -/

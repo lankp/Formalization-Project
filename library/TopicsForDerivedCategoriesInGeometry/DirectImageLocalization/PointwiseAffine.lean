@@ -246,6 +246,28 @@ private theorem exists_smul_id_push_eq_zero (p : (toScheme B S hS).obj U)
       (asIso (smallEtaleDerivedModuleBaseChangeMap B S hS f (stalkHom U p) _ _
         pullback.condition C))).eq_of_src _ _)
 
+/-- If the direct image of a morphism is zero, then so is the direct image of its pullback along a
+flat base change. -/
+private lemma push_map_pull_map_eq_zero_of_dqc {X' X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X}
+    (hf : IsProperHom f) {l : X' ⟶ X} (hl : IsFlatHom l) {A D : AlgebraicSpace.D B S hS Y}
+    (hA : Dqc Y A) {α : A ⟶ D} (hα : (push f).map α = 0) :
+    (push (pullback.snd f l)).map ((pull (pullback.fst f l)).map α) = 0 := by
+  have := isIso_baseChangeMap f l (isQuasiCompact_of_isProper hf) (isQuasiSeparated_of_isProper hf)
+    (.inr hl) hA
+  have hn := baseChangeMap_naturality f l α
+  rw [hα, pull_map_zero, zero_comp] at hn
+  exact (cancel_epi _).1 (hn.symm.trans comp_zero.symm)
+
+/-- An affine scheme whose space is Noetherian is Noetherian. -/
+private lemma isNoetherian_toScheme_of_isNoetherianSpace
+    (hX : IsNoetherianSpace (Affine.space U)) :
+    AlgebraicGeometry.IsNoetherian ((toScheme B S hS).obj U) :=
+  have : IsLocallyNoetherian ((toScheme B S hS).obj U) :=
+    (exists_atlas_iff_forall_etale B S hS _ (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)
+      (Affine.space U).2).1 hX.2.2 U (𝟙 _)
+        ((isEtale_iff_presheaf_of_yoneda B S hS _).1 (isEtale_id B S hS _))
+  {}
+
 include h in
 /-- Let `p ∈ T` be a point such that the preimage of `T` in `Spec R_𝔭` is the closed point, and
 suppose that `Φ^{𝔭}` is fully faithful for the base change of `f` to `Spec R_𝔭`.  Let `α` be a
@@ -270,19 +292,10 @@ theorem exists_comp_eq_smul_of_quotientPushLocal {p : (toScheme B S hS).obj U}
   let p' := pullback.snd f l
   let P := supportedPull q (isFlatHom_fst (f := f) hl)
     (((preimage_ptsMap_fst_eq f l T).trans (congrArg (ptsMap p' ⁻¹' ·) hp)).subset)
-  have := isIso_baseChangeMap f l (isQuasiCompact_of_isProper hf) (isQuasiSeparated_of_isProper hf)
-    (.inr hl) A.property.1.1.2
-  have hα' : (push p').map (P.map α).hom = 0 := by
-    have hn := baseChangeMap_naturality f l α.hom
-    rw [hα, pull_map_zero, zero_comp] at hn
-    exact (cancel_epi _).1 (hn.symm.trans comp_zero.symm)
+  have hα' := push_map_pull_map_eq_zero_of_dqc hf hl A.property.1.1.2 hα
   obtain ⟨K, hK, a₀, b₀, h₀⟩ := (full_and_faithful_quotientPush_iff _ _
     (h.pullback_snd_stalkHom hf p) (isClosed_stalkClosedPoint p)).1 H _ _ (P.map α) hα'
-  have : IsLocallyNoetherian ((toScheme B S hS).obj U) :=
-    (exists_atlas_iff_forall_etale B S hS _ (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)
-      (Affine.space U).2).1 hX.2.2 U (𝟙 _)
-        ((isEtale_iff_presheaf_of_yoneda B S hS _).1 (isEtale_id B S hS _))
-  have : AlgebraicGeometry.IsNoetherian ((toScheme B S hS).obj U) := {}
+  have := isNoetherian_toScheme_of_isNoetherianSpace hX
   have := essSurj_pullDbCoh_of_isPullback_stalkHom U p (IsPullback.of_hasPullback f l)
     (isFinitePresentation_of_isFiniteType B S hS Y.2 (Affine.space U).2 f.hom hX.2.2 hf.2.1
       (isQuasiSeparated_of_isProper hf))
@@ -351,43 +364,64 @@ theorem exists_supported_pull_comp_eq {U' : BigFppfOver B S hS}
   let := (representedAffineCommRingCatHom B S hS g).hom.toAlgebra
   let i := representedSpaceMap B S hS g
   let j := pullback.fst f i
-  let p := pullback.snd f i
   let := linear f
-  let := linear p
+  let := linear (pullback.snd f i)
   have hi' := isEtale_of_isOpenImmersion B S hS hi
   have hfl : IsFlatHom i := isFlat_of_isEtale B S hS hi'
   have hY := BaseChange.isNoetherianSpace_of_isProperHom f hX hf
-  have hU' : IsNoetherianSpace (Affine.space U') :=
-    BaseChange.isNoetherianSpace_yonedaSpace_of_isEtale hX U' ‹_› i hi'
+  have hU' := BaseChange.isNoetherianSpace_yonedaSpace_of_isEtale hX U' ‹_› i hi'
   have hu : IsUnit ((representedAffineCommRingCatHom B S hS g).hom t) :=
     IsLocalization.Away.algebraMap_isUnit t
   have hz := isZero_push_pull_of_smul_id_push_eq_zero hf hfl hu hC hC₀
   obtain ⟨v, hv⟩ := hu
-  have ha : ((v⁻¹ : Γ((toScheme B S hS).obj U', ⊤)ˣ) : Γ((toScheme B S hS).obj U', ⊤)) •
-      (pull j).map a ≫ (pull j).map b = (pull j).map α.hom := by
+  let u : Γ((toScheme B S hS).obj U', ⊤) := ↑v⁻¹
+  have ha : u • (pull j).map a ≫ (pull j).map b = (pull j).map α.hom := by
     rw [← Functor.map_comp, hab, pull_map_smul pullback.condition, ← hv, smul_smul, v.inv_mul,
       one_smul]
   obtain ⟨C', π, hC', h₀, h₁, -⟩ := exists_dbCohSupported_and_forall_exists_comp_eq hU'
     (BaseChange.isProperHom_snd hf) (hT.preimage (continuous_pointsMap B S hS i.hom))
     ((supportedPull j (isFlatHom_fst (f := f) hfl) (preimage_ptsMap_fst_eq f i T).subset).obj
       A).property (dbCoh_pull_of_isFlat j (isFlatHom_fst hfl) hC)
-  obtain ⟨a', ha'⟩ := h₁ (((v⁻¹ : Γ((toScheme B S hS).obj U', ⊤)ˣ) :
-    Γ((toScheme B S hS).obj U', ⊤)) • (pull j).map a)
+  obtain ⟨a', ha'⟩ := h₁ (u • (pull j).map a)
   obtain ⟨G, hG, ⟨e⟩⟩ := exists_dbCohSupported_nonempty_pull_iso hY j
     (isOpenImmersion_of_isPullback B S hS (IsPullback.of_hasPullback f i).flip hi)
     (hT.preimage (continuous_pointsMap B S hS f.hom)) (E := C')
     (by rw [preimage_ptsMap_fst_eq f i T]; exact hC')
-  refine ⟨⟨G, hG⟩, a' ≫ e.inv, e.hom ≫ π ≫ (pull j).map b, ?_, ?_⟩
-  · rw [Category.assoc, Iso.inv_hom_id_assoc, reassoc_of% ha']
-    exact (Linear.smul_comp (R := Γ((toScheme B S hS).obj U', ⊤)) _ _ _ _ _ _).trans ha
-  · exact (supportedKernel_supportedPull_iff hX hf hi hT ⟨G, hG⟩).1
-      ((h₀ hz).of_iso ((push p).mapIso e))
+  refine ⟨⟨G, hG⟩, a' ≫ e.inv, e.hom ≫ π ≫ (pull j).map b, ?_,
+    (supportedKernel_supportedPull_iff hX hf hi hT ⟨G, hG⟩).1 ((h₀ hz).of_iso ((push _).mapIso e))⟩
+  rw [Category.assoc, Iso.inv_hom_id_assoc, reassoc_of% ha']
+  exact (Linear.smul_comp (R := Γ((toScheme B S hS).obj U', ⊤)) _ _ _ _ _ _).trans ha
 
 end Affine
 
 /-! ### Complexes whose direct image is supported in a smaller subset -/
 
 section Smaller
+
+/-- If the images of `X` and `Y` under two additive functors which commute with the shift are
+isomorphic, then so are those of `X ⊞ X[1]` and `Y ⊞ Y[1]`. -/
+private noncomputable def mapBiprodShiftIso {C D E : Type*} [Category* C] [Category* D]
+    [Category* E] [Preadditive C] [Preadditive D] [Preadditive E] [HasBinaryBiproducts C]
+    [HasBinaryBiproducts D] [HasBinaryBiproducts E] [HasShift C ℤ] [HasShift D ℤ] [HasShift E ℤ]
+    (J : C ⥤ E) (P : D ⥤ E) [J.Additive] [P.Additive] [J.CommShift ℤ] [P.CommShift ℤ] {X : C}
+    {Y : D} (e : J.obj X ≅ P.obj Y) : J.obj (X ⊞ X⟦(1 : ℤ)⟧) ≅ P.obj (Y ⊞ Y⟦(1 : ℤ)⟧) :=
+  have := preservesBinaryBiproducts_of_preservesBiproducts J
+  have := preservesBinaryBiproducts_of_preservesBiproducts P
+  J.mapBiprod _ _ ≪≫ biprod.mapIso e ((J.commShiftIso (1 : ℤ)).app X ≪≫
+    (shiftFunctor E (1 : ℤ)).mapIso e ≪≫ ((P.commShiftIso (1 : ℤ)).app Y).symm) ≪≫
+      (P.mapBiprod _ _).symm
+
+/-- If the direct image of a morphism is zero, then so is its image under the functor of the
+quotients. -/
+private lemma quotientPush_map_map_eq_zero {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X}
+    (hX : IsNoetherianSpace X) (hf : IsProperHom f) {T : Set (Pts X)} (hT : IsClosed T)
+    {D D' : (DbCohSupported Y (ptsMap f ⁻¹' T)).FullSubcategory} {β : D ⟶ D'}
+    (hβ : (push f).map β.hom = 0) :
+    (quotientPush f hX hf hT).map ((toSupportedQuotient f T).map β) = 0 := by
+  have hn := (quotientPushIso f hX hf hT).hom.naturality β
+  have h₀ : (supportedPush f hX hf hT).map β = 0 := ObjectProperty.hom_ext _ hβ
+  rw [h₀, comp_zero] at hn
+  exact (cancel_mono _).1 (hn.trans zero_comp.symm)
 
 variable {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X} {V : BigFppfOver B S hS}
   [IsAffine ((toScheme B S hS).obj V)] {j : Affine.space V ⟶ X} {U : Subfunctor X.1}
@@ -420,27 +454,22 @@ theorem exists_isIso_supportedPush_map {C : (DbCohSupported Y (ptsMap f ⁻¹' T
   let A := q'.objPreimage A₁
   let θ₂ : (supportedPush f hX hf hT').obj A ≅ n ⊞ n⟦(1 : ℤ)⟧ :=
     (quotientPushIso f hX hf hT').symm.app A ≪≫ Φ'.mapIso (q'.objObjPreimageIso A₁) ≪≫ θ₁
-  let κ : J.obj (n⟦(1 : ℤ)⟧) ≅ P.obj (C⟦(1 : ℤ)⟧) :=
-    (J.commShiftIso (1 : ℤ)).app n ≪≫ ((P.commShiftIso (1 : ℤ)).app C).symm
-  have := preservesBinaryBiproducts_of_preservesBiproducts J
-  have := preservesBinaryBiproducts_of_preservesBiproducts P
   let θ : P.obj ((supportedInclusion (Set.preimage_mono hT'T)).obj A) ≅ P.obj (C ⊞ C⟦(1 : ℤ)⟧) :=
-    J.mapIso θ₂ ≪≫ J.mapBiprod _ _ ≪≫ biprod.mapIso (Iso.refl _) κ ≪≫ (P.mapBiprod _ _).symm
+    J.mapIso θ₂ ≪≫ mapBiprodShiftIso J P (Iso.refl _)
   obtain ⟨w, hw⟩ := fullFrom_quotientPush hsq hX hf hT' hT'U hT hT'T
     ((supportedInclusion (Set.preimage_mono hT'T)).obj A) A.property.2 _
       (i.hom.app _ ≫ θ.hom ≫ i.inv.app _)
   obtain ⟨A', σ, v, hσ, hv⟩ :=
     exists_trW_supportedKernel_map_comp_eq hsq hX hf hT' hT'U hT'T A (C ⊞ C⟦(1 : ℤ)⟧) w
-  refine ⟨A', v, (NatIso.isIso_map_iff i v).1 ?_⟩
   have h₁ : IsIso (q'.map σ) := Localization.inverts q' (supportedKernel f T').trW σ hσ
   have h₂ : IsIso (q.map ((supportedInclusion (Set.preimage_mono hT'T)).map σ)) :=
     (NatIso.isIso_map_iff (quotientInclusionIso f hT'T) σ).1
       (inferInstanceAs (IsIso ((quotientInclusion f hT'T).map (q'.map σ))))
   have h₃ : IsIso (Φ.map w) := hw ▸ inferInstance
-  have h₄ : Φ.map (q.map v) = Φ.map (q.map ((supportedInclusion
-      (Set.preimage_mono hT'T)).map σ)) ≫ Φ.map w := by
-    rw [← Φ.map_comp, hv]
-  exact h₄ ▸ inferInstance
+  have h₄ : IsIso (Φ.map (q.map v)) := by
+    rw [← hv, Φ.map_comp]
+    infer_instance
+  exact ⟨A', v, (NatIso.isIso_map_iff i v).1 h₄⟩
 
 /-- In the situation of `exists_isIso_supportedPush_map`, let `i : W ⟶ X` be an étale morphism with
 `T' = T ∖ |i|(|W|)`.  Then `C` has a morphism to a bounded coherent complex `E` supported over `T`
@@ -509,11 +538,7 @@ theorem exists_supportedKernel_fac_comp {W : AlgebraicSpaces B S hS} {i : W ⟶ 
     obtain ⟨z, hz, -⟩ := exists_points_of_isPullback B S hS
       (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f i)) y w hw.symm
     exact ⟨z, hz⟩
-  have hβ' : Φ.map (q.map β) = 0 := by
-    have hn := (quotientPushIso f hX hf hT).hom.naturality β
-    have h₀ : (supportedPush f hX hf hT).map β = 0 := ObjectProperty.hom_ext _ hβ
-    rw [h₀, comp_zero] at hn
-    exact (cancel_mono _).1 (hn.trans zero_comp.symm)
+  have hβ' : Φ.map (q.map β) = 0 := quotientPush_map_map_eq_zero hX hf hT hβ
   have : α' ≫ q.map β = 0 :=
     (bijective_quotientPush_map hsq hX hf hT' hT'U hT hT'T G D' (.inl hGs)).1
       (by rw [Φ.map_comp, hβ', comp_zero, Φ.map_zero])
@@ -530,6 +555,22 @@ section Affine
 variable {U : BigFppfOver B S hS} [IsAffine ((toScheme B S hS).obj U)] {Y : AlgebraicSpaces B S hS}
   {f : Y ⟶ Affine.space U} (hX : IsNoetherianSpace (Affine.space U)) (hf : IsProperHom f)
   (h : IsStructureUnitIso f) {T : Set (Pts (Affine.space U))} (hT : IsClosed T)
+
+/-- Over the open subscheme where `t` is invertible the powers of `t` act by isomorphisms. -/
+private lemma isIso_pull_map_mulNatTrans_app_pow {U' : BigFppfOver B S hS}
+    [IsAffine ((toScheme B S hS).obj U')] {g : U' ⟶ U} {t : Γ((toScheme B S hS).obj U, ⊤)}
+    (hg : letI := (representedAffineCommRingCatHom B S hS g).hom.toAlgebra
+      IsLocalization.Away t Γ((toScheme B S hS).obj U', ⊤)) (n : ℕ)
+    (A : AlgebraicSpace.D B S hS Y) :
+    IsIso ((pull (pullback.fst f (representedSpaceMap B S hS g))).map
+      ((mulNatTrans f (t ^ n)).app A)) := by
+  let := (representedAffineCommRingCatHom B S hS g).hom.toAlgebra
+  have hu : IsUnit ((representedAffineCommRingCatHom B S hS g).hom (t ^ n)) := by
+    rw [map_pow]
+    exact (IsLocalization.Away.algebraMap_isUnit t).pow n
+  rw [pull_map_mulNatTrans_app_of_comp_eq g f (pullback.snd f _) (pullback.fst f _)
+    pullback.condition]
+  exact isIso_mulNatTrans_app_of_isUnit _ hu _
 
 include h hT in
 /-- The induction step of the proof of Theorem 4.13: if `Φ^{T'}_f` is fully faithful for all closed
@@ -566,13 +607,7 @@ theorem exists_supportedKernel_fac_comp_of_forall_ssubset
   obtain ⟨s, ⟨n, rfl⟩, δ₁, δ₂, hδ⟩ := exists_comp_eq_smul hY (Submonoid.powers t) hg
     (IsPullback.of_hasPullback f i) A.property.1 D.property.1 E.property.1 α.hom
     (a' ≫ (pull j).map c.hom) (r ≫ b') (by rw [Category.assoc, reassoc_of% hcr, hab'])
-  have hm : IsIso ((pull j).map ((mulNatTrans f (t ^ n)).app A.obj)) := by
-    let := (representedAffineCommRingCatHom B S hS g).hom.toAlgebra
-    have hu : IsUnit ((representedAffineCommRingCatHom B S hS g).hom (t ^ n)) := by
-      rw [map_pow]
-      exact (IsLocalization.Away.algebraMap_isUnit t).pow n
-    rw [pull_map_mulNatTrans_app_of_comp_eq g f (pullback.snd f i) j pullback.condition]
-    exact isIso_mulNatTrans_app_of_isUnit _ hu _
+  have hm := isIso_pull_map_mulNatTrans_app_pow (f := f) hg n A.obj
   exact exists_supportedKernel_fac_comp hsq hX hf hT' hV.ge hT hT'T.1 hi' rfl α β hβ
     (ObjectProperty.homMk ((mulNatTrans f (t ^ n)).app A.obj)) hm hE (ObjectProperty.homMk δ₁)
     (ObjectProperty.homMk δ₂) (ObjectProperty.hom_ext _ hδ)

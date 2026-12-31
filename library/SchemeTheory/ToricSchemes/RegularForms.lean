@@ -114,14 +114,16 @@ private theorem exists_ker_boundaryHom_le (hσ : IsRationalCone σ) {q : Ideal k
     (hq : q.IsPrime) (h : ∀ u : dualMonoid σ, (u : M) ∈ positiveCharacters σ → single u 1 ∈ q) :
     ∃ j, IsRayGenerator σ j ∧ ∃ hle : dualMonoid σ ≤ halfSpace j, RingHom.ker
       ((boundaryHom k j).toRingHom.comp (mapDomainRingHom k (AddSubmonoid.inclusion hle))) ≤ q := by
-  by_contra! hc
+  by_contra hc
+  push Not at hc
   obtain ⟨t, ht, -⟩ := hσ.exists_finset_isRayGenerator
   have key (j : t) : ∃ v : dualMonoid σ, 0 < j.1 v ∧ single v (1 : k) ∉ q := by
     have hle : dualMonoid σ ≤ halfSpace j.1 := fun v hv ↦
       hσ.mem_dualMonoid_iff.1 hv j ((ht j).1 j.2)
     obtain ⟨f, hf, hfq⟩ := IsConcreteLE.not_le_iff_exists.1 (hc j ((ht j).1 j.2) hle)
     obtain ⟨v, hv, hvq⟩ : ∃ v ∈ f.coeff.support, single v (f.coeff v) ∉ q := by
-      by_contra! hall
+      by_contra hall
+      push Not at hall
       exact hfq (by rw [← sum_coeff_single f]; exact sum_mem hall)
     refine ⟨v, pos_of_boundaryHom_eq_zero hle hf (Finsupp.mem_support_iff.1 hv), fun hmem ↦ hvq ?_⟩
     have : single v (f.coeff v) = single 0 (f.coeff v) * single v (1 : k) := by

@@ -242,6 +242,14 @@ private theorem mem_maximalIdeal_of_sum_coefficients_mem_relSpan {Q R : Type u} 
         exact sum_mem fun j _ ↦ Ideal.mul_mem_mul (hind r hx' j) (Ideal.subset_span ⟨j, rfl⟩)
   exact Koszul.mem_maximalIdeal_of_sum_mem_relSpan s hR w hbasis.2 hinj r hr
 
+/-- The images of generators of the maximal ideal of `Q` generate that of a quotient of `Q`. -/
+private lemma span_range_algebraMap_eq_maximalIdeal {Q R : Type u} [CommRing Q] [IsLocalRing Q]
+    [CommRing R] [IsLocalRing R] [Algebra Q R] (hR : Function.Surjective (algebraMap Q R))
+    {ι : Type*} {s : ι → Q} (hs : Ideal.span (Set.range s) = maximalIdeal Q) :
+    Ideal.span (Set.range (algebraMap Q R ∘ s)) = maximalIdeal R :=
+  (Set.range_comp (algebraMap Q R) s ▸ Ideal.map_span (algebraMap Q R) _).symm.trans
+    (by rw [hs, map_maximalIdeal_of_surjective _ hR])
+
 /-- Let $Q\to R$ be a surjection from a regular local ring whose kernel $\mathfrak A$ lies in the
 square of the maximal ideal, with $\varepsilon_n(R)=0$ for all large `n`.  Let $a_1,\dots,a_c$ be a
 regular sequence in $\mathfrak A$, independent modulo $\mathfrak m\mathfrak A$, such that every
@@ -280,21 +288,17 @@ private theorem ker_algebraMap_quotient_eq_bot {Q R : Type u} [CommRing Q]
   obtain ⟨φ, T, e, θ, hθ, hT, hfin, hmin, hd, h1, -, -⟩ :=
     exists_isAcyclicClosure_extending hR' T' hempty e₀' e₁' (fun i ↦ algebraMap Q R' (s i))
       (fun i j ↦ algebraMap Q R' (a i j)) h₀' h₁'
-    (by
-      simp only [Function.comp_def, hQ]
-      exact (Set.range_comp (algebraMap Q R) s ▸ Ideal.map_span (algebraMap Q R) _).symm.trans
-        (by rw [hs, hmR]))
+    (by simpa only [Function.comp_def, hQ] using
+      span_range_algebraMap_eq_maximalIdeal hR hs)
     (le_antisymm (DCAG.spanFinrank_maximalIdeal_le_of_ker_le_sq _ hR hker)
       (hmR ▸ Ideal.spanFinrank_map_le_of_fg _ (IsNoetherian.noetherian _)))
-    (fun j ↦ by
-      simp only [hQ, ← map_mul, ← map_sum, ← hfa]
-      exact hfI (Ideal.subset_span ⟨j, rfl⟩))
+    (fun j ↦ by simpa only [hQ, ← map_mul, ← map_sum, ← hfa] using
+      RingHom.mem_ker.1 (hfI (Ideal.subset_span (Set.mem_range_self j))))
     (by simpa only [Function.comp_def, hQ] using
       mem_maximalIdeal_of_sum_coefficients_mem_relSpan hR hI hfI hind hs hfa)
-  refine ker_algebraMap_eq_bot_of_finite hR' (fun x hx ↦ ?_) hmin
+  exact ker_algebraMap_eq_bot_of_finite hR'
+    (Ideal.Quotient.mk_surjective.forall.2 fun x hx ↦ hmax x ((hQ x).symm.trans hx)) hmin
     (hT.finite_iff_eventually_deviation_eq_zero.2 hε) hθ hd h1
-  obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
-  exact hmax x ((hQ x).symm.trans hx)
 
 /-- Let $Q\to R$ be a surjection from a regular local ring onto a local ring, whose kernel lies in
 the square of the maximal ideal.  If $\varepsilon_n(R)=0$ for all large `n`, the kernel is generated

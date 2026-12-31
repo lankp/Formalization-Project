@@ -134,7 +134,7 @@ theorem isZero_of_isZero_tensorObj_representedZariskiPullback
       (DerivedCategory.singleFunctor _ 0).obj N :=
     ((DerivedCategory.singleFunctors _).shiftIso i 0 i (by simp)).app N
   let : ((tensor (representedSpace U)).obj F).CommShift ℤ :=
-    (smallEtaleDerivedTensorProduct B S hS (representedSpace U)).commShift_right F
+    (smallEtaleDerivedTensorProduct B S hS (representedSpace U)).commShiftRight F
   have h₁ : IsZero (tensorObj F (((DerivedCategory.singleFunctor _ i).obj N)⟦i⟧)) :=
     ((shiftFunctor _ i).map_isZero h).of_iso ((((tensor _).obj F).commShiftIso i).app _)
   exact isZero_of_isZero_tensorObj_representedZariskiDerivedPullback U M

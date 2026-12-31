@@ -191,7 +191,7 @@ def homEquivShift {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom f
     (Q⟦n⟧ ⟶ sheafHomObj E ((upperTimes f hf).obj P).obj) ≃
       (((push f).obj (tensorObj Q E))⟦n⟧ ⟶ P.obj) :=
   letI : ((tensor Y).flip.obj E).CommShift ℤ :=
-    (smallEtaleDerivedTensorProduct B S hS Y).commShift_left E
+    (smallEtaleDerivedTensorProduct B S hS Y).commShiftLeft E
   ((tensorSheafHomAdj E).homEquiv (Q⟦n⟧) _).symm.trans <|
     (Iso.homCongr ((((tensor Y).flip.obj E).commShiftIso n).app Q) (Iso.refl _)).trans <|
       homEquivUpperTimesShift f hf

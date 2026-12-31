@@ -56,9 +56,8 @@ def sheafificationHomologyIso {C : Type u} [SmallCategory C]
   let hP := HomotopyCategory.homologyFunctor P c q
   let hA := HomotopyCategory.homologyFunctor A c q
   let adj := PresheafOfModules.sheafificationAdjunction (𝟙 R.obj)
-  haveI : PreservesFiniteColimits a := by
-    have := adj.leftAdjoint_preservesColimits.{0, 0}
-    exact ⟨fun _ _ _ ↦ inferInstance⟩
+  have := adj.leftAdjoint_preservesColimits.{0, 0}
+  haveI : PreservesFiniteColimits a := ⟨fun _ _ _ ↦ inferInstance⟩
   haveI : a.Additive := rightExactFunctor_le_additiveFunctor _ _ a ‹PreservesFiniteColimits a›
   let Fmap := F.mapHomotopyCategory c
   let amap := a.mapHomotopyCategory c

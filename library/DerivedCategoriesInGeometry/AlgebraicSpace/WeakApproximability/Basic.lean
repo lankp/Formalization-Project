@@ -249,6 +249,23 @@ attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_et
 
 attribute [local instance] locallySmall_dqcZ
 
+/-- For an elementary distinguished square `(U ⊆ X, f : V ⟶ X)`, W.A. for `V` gives the weak
+approximability of the complexes on `X` supported on a closed subset off `U`. -/
+private lemma isWeaklyApproximable_dqcZ_of_subset_compl_range {X : AlgebraicSpaces B S hS}
+    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {Uo : Subfunctor X.1} {fV : V ⟶ X.1}
+    (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo fV) (hXqs : IsQuasiSeparatedSpace X)
+    (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS V)
+    (hY : SatisfiesWA (edsEtale B S hS hsq)) {T : Set (points B S hS X.1)} (hT : IsClosed T)
+    (hTc : _root_.IsCompact Tᶜ)
+    (hTU : T ⊆ (Set.range (pointsMap B S hS _ (edsOpenHom B S hS hsq).hom))ᶜ) :
+    IsWeaklyApproximable.{u} (DqcZ X T) := by
+  rw [satisfiesWA_iff] at hY
+  obtain ⟨e, _, _, _, _, _, -⟩ := exists_triangulatedEquivalence_edsW hsq hXqs hVqc hVqs T hT hTU
+  exact (isWeaklyApproximable_iff_of_equivalence e).2
+    (hY _ (hT.preimage (continuous_pointsMap B S hS (edsEtaleHom B S hS hsq).hom))
+      (AlgebraicGeometry.Space.isCompact_compl_preimage_of_isQuasiCompact
+        (edsEtaleHom B S hS hsq) hVqc hXqs T hT hTc))
+
 /-- **Proposition 5.8** (`prop:A8`), W.A. part, over algebraic spaces.  Let `(U ⊆ X, f : Y ⟶ X)`
 be an elementary distinguished square (Stacks 08GM) of quasi-compact quasi-separated algebraic
 spaces.  If `U` and `Y` satisfy W.A. (Definition 5.3), so does `X`.  The standard W.A. part is
@@ -269,13 +286,12 @@ theorem satisfiesWA_of_isElementaryDistinguishedSquare
     (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS V)
     (hU : SatisfiesWA (edsOpen B S hS hsq)) (hY : SatisfiesWA (edsEtale B S hS hsq)) :
     SatisfiesWA X := by
-  rw [satisfiesWA_iff] at hU hY ⊢
+  rw [satisfiesWA_iff] at hU ⊢
   intro W hW hWc
   let j := edsOpenHom B S hS hsq
   have hj : IsOpenImmersion B S hS j.hom := hsq.isOpenSubspace.2
   have hjqc : IsQuasiCompact B S hS j.hom :=
-    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) X.2
-      hXqs hUqc j.hom
+    AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hXqs hUqc j.hom
   let T := (Set.range (pointsMap B S hS (edsOpen B S hS hsq).1 j.hom))ᶜ
   -- the recollement (GL26 Lemma A.4)
   obtain ⟨R, -⟩ := exists_recollement_dqcZ_of_isOpenImmersion hXqc hXqs j hj hjqc W hW hWc
@@ -286,17 +302,11 @@ theorem satisfiesWA_of_isElementaryDistinguishedSquare
       (AlgebraicGeometry.Space.isCompact_compl_preimage_of_isQuasiCompact j hUqc hXqs W hW hWc)
   -- the right term, through the equivalence of GL26 Lemma A.6
   obtain ⟨hWT, hWTc⟩ := isClosed_and_isCompact_compl_inter_compl_range j hj hUqc hW hWc
-  obtain ⟨e, _, _, _, _, _, -⟩ := exists_triangulatedEquivalence_edsW hsq hXqs hVqc hVqs
-    (W ∩ T) hWT Set.inter_subset_right
-  have hTW : IsWeaklyApproximable.{u} (DqcZ X (W ∩ T)) :=
-    (isWeaklyApproximable_iff_of_equivalence e).2
-      (hY _ (hWT.preimage (continuous_pointsMap B S hS (edsEtaleHom B S hS hsq).hom))
-        (AlgebraicGeometry.Space.isCompact_compl_preimage_of_isQuasiCompact
-          (edsEtaleHom B S hS hsq) hVqc hXqs (W ∩ T) hWT hWTc))
+  have hTW := isWeaklyApproximable_dqcZ_of_subset_compl_range hsq hXqs hVqc hVqs hY hWT hWTc
+    Set.inter_subset_right
   -- the middle term: a compact generator with eventually vanishing self-extensions
   obtain ⟨G', -, hG'c, hG'g⟩ := exists_perfect_compact_generator X hXqc hXqs W hW hWc
-  obtain ⟨N, hN⟩ := exists_hom_shift_eq_zero_of_isCompactObject_dqcZ
-    X hXqc hXqs W hW hWc G' hG'c
+  obtain ⟨N, hN⟩ := exists_hom_shift_eq_zero_of_isCompactObject_dqcZ X hXqc hXqs W hW hWc G' hG'c
   -- LP26 Theorem 1.1
   have : HasCoproducts.{u} (DqcZ (edsOpen B S hS hsq) (pointsMap B S hS _ j.hom ⁻¹' W)) :=
     hasCoproducts _ _ (hW.preimage (continuous_pointsMap B S hS j.hom))

@@ -57,9 +57,11 @@ def sigmaPart : ∀ j, (∀ i, T i) →ₗ[R] T j
   | 0 => 0
   | j + 1 => sig j ∘ₗ LinearMap.proj j
 
+/-- The contribution of `sig` to the component `0` is zero. -/
 @[simp]
 theorem sigmaPart_zero : sigmaPart sig 0 = 0 := rfl
 
+/-- The contribution of `sig` to the component `j + 1` is `sig j` of the component `j`. -/
 @[simp]
 theorem sigmaPart_succ_apply (j : ℕ) (g : ∀ i, T i) : sigmaPart sig (j + 1) g = sig j (g j) := rfl
 

@@ -13,6 +13,8 @@
     comparator_pieces.py since   CONFIG DIR OLD OLDDIR [CONFIG...] [--renamed TABLE]
                                                          what a complete record of an earlier text has checked is skipped
     comparator_pieces.py content CONFIG DIR              the hash of what the solution export says, for `gather`
+    comparator_pieces.py table   CONFIG DIR [CONFIG...]  what the solution export of a complete record says, for `since`
+                                                         on a machine that has not the export
     comparator_pieces.py gather  CONFIG DIR OTHER...     the records of other machines put into DIR; what is missing
     comparator_pieces.py recorded ROOT CONFIG... [--section FILE]
                                                          whether ROOT has a complete record of each, for the present text
@@ -111,6 +113,16 @@ line of TABLE has its fields separated by tabs, `#` begins a comment:
     suffix _OLD _NEW...     the end of a component, which Lean gives to an instance without a name from the first name of
                             its module; of the _NEW the one that gives a name of the new export.  With an empty first field: an ending that `inst…`
                             has not had, for Lean adds it only if the instance names nothing from its own first name
+
+The old export can be on another machine.  There `table` runs `report` and, if the record is complete, writes
+DIR/entries.json.gz: the hashes of the configuration, of the exports and of the checker, the earlier records, and for
+each constant of the solution export, in order, its name, the hash of its entry and the number of the
+earlier record that has checked it, 0 for this one.  The SHA-256 of the table goes to hashes.json and to a line `table`
+of verdicts.tsv.  OLDDIR then needs hashes.json, verdicts.tsv and entries.json.gz, a few megabytes.  If the export is
+missing, `since` reads the table.  It goes on only if its SHA-256 is the one in both files, if it is of the
+configuration, the exports and the checker of the record, and if its names and hashes give the hash `content`.  They
+are what `since` compares in any case, so the argument above does not change; trusted beyond it is that the machine with
+the export ran `table` as it stands here.  `--renamed` needs the export itself.
 
 Why this is sound.  Let r be the map of names.  `since` verifies on all constants of the old export that r is injective, which
 excludes that a new name is that of one that stays; that it moves no universe parameter; that it neither moves nor hits a constant
@@ -518,7 +530,7 @@ def key(conf, d):
     if k["config"] != sha(conf):
         sys.exit("the exports are of another configuration")
     found = [k.get("commit") or commit()] + [k[m][:16] for m in ("config", "challenge", "solution")] + [kernel_hash()[:16]]
-    for m in ("challenge", "solution"):
+    for m in () if by_table(d) else ("challenge", "solution"):     # `since` checks the hash of the table
         path = f"{d}/{m}.ndjson"
         if m == "challenge" and not os.path.exists(path) and any(
                 r.split("\t")[1:7] == found[1:] + ["compare", "accepted"] for r in lines(f"{d}/verdicts.tsv")):
@@ -529,6 +541,12 @@ def key(conf, d):
         if [s.st_size, s.st_mtime_ns] != k[m + "_file"]:
             sys.exit(f"{path} has changed since `export`")
     return found
+
+
+def by_table(d):
+    """Whether the folder `d` has the table of its solution export in place of the export."""
+    return os.path.exists(f"{d}/entries.json.gz") and not any(
+        os.path.exists(f"{d}/solution.ndjson{x}") for x in ("", ".gz"))
 
 
 def lines(path):
@@ -899,18 +917,61 @@ def intervals(numbers):
     return found
 
 
+def table(conf, d, confs):
+    """Writes what `since` needs of the solution export of a complete record, and the hash of this table to the record."""
+    if report(conf, d, confs):
+        sys.exit(f"the record of {conf} is not complete")
+    k, found = key(conf, d), content(conf, d)
+    ex = load(d, k)
+    older = origins(d, k, ex)
+    text = json.dumps({"record": k[1:], "earlier": earlier(d, k), "constants": [
+        [n, h, older.get(n, -1) + 1] for n, h in found]}).encode()
+    with open(f"{d}/entries.json.gz", "wb") as h, gzip.GzipFile("", "wb", mtime=0, fileobj=h) as z:
+        z.write(text)
+    made = hashes_of(d)
+    made["table"] = hashlib.sha256(text).hexdigest()
+    with open(f"{d}/hashes.json", "w", encoding="utf-8") as h:
+        json.dump(made, h, indent=1)
+    record(d, k + ["table", "accepted", made["table"], f"{len(ex.decls)} constants, all checked",
+                   time.strftime("%FT%TZ", time.gmtime())])
+    return 0
+
+
+def tabled(d, k):
+    """The table in `d`, whose bytes must have the hash that the record of the same exports has."""
+    with gzip.open(f"{d}/entries.json.gz") as h:
+        text = h.read()
+    made, digest = hashes_of(d), hashlib.sha256(text).hexdigest()
+    if digest != made.get("table"):
+        sys.exit(f"{d}/entries.json.gz has not the hash `table` of hashes.json")
+    if not any(r.split("\t")[1:8] == k[1:] + ["table", "accepted", digest] for r in lines(f"{d}/verdicts.tsv")):
+        sys.exit(f"{d}/verdicts.tsv has no line of `table` for this table: its record is not known to be complete")
+    found = json.loads(text)
+    if found["record"] != k[1:]:
+        sys.exit(f"{d}/entries.json.gz is of another record")
+    if hashlib.sha256(json.dumps([c[:2] for c in found["constants"]]).encode()).hexdigest() != made.get("content"):
+        sys.exit(f"{d}/entries.json.gz is of another export: it does not give the hash `content` of hashes.json")
+    return found
+
+
 def since(conf, d, old, olddir, confs, table=None):
     k, before = key(conf, d), key(old, olddir)
     if before[4] != k[4]:
         sys.exit(f"the record of {old} is of another checker")
     if not any(x.split("\t")[1:7] == k[1:] + ["compare", "accepted"] for x in lines(f"{d}/verdicts.tsv")):
         sys.exit(f"`compare` has not accepted {conf}")
-    if report(old, olddir, confs):
+    given = tabled(olddir, before) if by_table(olddir) else None
+    if given and table:
+        sys.exit("--renamed needs the old export itself")
+    if not given and report(old, olddir, confs):
         sys.exit(f"the record of {old} is not complete")
     seen = set() if table else None
-    mine = entries(f"{d}/solution.ndjson", k[3], seen=seen)
+    mine = {n: h.hex() for n, (h, _) in entries(f"{d}/solution.ndjson", k[3], seen=seen).items()}
     renaming, note = table and Renaming(table, seen), ""
-    theirs = entries(f"{olddir}/solution.ndjson", before[3], renaming)
+    theirs = {c[0]: c[1] for c in given["constants"]} if given else {
+        n: h.hex() for n, (h, _) in entries(f"{olddir}/solution.ndjson", before[3], renaming).items()}
+    if given:
+        note = f", read from its table {hashes_of(olddir)['table'][:16]}"
     if table:
         moved = renaming.verify(KNOWN + config(conf)["permitted_axioms"] + config(old)["permitted_axioms"])
         if os.path.abspath(table) != os.path.abspath(f"{d}/renaming.tsv"):
@@ -931,8 +992,11 @@ def since(conf, d, old, olddir, confs, table=None):
     if basic := [n for n in KNOWN if n in other or ex.position(n) in rest]:
         sys.exit("differ, and the kernel uses them without naming them: " + " ".join(sorted(basic)))
     chain = [f"{os.path.basename(old)} (solution export {before[3]}, commit {before[0]}{note})"] + [
-        what for what, _ in earlier(olddir, before)]
-    older = origins(olddir, before, load(olddir, before)) if len(chain) > 1 else {}
+        what for what, _ in (given["earlier"] if given else earlier(olddir, before))]
+    if given:
+        older = {n: i - 1 for n, _, i in given["constants"] if i}
+    else:
+        older = origins(olddir, before, load(olddir, before)) if len(chain) > 1 else {}
     if table:
         older = {written(b): older[written(a)] for a, b in renaming.image.items() if written(a) in older}
     count, skip = len(ex.decls), [(p, older.get(ex.names[ex.decls[p][1][0]], -1) + 1) for p in range(len(ex.decls))
@@ -1290,13 +1354,14 @@ def hashes_of(d):
 
 def content(conf, d):
     """Writes to hashes.json the hash of the constants of the solution export, in order, each with its name and the hash
-    of its entry without the numbering."""
+    of its entry without the numbering.  Returns these pairs."""
     k, made = key(conf, d), hashes_of(d)
     found = [[n, h[0].hex()] for n, h in entries(f"{d}/solution.ndjson", k[3]).items()]
     made["content"] = hashlib.sha256(json.dumps(found).encode()).hexdigest()
     with open(f"{d}/hashes.json", "w", encoding="utf-8") as h:
         json.dump(made, h, indent=1)
     print("content", made["content"], len(found), "names")
+    return found
 
 
 def other_sources(d, other):
@@ -1925,9 +1990,109 @@ def self_test_since():
             with open(f"{d}/verdicts.tsv", "w", encoding="utf-8") as h:
                 h.writelines(less)
             assert verdict()[0]
+        by_tables(folder, refused, finish, names, said, first, t)
         renamed(folder, refused, finish, t)
     print("self-test of `since` passed")
     return 0
+
+
+def by_tables(folder, refused, finish, names, said, first, t):
+    """The part of `self_test_since` on `table`: the table of the old export gives the same list as the export; a changed
+    constant, one that only depends on it and one that is not in the old text are to be checked, a constant that the new
+    text has no longer changes nothing; a wrong table or record is refused."""
+    conf, d = f"{t}/old.json", f"{t}/old"
+
+    def copy(name, source="old"):
+        """The record `source` as another machine gets it: without the exports."""
+        os.makedirs(f"{t}/{name}")
+        shutil.copy2(f"{t}/{source}.json", f"{t}/{name}.json")
+        for f in ("hashes.json", "verdicts.tsv", "entries.json.gz"):
+            shutil.copy2(f"{t}/{source}/{f}", f"{t}/{name}/{f}")
+
+    def edit(name, file, change):
+        with open(f"{t}/{name}/{file}", encoding="utf-8") as h:
+            text = h.read()
+        assert change(text) != text
+        with open(f"{t}/{name}/{file}", "w", encoding="utf-8") as h:
+            h.write(change(text))
+
+    def entry_table(name, change, sealed=()):
+        """Changes the table; `sealed` are the files that get its new hash."""
+        with gzip.open(f"{t}/{name}/entries.json.gz") as h:
+            found = json.loads(h.read())
+        change(found)
+        text = json.dumps(found).encode()
+        with gzip.open(f"{t}/{name}/entries.json.gz", "wb") as h:
+            h.write(text)
+        for f in sealed:
+            edit(name, f, lambda s: s.replace(hashes_of(d)["table"], hashlib.sha256(text).hexdigest()))
+
+    assert said(table, conf, d, [])[0] == 0
+    copy("far")
+    # `S.c` is changed, `S.d` and those above it only depend on it; `S.extra` is new; `S.alone` is there no longer
+    changed = first.replace("S.c : Nat := 2", "S.c : Nat := Nat.succ 1")
+    more = changed.replace("theorem S.alone : S.free 3 = 3 := rfl", "theorem S.extra : S.free 3 = 3 := rfl").replace(
+        "S.alone⟩", "S.extra⟩")
+    assert "S.alone" not in more and more.count("S.extra") == 2
+    above = {"S.c", "S.d", "S.t", "S.use", "S.far", "S.s"}
+    for name, text, found in (("same", first, set()), ("below", changed, above), ("less", more, above | {"S.extra"})):
+        folder(name, text)
+        listed = []
+        for source in ("old", "far"):
+            assert not refused(name, source)
+            left = names(name)
+            assert {n for n in left if n.startswith("S.")} == found, (name, source, left)
+            listed.append(lines(f"{t}/{name}/skipped.txt"))
+        assert listed[0] == listed[1]
+        bad, open_, text = finish(name)
+        assert not bad and not open_ and "read from its table " in text and f"; {len(left)} checked here; together" in text
+    # a wrong value far below is found by the kernel
+    folder("wrong", first, ("S.c", lambda c, entry: c.__setitem__("value", entry["S.c"][2][0])))
+    assert not refused("wrong", "far") and finish("wrong")[1]
+    # the table of a record that rests on an earlier one gives the same chain as its export
+    assert said(table, f"{t}/below.json", f"{t}/below", [])[0] == 0
+    copy("far_below", "below")
+    folder("chain", changed)
+    chains = []
+    for source in ("below", "far_below"):
+        assert not refused("chain", source)
+        chains.append(([n for _, n in earlier(f"{t}/chain", key(f"{t}/chain.json", f"{t}/chain"))],
+                       lines(f"{t}/chain/skipped.txt")))
+    assert chains[0] == chains[1] and len(chains[0][0]) == 2 and all(chains[0][0])
+    # refused: a table with another hash of a constant, or without one, as it stands and with its own hash in one file
+    # or in both; the table of another export; a record that is incomplete or of another checker; a renaming
+    other, both = (lambda x: x["constants"][-1].__setitem__(1, "0" * 32)), ["hashes.json", "verdicts.tsv"]
+    less = lambda x: x["constants"].pop()
+
+    def foreign(name, sealed=()):
+        shutil.copy2(f"{t}/below/entries.json.gz", f"{t}/{name}/entries.json.gz")
+        for f in sealed:
+            edit(name, f, lambda s: s.replace(hashes_of(d)["table"], hashes_of(f"{t}/below")["table"]))
+
+    unlike, no_line = "has not the hash `table`", "has no line of `table`"
+    for name, change, why in (
+            ("another", lambda n: entry_table(n, other), unlike), ("another_1", lambda n: entry_table(n, other, both[:1]), no_line),
+            ("another_2", lambda n: entry_table(n, other, both), "does not give the hash `content`"),
+            ("shorter", lambda n: entry_table(n, less), unlike),
+            ("shorter_2", lambda n: entry_table(n, less, both), "does not give the hash `content`"),
+            ("origin", lambda n: entry_table(n, lambda x: x["constants"][0].__setitem__(2, 1)), unlike),
+            ("foreign", foreign, unlike), ("foreign_2", lambda n: foreign(n, both), "is of another record"),
+            ("unbound", lambda n: edit(n, "hashes.json", lambda s: s.replace('"table"', '"other"')), unlike),
+            ("incomplete", lambda n: edit(n, "verdicts.tsv", lambda s: "".join(
+                l for l in s.splitlines(True) if "\ttable\t" not in l)), no_line),
+            ("checker", lambda n: edit(n, "verdicts.tsv", lambda s: s.replace(key(conf, d)[4], "0" * 16)), no_line)):
+        copy(name)
+        change(name)
+        assert why in refused("same", name), (name, refused("same", name))
+    assert "needs the old export itself" in refused("same", "far", "S\tT\n")
+    # no table of a record that is not complete
+    folder("open", first)
+    try:
+        said(table, f"{t}/open.json", f"{t}/open", [])
+        raise AssertionError("a table of an incomplete record")
+    except SystemExit as e:
+        assert "is not complete" in str(e.code) or "no pieces" in str(e.code)
+    assert not os.path.exists(f"{t}/open/entries.json.gz")
 
 
 def renamed(folder, refused, finish, t):
@@ -2176,6 +2341,8 @@ def main(a):
     if command == "content":
         content(conf, d)
         return 0
+    if command == "table":
+        return table(conf, d, a[3:])
     if command == "gather":
         return gather(conf, d, a[3:])
     if command == "report":

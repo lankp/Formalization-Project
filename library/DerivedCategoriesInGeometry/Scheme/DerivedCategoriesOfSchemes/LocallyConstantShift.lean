@@ -60,9 +60,11 @@ attribute [local instance 100000] HasDerivedCategory.standard
 
 variable {Z : Scheme.{u}} (L : Z.Modules) (s : LocallyConstant Z ℤ)
 
+/-- A point `z` lies in $\varsigma^{-1}(i)$ exactly if $\varsigma(z) = i$. -/
 @[simp]
 theorem mem_levelSet {i : ℤ} {z : Z} : z ∈ levelSet s i ↔ s z = i := Iff.rfl
 
+/-- The sets $\varsigma^{-1}(i)$ and $\varsigma^{-1}(j)$ are disjoint for $i \ne j$. -/
 theorem disjoint_levelSet {i j : ℤ} (h : i ≠ j) :
     Disjoint (levelSet s i : Set Z) (levelSet s j) :=
   Set.disjoint_left.2 fun _ h₁ h₂ ↦ h (h₁.symm.trans h₂)

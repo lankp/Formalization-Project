@@ -125,8 +125,8 @@ theorem exists_canonicalDivisor_eq_fromSpecStalk (hA : IsExcellentScheme (Spec A
       canonicalDivisor (g₁ ≫ h) (hg₁.comp hh) hω s y₃ = canonicalDivisor h hh hω s y := by
     refine ⟨strictTransform g₁ hg₁ hy, apply_strictTransform g₁ hg₁ hy,
       isIso_stalkMap_strictTransform g₁ hg₁ hy, ?_⟩
-    rw [canonicalDivisor_comp g₁ h hg₁ hh, canonicalDivisor_strictTransform]
-    rfl
+    rw [canonicalDivisor_comp g₁ h hg₁ hh]
+    exact canonicalDivisor_strictTransform g₁ hg₁ _ _ hy
   have hK₂ : canonicalDivisor g₂ hg₂ (isDualizingComplex_properShriek b ω hω)
       (s.properShriek b hb hω) y₃ = canonicalDivisor h hh hω s y := by
     rw [← hK, ← canonicalDivisor_comp g₂ b hg₂ hb]
@@ -145,8 +145,7 @@ theorem exists_canonicalDivisor_eq_fromSpecStalk (hA : IsExcellentScheme (Spec A
   obtain ⟨e, he⟩ := exists_ringEquiv_stalk (p' ≫ g₁) h (y' := y₁) ((congrArg g₁ hy₁).trans hy₃)
   refine ⟨g₂ y₃, inferInstance, Y₁, ‹_›, ‹_›, h₁, ‹_›, hh₁,
     isDualizingComplex_pullbackQCoh_fromSpecStalk _ (isDualizingComplex_properShriek b ω hω), y₁, e,
-    ?_, hc, fun a ↦ ?_, ?_⟩
-  · exact (congrArg (fun q ↦ q y₃) hg).symm.trans (congrArg h hy₃)
+    (congrArg (fun q ↦ q y₃) hg).symm.trans (congrArg h hy₃), hc, fun a ↦ ?_, ?_⟩
   · rw [he, ← CommRingCat.comp_apply, ← Scheme.Hom.specToStalk_comp_specMap,
       Scheme.Hom.specMap_specToStalk, ← sq.w_assoc, ← hg, Category.assoc]
   · rw [canonicalDivisor_pullback_apply sq hg₂ hh₁ (isDualizingComplex_properShriek b ω hω), hy₁,

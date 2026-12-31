@@ -48,8 +48,8 @@ theorem projective_unit_of_subsingleton (X : Scheme.{u}) [Subsingleton X] [Nonem
       obtain rfl : W = ⊤ := top_le_iff.1 fun x _ ↦ Subsingleton.elim (Classical.arbitrary X) x ▸ hpW
       refine ⟨y, hy.trans ?_⟩
       have : (homOfLE hW).op = 𝟙 (op (⊤ : X.Opens)) := Subsingleton.elim _ _
-      rw [this, CategoryTheory.Functor.map_id]
-      rfl
+      rw [this]
+      exact ConcreteCategory.congr_hom (CategoryTheory.Functor.map_id _ _) _
     refine ⟨(sec E).symm y, (sec Z).injective (Eq.trans ?_ hy)⟩
     exact congrArg (Scheme.Modules.Hom.app e ⊤) ((sec E).apply_symm_apply y)
 

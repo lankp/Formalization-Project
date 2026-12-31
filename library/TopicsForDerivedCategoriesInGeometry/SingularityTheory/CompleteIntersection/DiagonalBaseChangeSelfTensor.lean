@@ -49,11 +49,9 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {k R : Type u} [CommRing k] [CommRing R] [Algebra k R] (P : Algebra.Extension.{u} k R)
 
-set_option quotPrecheck false in
 /-- The first inclusion `R → R ⊗[k] R`. -/
 local notation "ι₁" => (Algebra.TensorProduct.includeLeftRingHom : R →+* R ⊗[k] R)
 
-set_option quotPrecheck false in
 /-- The first inclusion `A → A ⊗[k] R`. -/
 local notation "j₁" => (Algebra.TensorProduct.includeLeftRingHom : P.Ring →+* P.Ring ⊗[k] R)
 

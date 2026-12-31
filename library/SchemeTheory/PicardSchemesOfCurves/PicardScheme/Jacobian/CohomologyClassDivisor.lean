@@ -130,7 +130,7 @@ private theorem exists_section_ne_zero {Y T : Scheme.{u}} (π : Y ⟶ T) [Flat �
 /-- A class with invertible direct image in degree zero has the fibre ranks $h^1 = 0$ and
 $h^0 = 1$. -/
 theorem classFibreRank_of_hasInvertibleDirectImage {X S : Scheme.{u}} (f : X ⟶ S) [Flat f]
-    [LocallyOfFinitePresentation f] [IsProper f] (T : Over S) (c : DCAG.Picard.ofScheme (bc f T))
+    [IsProper f] (T : Over S) (c : DCAG.Picard.ofScheme (bc f T))
     (hc : HasInvertibleDirectImage f T c) (t : T.left) :
     classFibreRank (bcProj f T) c t 1 = 0 ∧ classFibreRank (bcProj f T) c t 0 = 1 := by
   obtain ⟨n, s, hs⟩ := exists_section_ne_zero (bcProj f T) c hc

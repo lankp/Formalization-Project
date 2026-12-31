@@ -83,14 +83,17 @@ def Compactification.ofProper {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
   isProper_p := hf
   fac := Category.id_comp f
 
+/-- The space of the trivial compactification of `f : Y ⟶ X` is `Y`. -/
 @[simp] theorem Compactification.ofProper_space {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsProper B S hS f.hom) : (Compactification.ofProper f hf).space = Y :=
   rfl
 
+/-- The open immersion of the trivial compactification is the identity. -/
 @[simp] theorem Compactification.ofProper_j {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsProper B S hS f.hom) : (Compactification.ofProper f hf).j = 𝟙 Y :=
   rfl
 
+/-- The proper morphism of the trivial compactification of `f` is `f`. -/
 @[simp] theorem Compactification.ofProper_p {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsProper B S hS f.hom) : (Compactification.ofProper f hf).p = f :=
   rfl

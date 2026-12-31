@@ -160,6 +160,8 @@ theorem isBirational_abelMorphismDegree :
     IsOpenImmersion.of_comp _ (degreeLocus f hdim σ hσ P e (genus f)).ι
   have : IrreducibleSpace W.toScheme := W.ι.isOpenEmbedding.irreducibleSpace
   have : IsDominant W.ι := ⟨W.ι.isOpenEmbedding.isOpen_range.dense (Set.range_nonempty _)⟩
+  have : IsDominant (W.ι ≫ γ) :=
+    ⟨(W.ι ≫ γ).isOpenEmbedding.isOpen_range.dense (Set.range_nonempty _)⟩
   exact DCAG.Divisors.isBirational_of_isOpenImmersion_factorization W.ι (W.ι ≫ γ) γ rfl
 
 end DCAG.RigidifiedPicard

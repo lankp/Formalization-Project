@@ -256,9 +256,8 @@ theorem Module.IsMaximalCohenMacaulay.tfae_spanFinrank_cotangent
     have hofList : Ideal.ofList s.toList = I := by
       rw [Ideal.ofList, show {x | x ∈ s.toList} = (s : Set A) by ext x; simp]
       exact hspan
-    have hlen : s.toList.length = c := by
-      rw [Finset.length_toList, hcard]
-      exact le_antisymm h hge
+    have hlen : s.toList.length = c :=
+      (Finset.length_toList s).trans (hcard.trans (le_antisymm h hge))
     exact ⟨s.toList, hA.isRegular_of_ofList_eq hI hc hofList hlen, hofList⟩
   tfae_have 4 → 3 := by
     rintro ⟨rs, hrs, hrsI⟩

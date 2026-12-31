@@ -3,23 +3,25 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.FieldExtension
-import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.ProperOverField
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Smooth
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.Permanence
-import SchemeTheory.DeRhamCohomology.FormsTrace.AffineSquare
-import SchemeTheory.DeRhamCohomology.FormsTrace.PowerBasis
-import SchemeTheory.Descent.SchemeProperty.Regular
-import SchemeTheory.MoreOnMorphisms.Duality.GorensteinMorphisms.Syntomic
-import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.RegularSchemes
-import SchemeTheory.MorphismsOfSchemes.Syntomic.FiberCriterion
-import TopicsForDerivedCategoriesInGeometry.BaseChange.Properness.Converse
-import TopicsForDerivedCategoriesInGeometry.Duality.DualizingComplexOverField
-import TopicsForDerivedCategoriesInGeometry.Duality.SerreFunctorGorenstein
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.DualNumbers
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.ProjectiveBundleZeroKernel
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.PerfectKernel
-import TopicsForDerivedCategoriesInGeometry.Reflexivity.Involution
+module
+
+public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.FieldExtension
+public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.ProperOverField
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Smooth
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.Permanence
+public import SchemeTheory.DeRhamCohomology.FormsTrace.AffineSquare
+public import SchemeTheory.DeRhamCohomology.FormsTrace.PowerBasis
+public import SchemeTheory.Descent.SchemeProperty.Regular
+public import SchemeTheory.MoreOnMorphisms.Duality.GorensteinMorphisms.Syntomic
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.RegularSchemes
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.FiberCriterion
+public import TopicsForDerivedCategoriesInGeometry.BaseChange.Properness.Converse
+public import TopicsForDerivedCategoriesInGeometry.Duality.DualizingComplexOverField
+public import TopicsForDerivedCategoriesInGeometry.Duality.SerreFunctorGorenstein
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.DualNumbers
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.ProjectiveBundleZeroKernel
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.PerfectKernel
+public import TopicsForDerivedCategoriesInGeometry.Reflexivity.Involution
 
 /-!
 # The dual numbers over a field
@@ -67,7 +69,7 @@ extension of `k` is a faithfully flat base change.
   Gorenstein
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open AlgebraicGeometry (yonedaSpace)

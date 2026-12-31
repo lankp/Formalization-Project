@@ -611,6 +611,34 @@ theorem exists_baseChange_bijective (hfpN : ∀ i, Module.FinitePresentation (B 
     inferInstance inferInstance uM hS
   exact ⟨ν.1, ν.2, hν⟩
 
+omit [Nonempty ι] [IsDirected ι (· ≤ ·)] [DirectedSystem B fun i j h ↦ b i j h] in
+include hab in
+/-- If `B μ = A μ ⊗_{A i₁} B i₁` and `A i₁ ⊗_{A i₀} T → B i₁` becomes bijective over `A μ`, then
+`B μ = A μ ⊗_{A i₀} T`. -/
+private theorem isStageModel_of_lTensor_bijective {i₀ i₁ μ : ι} (h₁ : i₀ ≤ i₁) (hμ1 : i₁ ≤ μ)
+    {T : Type*} [CommRing T] [Algebra (A i₀) T] (χ : T →+* B i₁)
+    (u : letI := stageAlgebra a h₁; A i₁ ⊗[A i₀] T →ₐ[A i₁] B i₁)
+    (hu : letI := stageAlgebra a h₁; ∀ t, u (1 ⊗ₜ t) = χ t)
+    (hpush : IsStageModel a hμ1 (B i₁) (b i₁ μ hμ1))
+    (hμ : letI := stageAlgebra a h₁; letI := stageAlgebra a hμ1
+      Function.Bijective (Algebra.TensorProduct.lTensor (S := A μ) (A μ) u)) :
+    IsStageModel a (h₁.trans hμ1) T ((b i₁ μ hμ1).comp χ) := by
+  let : Algebra (A i₀) (A i₁) := stageAlgebra a h₁
+  unfold IsStageModel
+  intro _ _
+  let : Algebra (A i₁) (A μ) := stageAlgebra a hμ1
+  let : Algebra (B i₁) (B μ) := stageAlgebra b hμ1
+  let : Algebra (A i₁) (B μ) := algebraAB (B := B) a hμ1
+  have : IsScalarTower (A i₁) (A μ) (B μ) := .of_algebraMap_eq' rfl
+  have : IsScalarTower (A i₁) (B i₁) (B μ) := .of_algebraMap_eq' (hab i₁ μ hμ1).symm
+  have : Algebra.IsPushout (A i₁) (A μ) (B i₁) (B μ) := hpush
+  let := stageAlgebra a (h₁.trans hμ1)
+  let := algebraAB (B := B) a (h₁.trans hμ1)
+  let : Algebra T (B μ) := ((b i₁ μ hμ1).comp χ).toAlgebra
+  have : IsScalarTower (A i₀) (A i₁) (A μ) := .of_algebraMap_eq fun x ↦
+    (DirectedSystem.map_map' (fun i j h ↦ a i j h) h₁ hμ1 x).symm
+  exact isPushout_of_lTensor_bijective_tower u (fun t ↦ congrArg (b i₁ μ hμ1) (hu t)) hμ
+
 omit [Nonempty ι] [DirectedSystem N fun i j h ↦ n i j h] in
 include hab hρ hσ hρσ hσs hσz in
 /-- If `χ : T → B i₁` lifts the structure map of a finitely presented model `T` of `S` over `A i₀`,
@@ -649,21 +677,7 @@ theorem exists_isStageModel
     (congrArg (σ i₁) (hu t)).trans (DFunLike.congr_fun hχS t)
   have := hfp i₁
   obtain ⟨μ, hμ1, hμ⟩ := exists_lTensor_bijective a ρ hρ hρs hρz u hL
-  refine ⟨μ, hμ1, ?_⟩
-  unfold IsStageModel
-  intro _ _
-  let : Algebra (A i₁) (A μ) := stageAlgebra a hμ1
-  let : Algebra (B i₁) (B μ) := stageAlgebra b hμ1
-  let : Algebra (A i₁) (B μ) := algebraAB (B := B) a hμ1
-  have : IsScalarTower (A i₁) (A μ) (B μ) := .of_algebraMap_eq' rfl
-  have : IsScalarTower (A i₁) (B i₁) (B μ) := .of_algebraMap_eq' (hab i₁ μ hμ1).symm
-  have : Algebra.IsPushout (A i₁) (A μ) (B i₁) (B μ) := hpush i₁ μ hμ1
-  let := stageAlgebra a (h₁.trans hμ1)
-  let := algebraAB (B := B) a (h₁.trans hμ1)
-  let : Algebra T (B μ) := ((b i₁ μ hμ1).comp χ).toAlgebra
-  have : IsScalarTower (A i₀) (A i₁) (A μ) := .of_algebraMap_eq fun x ↦
-    (DirectedSystem.map_map' (fun i j h ↦ a i j h) h₁ hμ1 x).symm
-  exact isPushout_of_lTensor_bijective_tower u (fun t ↦ congrArg (b i₁ μ hμ1) (hu t)) hμ
+  exact ⟨μ, hμ1, isStageModel_of_lTensor_bijective a b hab h₁ hμ1 χ u hu (hpush i₁ μ hμ1) hμ⟩
 
 omit [Nonempty ι] [DirectedSystem A fun i j h ↦ a i j h] in
 include hσ in

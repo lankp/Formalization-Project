@@ -186,8 +186,7 @@ theorem isEquivalenceOn_pull_of_isPullback (hY : IsNoetherianSpace Y) (hY' : IsN
     (hi' : IsClosedImmersion B S hS i'.hom) :
     IsEquivalenceOn (DbCohSupported Y (Set.range (ptsMap i)))
       (DbCohSupported Y' (Set.range (ptsMap i'))) (pull q) := by
-  have hqc := isQuasiCompact_of_isQuasiCompactSpace B S hS Y.2 hY.2.1 hY'.1
-    q.hom
+  have hqc := isQuasiCompact_of_isQuasiCompactSpace B S hS Y.2 hY.2.1 hY'.1 q.hom
   have hqs := isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS
     Y'.2 hY'.2.1 q.hom
   have hm (E : D B S hS Y) (hE : DbCohSupported Y (Set.range (ptsMap i)) E) :

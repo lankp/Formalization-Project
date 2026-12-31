@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.SphericalTwist.Twist
+module
+
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.SphericalTwist.Twist
 
 /-!
 # Non-vacuity of the notions used for the Seidel–Thomas twist theorem
@@ -48,6 +50,8 @@ structure sheaf of a curve of genus one is a spherical object with `d = 1` ([GL2
 
 spherical object, non-vacuity
 -/
+
+@[expose] public section
 
 universe v u
 

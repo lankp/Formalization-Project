@@ -58,11 +58,13 @@ section General
 
 variable {S X Y Z : Scheme.{u}} (a : X ⟶ S) (b : Y ⟶ S) (i : Z ⟶ X)
 
+/-- The base change $i'$ is compatible with the first projections: $p_1 i' = i p_1$. -/
 @[reassoc (attr := simp)]
 theorem baseChangeInclusion_fst :
     baseChangeInclusion a b i ≫ pullback.fst a b = pullback.fst (i ≫ a) b ≫ i :=
   pullback.lift_fst _ _ _
 
+/-- The base change $i'$ is compatible with the second projections: $p_2 i' = p_2$. -/
 @[reassoc (attr := simp)]
 theorem baseChangeInclusion_snd :
     baseChangeInclusion a b i ≫ pullback.snd a b = pullback.snd (i ≫ a) b := by
@@ -172,11 +174,14 @@ section AlgClosed
 variable {k : Type u} [Field k] [IsAlgClosed k] {X Y : Scheme.{u}} (a : X ⟶ Spec (.of k))
   (b : Y ⟶ Spec (.of k)) [LocallyOfFiniteType a] {z : X} (hz : IsClosed ({z} : Set X))
 
+/-- The inclusion of the fibre over $z$, followed by the first projection, is constant with value
+$z$. -/
 @[reassoc (attr := simp)]
 theorem fibreInclusion_fst :
     fibreInclusion a b hz ≫ pullback.fst a b = b ≫ pointOfClosedPoint a z hz :=
   pullback.lift_fst _ _ _
 
+/-- The inclusion of the fibre is a section of the second projection. -/
 @[reassoc (attr := simp)]
 theorem fibreInclusion_snd : fibreInclusion a b hz ≫ pullback.snd a b = 𝟙 Y :=
   pullback.lift_snd _ _ _

@@ -70,13 +70,13 @@ noncomputable instance : Decomposition (zeroGrading Q M) :=
     (DirectSum.lof Q ℤ (fun n ↦ zeroGrading Q M n) 0 ∘ₗ
       LinearMap.codRestrict _ LinearMap.id fun x ↦ by rw [zeroGrading_zero]; trivial)
     (LinearMap.ext fun x ↦ by
-      rw [LinearMap.comp_apply, LinearMap.comp_apply, DirectSum.coeLinearMap_lof]
-      rfl)
+      rw [LinearMap.comp_apply, LinearMap.comp_apply, DirectSum.coeLinearMap_lof,
+        LinearMap.codRestrict_apply])
     (DirectSum.linearMap_ext Q fun n ↦ LinearMap.ext fun x ↦ by
       by_cases hn : n = 0
       · subst hn
         rw [LinearMap.comp_apply, LinearMap.comp_apply, DirectSum.coeLinearMap_lof]
-        rfl
+        exact congrArg (DirectSum.lof Q ℤ _ 0) (Subtype.ext (LinearMap.codRestrict_apply _ _ _))
       · obtain rfl : x = 0 := Subtype.ext
           ((Submodule.mem_bot Q).1 (zeroGrading_eq_bot Q M hn ▸ x.2))
         rw [map_zero, map_zero])
@@ -419,8 +419,8 @@ theorem resolutionAugmentation_barMap (η : U ⟶ ofAugmentation ε M)
   change resolutionAugmentation η (barMap U (augmentationHom ε) (barMk _ U p (a ⊗ₜ y))) = _
   rw [barMap_barMk, LinearMap.rTensor_tmul, LinearMap.comp_apply]
   rcases p with _ | p
-  · rw [resolutionAugmentation_barMk_zero, barAugmentation_barMk_zero, augmentedMap_smul]
-    rfl
+  · rw [resolutionAugmentation_barMk_zero, barAugmentation_barMk_zero]
+    exact (augmentedMap_smul ..).symm
   · rw [resolutionAugmentation_barMk_succ, barAugmentation_barMk_succ, map_zero]
 
 section Resolution

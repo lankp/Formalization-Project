@@ -48,7 +48,6 @@ public import Preliminaries.DerivedCategories.HomotopyColimitCoprojections
 public import Preliminaries.DerivedCategories.ProjectiveHomologyCoproduct
 public import Preliminaries.DerivedCategories.RightAdjointCoproducts
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
-public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorEssentiallySmall
 public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
 public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
 public import Preliminaries.ModulesOnSites.Sheaf.EvaluationConservative

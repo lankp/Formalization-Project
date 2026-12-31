@@ -117,8 +117,7 @@ def upperShriekIsoOfHom {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
   have hp₃ := c₃.isQcqsHom_p hXN.1 hXN.2.1
   have hqp : IsQcqsHom (φ.q ≫ c₁.p) := isQcqsHom_of_qcqs _ hN₃.1 hN₃.2.1 hXN.2.1
   have hj₁ : IsQuasiCompact B S hS c₁.j.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS c₁.space.2 hN₁.2.1 hYqc
-      c₁.j.hom
+    isQuasiCompact_of_isQuasiCompactSpace B S hS c₁.space.2 hN₁.2.1 hYqc c₁.j.hom
   have hj₁f : IsFlat B S hS c₁.j.hom :=
     isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS c₁.isOpenImmersion_j)
   have hid := isQcqsHom_of_isPullback φ.isPullback hq hYqc hYqs
@@ -132,11 +131,9 @@ def upperShriekIsoOfHom {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
   have : IsIso (upperTimesBaseChange φ.isPullback hq hYqc hYqs hj₁f) :=
     NatIso.isIso_of_isIso_app _
   let eId : upperTimes (𝟙 Y) hid ≅ pullQc (𝟙 Y) :=
-    DCAG.Duality.upperTimesIsoPullQc (𝟙 Y)
-      hid (isOpenImmersion_of_isIso B S hS (𝟙 Y.1)) hcl
+    DCAG.Duality.upperTimesIsoPullQc (𝟙 Y) hid (isOpenImmersion_of_isIso B S hS (𝟙 Y.1)) hcl
   exact Functor.isoWhiskerRight (upperTimesCongr φ.comm_p.symm hp₃ hqp ≪≫
-      DCAG.Duality.upperTimesCompIso φ.q c₁.p hq hp₁ hqp)
-      (pullQc c₃.j) ≪≫
+      DCAG.Duality.upperTimesCompIso φ.q c₁.p hq hp₁ hqp) (pullQc c₃.j) ≪≫
     Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft (upperTimes c₁.p hp₁)
       (asIso (upperTimesBaseChange φ.isPullback hq hYqc hYqs hj₁f) ≪≫

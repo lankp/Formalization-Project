@@ -437,10 +437,6 @@ end Relocalize
 
 section OverIntegers
 
-
-/-- The morphism from `S` to the terminal scheme, in the site. -/
-noncomputable abbrev integersMap : B.obj hS ⟶ B.obj B.contains_terminal := ⟨terminal.from S⟩
-
 /-- The composition of `integersMap` with that of the terminal scheme is `integersMap`. -/
 theorem integersMap_comp :
     integersMap B S hS ≫ integersMap B (⊤_ Scheme.{u}) B.contains_terminal =

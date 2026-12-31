@@ -121,8 +121,8 @@ def canonicalDerivedTensorProductGeneral (A : Type u) [CommRing A] :
   tensor := KFlatBifunctor.derivedBifunctor (moduleTensorBifunctor.{u, v} A)
   comparison K L _ hL := KFlatBifunctor.comparisonRight (moduleTensorBifunctor.{u, v} A) K L hL
   comparison_naturality f g _ _ hL hL' := comparisonRight_moduleTensor_naturality f g hL hL'
-  commShift_left _ := inferInstance
-  commShift_right _ := inferInstance
+  commShiftLeft _ := inferInstance
+  commShiftRight _ := inferInstance
   exact_left _ := inferInstance
   exact_right _ := inferInstance
 

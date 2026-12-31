@@ -169,8 +169,9 @@ theorem coe_stageMul_of_tmul {V W : Finset G.Variable} {j : G.Variable} (hV : V 
     (n : ℕ) (p : antidiagonal n) (a : G.stageGrade V p.1.1) (b : G.stageGrade {j} p.1.2) :
     (G.stageMul hV hj n (DirectSum.lof R _ (fun p : antidiagonal n ↦
       G.stageGrade V p.1.1 ⊗[R] G.stageGrade {j} p.1.2) p (a ⊗ₜ b)) : A) = a * b := by
-  rw [stageMul, DirectSum.toModule_lof]
-  rfl
+  rw [stageMul]
+  exact congrArg (fun x : G.stageGrade W n ↦ (x : A)) (DirectSum.toModule_lof
+    (M := fun p : antidiagonal n ↦ G.stageGrade V p.1.1 ⊗[R] G.stageGrade {j} p.1.2) R p (a ⊗ₜ b))
 
 /-- Every element of $P\langle V\rangle_l\otimes P\langle x\rangle_m$ is a pure tensor
 $a\otimes x^{(k)}$ with $k|x|=m$, and it is zero if there is no such power. -/

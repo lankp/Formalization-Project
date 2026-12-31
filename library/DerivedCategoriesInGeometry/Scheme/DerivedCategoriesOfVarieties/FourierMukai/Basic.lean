@@ -84,7 +84,7 @@ variable (Z : RingedSpace.{u, u}) (K : DerivedModules Z.sheaf)
 /-- `- ⊗^𝐋 K` commutes with the shift, by [Stacks, Tag 06YU]. -/
 local instance commShift_tensorRight :
     ((derivedTensorProductFunctor Z.sheaf).flip.obj K).CommShift ℤ :=
-  (canonicalDerivedTensorProduct Z.sheaf).commShift_left K
+  (canonicalDerivedTensorProduct Z.sheaf).commShiftLeft K
 
 /-- `- ⊗^𝐋 K` is exact, by [Stacks, Tag 06YU]. -/
 local instance isTriangulated_tensorRight :

@@ -83,6 +83,51 @@ universe u
 
 variable {Z X : RingedSpace.{u, u}} (i : Z ⟶ X) (z : Z.carrier)
 
+/-- An element of the stalk of the ring and one of the stalk of a module are germs of sections over
+one open. -/
+theorem exists_germ_eq_and_germ_eq {X : RingedSpace.{u}} (x : X.carrier)
+    (N : SheafOfModules.{u} (structureSheafRing X))
+    (r : TopCat.Presheaf.stalk (C := RingCat.{u}) (X := X.carrier) (structureSheafRing X).obj x)
+    (s : TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) (X := X.carrier) N.val.presheaf x) :
+    ∃ (U : Opens X.carrier) (hU : x ∈ U) (a : (structureSheafRing X).obj.obj (op U))
+      (m : N.val.obj (op U)),
+      (TopCat.Presheaf.germ (C := RingCat.{u}) (X := X.carrier)
+        (structureSheafRing X).obj U x hU).hom a = r ∧
+      (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) (X := X.carrier)
+        N.val.presheaf U x hU).hom m = s := by
+  obtain ⟨V, hV, a, ha⟩ := TopCat.Presheaf.exists_germ_eq (structureSheafRing X).obj r
+  obtain ⟨W, hW, m, hm⟩ := TopCat.Presheaf.exists_germ_eq N.val.presheaf s
+  exact ⟨V ⊓ W, ⟨hV, hW⟩, ((structureSheafRing X).obj.map (homOfLE inf_le_left).op).hom a,
+    (N.val.presheaf.map (homOfLE inf_le_right).op).hom m,
+    (TopCat.Presheaf.germ_res_apply _ _ _ _ _).trans ha,
+    (TopCat.Presheaf.germ_res_apply _ _ _ _ _).trans hm⟩
+
+/-- The map from the stalk of the direct image at `i z` to the stalk at `z` is linear over the map
+of the stalks of the rings. -/
+theorem stalkPushforward_smul (M : SheafOfModules.{u} (structureSheafRing Z))
+    (r : TopCat.Presheaf.stalk (C := RingCat.{u}) (X := X.carrier) (structureSheafRing X).obj
+      (i.hom.base z))
+    (s : AlgebraicGeometry.SheafOfModules.stalkObj (structureSheafRing X) (i.hom.base z)
+      ((modulePushforward i).obj M)) :
+    (TopCat.Presheaf.stalkPushforward AddCommGrpCat.{u} i.hom.base M.val.presheaf z).hom (r • s) =
+      ((DCAG.RingedSpace.stalkRingMap i z).hom r •
+        (TopCat.Presheaf.stalkPushforward AddCommGrpCat.{u} i.hom.base M.val.presheaf z).hom s :
+          AlgebraicGeometry.SheafOfModules.stalkObj (structureSheafRing Z) z M) := by
+  obtain ⟨U, hU, a, m, rfl, rfl⟩ :=
+    exists_germ_eq_and_germ_eq (i.hom.base z) ((modulePushforward i).obj M) r s
+  have key (t : ((modulePushforward i).obj M).val.obj (op U)) :=
+    TopCat.Presheaf.stalkPushforward_germ_apply AddCommGrpCat.{u} i.hom.base
+      M.val.presheaf U z hU t
+  have eX := AlgebraicGeometry.SheafOfModules.germ_hom_smul (structureSheafRing X)
+    (i.hom.base z) ((modulePushforward i).obj M).val U hU a m
+  have eZ := AlgebraicGeometry.SheafOfModules.germ_hom_smul (structureSheafRing Z) z M.val
+    ((opensMap i).obj U) hU ((structureSheafHom i).hom.app (op U) a) m
+  refine (congrArg _ eX.symm).trans ((key _).trans (eZ.trans ?_))
+  exact congrArg₂ (fun (c : TopCat.Presheaf.stalk (C := RingCat.{u}) (X := Z.carrier)
+      (structureSheafRing Z).obj z)
+    (y : AlgebraicGeometry.SheafOfModules.stalkObj (structureSheafRing Z) z M) ↦ c • y)
+    (DCAG.RingedSpace.stalkRingMap_germ i z U hU a).symm (key m).symm
+
 /-- **The stalk of `i_* M` on the image, as a map of `𝒪_{X,i(z)}`-modules.** The canonical map
 `(i_* M)_{i(z)} ⟶ M_z` on stalks of the underlying presheaves of abelian groups is linear over
 the germ map `DCAG.RingedSpace.stalkRingMap i z : 𝒪_{X,i(z)} ⟶ 𝒪_{Z,z}`.
@@ -98,78 +143,7 @@ def stalkPushforwardModuleMap (M : SheafOfModules.{u} (structureSheafRing Z)) :
     { toFun := fun s => (TopCat.Presheaf.stalkPushforward AddCommGrpCat.{u}
         i.hom.base M.val.presheaf z).hom s
       map_add' := by intro a b; exact map_add _ _ _
-      map_smul' := by
-        intro r s
-        obtain ⟨V, hV, a, ha⟩ := TopCat.Presheaf.exists_germ_eq (structureSheafRing X).obj r
-        obtain ⟨W, hW, m, hm⟩ :=
-          TopCat.Presheaf.exists_germ_eq ((modulePushforward i).obj M).val.presheaf s
-        let U : Opens X.carrier := V ⊓ W
-        have hU : i.hom.base z ∈ U := ⟨hV, hW⟩
-        let a' : (structureSheafRing X).obj.obj (op U) :=
-          ((structureSheafRing X).obj.map (homOfLE (inf_le_left : U ≤ V)).op).hom a
-        let m' : ((modulePushforward i).obj M).val.obj (op U) :=
-          (((modulePushforward i).obj M).val.presheaf.map
-            (homOfLE (inf_le_right : U ≤ W)).op).hom m
-        have hga : (TopCat.Presheaf.germ (C := RingCat.{u}) (X := X.carrier)
-            (structureSheafRing X).obj U (i.hom.base z) hU).hom a' = r := by
-          rw [show a' = ((structureSheafRing X).obj.map
-              (homOfLE (inf_le_left : U ≤ V)).op).hom a from rfl,
-            TopCat.Presheaf.germ_res_apply]
-          exact ha
-        have hgm : (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) (X := X.carrier)
-            ((modulePushforward i).obj M).val.presheaf U (i.hom.base z) hU).hom m' = s := by
-          rw [show m' = (((modulePushforward i).obj M).val.presheaf.map
-              (homOfLE (inf_le_right : U ≤ W)).op).hom m from rfl,
-            TopCat.Presheaf.germ_res_apply]
-          exact hm
-        -- the comparison map on a germ over `U`
-        have key : ∀ t : ((modulePushforward i).obj M).val.obj (op U),
-            (TopCat.Presheaf.stalkPushforward AddCommGrpCat.{u}
-                i.hom.base M.val.presheaf z).hom
-              ((TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) (X := X.carrier)
-                ((modulePushforward i).obj M).val.presheaf U (i.hom.base z) hU).hom t) =
-              (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) (X := Z.carrier)
-                M.val.presheaf ((opensMap i).obj U) z hU).hom t := fun t =>
-          TopCat.Presheaf.stalkPushforward_germ_apply AddCommGrpCat.{u} i.hom.base
-            M.val.presheaf U z hU t
-        -- the scalar action on `X`, then on `Z`, then matched by `stalkRingMap_germ`
-        have eX := AlgebraicGeometry.SheafOfModules.germ_hom_smul (structureSheafRing X)
-          (i.hom.base z) ((modulePushforward i).obj M).val U hU a' m'
-        have eZ := AlgebraicGeometry.SheafOfModules.germ_hom_smul (structureSheafRing Z) z M.val
-          ((opensMap i).obj U) hU ((structureSheafHom i).hom.app (op U) a') m'
-        have eR := DCAG.RingedSpace.stalkRingMap_germ i z U hU a'
-        have e1 : r • s = (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) (X := X.carrier)
-            ((modulePushforward i).obj M).val.presheaf U (i.hom.base z) hU).hom (a' • m') := by
-          rw [← hga, ← hgm]
-          exact eX.symm
-        change (TopCat.Presheaf.stalkPushforward AddCommGrpCat.{u}
-              i.hom.base M.val.presheaf z).hom (r • s) =
-          (DCAG.RingedSpace.stalkRingMap i z).hom r •
-            (TopCat.Presheaf.stalkPushforward AddCommGrpCat.{u}
-              i.hom.base M.val.presheaf z).hom s
-        calc (TopCat.Presheaf.stalkPushforward AddCommGrpCat.{u}
-              i.hom.base M.val.presheaf z).hom (r • s)
-            = (TopCat.Presheaf.stalkPushforward AddCommGrpCat.{u}
-                i.hom.base M.val.presheaf z).hom
-              ((TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) (X := X.carrier)
-                ((modulePushforward i).obj M).val.presheaf U (i.hom.base z) hU).hom
-                  (a' • m')) := by rw [e1]
-          _ = (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) (X := Z.carrier)
-                M.val.presheaf ((opensMap i).obj U) z hU).hom (a' • m') := key _
-          _ = (TopCat.Presheaf.germ (C := RingCat.{u}) (X := Z.carrier)
-                (structureSheafRing Z).obj ((opensMap i).obj U) z hU).hom
-                  ((structureSheafHom i).hom.app (op U) a') •
-              (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) (X := Z.carrier)
-                M.val.presheaf ((opensMap i).obj U) z hU).hom m' := eZ
-          _ = (DCAG.RingedSpace.stalkRingMap i z).hom
-                ((TopCat.Presheaf.germ (C := RingCat.{u}) (X := X.carrier)
-                  (structureSheafRing X).obj U (i.hom.base z) hU).hom a') •
-              (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) (X := Z.carrier)
-                M.val.presheaf ((opensMap i).obj U) z hU).hom m' := by rw [eR]
-          _ = (DCAG.RingedSpace.stalkRingMap i z).hom r •
-              (TopCat.Presheaf.stalkPushforward AddCommGrpCat.{u}
-                i.hom.base M.val.presheaf z).hom s := by
-                rw [hga, ← key m', hgm] }
+      map_smul' := stalkPushforward_smul i z M }
 
 /-- The comparison map `(i_* M)_{i(z)} ⟶ M_z` sends the germ at `i(z)` of a section of `i_* M`
 over `U` to the germ at `z` of the same section, read over `i^{-1}U`. -/

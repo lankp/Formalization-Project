@@ -37,6 +37,11 @@ Let `M` be a module over a commutative ring `R`, `P₀ → M` a surjection from 
 * `torIsoTor'.torShift`: `Tor_{j+2}(M, -) ≅ Tor_{j+1}(K, -)`.
 * `torIsoTor'.oneKer`: the kernel of `K ⊗ - ⟶ P₀ ⊗ -`, to which `Tor_1(M, -)` is isomorphic.
 
+## Implementation notes
+
+The syzygy sequence, its resolutions and their complexes are abbreviations: their terms unfold when
+Lean compares the types in a composition.
+
 ## References
 
 * [Stacks Project, Tag 00M3](https://stacks.math.columbia.edu/tag/00M3)
@@ -48,14 +53,16 @@ open LinearMap Submodule
 
 universe u
 
--- `torIsoTor'.fromLeftDerivedZero_natTrans`, `torIsoTor'.zeroIso`,
--- `lesShift.phi_preservesZeroMorphisms` and `lesShift.comp_naturality` rewrite through
--- `ModuleCat`/`Functor.leftDerived` bundling, which only unfolds with relaxed defeq transparency.
-set_option backward.isDefEq.respectTransparency false
-
 open CategoryTheory
 
 variable (R : Type u) [CommRing R]
+
+/-- Two commutative squares with a common edge compose. -/
+theorem CategoryTheory.comp_comp_eq_of_squares {C : Type*} [Category C]
+    {A B A' B' D D' : C} {x : A ⟶ A'} {l : A ⟶ B} {l' : A' ⟶ B'}
+    {t : B ⟶ B'} {r : B ⟶ D} {r' : B' ⟶ D'} {y : D ⟶ D'}
+    (h₁ : x ≫ l' = l ≫ t) (h₂ : r ≫ y = t ≫ r') : x ≫ l' ≫ r' = (l ≫ r) ≫ y := by
+  rw [reassoc_of% h₁, Category.assoc, h₂]
 
 /-! ### The flip of `Tor` -/
 
@@ -91,7 +98,7 @@ noncomputable def torFlipIsoTor' (i : ℕ) :
 /-! ### Degree zero -/
 
 /-- The first syzygy of `M`: the kernel of the projective cover map `Projective.π M ↠ M`. -/
-noncomputable def torIsoTor'.syzygy (M : ModuleCat.{u} R) : ModuleCat.{u} R :=
+noncomputable abbrev torIsoTor'.syzygy (M : ModuleCat.{u} R) : ModuleCat.{u} R :=
   Limits.kernel (Projective.π M)
 
 /-- Naturality of `Functor.fromLeftDerivedZero` in the functor argument: for a natural
@@ -117,9 +124,8 @@ theorem torIsoTor'.fromLeftDerivedZero_natTrans
       ProjectiveResolution.pOpcycles_comp_fromLeftDerivedZero'_assoc]
     exact (α.naturality _).symm
   rw [NatTrans.comp_app, NatTrans.comp_app, P.fromLeftDerivedZero_eq G, P.fromLeftDerivedZero_eq F,
-    P.leftDerived_app_eq, Category.assoc, Category.assoc, Iso.inv_hom_id_assoc, Category.assoc,
-    Category.assoc, ← h₂, ← reassoc_of% h₁]
-  rfl
+    P.leftDerived_app_eq, Category.assoc, Category.assoc, Iso.inv_hom_id_assoc, Category.assoc]
+  exact congrArg _ (comp_comp_eq_of_squares h₁ h₂.symm)
 
 open MonoidalCategory in
 /-- The degree-0 component `(Tor C 0).obj M ≅ (Tor' C 0).obj M`: both are naturally the tensor
@@ -131,16 +137,6 @@ noncomputable def torIsoTor'.zeroIso (M : ModuleCat.{u} R) :
       ((Functor.leftDerivedZeroIsoSelf (tensorRight N)).app M).symm)
     (by
       intro N N' g
-      simp only [Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Iso.app_inv,
-        Functor.leftDerivedZeroIsoSelf_hom]
-      change ((tensorLeft M).leftDerived 0).map g ≫ (tensorLeft M).fromLeftDerivedZero.app N'
-            ≫ (tensorRight N').leftDerivedZeroIsoSelf.inv.app M
-          = ((tensorLeft M).fromLeftDerivedZero.app N ≫ (tensorRight
-              N).leftDerivedZeroIsoSelf.inv.app M)
-            ≫ (NatTrans.leftDerived ((tensoringRight (ModuleCat.{u} R)).map g) 0).app M
-      have hnatL := (tensorLeft M).fromLeftDerivedZero.naturality g
-      rw [← Category.assoc, hnatL, Category.assoc, Category.assoc]
-      congr 1
       have hhelp := torIsoTor'.fromLeftDerivedZero_natTrans
         ((tensoringRight (ModuleCat.{u} R)).map g)
       have hinv : (tensorRight N).leftDerivedZeroIsoSelf.inv
@@ -150,15 +146,14 @@ noncomputable def torIsoTor'.zeroIso (M : ModuleCat.{u} R) :
         rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
         simp only [Functor.leftDerivedZeroIsoSelf_hom]
         exact hhelp
-      have h2 := NatTrans.congr_app hinv M
-      simp only [NatTrans.comp_app] at h2
-      exact h2.symm)
+      exact comp_comp_eq_of_squares ((tensorLeft M).fromLeftDerivedZero.naturality g)
+        (NatTrans.congr_app hinv M))
 
 /-! ### `Tor` of a flat module -/
 
 /-- The short complex `0 → syzygy M → Projective.over M → M → 0`, with
 `f = kernel.ι (Projective.π M)` and `g = Projective.π M`. -/
-noncomputable def torIsoTor'.syzygySC (M : ModuleCat.{u} R) :
+noncomputable abbrev torIsoTor'.syzygySC (M : ModuleCat.{u} R) :
     ShortComplex (ModuleCat.{u} R) :=
   ShortComplex.mk (Limits.kernel.ι (Projective.π M)) (Projective.π M)
     (by simp)
@@ -229,7 +224,7 @@ noncomputable def lesShift.phi
 instance (priority := 100000) lesShift.phi_preservesZeroMorphisms
     (Q : HomologicalComplex (ModuleCat.{u} R) (ComplexShape.down ℕ)) :
     (lesShift.phi R Q).PreservesZeroMorphisms where
-  map_zero X Y := by dsimp [lesShift.phi, lesShift.phiBi]; ext i; simp
+  map_zero _ _ := HomologicalComplex.hom_ext _ _ fun _ ↦ MonoidalPreadditive.zero_whiskerRight ..
 
 /-- Tensoring the short exact sequence `S` (in the first variable) with the projective resolution
 of `N` gives a short exact sequence of complexes. -/
@@ -266,6 +261,14 @@ noncomputable def lesShift.comp (S : ShortComplex (ModuleCat.{u} R)) (hS : S.Sho
             ((projectiveResolution N).isoLeftDerivedObj (tensorLeft S.X₂) (n+1)).symm) ≪≫
     ((projectiveResolution N).isoLeftDerivedObj (tensorLeft S.X₁) (n + 1)).symm
 
+/-- Three commutative squares with common edges compose. -/
+theorem CategoryTheory.comp_comp_comp_eq_of_squares {C : Type*} [Category C]
+    {A B D E A' B' D' E' : C}
+    {x : A ⟶ A'} {p : A ⟶ B} {p' : A' ⟶ B'} {t : B ⟶ B'} {d : B ⟶ D} {d' : B' ⟶ D'} {s : D ⟶ D'}
+    {r : D ⟶ E} {r' : D' ⟶ E'} {y : E ⟶ E'} (h₁ : x ≫ p' = p ≫ t) (h₂ : d ≫ s = t ≫ d')
+    (h₃ : s ≫ r' = r ≫ y) : x ≫ p' ≫ d' ≫ r' = (p ≫ d ≫ r) ≫ y := by
+  rw [reassoc_of% h₁, ← reassoc_of% h₂, h₃, Category.assoc, Category.assoc]
+
 /-- Naturality of `lesShift.comp` with respect to any morphism `ψ` of the tensored short exact
 sequences of complexes, once the outer `isoLeftDerivedObj` squares commute. -/
 private theorem lesShift.comp_naturality_of_comm {S S' : ShortComplex (ModuleCat.{u} R)}
@@ -286,11 +289,7 @@ private theorem lesShift.comp_naturality_of_comm {S S' : ShortComplex (ModuleCat
     F₃ ≫ (lesShift.comp R S' hS' n N').hom = (lesShift.comp R S hS n N).hom ≫ F₁ := by
   have hB := δ_naturality ψ (lesShift.ses R S hS N) (lesShift.ses R S' hS' N') (n + 2)
     (n + 1) (by simp [ComplexShape.down_Rel])
-  have hC' := lesShift.comp_inv_eq_inv_comp_of_comm _ _ _ _ hC
-  simp only [lesShift.comp, Iso.trans_hom, Iso.symm_hom, ShortComplex.ShortExact.δIso, asIso_hom,
-    Category.assoc]
-  rw [← Category.assoc, hA, Category.assoc,
-      ← Category.assoc (HomologicalComplex.homologyMap ψ.τ₃ (n+2)), ← hB, Category.assoc, hC']
+  exact comp_comp_comp_eq_of_squares hA hB (lesShift.comp_inv_eq_inv_comp_of_comm _ _ _ _ hC)
 
 /-- Naturality in `N` of the component iso `lesShift.comp`. -/
 theorem lesShift.comp_naturality (S : ShortComplex (ModuleCat.{u} R)) (hS : S.ShortExact)
@@ -308,19 +307,16 @@ theorem lesShift.comp_naturality (S : ShortComplex (ModuleCat.{u} R)) (hS : S.Sh
       (projectiveResolution N) (projectiveResolution N') φ hφ (tensorLeft S.X₁) (n+1))
 
 /-- Naturality of `isoLeftDerivedObj` in the first variable `f : X ⟶ Y`, at a fixed `N`. -/
-private theorem lesShift.isoLeftDerivedObj_hom_naturality_left {X Y : ModuleCat.{u} R}
+theorem lesShift.isoLeftDerivedObj_hom_naturality_left {X Y : ModuleCat.{u} R}
     (f : X ⟶ Y) (k : ℕ) (N : ModuleCat.{u} R) :
     ((Tor (ModuleCat.{u} R) k).map f).app N ≫
         ((projectiveResolution N).isoLeftDerivedObj (tensorLeft Y) k).hom
       = ((projectiveResolution N).isoLeftDerivedObj (tensorLeft X) k).hom ≫
         HomologicalComplex.homologyMap
           ((lesShift.phi R (projectiveResolution N).complex).map f) k := by
-  have h := ProjectiveResolution.leftDerived_app_eq
-    ((tensoringLeft (ModuleCat.{u} R)).map f) (projectiveResolution N) k
-  rw [show ((Tor (ModuleCat.{u} R) k).map f).app N
-        = (NatTrans.leftDerived ((tensoringLeft (ModuleCat.{u} R)).map f) k).app N from rfl,
-    h, Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  rfl
+  exact (Iso.eq_comp_inv _).mp ((ProjectiveResolution.leftDerived_app_eq
+    ((tensoringLeft (ModuleCat.{u} R)).map f) (projectiveResolution N) k).trans
+      (Category.assoc _ _ _).symm)
 
 /-- Naturality of the component iso `lesShift.comp` at a fixed `N` in the short exact sequence,
 for a morphism `Φ : S ⟶ S'` of short exact sequences. -/
@@ -379,7 +375,7 @@ open HomologicalComplex.HomologySequence
 
 /-- The tensored syzygy short complex of complexes, as a function of `N`:
 `0 → K⊗Q_•(N) → P₀⊗Q_•(N) → M⊗Q_•(N) → 0`. -/
-noncomputable def torIsoTor'.oneIsoTKS (M N : ModuleCat.{u} R) :
+noncomputable abbrev torIsoTor'.oneIsoTKS (M N : ModuleCat.{u} R) :
     ShortComplex (HomologicalComplex (ModuleCat.{u} R) (ComplexShape.down ℕ)) :=
   (torIsoTor'.syzygySC R M).map
     (lesShift.phi R (projectiveResolution N).complex)
@@ -461,8 +457,7 @@ theorem torIsoTor'.oneIsoTK_hsq (M N : ModuleCat.{u} R) :
         (NatTrans.leftDerived α 0).app N :=
     (Iso.eq_inv_comp _).2 (P.leftDerived_app_eq α 0).symm
   have h₂ := congrArg (NatTrans.app · N) (torIsoTor'.fromLeftDerivedZero_natTrans α)
-  rw [reassoc_of% h₁, Category.assoc]
-  exact congrArg _ h₂
+  exact comp_comp_eq_of_squares h₁ h₂.symm
 
 /-- `e4`: `kernel (homologyMap S(N).f 0) ≅ kernel κ`. -/
 noncomputable def torIsoTor'.oneIsoTKE4 (M N : ModuleCat.{u} R) :
@@ -576,32 +571,12 @@ theorem torIsoTor'.oneIsoTKP_naturality (M : ModuleCat.{u} R) {N N' : ModuleCat.
         (torIsoTor'.oneIsoTKP R M N').hom
       = (torIsoTor'.oneIsoTKP R M N).hom ≫
         ((tensoringLeft (ModuleCat.{u} R)).obj (torIsoTor'.syzygy R M)).map g := by
-  have hτ₁ : HomologicalComplex.homologyMap (torIsoTor'.oneIsoTKφ R M g).τ₁ 0
-      = ((projectiveResolution N).isoLeftDerivedObj
-            (tensorLeft (torIsoTor'.syzygy R M)) 0).inv ≫
-          ((tensorLeft (torIsoTor'.syzygy R M)).leftDerived 0).map g ≫
-          ((projectiveResolution N').isoLeftDerivedObj
-            (tensorLeft (torIsoTor'.syzygy R M)) 0).hom := by
-    have h := ProjectiveResolution.isoLeftDerivedObj_hom_naturality g
-      (projectiveResolution N) (projectiveResolution N')
-      (torIsoTor'.oneIsoTKLift R g) (torIsoTor'.oneIsoTKLift_comm R g)
-      (tensorLeft (torIsoTor'.syzygy R M)) 0
-    change ((tensorLeft (torIsoTor'.syzygy R M)).mapHomologicalComplex (ComplexShape.down ℕ) ⋙
-          HomologicalComplex.homologyFunctor (ModuleCat.{u} R) (ComplexShape.down ℕ) 0).map
-          (torIsoTor'.oneIsoTKLift R g)
-        = ((projectiveResolution N).isoLeftDerivedObj
-            (tensorLeft (torIsoTor'.syzygy R M)) 0).inv ≫
-          ((tensorLeft (torIsoTor'.syzygy R M)).leftDerived 0).map g ≫
-          ((projectiveResolution N').isoLeftDerivedObj
-            (tensorLeft (torIsoTor'.syzygy R M)) 0).hom
-    rw [h, Iso.inv_hom_id_assoc]
-  dsimp only [torIsoTor'.oneIsoTKP]
-  simp only [Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Functor.leftDerivedZeroIsoSelf_hom,
-    Category.assoc]
-  rw [hτ₁]
-  rw [Category.assoc, Category.assoc, Iso.hom_inv_id_assoc]
-  have hnatL := (tensorLeft (torIsoTor'.syzygy R M)).fromLeftDerivedZero.naturality g
-  rw [hnatL]
+  have h := ProjectiveResolution.isoLeftDerivedObj_hom_naturality g
+    (projectiveResolution N) (projectiveResolution N')
+    (torIsoTor'.oneIsoTKLift R g) (torIsoTor'.oneIsoTKLift_comm R g)
+    (tensorLeft (torIsoTor'.syzygy R M)) 0
+  exact comp_comp_eq_of_squares (lesShift.comp_inv_eq_inv_comp_of_comm _ _ _ _ h)
+    ((tensorLeft (torIsoTor'.syzygy R M)).fromLeftDerivedZero.naturality g).symm
 
 /-- `e4` compatibility with `kernel.ι`. -/
 @[reassoc]
@@ -612,6 +587,17 @@ theorem torIsoTor'.oneIsoTKE4_hom_ι (M N : ModuleCat.{u} R) :
   dsimp only [torIsoTor'.oneIsoTKE4, Limits.kernel.mapIso]
   exact Limits.kernel.lift_ι _ _ _
 
+/-- Naturality of a composition of comparisons of kernels, from that of the ambient objects. -/
+theorem CategoryTheory.comp_eq_comp_of_kernel_squares {C : Type*} [Category C]
+    {K L O A B K' L' O' A' B' : C} {k : K ⟶ K'} {e : K ⟶ L} {f : L ⟶ O} {e' : K' ⟶ L'}
+    {f' : L' ⟶ O'} {o : O ⟶ O'} {ι : O ⟶ B} {ι' : O' ⟶ B'} {κ : L ⟶ B} {κ' : L' ⟶ B'}
+    {χ : K ⟶ A} {χ' : K' ⟶ A'} {p : A ⟶ B} {p' : A' ⟶ B'} {s : A ⟶ A'} {v : B ⟶ B'}
+    (hι : Mono ι') (ho : o ≫ ι' = ι ≫ v) (hf : f ≫ ι = κ) (hf' : f' ≫ ι' = κ') (he : e ≫ κ = χ ≫ p)
+    (he' : e' ≫ κ' = χ' ≫ p') (hk : k ≫ χ' = χ ≫ s) (hp : s ≫ p' = p ≫ v) :
+    k ≫ e' ≫ f' = (e ≫ f) ≫ o := by
+  rw [← cancel_mono ι', Category.assoc, Category.assoc, Category.assoc, Category.assoc, ho, hf',
+    he', reassoc_of% hf, reassoc_of% he, reassoc_of% hk, hp]
+
 /-- The combined `e4 ≫ e5` naturality square. -/
 theorem torIsoTor'.oneIsoTKE45_naturality (M : ModuleCat.{u} R) {N N' : ModuleCat.{u} R}
     (g : N ⟶ N') :
@@ -621,19 +607,13 @@ theorem torIsoTor'.oneIsoTKE45_naturality (M : ModuleCat.{u} R) {N N' : ModuleCa
         ((torIsoTor'.oneIsoTKE4 R M N').hom ≫ (torIsoTor'.oneIsoTKE5 R M N').hom)
       = ((torIsoTor'.oneIsoTKE4 R M N).hom ≫ (torIsoTor'.oneIsoTKE5 R M N).hom) ≫
         (torIsoTor'.oneKer R M).map g := by
-  apply (cancel_mono ((Limits.kernel.ι (torIsoTor'.oneIsoTKη R M)).app N')).mp
-  have hιnat : (torIsoTor'.oneKer R M).map g ≫ (Limits.kernel.ι (torIsoTor'.oneIsoTKη R
-      M)).app N'
-      = (Limits.kernel.ι (torIsoTor'.oneIsoTKη R M)).app N ≫
-        ((tensoringLeft (ModuleCat.{u} R)).obj (torIsoTor'.syzygy R M)).map g :=
-    (Limits.kernel.ι (torIsoTor'.oneIsoTKη R M)).naturality g
-  simp only [Category.assoc]
-  rw [hιnat]
-  simp only [torIsoTor'.oneIsoTKE5_hom_ι_assoc, torIsoTor'.oneIsoTKE5_hom_ι,
-    torIsoTor'.oneIsoTKE4_hom_ι_assoc, torIsoTor'.oneIsoTKE4_hom_ι]
-  rw [← Category.assoc, Limits.kernel.lift_ι]
-  simp only [Category.assoc]
-  rw [torIsoTor'.oneIsoTKP_naturality R M g]
+  exact comp_eq_comp_of_kernel_squares
+    (((evaluation (ModuleCat.{u} R) (ModuleCat.{u} R)).obj N').map_mono
+      (Limits.kernel.ι (torIsoTor'.oneIsoTKη R M)))
+    ((Limits.kernel.ι (torIsoTor'.oneIsoTKη R M)).naturality g)
+    (torIsoTor'.oneIsoTKE5_hom_ι R M N) (torIsoTor'.oneIsoTKE5_hom_ι R M N')
+    (torIsoTor'.oneIsoTKE4_hom_ι R M N) (torIsoTor'.oneIsoTKE4_hom_ι R M N')
+    (Limits.kernel.lift_ι _ _ _) (torIsoTor'.oneIsoTKP_naturality R M g)
 
 /-- Naturality in `N` of the composite comparison `Tor_1(M, N) ≅ (oneKer M).obj N`. -/
 theorem torIsoTor'.oneIsoTKComp_naturality (M : ModuleCat.{u} R)

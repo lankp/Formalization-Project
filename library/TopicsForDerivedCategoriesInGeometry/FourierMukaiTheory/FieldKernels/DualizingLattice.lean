@@ -58,11 +58,11 @@ variable {S U Y₁ Y₂ : Scheme.{u}} [AlgebraicGeometry.IsIntegral U]
 graph to $k(Y_1)$, which identifies the residue field of $v_0$ with $k(Y_1)$. -/
 def genericGraphResidue :
     (pullback f₁ f₂).presheaf.stalk (graphMap w (genericPoint U)) ⟶ Y₁.functionField :=
-  (graphMap w).stalkMap (genericPoint U) ≫ inv (functionFieldMap i)
+  (graphMap w).stalkMap (genericPoint U) ≫ inv i.functionFieldMap
 
 omit [IsOpenImmersion φ] in
 instance instIsLocalHomGenericGraphResidue : IsLocalHom (genericGraphResidue w).hom :=
-  inferInstanceAs (IsLocalHom ((inv (functionFieldMap i)).hom.comp
+  inferInstanceAs (IsLocalHom ((inv i.functionFieldMap).hom.comp
     ((graphMap w).stalkMap (genericPoint U)).hom))
 
 omit [IsOpenImmersion φ] in
@@ -70,8 +70,9 @@ omit [IsOpenImmersion φ] in
 graph. -/
 theorem Spec_map_genericGraphResidue_fromSpecStalk :
     Spec.map (genericGraphResidue w) ≫ (pullback f₁ f₂).fromSpecStalk _ = genericGraphPoint w := by
-  rw [genericGraphResidue, Spec.map_comp, Category.assoc, Scheme.SpecMap_stalkMap_fromSpecStalk]
-  rfl
+  rw [genericGraphResidue, Spec.map_comp, Category.assoc]
+  exact congrArg (Spec.map (inv i.functionFieldMap) ≫ ·)
+    (Scheme.SpecMap_stalkMap_fromSpecStalk (graphMap w))
 
 omit [IsOpenImmersion φ] in
 /-- On the local ring of $Y_1$ at its generic point the homomorphism is the identity. -/
@@ -81,13 +82,14 @@ theorem genericGraphResidue_stalkMap_fst (c : Y₁.presheaf.stalk (genericPoint 
         c := by
   have h₁ : Y₁.presheaf.stalkSpecializes (specializes_of_eq (genericPoint_eq_fst_graphMap w).symm) ≫
       (pullback.fst f₁ f₂).stalkMap (graphMap w (genericPoint U)) ≫
-        (graphMap w).stalkMap (genericPoint U) = functionFieldMap i := by
-    rw [stalkMap_fst_comp_stalkMap_graphMap, functionFieldMap, TopCat.Presheaf.stalkCongr_hom]
+        (graphMap w).stalkMap (genericPoint U) = i.functionFieldMap := by
+    rw [stalkMap_fst_comp_stalkMap_graphMap, i.functionFieldMap_eq_stalkCongr_comp,
+      TopCat.Presheaf.stalkCongr_hom]
     exact TopCat.Presheaf.stalkSpecializes_comp_assoc _ _ _ _
   have h₂ : Y₁.presheaf.stalkSpecializes (specializes_of_eq (genericPoint_eq_fst_graphMap w).symm) ≫
       (pullback.fst f₁ f₂).stalkMap (graphMap w (genericPoint U)) ≫ genericGraphResidue w =
         𝟙 _ := by
-    refine Eq.trans ?_ ((h₁ =≫ inv (functionFieldMap i)).trans (IsIso.hom_inv_id _))
+    refine Eq.trans ?_ ((h₁ =≫ inv i.functionFieldMap).trans (IsIso.hom_inv_id _))
     simp only [genericGraphResidue, Category.assoc]
   exact congr($h₂ c)
 
@@ -105,7 +107,7 @@ theorem genericGraphResidue_stalkMap_snd (c : Y₂.presheaf.stalk (φ (genericPo
     rw [stalkMap_snd_comp_stalkMap_graphMap, TopCat.Presheaf.stalkCongr_hom]
     refine (TopCat.Presheaf.stalkSpecializes_comp_assoc _ _ _ _).trans ?_
     exact (congrArg (· ≫ _) (TopCat.Presheaf.stalkSpecializes_refl _ _)).trans (Category.id_comp _)
-  exact congr(inv (functionFieldMap i) ($h₂ c))
+  exact congr(inv i.functionFieldMap ($h₂ c))
 
 omit [IsOpenImmersion φ] in
 /-- The homomorphism identifies the local ring of $Y_1$ at the first projection of $v_0$ with
@@ -113,7 +115,7 @@ $k(Y_1)$. -/
 private theorem bijective_genericGraphResidue_comp_fst : Function.Bijective
     ((genericGraphResidue w).hom.comp
       ((pullback.fst f₁ f₂).stalkMap (graphMap w (genericPoint U))).hom) :=
-  (asIso (inv (functionFieldMap i))).commRingCatIsoToRingEquiv.bijective.comp
+  (asIso (inv i.functionFieldMap)).commRingCatIsoToRingEquiv.bijective.comp
     (graphStalkEquivFst w (genericPoint U)).bijective
 
 /-- The homomorphism identifies the local ring of $Y_2$ at the second projection of $v_0$ with
@@ -121,7 +123,7 @@ $k(Y_1)$. -/
 private theorem bijective_genericGraphResidue_comp_snd : Function.Bijective
     ((genericGraphResidue w).hom.comp
       ((pullback.snd f₁ f₂).stalkMap (graphMap w (genericPoint U))).hom) :=
-  (asIso (inv (functionFieldMap i))).commRingCatIsoToRingEquiv.bijective.comp
+  (asIso (inv i.functionFieldMap)).commRingCatIsoToRingEquiv.bijective.comp
     (graphStalkEquivSnd w (genericPoint U)).bijective
 
 omit [IsOpenImmersion φ] in
@@ -305,6 +307,13 @@ private theorem nonempty_homology_linearEquiv_and_isZero
     (Field.toIsField U.functionField) hL e', fun n hn ↦
       isZero_homology_derivedStalk_graphMap w (genericPoint U) hL e' (ne_of_gt hn)⟩
 
+/-- The dualizing sheaf of a proper scheme over a field is quasi-coherent. -/
+private lemma isQuasicoherent_dualizingSheaf_of_isNoetherian {k : Type u} [Field k] {Y : Scheme.{u}}
+    [AlgebraicGeometry.IsNoetherian Y] (f : Y ⟶ Spec (.of k)) [AlgebraicGeometry.IsProper f] :
+    (dualizingSheaf f).IsQuasicoherent :=
+  @SheafOfModules.isQuasicoherent_of_isCoherent _ _ _ _
+    (isCoherent_homology_of_isDualizingComplex (isDualizingComplex_dualizingComplex f) _)
+
 /-- **Lemma 4.13** (`lem:dvr`).
 
 Source statement: "[...] let $R$ be a discrete valuation ring with fraction field $k(Y_1)$. Suppose
@@ -351,12 +360,8 @@ theorem span_image_stalkImage_eq (hE : boundedCoherentDerived (pullback f₁ f�
     inferInstanceAs (Module (Y₁.presheaf.stalk (genericPoint Y₁)) V)
   have : IsScalarTower R Y₁.functionField V := .of_algebraMap_smul fun _ _ ↦ rfl
   have ⟨_, _, _⟩ := isNoetherian_of_isProper f₁ f₂
-  have : (dualizingSheaf f₁).IsQuasicoherent :=
-    @SheafOfModules.isQuasicoherent_of_isCoherent _ _ _ _
-    (isCoherent_homology_of_isDualizingComplex (isDualizingComplex_dualizingComplex f₁) _)
-  have : (dualizingSheaf f₂).IsQuasicoherent :=
-    @SheafOfModules.isQuasicoherent_of_isCoherent _ _ _ _
-    (isCoherent_homology_of_isDualizingComplex (isDualizingComplex_dualizingComplex f₂) _)
+  have := isQuasicoherent_dualizingSheaf_of_isNoetherian f₁
+  have := isQuasicoherent_dualizingSheaf_of_isNoetherian f₂
   obtain ⟨⟨t⟩, hn⟩ := nonempty_homology_linearEquiv_and_isZero w hL e
   have hρ := stalkSpecializes_comp_genericGraphResidue w hg h
   let A := (dualizingSheaf f₁).stalkCongrEquiv (genericPoint_eq_fst_graphMap w)

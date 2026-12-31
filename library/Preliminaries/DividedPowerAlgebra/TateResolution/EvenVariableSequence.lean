@@ -451,8 +451,7 @@ theorem range_homologyShift_eq_ker_homologyConnecting (n : ℕ) :
   obtain ⟨q, rfl⟩ := e.surjective b
   rw [LinearMap.mem_ker, ← connecting_eq_homologyConnecting 𝒜 dA d z hz hdz hd n q,
     h.exact_homologyMap_connecting (d + n) q]
-  rw [Submodule.mem_map_equiv, LinearEquiv.symm_apply_apply]
-  rfl
+  exact (Submodule.mem_map_equiv _).trans (iff_of_eq (congrArg (· ∈ _) (e.symm_apply_apply q)))
 
 /-- **Remark 6.1.6** ([Avr98]), exactness at $H_{d+n}(A)$: the image of the connecting map is the
 kernel of the map induced by the inclusion.

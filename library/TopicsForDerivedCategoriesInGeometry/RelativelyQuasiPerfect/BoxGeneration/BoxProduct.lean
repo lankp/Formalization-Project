@@ -197,7 +197,7 @@ variable {X Y : AlgebraicSpaces B S hS}
 theorem subsingleton_hom_of_isZero_push_sheafHom (h : X ⟶ Y) (K N : D B S hS X)
     (hz : IsZero ((push h).obj (sheafHomObj K N))) (m : ℤ) : Subsingleton (K⟦m⟧ ⟶ N) := by
   let _ : ((tensor X).flip.obj K).CommShift ℤ :=
-    (smallEtaleDerivedTensorProduct B S hS X).commShift_left K
+    (smallEtaleDerivedTensorProduct B S hS X).commShiftLeft K
   let e₁ : tensorObj ((structureDerived X)⟦m⟧) K ≅ K⟦m⟧ :=
     (((tensor X).flip.obj K).commShiftIso m).app (structureDerived X) ≪≫
       (shiftFunctor _ m).mapIso (leftUnitIso K)
@@ -217,7 +217,7 @@ theorem subsingleton_hom_of_isZero_push_sheafHom (h : X ⟶ Y) (K N : D B S hS X
 def homEquivPushSheafHom (f : X ⟶ Y) (A : D B S hS Y) (K E : D B S hS X) (n : ℤ) :
     (A⟦n⟧ ⟶ (push f).obj (sheafHomObj K E)) ≃ ((tensorObj ((pull f).obj A) K)⟦n⟧ ⟶ E) :=
   letI : ((tensor X).flip.obj K).CommShift ℤ :=
-    (smallEtaleDerivedTensorProduct B S hS X).commShift_left K
+    (smallEtaleDerivedTensorProduct B S hS X).commShiftLeft K
   ((pullPushAdj f).homEquiv _ _).symm.trans <|
     ((tensorSheafHomAdj K).homEquiv _ _).symm.trans <|
       Iso.homCongr
@@ -287,8 +287,7 @@ theorem subsingleton_hom_coverMap {P₁ : D B S hS Y₁} {P₂ : D B S hS Y₂}
       hg₁qs M hM) fun n g ↦ ?_
     have : Subsingleton ((boxObj f₁ f₂ P₁ P₂)⟦n⟧ ⟶ E) :=
       ⟨fun a b ↦ (horth n a).trans (horth n b).symm⟩
-    have := (homEquivPushSheafHom g₁ P₁ K E n).subsingleton
-    exact Subsingleton.elim _ _
+    exact (homEquivPushSheafHom g₁ P₁ K E n).subsingleton.elim _ _
   -- Step 2: étale base change, `Rh₁_*(Lt^* M) ≅ 0`.
   have sq := isPullback_coverMap f₁ f₂ s
   have h₂ : IsZero ((push (pullback.fst (s ≫ f₁) f₂)).obj ((pull t).obj M)) :=

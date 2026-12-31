@@ -72,6 +72,23 @@ theorem nonempty_derivedStalk_iso_single (hE : boundedCoherentDerived X E) (i : 
       (DerivedCategory.singleFunctor _ i).mapIso
         (DerivedPullbackAmplitude.modulesStalkUnitIso (Spec (.of K)) p))
 
+/-- If the stalk of `E` at `x` is concentrated in degree `i`, then `x` is not in the support of the
+other cohomology sheaves. -/
+private theorem notMem_supp_homology_of_iso_single {X : Scheme.{u}} {E : DerivedCategory X.Modules}
+    {x : X} {i : ℤ} {N : ModuleCat.{u} (X.presheaf.stalk x)}
+    (e' : (derivedStalkFunctor x).obj E ≅ (DerivedCategory.singleFunctor _ i).obj N) {j : ℤ}
+    (hj : j ≠ i) : x ∉ SheafOfModules.supp ((DerivedCategory.homologyFunctor X.Modules j).obj E) :=
+  fun hp ↦ by
+    have h0 : IsZero ((DerivedCategory.homologyFunctor _ j).obj
+        ((derivedStalkFunctor (x)).obj E)) := by
+      refine IsZero.of_iso ?_ ((DerivedCategory.homologyFunctor _ j).mapIso e')
+      obtain hj | hj := lt_or_gt_of_ne hj
+      · exact DerivedCategory.isZero_of_isGE _ i j hj
+      · exact DerivedCategory.isZero_of_isLE _ i j hj
+    have h1 := h0.of_iso ((derivedStalkCompHomologyIso (x) j).app E).symm
+    have := (SheafOfModules.mem_supp_iff_nontrivial_stalk (R := X.ringCatSheaf) _ (x)).1 hp
+    exact not_subsingleton_iff_nontrivial.2 this (ModuleCat.subsingleton_of_isZero h1)
+
 /-- If $Lh^*E \cong \mathcal{O}[-i]$ for a point $h$ of $X$ with values in a field and image $x$,
 then $x$ has an open neighbourhood $W$ with $\mathcal{H}^i(E)|_W \cong \mathcal{O}_W$ and
 $\mathcal{H}^j(E)|_W = 0$ for $j \neq i$. -/
@@ -87,16 +104,6 @@ theorem exists_opens_restrict_iso_unit_and_disjoint_supp (hE : boundedCoherentDe
         (SheafOfModules.supp ((DerivedCategory.homologyFunctor X.Modules j).obj E)) := by
   obtain ⟨e'⟩ := nonempty_derivedStalk_iso_single h hE i e p
   let H (j : ℤ) : X.Modules := (DerivedCategory.homologyFunctor X.Modules j).obj E
-  have hs (j : ℤ) (hj : j ≠ i) : h p ∉ SheafOfModules.supp (H j) := fun hp ↦ by
-    have h0 : IsZero ((DerivedCategory.homologyFunctor _ j).obj
-        ((derivedStalkFunctor (h p)).obj E)) := by
-      refine IsZero.of_iso ?_ ((DerivedCategory.homologyFunctor _ j).mapIso e')
-      obtain hj | hj := lt_or_gt_of_ne hj
-      · exact DerivedCategory.isZero_of_isGE _ i j hj
-      · exact DerivedCategory.isZero_of_isLE _ i j hj
-    have h1 := h0.of_iso ((derivedStalkCompHomologyIso (h p) j).app E).symm
-    have := (SheafOfModules.mem_supp_iff_nontrivial_stalk (R := X.ringCatSheaf) (H j) (h p)).1 hp
-    exact not_subsingleton_iff_nontrivial.2 this (ModuleCat.subsingleton_of_isZero h1)
   obtain ⟨W, hW, eW⟩ := exists_restrict_iso_unit_of_stalk_linearEquiv (H i) (hE.2 i) (h p)
     (((derivedStalkCompHomologyIso (h p) i).app E).symm ≪≫
       (DerivedCategory.homologyFunctor _ i).mapIso e' ≪≫
@@ -108,7 +115,7 @@ theorem exists_opens_restrict_iso_unit_and_disjoint_supp (hE : boundedCoherentDe
     SheafOfModules.isClosed_supp _
   have hpC : h p ∉ C := by
     simp only [C, Set.mem_iUnion, not_exists]
-    exact fun j hj ↦ hs j (Finset.ne_of_mem_erase hj)
+    exact fun j hj ↦ notMem_supp_homology_of_iso_single e' (Finset.ne_of_mem_erase hj)
   let W' : X.Opens := W ⊓ ⟨Cᶜ, hC.isOpen_compl⟩
   have hle : W' ≤ W := inf_le_left
   refine ⟨W', ⟨hW, hpC⟩, ⟨(restrictFunctorCongr (X.homOfLE_ι hle).symm).app (H i) ≪≫
@@ -160,7 +167,8 @@ theorem exists_locallyConstant_of_forall_isClosed [JacobsonSpace X] (E : Derived
         s ⁻¹' {-j} := by
   choose W hxW e hd using H
   have hcov (x : X) : ∃ c, x ∈ W c := by
-    by_contra! hx
+    by_contra hx
+    push Not at hx
     let Z : Set X := (⋃ c, (W c : Set X))ᶜ
     have hZ : IsClosed Z := (isOpen_iUnion fun c ↦ (W c).isOpen).isClosed_compl
     have hne : Z.Nonempty := ⟨x, by simpa [Z] using hx⟩

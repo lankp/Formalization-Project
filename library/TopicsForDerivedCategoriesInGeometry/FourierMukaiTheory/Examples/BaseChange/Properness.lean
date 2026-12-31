@@ -3,24 +3,26 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
-import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
-import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
-import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
-import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
-import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
-import TopicsForDerivedCategoriesInGeometry.BaseChange.Properness.Coaisle
-import TopicsForDerivedCategoriesInGeometry.BaseChange.Properness.PerfectnessCoincide
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonVacuity
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
+module
+
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+public import TopicsForDerivedCategoriesInGeometry.BaseChange.Properness.Coaisle
+public import TopicsForDerivedCategoriesInGeometry.BaseChange.Properness.PerfectnessCoincide
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonVacuity
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
 
 /-!
 # Non-vacuity for GL26 Lemma 5.7 and §6 over algebraic spaces
@@ -54,7 +56,7 @@ is satisfiable.
 * [Stacks Project](https://stacks.math.columbia.edu), Tag 0AEC.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open scoped ZeroObject

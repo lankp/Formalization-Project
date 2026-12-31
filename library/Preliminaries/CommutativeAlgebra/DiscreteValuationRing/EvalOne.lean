@@ -44,6 +44,7 @@ namespace integralClosure
 variable {R : Type*} [CommRing R] {ω : Type*} [AddCommGroup ω] [Module R ω]
   {K : Type*} [Field K] [Algebra R K] {W : Type*} [AddCommGroup W] [Module R W]
 
+/-- `evalOne K l` sends `h` to $l(h(1))$. -/
 @[simp]
 theorem evalOne_apply (l : ω →ₗ[R] W) (h : integralClosure R K →ₗ[R] ω) :
     evalOne K l h = l (h 1) := rfl
@@ -79,6 +80,7 @@ theorem smul_mem_range_evalOne (l : ω →ₗ[R] W) (c : integralClosure R K) {w
   simp
 
 include p in
+/-- The elements of `p` vanish in `K`. -/
 private theorem algebraMap_eq_zero_of_mem {a : R} (ha : a ∈ p) : algebraMap R K a = 0 := by
   by_contra h0
   exact (IsLocalization.AtPrime.isUnit_to_map_iff K p a).mp (isUnit_iff_ne_zero.mpr h0) ha
@@ -190,6 +192,34 @@ private theorem exists_ringHom_smul_eq {A N : Type*} [CommRing A] [Algebra R A] 
   refine ⟨ρ, fun c x ↦ by rw [hρ, e.apply_symm_apply], fun a ↦ hend.1 (LinearMap.ext fun x ↦ ?_)⟩
   exact (hρ _ x).trans (by rw [algebraMap_smul, ← map_smul, e.symm_apply_apply]; rfl)
 
+omit [Module K W] [IsScalarTower R K W] in
+/-- If the evaluation $\operatorname{Hom}_R(R',\omega)\to W$ is injective and its image
+contains that of `l`, then `l` has a section on its image. -/
+private theorem exists_section_range (l : ω →ₗ[R] W) (hinj : Function.Injective (evalOne K l))
+    (hle : LinearMap.range l ≤ LinearMap.range (evalOne K l)) :
+    ∃ σ : LinearMap.range l →ₗ[R] ω, ∀ w, l (σ w) = w :=
+  let e := LinearEquiv.ofInjective (evalOne K l) hinj
+  ⟨LinearMap.applyₗ 1 ∘ₗ e.symm.toLinearMap ∘ₗ Submodule.inclusion hle,
+    fun w ↦ congrArg Subtype.val (e.apply_symm_apply (Submodule.inclusion hle w))⟩
+
+include p in
+/-- A Noetherian local ring `R` of dimension one is a discrete valuation ring if its homomorphism
+to its integral closure `R'` in `K` has an injective left inverse. -/
+private theorem exists_isDiscreteValuationRing_of_ringHom [IsNoetherianRing R] [IsLocalRing R]
+    (hR : ringKrullDim R = 1) (ρ : integralClosure R K →+* R)
+    (hρ : ∀ a, ρ (algebraMap R (integralClosure R K) a) = a) (hinj : Function.Injective ρ) :
+    ∃ _ : IsDomain R, IsDiscreteValuationRing R := by
+  have hsurj (c : integralClosure R K) : ∃ a : R, algebraMap R K a = c :=
+    ⟨ρ c, congrArg Subtype.val (hinj (hρ (ρ c)))⟩
+  have hinjR : Function.Injective (algebraMap R K) := fun a b hab ↦ by
+    rw [← hρ a, ← hρ b, show algebraMap R (integralClosure R K) a = algebraMap R _ b from
+      Subtype.ext hab]
+  have hdom : IsDomain R := hinjR.isDomain (algebraMap R K)
+  have htfae : (∃ _ : IsDomain R, IsDiscreteValuationRing R) ↔ IsNoetherianRing R ∧
+      IsLocalRing R ∧ IsDomain R ∧ IsIntegrallyClosed R ∧ ringKrullDim R = 1 :=
+    (isDiscreteValuationRing_tfae R).out 1 5
+  exact htfae.mpr ⟨‹_›, ‹_›, hdom, isIntegrallyClosed_of_forall_exists p hinjR hsurj, hR⟩
+
 include p in
 /-- Let `R` be a Noetherian local ring of dimension one and `ω` a finite `R`-module with
 `R = End_R(ω)`, such that the evaluation `Hom_R(R', ω) → W` is injective.  If its image is the
@@ -203,12 +233,7 @@ theorem isDiscreteValuationRing_of_range_evalOne_eq [IsNoetherianRing R]
     ∃ _ : IsDomain R, IsDiscreteValuationRing R := by
   have hle : LinearMap.range l ≤ LinearMap.range (evalOne K l) := fun w hw ↦
     (Set.ext_iff.mp h w).mpr (Submodule.subset_span hw)
-  -- a section of `l` on its image
-  let e := LinearEquiv.ofInjective (evalOne K l) hinj
-  let σ : LinearMap.range l →ₗ[R] ω :=
-    LinearMap.applyₗ 1 ∘ₗ e.symm.toLinearMap ∘ₗ Submodule.inclusion hle
-  have hσ (w : LinearMap.range l) : l (σ w) = w :=
-    congrArg Subtype.val (e.apply_symm_apply (Submodule.inclusion hle w))
+  obtain ⟨σ, hσ⟩ := exists_section_range l hinj hle
   have := Module.finitePresentation_of_finite R ω
   have hl := ne_zero_of_bijective_algebraMap_end p l hend
   have hsec := section_apply_eq hl hend hσ
@@ -234,15 +259,6 @@ theorem isDiscreteValuationRing_of_range_evalOne_eq [IsNoetherianRing R]
       rw [hc, zero_smul, map_zero] at this
       exact this.symm
     exact Subtype.ext ((smul_eq_zero.mp hcx).resolve_right hx)
-  have hsurj (c : integralClosure R K) : ∃ a : R, algebraMap R K a = c :=
-    ⟨ρ c, congrArg Subtype.val (hinjρ (hρ' (ρ c)))⟩
-  have hinjR : Function.Injective (algebraMap R K) := fun a b hab ↦ by
-    rw [← hρ' a, ← hρ' b, show algebraMap R (integralClosure R K) a = algebraMap R _ b from
-      Subtype.ext hab]
-  have hdom : IsDomain R := hinjR.isDomain (algebraMap R K)
-  have htfae : (∃ _ : IsDomain R, IsDiscreteValuationRing R) ↔ IsNoetherianRing R ∧
-      IsLocalRing R ∧ IsDomain R ∧ IsIntegrallyClosed R ∧ ringKrullDim R = 1 :=
-    (isDiscreteValuationRing_tfae R).out 1 5
-  exact htfae.mpr ⟨‹_›, ‹_›, hdom, isIntegrallyClosed_of_forall_exists p hinjR hsurj, hR⟩
+  exact exists_isDiscreteValuationRing_of_ringHom p hR ρ hρ' hinjρ
 
 end integralClosure

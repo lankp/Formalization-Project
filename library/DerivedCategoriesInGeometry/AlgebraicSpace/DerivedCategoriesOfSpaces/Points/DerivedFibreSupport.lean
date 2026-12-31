@@ -211,8 +211,8 @@ theorem chartResidueMap_closedPoint :
       Ideal.ker_algebraMap_residueField, chartPrime_eq]
   change (chartScheme U).isoSpec.inv (Spec.map (CommRingCat.ofHom (algebraMap Γ(chartScheme U, ⊤)
     (chartResidueField U z))) (IsLocalRing.closedPoint (chartResidueField U z))) = z
-  rw [h, ← Scheme.Hom.comp_apply, Iso.hom_inv_id]
-  rfl
+  rw [h]
+  exact Scheme.hom_inv_apply _ _
 
 /-- The class of the residue field point of `z` is the point of `|U|` of `z`. -/
 theorem pointsEquivScheme_class_chartResiduePoint :
@@ -411,8 +411,8 @@ theorem chartRepresentative_represents (z : chartScheme U) :
       (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj U)).symm z :=
     (Equiv.eq_symm_apply _).2 (pointsEquivScheme_class_chartResiduePoint U z)
   change ((chartResiduePoint U z).map B S hS _ U.obj.hom).class B S hS X.1 = _
-  rw [← h, pointsMap_class]
-  rfl
+  rw [← h]
+  exact (pointsMap_class ..).symm
 
 end Lemma29
 

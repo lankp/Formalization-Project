@@ -73,11 +73,13 @@ abbrev spaceHom (g : X ⟶ Y) :
     schemeSpace (overObject hS hk σ X) ⟶ schemeSpace (overObject hS hk σ Y) :=
   schemeSpaceMap (siteHom hS hk σ g)
 
+/-- The morphism of algebraic spaces of a composite is the composite of the morphisms. -/
 theorem spaceHom_comp {Z : Over (Spec (.of k))} [LocallyOfFiniteType Z.hom] [QuasiCompact Z.hom]
     (g : X ⟶ Y) (h : Y ⟶ Z) :
     spaceHom hS hk σ (g ≫ h) = spaceHom hS hk σ g ≫ spaceHom hS hk σ h :=
   (schemeSpaceMap_comp (siteHom hS hk σ g) (siteHom hS hk σ h) :)
 
+/-- The morphism of algebraic spaces of the identity is the identity. -/
 theorem spaceHom_id : spaceHom hS hk σ (𝟙 X) = 𝟙 _ :=
   schemeSpaceMap_id _
 
@@ -137,6 +139,7 @@ def _root_.DCAG.AlgebraicSpace.representedModuleSingleIsoAssociated : represente
     (schemeAssociated T).obj ((DerivedCategory.singleFunctor _ 0).obj M) :=
   (((schemeAssociatedModule T).mapDerivedCategorySingleFunctor 0).app M).symm
 
+/-- A quasi-coherent module placed in degree zero has quasi-coherent cohomology, on a scheme. -/
 theorem _root_.DCAG.AlgebraicSpace.derivedQuasiCoherent_single [M.IsQuasicoherent] :
     DCAG.Duality.derivedQuasiCoherent ((BigFppfOver.toScheme B S hS).obj T)
       ((DerivedCategory.singleFunctor _ 0).obj M) := by
@@ -149,6 +152,8 @@ theorem _root_.DCAG.AlgebraicSpace.derivedQuasiCoherent_single [M.IsQuasicoheren
   · exact (SheafOfModules.isQuasicoherent _).prop_of_isZero
       (DerivedCategory.isZero_homology_singleFunctor_obj_of_ne _ (Ne.symm h))
 
+/-- A quasi-coherent module on a scheme, as a complex in degree zero on its algebraic space, lies in
+`D_qc`. -/
 theorem _root_.DCAG.AlgebraicSpace.dqc_representedModuleSingle [M.IsQuasicoherent] :
     Dqc (schemeSpace T) (representedModuleSingle T M) := by
   obtain ⟨h, _⟩ := isEquivalenceOn_dqc_schemeAssociated T
@@ -255,13 +260,16 @@ variable (A : Over (Spec (.of k))) [GrpObj A] [AlgebraicGeometry.IsAbelianVariet
 local notation "πA" => schemeSpaceMap (overHom hS hk σ A)
 local notation "sA" => spaceHom hS hk σ
 
+/-- The structure morphism of `A` is proper, as a morphism of algebraic spaces. -/
 theorem isProperHom_structure : IsProperHom πA :=
   (Examples.Elliptic.isProper_yoneda_map_iff (overHom hS hk σ A)).2
     (inferInstanceAs (IsProper A.hom))
 
+/-- The structure morphism of `A` is flat, as a morphism of algebraic spaces. -/
 theorem isFlatHom_structure : IsFlatHom πA :=
   isFlat_yoneda_map B S hS (overHom hS hk σ A) (inferInstanceAs (Flat A.hom))
 
+/-- The square of the two projections of `A ×_k A` is cartesian in algebraic spaces. -/
 theorem isPullback_square : IsPullback (sA (fst A A)) (sA (snd A A)) πA πA := by
   refine isPullback_schemeSpaceMap_iff.2 (IsPullback.of_map (BigFppfOver.toScheme B S hS) ?_
     (IsPullback.of_hasPullback A.hom A.hom))
@@ -273,9 +281,11 @@ theorem isPullback_square : IsPullback (sA (fst A A)) (sA (snd A A)) πA πA := 
 def squareIso : schemeSpace (overObject hS hk σ (A ⊗ A)) ≅ pullback πA πA :=
   (isPullback_square hS hk σ A).isoPullback
 
+/-- The isomorphism `squareIso` is compatible with the first projections. -/
 theorem squareIso_hom_fst : (squareIso hS hk σ A).hom ≫ pullback.fst πA πA = sA (fst A A) :=
   IsPullback.isoPullback_hom_fst _
 
+/-- The isomorphism `squareIso` is compatible with the second projections. -/
 theorem squareIso_hom_snd : (squareIso hS hk σ A).hom ≫ pullback.snd πA πA = sA (snd A A) :=
   IsPullback.isoPullback_hom_snd _
 
@@ -294,14 +304,17 @@ theorem isPullback_tripleSpace :
 def tripleIso : schemeSpace (overObject hS hk σ ((A ⊗ A) ⊗ A)) ≅ triple πA πA πA :=
   (isPullback_tripleSpace hS hk σ A).isoPullback
 
+/-- The isomorphism `tripleIso` is compatible with the projections `p₁₂`. -/
 theorem tripleIso_hom_p₁₂ : (tripleIso hS hk σ A).hom ≫ p₁₂ πA πA πA =
     sA (fst (A ⊗ A) A) ≫ (squareIso hS hk σ A).hom :=
   IsPullback.isoPullback_hom_fst _
 
+/-- The isomorphism `tripleIso` is compatible with the projections `p₂₃`. -/
 theorem tripleIso_hom_p₂₃ : (tripleIso hS hk σ A).hom ≫ p₂₃ πA πA πA =
     sA (kernelSnd A) ≫ (squareIso hS hk σ A).hom :=
   IsPullback.isoPullback_hom_snd _
 
+/-- The isomorphism `tripleIso` is compatible with the projections `p₁₃`. -/
 theorem tripleIso_hom_p₁₃ : (tripleIso hS hk σ A).hom ≫ p₁₃ πA πA πA =
     sA (kernelOuter A) ≫ (squareIso hS hk σ A).hom := by
   refine pullback.hom_ext ?_ ?_
@@ -315,12 +328,15 @@ theorem tripleIso_hom_p₁₃ : (tripleIso hS hk σ A).hom ≫ p₁₃ πA πA �
 variable (hA : topologicalKrullDim A.left = 1)
 
 include hA in
+/-- The Poincaré sheaf is quasi-coherent. -/
 theorem isQuasicoherent_poincareSheaf :
     (DCAG.Groupoids.poincareSheaf A).IsQuasicoherent :=
   have := DCAG.Groupoids.isInvertible_poincareSheaf A hA
   DCAG.SheafOfModules.Scheme.isQuasicoherent_of_isInvertible _ _
 
 include hA in
+/-- The Poincaré sheaf, as a complex in degree zero on the algebraic space of `A ×_k A`, lies in
+`D_qc`. -/
 theorem dqc_representedModuleSingle_poincareSheaf :
     Dqc _ (representedModuleSingle (overObject hS hk σ (A ⊗ A))
       (DCAG.Groupoids.poincareSheaf A)) :=
@@ -436,6 +452,7 @@ variable (ePush : (Scheme.Modules.derivedPushforward (fst A A).left).obj
     ((Scheme.Modules.pushforward (η[A]).left).obj (SheafOfModules.unit _)))
 
 include hA in
+/-- The Poincaré kernel lies in `D_qc`. -/
 theorem dqc_poincareKernel : Dqc _ (poincareKernel hS hk σ A) := by
   obtain ⟨e⟩ := nonempty_pull_squareIso_poincareKernel hS hk σ A hA
   exact (dqc_pull_iso_iff (squareIso hS hk σ A) _).1
@@ -487,9 +504,11 @@ theorem dbCoh_transformOver_poincareKernel :
 abbrev graphHom : schemeSpace (overObject hS hk σ A) ⟶ pullback πA πA :=
   sA (lift (𝟙 A) ι[A]) ≫ (squareIso hS hk σ A).hom
 
+/-- The first component of the graph of the inversion is the identity. -/
 theorem graphHom_fst : graphHom hS hk σ A ≫ pullback.fst πA πA = 𝟙 _ := by
   rw [Category.assoc, squareIso_hom_fst, ← spaceHom_comp, lift_fst, spaceHom_id]
 
+/-- The second component of the graph of the inversion is the inversion. -/
 theorem graphHom_snd : graphHom hS hk σ A ≫ pullback.snd πA πA = sA (ι[A]) := by
   rw [Category.assoc, squareIso_hom_snd, ← spaceHom_comp, lift_snd]
 

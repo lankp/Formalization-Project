@@ -162,11 +162,13 @@ def supportedComparison :
     (fun M ↦ ⟨dqc_derivedAssociated U M.obj,
       (cohomologySupportedOn_iff U I hI M.obj).2 M.property⟩)
 
+/-- The complex of `Φ(M)` is the one associated with the complex of `M`. -/
 theorem supportedComparison_obj_obj
     (M : Dualizing.PowerTorsionDerivedCategory Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) I hI) :
     ((supportedComparison U I hI).obj M).obj = (derivedAssociated U).obj M.obj :=
   rfl
 
+/-- On morphisms the comparison functor is `derivedAssociated`. -/
 theorem supportedComparison_map_hom
     {M N : Dualizing.PowerTorsionDerivedCategory Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) I hI}
     (φ : M ⟶ N) :

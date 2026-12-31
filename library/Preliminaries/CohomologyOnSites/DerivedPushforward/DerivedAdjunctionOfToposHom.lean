@@ -99,7 +99,7 @@ theorem derivedAdjunction_counit_fac (f : RingedToposHom X Y)
       (ComplexShape.up ℤ)) :
     (derivedPullback f).map
         (((pushforwardOnHomotopy (X := X) (Y := Y) f).totalRightDerivedUnit DerivedCategory.Qh
-          (sourceQuasiIso X)).app K) ≫
+          (moduleQuasiIso X)).app K) ≫
         (derivedAdjunction f).counit.app (DerivedCategory.Qh.obj K) =
       (derivedPullbackComparison f).app ((pushforwardMapHomotopy f).obj K) ≫
         DerivedCategory.Qh.map ((pullbackAdjPushforwardMapHomotopy f).counit.app K) :=

@@ -102,6 +102,6 @@ instance instCommShiftFlipObjShiftIso (G : C₁ ⥤ C₂ ⥤ D) [G.CommShift₂I
     refine Eq.trans ?_
       (congr_arg ((m * n).negOnePow • ·) ((Category.assoc _ _ _).symm.trans h')).symm
     rw [smul_smul, Int.units_mul_self, one_smul]
-    rfl
+    exact congrArg (fun φ ↦ _ ≫ (shiftFunctor D m).map φ) (flipObjShiftIso_hom_app G Y n X)
 
 end CategoryTheory.Functor

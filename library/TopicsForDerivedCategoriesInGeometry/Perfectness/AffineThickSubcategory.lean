@@ -302,8 +302,7 @@ theorem triangEnvelope_of_supp_subset_of_isAffineSpace
     have h₁ := DirectImageLocalization.supp_pull_subset e.hom
       (subset_rfl (a := supp _ ((pull e.inv).obj P)))
     rw [AlgebraicSpace.supp_eq_of_iso (Openness.pullPullInvIso e P)] at h₁
-    have h₂ : pointsMap B S hS X.1 e.hom.hom (pointsMap B S hS _ e.inv.hom q) = q :=
-      pointsMap_hom_pointsMap_inv e q
+    have h₂ := pointsMap_hom_pointsMap_inv e q
     exact h₂ ▸ h₁ (hKP (DirectImageLocalization.supp_pull_subset e.inv subset_rfl hq))
   have h := triangEnvelope_of_supp_subset T
     (isPerfect_smallEtaleDerivedModulePullback e.inv P hP)

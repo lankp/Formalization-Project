@@ -104,8 +104,7 @@ private theorem fittingIdeal_eq_bot {k : ℕ} (h : ∀ (V : X.Opens)
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top (fun x ↦ ⟨V x, (hV x).1⟩)
     (top_le_iff.1 fun x _ ↦ Opens.mem_iSup.2 ⟨x, hxV x⟩) fun x ↦ ?_
   obtain ⟨hV, ⟨b⟩, ⟨b'⟩⟩ := hV x
-  rw [ideal_fittingIdeal w hu hV b b', h]
-  rfl
+  exact (ideal_fittingIdeal w hu hV b b' _).trans (h _ b b')
 
 /-- The zeroth Fitting ideal of the cokernel is zero. -/
 theorem fittingIdeal_zero_cokernel : fittingIdeal C (0 : ℕ) = ⊥ :=
@@ -124,8 +123,7 @@ theorem eq_zero_iff_fittingIdeal_cokernel : s = 0 ↔ fittingIdeal C (1 : ℕ) =
   · intro h
     refine hom_ext_of_isBasis _ _ (isBasis_affineOpens_bases hN hE) fun V ⟨hV, ⟨b⟩, ⟨b'⟩⟩ z ↦ ?_
     have h₁ : Matrix.minorIdeal (matrixOn s b b') 1 = ⊥ := by
-      rw [← ideal_fittingIdeal w hu hV b b' 1, h]
-      rfl
+      exact (ideal_fittingIdeal w hu hV b b' 1).symm.trans (congrArg (fun I ↦ I.ideal ⟨V, hV⟩) h)
     rw [minorIdeal_one_column, Ideal.span_eq_bot] at h₁
     suffices Scheme.Modules.sectionsLinearMap s V = 0 from LinearMap.congr_fun this z
     refine b.ext fun j ↦ b'.repr.injective (Finsupp.ext fun i ↦ ?_)

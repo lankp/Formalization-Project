@@ -79,6 +79,16 @@ theorem isZero_pull_iff_isZero_tensorObj_push {U V Q : AlgebraicSpaces B S hS} (
     (isQuasiCompact_of_isIso B S hS (𝟙 U.1)) (isAffineHom_of_isClosedImmersion B S hS i.hom hi) _
       N.property h₂
 
+/-- For a commutative square `r ≫ i = i' ≫ s` and `p` after it, the pullbacks along `i ≫ p` and `r`
+are the pullbacks along `p` and `i' ≫ s`. -/
+private noncomputable def pullQcCompIsoOfCommSq {U V W Q Y : AlgebraicSpaces B S hS} {r : U ⟶ W}
+    {i : W ⟶ Q} {i' : U ⟶ V} {s : V ⟶ Q} {p : Q ⟶ Y} (w : r ≫ i = i' ≫ s)
+    (y : (AlgebraicSpace.Dqc Y).FullSubcategory) :
+    (pullQc r).obj ((pullQc (i ≫ p)).obj y) ≅ (pullQc (i' ≫ s)).obj ((pullQc p).obj y) :=
+  (pullQc r).mapIso ((quasicoherentDerivedModulePullbackCompIso i p).symm.app y) ≪≫
+    (quasicoherentDerivedModulePullbackCompIso r i).app _ ≪≫
+      eqToIso (congrArg (fun k ↦ (pullQc k).obj ((pullQc p).obj y)) w)
+
 /-- **Lemma 6.5** (iii), over a Noetherian base `Y`: let `f = i ≫ p` with `i : W ⟶ Q` a closed
 immersion and `p : Q ⟶ Y` proper, flat and of finite presentation, such that `F ⊗ p^×𝒪_Y = 0` only
 for `F = 0`.  Let `U = W ×_Q V` for an open immersion `V ⟶ Q` with `V` Noetherian and `U ⟶ V`
@@ -107,22 +117,17 @@ theorem isZero_pullQc_upperTimes_iff_isZero_pullQc_pullQc {U V W Q Y : Algebraic
   have hk : IsQcqsHom (i' ≫ s) := isQcqsHom_of_qcqs _ hi'q.srcQc hi'q.srcQs hQN.2.1
   let P := (upperTimes p hp).obj y
   -- `Lr^*f^×y ≅ i'^×Ls^*p^×y`
-  have := isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect sql hiq hip' hWN hQN hVN hsf
-    hi' P
   let e₁ : (pullQc r).obj ((upperTimes (i ≫ p) hip).obj y) ≅
       (upperTimes i' hi'q).obj ((pullQc s).obj P) :=
-    (pullQc r).mapIso ((upperTimesCompIso i p hiq hp hip).app y) ≪≫ @asIso _ _ _ _ _ this
+    (pullQc r).mapIso ((upperTimesCompIso i p hiq hp hip).app y) ≪≫ @asIso _ _ _ _ _
+      (isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect sql hiq hip' hWN hQN hVN hsf hi' P)
   -- `Lr^*Li^* ≅ Li'^*Ls^*`
   let e₂ (G : (AlgebraicSpace.Dqc Q).FullSubcategory) :
       (pullQc (i' ≫ s)).obj G ≅ (pullQc i').obj ((pullQc s).obj G) :=
     (quasicoherentDerivedModulePullbackCompIso i' s).symm.app G
-  let e₃ : (pullQc r).obj ((pullQc (i ≫ p)).obj y) ≅ (pullQc (i' ≫ s)).obj ((pullQc p).obj y) :=
-    (pullQc r).mapIso ((quasicoherentDerivedModulePullbackCompIso i p).symm.app y) ≪≫
-      (quasicoherentDerivedModulePullbackCompIso r i).app _ ≪≫
-        eqToIso (congrArg (fun k ↦ (pullQc k).obj ((pullQc p).obj y)) sql.w)
+  let e₃ := pullQcCompIsoOfCommSq (p := p) sql.w y
   have hk' := isZero_pull_iff_isZero_tensorObj_push i' s hi'c hs
-    (isQuasiCompact_of_isQuasiCompactSpace B S hS Q.2 hQN.2.1 hVN.1 s.hom) hi'q
-      hk
+    (isQuasiCompact_of_isQuasiCompactSpace B S hS Q.2 hQN.2.1 hVN.1 s.hom) hi'q hk
   rw [e₁.isZero_iff,
     ← isZero_pullQc_iff_isZero_upperTimes_of_isClosedImmersion i' hi'c hi' hi'q hVN,
     ← (e₂ P).isZero_iff, e₃.isZero_iff, isZero_iff_isZero_obj, isZero_iff_isZero_obj]

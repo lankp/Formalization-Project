@@ -148,7 +148,7 @@ theorem subsingleton_hom_derivedBox_of_kernelIntegralTransform (E : DerivedCateg
 noncomputable def derivedBoxShiftIso (E : DerivedCategory X.Modules) (B : DerivedCategory Y.Modules)
     (t : ℤ) : (derivedBox f g E B)⟦t⟧ ≅ derivedBox f g E (B⟦t⟧) :=
   let V := (fourierMukaiPullback f g).obj E
-  let _ := (canonicalDerivedTensorProduct (pullback f g).toRingedSpace.sheaf).commShift_right V
+  let _ := (canonicalDerivedTensorProduct (pullback f g).toRingedSpace.sheaf).commShiftRight V
   (((derivedTensorProductFunctor (pullback f g).toRingedSpace.sheaf).obj V).commShiftIso
       t).symm.app _ ≪≫
     ((derivedTensorProductFunctor (pullback f g).toRingedSpace.sheaf).obj V).mapIso

@@ -133,8 +133,6 @@ theorem freeGeneratingSectionsEquivOfIso_isIso
 disjoint union is a free basis of `M ⊕ N`. -/
 def freeSumIsoBiprodOver
     {Y : RingedSpace.{u, u}} (M N : OXMod.{u} Y)
-    [HasWeakSheafify (Opens.grothendieckTopology Y.carrier) AddCommGrpCat.{u}]
-    [(Opens.grothendieckTopology Y.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
     [∀ U : Opens Y.carrier,
       HasWeakSheafify ((Opens.grothendieckTopology Y.carrier).over U) AddCommGrpCat.{u}]
     [∀ U : Opens Y.carrier,
@@ -155,8 +153,6 @@ def freeSumIsoBiprodOver
 /-- A biproduct of two finite locally free modules is finite locally free. -/
 theorem isFiniteLocallyFree_biprod
     {Y : RingedSpace.{u, u}} (M N : OXMod.{u} Y)
-    [HasWeakSheafify (Opens.grothendieckTopology Y.carrier) AddCommGrpCat.{u}]
-    [(Opens.grothendieckTopology Y.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
     [∀ U : Opens Y.carrier,
       HasWeakSheafify ((Opens.grothendieckTopology Y.carrier).over U) AddCommGrpCat.{u}]
     [∀ U : Opens Y.carrier,

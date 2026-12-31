@@ -3,19 +3,21 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Kernels.ProjectiveBundle
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Kernels.Equivalence
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Defs
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InternalHom.Basic
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Schemes.ProjectiveDualNumbers
-import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.FieldBase
-import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.GraphKernel
+module
+
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Kernels.ProjectiveBundle
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Kernels.Equivalence
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Defs
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InternalHom.Basic
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Schemes.ProjectiveDualNumbers
+public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.FieldBase
+public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.GraphKernel
 
 /-!
 # Two kernels after finite separable extensions of the base field
@@ -43,7 +45,7 @@ The projective space `ℙ^r` over `k[ε]` is proper over `k`, and its singularit
 * [Lan26g] P. Lank, *Germwise singular Fourier–Mukai partnerships*.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open scoped ZeroObject DualNumber

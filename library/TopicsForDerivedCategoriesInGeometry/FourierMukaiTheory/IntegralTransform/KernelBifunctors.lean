@@ -123,6 +123,7 @@ def fourierMukaiCompNatIso [Flat g] (htor : TorIndependent f h) :
 
 /-! ### The components -/
 
+/-- The components of `convolutionAssocNatIso` are AxiomMath's `fourierMukaiConvolutionAssocIso`. -/
 @[simp]
 theorem convolutionAssocNatIso_hom_app_app_app_hom [Flat f] [Flat k]
     (K : QuasicoherentDerivedCategory (pullback f g))
@@ -131,24 +132,30 @@ theorem convolutionAssocNatIso_hom_app_app_app_hom [Flat f] [Flat k]
     ((((convolutionAssocNatIso f g h k).hom.app K).app K').app K'').hom =
       (fourierMukaiConvolutionAssocIso K.property K'.property K''.property).hom := rfl
 
+/-- The components of `diagonalConvolutionNatIso` are AxiomMath's `diagonalKernelConvolutionIso`. -/
 @[simp]
 theorem diagonalConvolutionNatIso_hom_app_hom [IsSeparated f] [Flat h]
     (K : QuasicoherentDerivedCategory (pullback f h)) :
     ((diagonalConvolutionNatIso f h).hom.app K).hom =
       (diagonalKernelConvolutionIso f h K.obj).hom := rfl
 
+/-- The components of `convolutionDiagonalNatIso` are AxiomMath's `convolutionDiagonalKernelIso`. -/
 @[simp]
 theorem convolutionDiagonalNatIso_hom_app_hom [IsSeparated g] [Flat f]
     (K : QuasicoherentDerivedCategory (pullback f g)) :
     ((convolutionDiagonalNatIso f g).hom.app K).hom =
       (convolutionDiagonalKernelIso f g K.obj).hom := rfl
 
+/-- The components of `fourierMukaiDiagonalNatIso` are those of AxiomMath's
+`fourierMukaiDiagonalKernelIso`. -/
 @[simp]
 theorem fourierMukaiDiagonalNatIso_hom_app_hom [IsSeparated f]
     (M : QuasicoherentDerivedCategory X) :
     ((fourierMukaiDiagonalNatIso f).hom.app M).hom =
       (fourierMukaiDiagonalKernelIso f).hom.app M.obj := rfl
 
+/-- The components of `fourierMukaiCompNatIso` are those of AxiomMath's
+`quasiCoherentFourierMukaiCompNatIso`. -/
 @[simp]
 theorem fourierMukaiCompNatIso_hom_app_app_app [Flat g] (htor : TorIndependent f h)
     (M : QuasicoherentDerivedCategory X) (K : QuasicoherentDerivedCategory (pullback f g))

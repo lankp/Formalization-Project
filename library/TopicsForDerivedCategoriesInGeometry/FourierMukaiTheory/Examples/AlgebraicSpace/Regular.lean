@@ -3,13 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.BaseChange
-import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
-import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.AbsolutelyQuasiSeparatedAffine
-import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasiCompactFpqcLocalAtTarget
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.Regular
+module
+
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.AbsolutelyQuasiSeparatedAffine
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasiCompactFpqcLocalAtTarget
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.Regular
 
 /-!
 # Non-vacuity of the regular locus
@@ -29,6 +31,8 @@ decent, and it is regular at each of its points.
 
 * [GL26b] E. Guisado Villalgordo, P. Lank, *Remarks on Fourier–Mukai invariances*.
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

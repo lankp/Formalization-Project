@@ -58,6 +58,7 @@ def derivedPullbackCounit : DerivedCategory.Q ⋙ derivedPullback f ⟶
     Functor.whiskerLeft ((Scheme.Modules.pullback f).mapHomologicalComplex (ComplexShape.up ℤ))
       (DerivedCategory.quotientCompQhIso X.Modules).hom
 
+/-- The component of `derivedPullbackCounit` at `P` is AxiomMath's `pullbackComparisonOnComplex`. -/
 theorem derivedPullbackCounit_app (P : CochainComplex Y.Modules ℤ) :
     (derivedPullbackCounit f).app P = pullbackComparisonOnComplex f P := rfl
 

@@ -34,7 +34,6 @@ open DCAG.CategoricalPreliminaries
 
 universe v u v₁ u₁
 
-set_option linter.checkUnivs false in
 /-- `PullPushData` (`D_qc(-)`, `L(-)^*`, `R(-)_*`, pseudofunctoriality, `L f^* ⊣ R f_*`) together
 with the derived tensor product `⊗^L` on every `D_qc(X)` (as a bifunctor) and the monoidality
 isomorphism of derived pullback `L f^*(A ⊗ B) ≅ L f^*A ⊗ L f^*B`, natural in `A` and `B`

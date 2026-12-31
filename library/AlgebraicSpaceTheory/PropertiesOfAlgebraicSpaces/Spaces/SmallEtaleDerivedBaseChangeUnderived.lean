@@ -61,7 +61,7 @@ open CategoryTheory CategoryTheory.Limits
 open DCAG.Cohomology.DerivedPullbackOfToposHom
 open DCAG.Cohomology.DerivedPullbackCompositionOfToposHom
 open DCAG.Cohomology.DerivedPushforward (derivedPushforward pullbackMapHomotopy
-  pushforwardOnHomotopy sourceQuasiIso pushforwardMapHomotopy pullbackAdjPushforwardMapHomotopy)
+  pushforwardOnHomotopy moduleQuasiIso pushforwardMapHomotopy pullbackAdjPushforwardMapHomotopy)
 
 namespace AlgebraicGeometry.Space
 
@@ -154,7 +154,7 @@ theorem smallEtaleDerivedModuleAdjunction_counit_fac (f : X ⟶ Y)
         (((pushforwardOnHomotopy (X := smallEtaleRingedTopos B S hS X)
           (Y := smallEtaleRingedTopos B S hS Y)
           (smallEtaleRingedToposHom B S hS f)).totalRightDerivedUnit DerivedCategory.Qh
-            (sourceQuasiIso (smallEtaleRingedTopos B S hS X))).app K) ≫
+            (moduleQuasiIso (smallEtaleRingedTopos B S hS X))).app K) ≫
         (smallEtaleDerivedModuleAdjunction B S hS f).counit.app (DerivedCategory.Qh.obj K) =
       (smallEtaleDerivedModulePullbackComparison B S hS f).app
           ((smallEtalePushforwardMapHomotopy B S hS f).obj K) ≫
@@ -307,7 +307,7 @@ theorem isIso_smallEtaleUnderivedBaseChangeMap_of_isIso
 private abbrev smallEtaleDerivedPushforwardUnit {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :=
   (pushforwardOnHomotopy (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f)).totalRightDerivedUnit
-      DerivedCategory.Qh (sourceQuasiIso (smallEtaleRingedTopos B S hS X))
+      DerivedCategory.Qh (moduleQuasiIso (smallEtaleRingedTopos B S hS X))
 
 /-- The derived base change map is invertible at a K-injective complex if the base change map of
 complexes is. -/

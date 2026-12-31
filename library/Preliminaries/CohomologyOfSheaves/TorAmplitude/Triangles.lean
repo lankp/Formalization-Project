@@ -80,7 +80,7 @@ then so has the second. -/
 theorem hasTorAmplitude_obj₂ (hK : HasTorAmplitude X T.obj₁ a b)
     (hM : HasTorAmplitude X T.obj₃ a b) : HasTorAmplitude X T.obj₂ a b := fun F i hi ↦
   isZero_homology_obj₂ (C := RingedSpace.KFlatDerivedPullback.Modules X) _
-    ((derTensor X).commShift_left _) ((derTensor X).exact_left _) T hT i (hK F i hi) (hM F i hi)
+    ((derTensor X).commShiftLeft _) ((derTensor X).exact_left _) T hT i (hK F i hi) (hM F i hi)
 
 end Triangle
 

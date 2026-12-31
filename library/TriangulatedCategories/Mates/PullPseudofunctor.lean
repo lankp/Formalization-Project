@@ -160,7 +160,6 @@ lemma push_comp_id {X Y : S} (f : X ⟶ Y) :
     ← conjugateEquiv_leftUnitor_hom (P.adj f), ← P.conj_eqToHom (Category.comp_id f),
     conjugateEquiv_comp, conjugateEquiv_comp, key]
 
-set_option linter.checkUnivs false in
 /-- **The `PullPushData` of a pullback pseudofunctor with adjunctions**: `pull`, `push`, `adj`,
 `pullId`, `pullComp` are the given ones, `pushComp`, `pushId` the conjugate ones; the axioms of
 `pull` are the given ones, those of `push` are `push_assoc`, `push_id_comp`, `push_comp_id`, and

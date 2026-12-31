@@ -272,6 +272,20 @@ theorem isCoherent_iff_coh_schemeAssociatedModule (F : ((toScheme B S hS).obj T)
   ((Duality.coh_iff_isCoherent _ _).trans
     (isCoherent_representedQuasicoherentSchemeEquivalence_iff B S hS T ⟨F, hF⟩)).symm
 
+omit [IsLocallyNoetherian ((toScheme B S hS).obj T)] in
+/-- A cohomology sheaf of a complex on a scheme is zero if and only if that of the associated
+complex on the space is. -/
+private lemma isZero_homology_schemeAssociated_iff
+    (E : DerivedCategory ((toScheme B S hS).obj T).Modules)
+    (hE : DCAG.Duality.derivedQuasiCoherent ((toScheme B S hS).obj T) E) (n : ℤ) :
+    IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS (schemeSpace T).1
+      (schemeSpace T).2) n).obj ((schemeAssociated T).obj E)) ↔
+      IsZero ((DerivedCategory.homologyFunctor ((toScheme B S hS).obj T).Modules n).obj E) :=
+  have : ((DerivedCategory.homologyFunctor ((toScheme B S hS).obj T).Modules n).obj
+    E).IsQuasicoherent := hE n
+  ((schemeAssociatedHomologyIso T n).app E).isZero_iff.trans
+    (isZero_representedAssociatedModule_iff B S hS T _)
+
 /-- **Lemma 2.5** (`lem:sites-comparison`), (2), complexes: for `X` locally Noetherian, `Lε_X^*`
 restricts to equivalences `D^-_coh(X_Zar) ⥤ D^-_coh(X)` and `D^b_coh(X_Zar) ⥤ D^b_coh(X)`, for the
 complexes with coherent cohomology sheaves that are bounded above, respectively bounded.
@@ -287,15 +301,7 @@ theorem isEquivalenceOn_dminusCoh_and_boundedCoh :
     IsEquivalenceOn (DerivedCategoryB.derivedCategoryBBounded
         fun F : ((toScheme B S hS).obj T).Modules ↦ F.IsCoherent)
       (DerivedCategoryB.derivedCategoryBBounded (coh (schemeSpace T))) (schemeAssociated T) := by
-  have hzero (E : DerivedCategory ((toScheme B S hS).obj T).Modules)
-      (hE : DCAG.Duality.derivedQuasiCoherent ((toScheme B S hS).obj T) E) (n : ℤ) :
-      IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS (schemeSpace T).1
-        (schemeSpace T).2) n).obj ((schemeAssociated T).obj E)) ↔
-        IsZero ((DerivedCategory.homologyFunctor ((toScheme B S hS).obj T).Modules n).obj E) :=
-    have : ((DerivedCategory.homologyFunctor ((toScheme B S hS).obj T).Modules n).obj
-      E).IsQuasicoherent := hE n
-    ((schemeAssociatedHomologyIso T n).app E).isZero_iff.trans
-      (isZero_representedAssociatedModule_iff B S hS T _)
+  have hzero := isZero_homology_schemeAssociated_iff T
   have := (DirectImageLocalization.isWeakSerre_coh (schemeSpace T)).isClosedUnderIsomorphisms
   have hcoh (E : DerivedCategory ((toScheme B S hS).obj T).Modules)
       (hE : DCAG.Duality.derivedQuasiCoherent ((toScheme B S hS).obj T) E) (n : ℤ) :

@@ -128,12 +128,11 @@ private theorem invariants (h : AreFourierMukaiPartners f₁ f₂) :
     Over.homMk (ObjectProperty.homMk f₂) (ObjectProperty.hom_ext _ (Category.comp_id f₂))
   let T₁ := siteObject B _ hS (hB Y₁ (by simp)) f₁
   let T₂ := siteObject B _ hS (hB Y₂ (by simp)) f₂
-  have hN₁ : AlgebraicGeometry.IsNoetherian Y₁ := isNoetherian_of_locallyOfFiniteType f₁
   have hN₂ : AlgebraicGeometry.IsNoetherian Y₂ := isNoetherian_of_locallyOfFiniteType f₂
-  have hN : AlgebraicGeometry.IsNoetherian (pullback f₁ f₂) :=
-    isNoetherian_of_locallyOfFiniteType (pullback.snd f₁ f₂)
-  have : AlgebraicGeometry.IsNoetherian ((toScheme B _ hS).obj T₁) := hN₁
+  have : AlgebraicGeometry.IsNoetherian ((toScheme B _ hS).obj T₁) :=
+    isNoetherian_of_locallyOfFiniteType f₁
   have : AlgebraicGeometry.IsNoetherian ((toScheme B _ hS).obj T₂) := hN₂
+  have hN := isNoetherian_of_locallyOfFiniteType (pullback.snd f₁ f₂)
   have : AlgebraicGeometry.IsNoetherian
       (pullback ((toScheme B _ hS).map F₁) ((toScheme B _ hS).map F₂)) := hN
   obtain ⟨E, hE, hΦ⟩ := exists_isEquivalenceOn_transformOver_of_areFourierMukaiPartners F₁ F₂ h
@@ -146,9 +145,9 @@ private theorem invariants (h : AreFourierMukaiPartners f₁ f₂) :
   · exact (dimension_yoneda_eq_topologicalKrullDim B _ hS _).symm.trans
       ((dimension_eq_of_isEquivalenceOn h₁ h₂ hE hΦ).trans
         (dimension_yoneda_eq_topologicalKrullDim B _ hS _))
-  · have h := isCohenMacaulay_and_isEquidimensional_iff_of_isEquivalenceOn h₁ h₂ hE hΦ
-    exact ((and_congr (isCohenMacaulay_schemeSpace_iff T₁)
-      (isEquidimensional_yonedaSpace_iff (U := T₁) f₁)).symm.trans (h.trans
+  · exact ((and_congr (isCohenMacaulay_schemeSpace_iff T₁)
+      (isEquidimensional_yonedaSpace_iff (U := T₁) f₁)).symm.trans
+        ((isCohenMacaulay_and_isEquidimensional_iff_of_isEquivalenceOn h₁ h₂ hE hΦ).trans
         (and_congr (isCohenMacaulay_schemeSpace_iff T₂)
           (isEquidimensional_yonedaSpace_iff (U := T₂) f₂)))).1
 

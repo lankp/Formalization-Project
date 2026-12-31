@@ -214,8 +214,7 @@ theorem isFiniteType_sheafExtGradedModule [QuasiCompact f]
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace f
   have : IsNoetherian X := {}
   have hS := Scheme.Modules.isClosed_derivedSupp hE
-  rw [isFiniteType_iff_forall_exists_isAffineOpen_generates]
-  intro y
+  refine (isFiniteType_iff_forall_exists_isAffineOpen_generates _).2 fun y ↦ ?_
   by_cases hy : y ∈ Scheme.Modules.derivedSupp E
   · obtain ⟨x, hx, hyx⟩ := exists_specializes_closedPoint X y
     obtain ⟨⟨U, hU⟩, hxU, B, _, _, _, _, φ, fs, hφ, hφ', hfs, hker⟩ :=
@@ -225,8 +224,7 @@ theorem isFiniteType_sheafExtGradedModule [QuasiCompact f]
       { φ with commutes' := RingHom.congr_fun hφ } hφ' hker.symm
     refine ⟨U, hU, hyx.mem_open U.2 hxU, ?_⟩
     rw [sheafExtGradedModule_eq]
-    exact
-      Scheme.Modules.exists_generates_gradedModuleOfSectionOperators (hochschildSheaf f)
+    exact Scheme.Modules.exists_generates_gradedModuleOfSectionOperators (hochschildSheaf f)
         (M := sheafExtModule E F) (sheafExtSMul f E F hE hF) (sheafExtSMul_comm f E F hE hF)
         (fun hU s ↦ sheafExtSMul_restrict f E F hE hF hU (hU.basicOpen s) (X.basicOpen_le s))
         (fun q ↦ sheafExtGradedModule_piece f E F hE hF q ▸
@@ -236,9 +234,8 @@ theorem isFiniteType_sheafExtGradedModule [QuasiCompact f]
       (U := ⟨_, hS.isOpen_compl⟩) hy
     refine ⟨V, hV, hyV, 0, Fin.elim0, fun i ↦ i.elim0, generates_of_combinationHom_surjective
       (isQuasicoherent_sheafExtGradedModule_piece f E F hE hF) hV
-      (fun q ↦ by
-        rw [sheafExtGradedModule_pieceModules]
-        exact finite_sections_sheafExtModule E F hE hF hV q) fun q ↦ ?_⟩
+      (fun q ↦ (sheafExtGradedModule_pieceModules f E F hE hF q).symm ▸
+        finite_sections_sheafExtModule E F hE hF hV q) fun q ↦ ?_⟩
     have := subsingleton_sections_sheafExtModule E F hE hF
       (Set.disjoint_left.2 fun _ hx ↦ hVS hx) q
     rw [← sheafExtGradedModule_pieceModules f E F hE hF] at this

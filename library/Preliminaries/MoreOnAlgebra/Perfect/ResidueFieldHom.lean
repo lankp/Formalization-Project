@@ -143,6 +143,13 @@ private theorem finitePresentation_opcycles (L : CochainComplex (ModuleCat.{u} R
     rw [(exact_d_pOpcycles L (a - 1) a (by simp)).linearMap_ker_eq, LinearMap.range_eq_map]
     exact Module.Finite.fg_top.map _)
 
+/-- The shift $M[1-a]$ is the class of the complex `M` in degree $a-1$. -/
+private noncomputable def singleFunctorShiftIsoQ (M : ModuleCat.{u} R) (a : ℤ) :
+    ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj M)⟦1 - a⟧ ≅
+      DerivedCategory.Q.obj ((CochainComplex.singleFunctor (ModuleCat.{u} R) (a - 1)).obj M) :=
+  ((DerivedCategory.singleFunctors (ModuleCat.{u} R)).shiftIso (1 - a) (a - 1) 0
+    (by lia)).app M ≪≫ (DerivedCategory.singleFunctorIsoCompQ (ModuleCat.{u} R) (a - 1)).app M
+
 /-- Let $E$ be a pseudo-coherent, bounded below object of $D(R)$ and $\mathfrak p$ a prime such that
 $\operatorname{Hom}(E, \kappa(\mathfrak p)[m]) = 0$ for $m \gg 0$.  Then $E$ is perfect in a
 neighborhood of $\mathfrak p$. -/
@@ -164,12 +171,9 @@ theorem exists_isPerfect_localizationAway_of_subsingleton_hom_residueField
   obtain ⟨a, haa₀, hac⟩ : ∃ a : ℤ, a ≤ a₀ ∧ c ≤ 1 - a :=
     ⟨min a₀ (1 - c), min_le_left _ _, by lia⟩
   let κ := ModuleCat.of R p.asIdeal.ResidueField
-  let eκ : ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj κ)⟦1 - a⟧ ≅
-      DerivedCategory.Q.obj ((CochainComplex.singleFunctor (ModuleCat.{u} R) (a - 1)).obj κ) :=
-    ((DerivedCategory.singleFunctors (ModuleCat.{u} R)).shiftIso (1 - a) (a - 1) 0
-      (by lia)).app κ ≪≫ (DerivedCategory.singleFunctorIsoCompQ (ModuleCat.{u} R) (a - 1)).app κ
   have := hc (1 - a) hac
-  have hext := L.subsingleton_ext_opcycles a b κ (e.symm.homCongr eκ).symm.subsingleton
+  have hext := L.subsingleton_ext_opcycles a b κ (e.symm.homCongr
+    (singleFunctorShiftIsoQ κ a)).symm.subsingleton
   -- the cokernel is free in a neighborhood of `p`
   have := finitePresentation_opcycles L a
   obtain ⟨f, hpf, hproj⟩ :=

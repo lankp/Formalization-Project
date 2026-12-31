@@ -58,15 +58,13 @@ attribute [local instance 10000] HasDerivedCategory.standard
 variable (k A B C : Type u) [CommRing k] [CommRing A] [CommRing B] [CommRing C] [Algebra k A]
   [Algebra k B] [Algebra k C]
 
-set_option quotPrecheck false in
 /-- The first inclusion `X → X ⊗[k] Y`. -/
 local notation "inl" X:arg Y:arg =>
-  (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := X) (B := Y)).toRingHom
+  AlgHom.toRingHom (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := X) (B := Y))
 
-set_option quotPrecheck false in
 /-- The second inclusion `Y → X ⊗[k] Y`. -/
 local notation "inr" X:arg Y:arg =>
-  (Algebra.TensorProduct.includeRight (R := k) (A := X) (B := Y)).toRingHom
+  AlgHom.toRingHom (Algebra.TensorProduct.includeRight (R := k) (A := X) (B := Y))
 
 /-! ### The triple tensor product -/
 

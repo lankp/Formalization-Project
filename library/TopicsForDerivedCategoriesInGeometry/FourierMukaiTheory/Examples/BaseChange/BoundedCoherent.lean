@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.NonVacuity
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Openness.Setup
+module
+
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+public import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.NonVacuity
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Openness.Setup
 
 /-!
 # Boundedness and coherence of integral transforms: identities and zero kernels
@@ -100,6 +102,8 @@ hold for identity morphisms and for the zero kernel.
 
 * [GL26] Proposition 6.2, Lemmas 6.10, 6.12, 6.13, 6.14, Propositions 6.8, 6.15 and Theorem 6.16.
 -/
+
+public section
 
 universe u
 

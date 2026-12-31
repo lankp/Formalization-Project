@@ -91,8 +91,7 @@ theorem schemeQuotientPush_iff_quotientPush :
   intro Φ
   have hX : IsNoetherianSpace (schemeSpace X) :=
     AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian X
-  have hf : IsProperHom (schemeSpaceMap f) :=
-    (Examples.Elliptic.isProper_yoneda_map_iff f).2 inferInstance
+  have hf : IsProperHom (schemeSpaceMap f) := (Examples.Elliptic.isProper_yoneda_map_iff f).2 ‹_›
   have hY := isEquivalenceOn_preimage f T
   have hX' := isEquivalenceOn_schemeDbCohSupported X T
   let G := supportedAssociated hY

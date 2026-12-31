@@ -73,7 +73,7 @@ def canonicalDerivedTensoringDatum (R : Type uR) [CommRing R] :
   comparison := canonicalTensorComparison R
   isLeftDerived := canonicalTensorIsLeftDerived R
   commShift _ :=
-    (CochainComplex.DerivedTensor.canonicalDerivedTensorProduct R).commShift_left _
+    (CochainComplex.DerivedTensor.canonicalDerivedTensorProduct R).commShiftLeft _
   triangulated _ :=
     (CochainComplex.DerivedTensor.canonicalDerivedTensorProduct R).exact_left _
 

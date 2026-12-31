@@ -253,6 +253,7 @@ import Preliminaries.Topology.Sober
 import SchemeTheory.GroupoidSchemes.ProductOfPoints
 import SchemeTheory.GroupoidSchemes.ProductOfPoints.Defs
 import SchemeTheory.LimitsOfSchemes.AffineLimit
+import SchemeTheory.MorphismsOfSchemes.Dominant.FunctionFieldMap
 import SchemeTheory.MorphismsOfSchemes.FiniteFibreLocus
 import SchemeTheory.MorphismsOfSchemes.FiniteFibreLocus.Defs
 import SchemeTheory.MorphismsOfSchemes.SeparatedOpenCover

@@ -32,6 +32,22 @@ namespace DCAG.CayleyTrick
 open CategoryTheory Limits Pretriangulated MonoidalCategory CategoricalPreliminaries
 open DCAG.Equivalence
 
+/-- Let `π₁` and `π₂` have direct images `π₁'` and `π₂'` that satisfy the projection formula and are
+followed by isomorphic functors `q₁'` and `q₂'`.  Then the image under `q₁'` of the direct image of
+`K ⊗ π₂ L₂'`, tensored with `L₁'`, is that under `q₂'` of the direct image of `K ⊗ π₁ L₁'`, tensored
+with `L₂'`. -/
+private def pushTensorSwapIso {X A B H : Type*} [Category* X] [Category* A] [Category* B]
+    [Category* H] [MonoidalCategory A] [MonoidalCategory B] [MonoidalCategory H]
+    [SymmetricCategory A] [SymmetricCategory B] [SymmetricCategory H] {q₁' : A ⥤ X} {q₂' : B ⥤ X}
+    {π₁ : A ⥤ H} {π₁' : H ⥤ A} [π₁.Monoidal] (adjπ₁ : π₁ ⊣ π₁')
+    [∀ K M, IsIso (adjπ₁.projectionMap K M)]
+    {π₂ : B ⥤ H} {π₂' : H ⥤ B} [π₂.Monoidal] (adjπ₂ : π₂ ⊣ π₂')
+    [∀ K M, IsIso (adjπ₂.projectionMap K M)] (θ' : π₁' ⋙ q₁' ≅ π₂' ⋙ q₂') (K : H) (L₁' : A)
+    (L₂' : B) :
+    q₁'.obj (π₁'.obj (K ⊗ π₂.obj L₂') ⊗ L₁') ≅ q₂'.obj (π₂'.obj (K ⊗ π₁.obj L₁') ⊗ L₂') :=
+  q₁'.mapIso (pushTensorIso adjπ₁ _ _) ≪≫ θ'.app _ ≪≫ q₂'.mapIso (π₂'.mapIso
+    (α_ _ _ _ ≪≫ whiskerLeftIso _ (β_ _ _) ≪≫ (α_ _ _ _).symm) ≪≫ (pushTensorIso adjπ₂ _ _).symm)
+
 variable {X A B H E : Type*} [Category* X] [Category* A] [Category* B] [Category* H] [Category* E]
   [MonoidalCategory X] [MonoidalCategory A] [MonoidalCategory B] [MonoidalCategory H]
   [SymmetricCategory X] [SymmetricCategory A] [SymmetricCategory B] [SymmetricCategory H]
@@ -64,6 +80,14 @@ variable {X A B H E : Type*} [Category* X] [Category* A] [Category* B] [Category
   (hL₂ : ∀ K, IsZero (q₂'.obj K) → IsZero (q₂'.obj (K ⊗ L₂)) → IsZero K)
   {D₁ D₂ : ObjectProperty H} [D₁.IsTriangulated] [D₂.IsTriangulated] [D₁.IsClosedUnderIsomorphisms]
   {P : ObjectProperty E} [P.IsClosedUnderIsomorphisms]
+
+include adjq₁ e₁ hq₁ hL₁ in
+/-- An object `M` of `A` is an inverse image from `X` if the direct image of `M ⊗ L₁'` vanishes. -/
+private theorem exists_iso_pull_of_isZero {M : A} (hz : IsZero (q₁'.obj (M ⊗ L₁'))) :
+    ∃ N, Nonempty (M ≅ q₁.obj N) := by
+  obtain ⟨N, ⟨n⟩⟩ := exists_iso_pull_tensor adjq₁ e₁ hq₁ hL₁ hz
+  exact ⟨N, ⟨(tensorCancelIso (β_ _ _ ≪≫ e₁ : L₁' ⊗ L₁ ≅ 𝟙_ A)).symm ≪≫
+    whiskerRightIso n _ ≪≫ tensorCancelIso (β_ _ _ ≪≫ e₁)⟩⟩
 
 include adjq₁ adjq₂ adjπ₁ adjπ₂ θ θ' e₁ e₂ hq₁ hq₂ hL₁ hL₂ in
 /-- **The two parts for a divisor of class $\mathcal{O}(1,1)$ are equivalent** ([JL22, Theorem 3.1]
@@ -98,25 +122,17 @@ theorem isEquivalenceOn_of_two_projectiveLineBundles
       ((tensorRight (π₂.obj L₂') ⋙ π₁').map_distinguished _ hT)).1 (h₁ _ hQ)
     have hM : M ≅ π₁'.obj (T.obj₂ ⊗ π₂.obj L₂') := asIso (adjπ₁.unit.app M) ≪≫
       π₁'.mapIso ((tensorCancelIso ε₂).symm ≪≫ whiskerRightIso e _) ≪≫ @asIso _ _ _ _ _ i
-    have hz : IsZero (q₁'.obj (M ⊗ L₁')) := by
-      have h₃ : IsZero (q₂'.obj (π₂'.obj (T.obj₂ ⊗ π₁.obj L₁') ⊗ L₂')) :=
-        q₂'.map_isZero ((tensorRight L₂').map_isZero (h₂ _ hK))
-      refine h₃.of_iso (q₁'.mapIso (whiskerRightIso hM _ ≪≫ pushTensorIso adjπ₁ _ _) ≪≫
-        θ'.app _ ≪≫ q₂'.mapIso (π₂'.mapIso ?_ ≪≫ (pushTensorIso adjπ₂ _ _).symm))
-      exact α_ _ _ _ ≪≫ whiskerLeftIso _ (β_ _ _) ≪≫ (α_ _ _ _).symm
-    obtain ⟨N, ⟨n⟩⟩ := exists_iso_pull_tensor adjq₁ e₁ hq₁ hL₁ hz
-    have n' : M ≅ q₁.obj N := (tensorCancelIso (β_ _ _ ≪≫ e₁ : L₁' ⊗ L₁ ≅ 𝟙_ A)).symm ≪≫
-      whiskerRightIso n _ ≪≫ tensorCancelIso (β_ _ _ ≪≫ e₁)
+    obtain ⟨N, ⟨n⟩⟩ := exists_iso_pull_of_isZero adjq₁ e₁ hq₁ hL₁
+      ((q₂'.map_isZero ((tensorRight L₂').map_isZero (h₂ _ hK))).of_iso
+        (q₁'.mapIso (whiskerRightIso hM _) ≪≫ pushTensorSwapIso adjπ₁ adjπ₂ θ' _ _ _))
     exact ⟨q₂.obj N ⊗ L₂, ⟨(Functor.Monoidal.μIso π₂ _ _).symm ≪≫
-      whiskerRightIso ((θ.app N).symm ≪≫ π₁.mapIso n'.symm) _ ≪≫ e⟩⟩
+      whiskerRightIso ((θ.app N).symm ≪≫ π₁.mapIso n.symm) _ ≪≫ e⟩⟩
   · rintro K ⟨hK, M, ⟨e⟩⟩
     have hz : IsZero (q₂'.obj (M ⊗ L₂')) := (q₁'.map_isZero (h₁ K hK)).of_iso
       (q₂'.mapIso (asIso (adjπ₂.unit.app _) ≪≫ π₂'.mapIso ((Functor.Monoidal.μIso π₂ _ _).symm ≪≫
         whiskerRightIso e _)) ≪≫ (θ'.app _).symm)
-    obtain ⟨N, ⟨n⟩⟩ := exists_iso_pull_tensor adjq₂ e₂ hq₂ hL₂ hz
-    have n' : M ≅ q₂.obj N := (tensorCancelIso (β_ _ _ ≪≫ e₂ : L₂' ⊗ L₂ ≅ 𝟙_ B)).symm ≪≫
-      whiskerRightIso n _ ≪≫ tensorCancelIso (β_ _ _ ≪≫ e₂)
-    exact ⟨q₁.obj N, ⟨θ.app N ≪≫ π₂.mapIso n'.symm ≪≫ e⟩⟩
+    obtain ⟨N, ⟨n⟩⟩ := exists_iso_pull_of_isZero adjq₂ e₂ hq₂ hL₂ hz
+    exact ⟨q₁.obj N, ⟨θ.app N ≪≫ π₂.mapIso n.symm ≪≫ e⟩⟩
   · rintro K ⟨M, ⟨e⟩⟩
     exact (hT M).of_iso (T.mapIso e.symm)
 

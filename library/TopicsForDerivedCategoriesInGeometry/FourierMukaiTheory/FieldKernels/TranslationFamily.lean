@@ -129,10 +129,12 @@ section Squares
 
 variable {X₁ X₂ G : Over (Spec (.of k))}
 
+/-- A cartesian square of schemes over $k$ is a cartesian square of schemes. -/
 theorem isPullback_left {W X Y Z : Over (Spec (.of k))} {a : W ⟶ X} {b : W ⟶ Y} {c : X ⟶ Z}
     {d : Y ⟶ Z} (h : IsPullback a b c d) : IsPullback a.left b.left c.left d.left :=
   h.map (Over.forget _)
 
+/-- A scheme over a field is flat over it. -/
 theorem flat_of_field (X : Over (Spec (.of k))) : Flat (toUnit X).left := by
   rw [Over.toUnit_left]
   exact DCAG.KunnethLowDegree.flat_of_spec_field _
@@ -146,6 +148,7 @@ instance flat_familyProj_left : Flat (familyProj G X₁ X₂).left :=
   MorphismProperty.of_isPullback (P := @Flat)
     (isPullback_left (isPullback_familyProj G X₁ X₂)).flip (flat_of_field X₁)
 
+/-- The first projection of $X \times_k Y$ is flat. -/
 theorem flat_fst_left (X Y : Over (Spec (.of k))) : Flat (fst X Y).left :=
   MorphismProperty.of_isPullback (P := @Flat)
     (isPullback_left (isPullback_snd_fst_toUnit X Y)) (flat_of_field Y)
@@ -166,6 +169,8 @@ instance flat_familyAct_left [GrpObj G] [ModObj G X₁] : Flat (familyAct G X₁
   rw [← familyShear_hom_snd, Over.comp_left]
   infer_instance
 
+/-- The square of the translation by $l$ on $X_1$ and on $X_1 \times_k X_2$, with the first
+projections, is cartesian. -/
 theorem isPullback_translate [GrpObj G] [ModObj G X₁] (l : 𝟙_ (Over (Spec (.of k))) ⟶ G) :
     IsPullback (fst X₁ X₂) (ModObj.translate X₁ l ▷ X₂) (ModObj.translate X₁ l) (fst X₁ X₂) :=
   IsPullback.of_vert_isIso ⟨by simp⟩
@@ -278,6 +283,19 @@ theorem boundedCoherentDerived_translationKernel (hE : IsPartnerKernel f₁ f₂
 
 end Kernel
 
+/-- The inclusion of the fibre over a point `(l, y)` is the graph of the constant morphism there. -/
+private lemma pointInclusion_lift_eq_lift_left {k : Type u} [Field k] {Y₂ : Scheme.{u}}
+    (f₂ : Y₂ ⟶ Spec (.of k)) {G : Over (Spec (.of k))} (l : 𝟙_ (Over (Spec (.of k))) ⟶ G)
+    (y : 𝟙_ (Over (Spec (.of k))) ⟶ Over.mk f₂) : pointInclusion (lift l y) f₂ =
+      (lift (toUnit (Over.mk f₂) ≫ lift l y) (𝟙 (Over.mk f₂))).left := by
+  let X₂ := Over.mk f₂
+  apply pullback.hom_ext
+  · exact (pullback.lift_fst _ _ _).trans
+      ((congrArg (· ≫ (lift l y).left) (Over.toUnit_left (R := X₂))).symm.trans
+        (congrArg CommaMorphism.left (lift_fst (toUnit X₂ ≫ lift l y) (𝟙 X₂))).symm)
+  · exact (pullback.lift_snd _ _ _).trans
+      (congrArg CommaMorphism.left (lift_snd (toUnit X₂ ≫ lift l y) (𝟙 X₂))).symm
+
 /-- **Lemma 5.13** (`lem:family-of-kernels`).
 
 Source statement: "there exists $A\in D^b_{\operatorname{coh}}(G \times_k Y_2 \times_k Y_2)$ such
@@ -303,14 +321,7 @@ theorem exists_iso_translationTransform_skyscraperObj [IsAlgClosed k] [Smooth G.
     fun l y ↦ ?_⟩
   have : IsProper X₁.hom := ‹IsProper f₁›
   have hEr := hE.boundedCoherentDerived_rightKernel
-  have hj : pointInclusion (lift l y) f₂ =
-      (lift (toUnit X₂ ≫ lift l y) (𝟙 X₂)).left := by
-    apply pullback.hom_ext
-    · exact (pullback.lift_fst _ _ _).trans
-        ((congrArg (· ≫ (lift l y).left) (Over.toUnit_left (R := X₂))).symm.trans
-          (congrArg CommaMorphism.left (lift_fst (toUnit X₂ ≫ lift l y) (𝟙 X₂))).symm)
-    · exact (pullback.lift_snd _ _ _).trans
-        (congrArg CommaMorphism.left (lift_snd (toUnit X₂ ≫ lift l y) (𝟙 X₂))).symm
+  have hj := pointInclusion_lift_eq_lift_left f₂ l y
   have hT : IsIso (ModObj.translate X₁ l ▷ X₂).left :=
     inferInstanceAs (IsIso ((Over.forget _).map (ModObj.translate X₁ l ▷ X₂)))
   have ht : IsIso (ModObj.translate X₁ l).left :=

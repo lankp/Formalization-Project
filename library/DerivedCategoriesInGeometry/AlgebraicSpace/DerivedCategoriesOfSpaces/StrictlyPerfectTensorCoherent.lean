@@ -85,7 +85,7 @@ theorem derivedCategoryB_isCoherent_tensor_of_strictlyPerfect
     coherentDerivedObjects Z
       (((smallEtaleDerivedTensor B S hS Z).obj (DerivedCategory.Q.obj P)).obj H) := by
   let T := smallEtaleDerivedTensorProduct B S hS Z
-  let : ((smallEtaleDerivedTensor B S hS Z).flip.obj H).CommShift ℤ := T.commShift_left H
+  let : ((smallEtaleDerivedTensor B S hS Z).flip.obj H).CommShift ℤ := T.commShiftLeft H
   have : ((smallEtaleDerivedTensor B S hS Z).flip.obj H).IsTriangulated := T.exact_left H
   refine DCAG.ExtremalDegrees.prop_map_Q_of_terms
     ((smallEtaleDerivedTensor B S hS Z).flip.obj H) (coherentDerivedObjects Z) P hPb fun i _ ↦ ?_

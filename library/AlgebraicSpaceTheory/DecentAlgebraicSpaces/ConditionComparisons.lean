@@ -202,7 +202,7 @@ scheme. -/
 private noncomputable abbrev toIntegers :
     ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) ⥤
     ((BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u) :=
-  OverShriek.relocalizePresheafFunctor (⟨terminal.from S⟩ : B.obj hS ⟶ B.obj B.contains_terminal)
+  OverShriek.relocalizePresheafFunctor (Space.integersMap B S hS)
 
 private theorem isAbsolutelyZariskiLocallyQuasiSeparated_of_isZariskiCover_aux {B : BigFppfSite}
     {S : Scheme} (hS : B.Contains S) {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {I : Type u}

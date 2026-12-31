@@ -165,8 +165,9 @@ theorem alpha_app_eq_transformPullMap (E : D B S hS C.Y₁) :
       smallEtaleDerivedModuleBaseChangeMap B S hS C.f'₁ C.t₂ C.g'₁ C.t' C.isPullback₂.w
         (tensorObj ((pull C.f'₂).obj E) K) :=
     theta_app_eq_baseChangeMap C.sq₂ C.isPullback₂.w _
-  rw [transformPullMap_eq, hθ, hl, NatTrans.comp_app]
-  rfl
+  rw [transformPullMap_eq, hθ, hl]
+  exact congrArg (fun τ ↦ _ ≫ (push C.g'₁).map (_ ≫ ((tensor C.Y₁₂T).map τ).app _))
+    (NatTrans.comp_app _ _ _)
 
 /-- A component of a natural transformation at two equal objects.  The kernel compares the
 components of `ρ_□`, or of a counit, at two spellings of one object by unfolding the transformation;

@@ -19,11 +19,6 @@ If `f₁, …, f_n` and `f₁, …, f_n, g₁, …, g_m` are Koszul-regular in `
 
 @[expose] public section
 
--- The comparison maps below are assembled from `ModuleCat` quotients, `total` complexes and
--- `extend`/`restriction` wrappers, and the `rw`/`change` steps that identify their
--- components unfold those wrappers through reducible-transparency defeq.
-set_option backward.isDefEq.respectTransparency false
-
 namespace Koszul
 
 universe u
@@ -80,12 +75,13 @@ private noncomputable def tensorSingleZeroInclusion
     (ComplexShape.down ℕ) 0 n n (by simp)
   comm' i j hij := by
     obtain rfl : j + 1 = i := hij
-    rw [HomologicalComplex₂.total_d, Preadditive.comp_add,
-      HomologicalComplex₂.ι_D₁, HomologicalComplex₂.ι_D₂,
-      HomologicalComplex₂.d₁_eq_zero _ _ 0 (j + 1) j (by simp),
+    rw [HomologicalComplex₂.total_d]
+    refine ((Preadditive.comp_add _ _ _ _ _ _).trans (congrArg₂ (· + ·)
+      (HomologicalComplex₂.ι_D₁ _ _ _ _ _ _ _) (HomologicalComplex₂.ι_D₂ _ _ _ _ _ _ _))).trans ?_
+    rw [HomologicalComplex₂.d₁_eq_zero _ _ 0 (j + 1) j (by simp),
       HomologicalComplex₂.d₂_eq _ _ 0
         (show (ComplexShape.down ℕ).Rel (j + 1) j from rfl) j (by simp)]
-    simp
+    exact (zero_add _).trans (one_smul ℤˣ _)
 
 private theorem tensorSingleZero_isZero_XX
     (M : ModuleCat.{u} A) (K : ChainComplex (ModuleCat.{u} A) ℕ)
@@ -109,20 +105,18 @@ private theorem tensorSingleZeroInclusion_isIso
           subst q
           rfl)
         else (tensorSingleZero_isZero_XX M K p q hp).to_ _
-    refine ⟨r, ?_, ?_⟩
-    · change D.ιTotal _ 0 n n _ ≫ r = _
-      exact (HomologicalComplex₂.ι_totalDesc ..).trans (dite_eq_left rfl)
-    · apply HomologicalComplex₂.total.hom_ext (ComplexShape.down ℕ)
-      intro p q h
-      by_cases hp : p = 0
-      · subst p
-        have hq : q = n := by change 0 + q = n at h; lia
-        subst q
-        change D.ιTotal _ 0 n n _ ≫ r ≫ D.ιTotal _ 0 n n _ = _
-        rw [← Category.assoc]
-        simp [r, HomologicalComplex₂.ι_totalDesc]
-        dsimp
-      · exact (tensorSingleZero_isZero_XX M K p q hp).eq_of_src _ _
+    have h₀ : (tensorSingleZeroInclusion M K).f n ≫ r = 𝟙 _ :=
+      (HomologicalComplex₂.ι_totalDesc ..).trans (dite_eq_left rfl)
+    refine ⟨r, h₀, ?_⟩
+    apply HomologicalComplex₂.total.hom_ext (ComplexShape.down ℕ)
+    intro p q h
+    by_cases hp : p = 0
+    · subst p
+      have hq : q = n := by change 0 + q = n at h; lia
+      subst q
+      exact ((Category.assoc _ _ _).symm.trans (h₀ =≫ _)).trans
+        ((Category.id_comp _).trans (Category.comp_id _).symm)
+    · exact (tensorSingleZero_isZero_XX M K p q hp).eq_of_src _ _
   exact HomologicalComplex.Hom.isIso_of_components _
 
 private theorem koszul_baseChange_iso
@@ -149,7 +143,8 @@ private theorem koszul_baseChange_iso
     rw [← map_smul]
     congr 1
     simp only [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
-  rw [hs, hs, map_smul, h]
+  exact ((congrArg _ (hs _ z)).trans (map_smul _ s _)).trans
+    ((congrArg (s • ·) h.symm).trans (hs _ _).symm)
 
 private theorem koszul_isZero_homology_of_tensorLeft
     (S : Type u) [CommRing S] [Algebra A S] {r : ℕ} (f : Fin r → A) (i : ℕ)

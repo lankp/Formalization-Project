@@ -85,8 +85,8 @@ induces the identity of its transform on `D^b_coh`. -/
 theorem transformDbMap_id {K : D B S hS (pullback g₁ g₂)} (hK : preservesDbCoh g₁ g₂ K) :
     transformDbMap hK hK (𝟙 K) = 𝟙 _ := by
   ext A
-  rw [transformDbMap_app_hom, transformOverMap_id]
-  rfl
+  rw [transformDbMap_app_hom]
+  exact congr(($(transformOverMap_id g₁ g₂ K)).app A.obj)
 
 /-- For kernels whose transforms map `D^b_coh(Y₁)` to `D^b_coh(Y₂)`, the transformations on
 `D^b_coh` induced by morphisms of kernels are compatible with composition:

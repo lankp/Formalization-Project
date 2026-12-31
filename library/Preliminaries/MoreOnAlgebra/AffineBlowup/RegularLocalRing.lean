@@ -158,8 +158,7 @@ theorem exists_affineBlowup_surjective_mvPolynomial {R : Type u} [CommRing R] {r
     have h (y) : y ∈ Ideal.span {algebraMap R (affineBlowup I (f 0)) (f 0)} ↔
         e y ∈ Ideal.span {algebraMap R _ (f 0)} := by
       rw [Ideal.mem_span_singleton, Ideal.mem_span_singleton, ← e.commutes, map_dvd_iff]
-    rw [h, ← hker]
-    rfl
+    exact (Ideal.ext_iff.1 hker (e x)).trans (h x).symm
   · have h : algebraMap R _ (f 0) * e t = algebraMap R _ (f 0) *
         Ideal.Quotient.mk _ (MvPolynomial.X j) := by
       rw [← e.commutes, ← map_mul, ht, e.commutes, e.commutes]

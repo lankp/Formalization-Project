@@ -136,15 +136,15 @@ theorem neg_smul_stagesWord {p : ℕ} (a : Fin (p + 1) → A.A) (i : Fin (p + 1)
     have h2 : Fin.tail a 0 • stagesWord (Fin.tail (Fin.tail a)) u = -_ :=
       neg_eq_iff_eq_neg.1 (ih (Fin.tail a) (Fin.tail i) fun r ↦ ha r.succ)
     rw [stagesWord_succ, smul_stagesMk, h2, map_neg, sub_neg_eq_add, stagesMk_koszulSign (ha 0),
-      koszulSign_of_mem (ha 0),
-      smul_mul_assoc, map_zsmul, LinearMap.smul_apply, Fin.sum_univ_succ, map_add, map_sum,
-      smul_add, Finset.smul_sum, neg_add, neg_add, ← Finset.sum_neg_distrib]
+      koszulSign_of_mem (ha 0), smul_mul_assoc, map_zsmul, LinearMap.smul_apply, Fin.sum_univ_succ,
+      map_add, map_sum, smul_add, Finset.smul_sum, neg_add, neg_add, ← Finset.sum_neg_distrib]
     refine Eq.trans ?_ (add_assoc _ _ _).symm
     refine congrArg₂ (· + ·) ?_ (congrArg₂ (· + ·) (Finset.sum_congr rfl fun r _ ↦ ?_) ?_)
     · rw [stagesWord_succ, Fin.castSucc_zero, Fin.tail_contractNth_zero]
       refine Eq.trans ?_ (negOnePow_smul_neg_smul (one_add_sum_le_castSucc_zero i) _).symm
       rw [Int.negOnePow_zero, Units.val_one, one_smul]
-      rfl
+      exact congrArg (fun b ↦ -(((-i 0).negOnePow : ℤ) • stagesMk U p b _))
+        (Fin.contractNth_apply_of_eq _ _ _ _ rfl).symm
     · rw [stagesWord_succ, map_zsmul, ← Fin.succ_castSucc, Fin.tail_contractNth_succ]
       refine (negOnePow_smul_neg_smul ?_ _).symm
       rw [Fin.sum_filter_le_succ, Fin.val_succ]
@@ -184,8 +184,12 @@ theorem barD'_resolutionWord {p : ℕ} (r : S) (a : Fin p → B.A) (i : Fin p �
   rw [resolutionWord, barD'_barMk, tensorD_tmul, augmentationModule_d, LinearMap.zero_apply,
     TensorProduct.zero_tmul, zero_add, absKoszulSign_augmentationModule,
     stages_d_stagesWord a i ha u, TensorProduct.tmul_add, map_add, TensorProduct.tmul_sum, map_sum]
-  simp only [TensorProduct.tmul_smul, map_zsmul]
-  rfl
+  simp only [TensorProduct.tmul_smul, map_zsmul, resolutionWord]
+
+/-- An element `b` acts on the module defined by the augmentation from the right as multiplication
+by its augmentation. -/
+private theorem op_smul_augmentationModule (b : B.A) (r : S) :
+    (MulOpposite.op b • (show (augmentationModule ε).M from r)) = r * ε.toAlgebraHom b := rfl
 
 /-- The part $\partial''$ of the differential of $F(A,U)$ ([Avr98, Theorem 3.1.1]):
 $$\partial''(r\otimes a_1\otimes\dots\otimes a_p\otimes u)=
@@ -207,8 +211,7 @@ theorem barD''_resolutionWord {p : ℕ} (r : S) (a : Fin (p + 1) → B.A) (i : F
   rw [absKoszulSign_augmentationModule, sub_eq_add_neg, ← TensorProduct.tmul_neg,
     neg_smul_stagesWord a i ha u, map_add, TensorProduct.tmul_add, map_add, TensorProduct.tmul_sum,
     map_sum]
-  simp only [TensorProduct.tmul_smul, map_zsmul]
-  rfl
+  simp only [TensorProduct.tmul_smul, map_zsmul, resolutionWord, op_smul_augmentationModule]
 
 end Resolution
 

@@ -139,10 +139,12 @@ theorem exists_vertex : ∃ (o : Spec (.of k) ⟶ projectiveThreeSpace (Spec (.o
 /-- The rational point $o = (0 : 0 : 0 : 1)$ of $\mathbf{P}^3$. -/
 def vertex : Spec (.of k) ⟶ projectiveThreeSpace (Spec (.of k)) := (exists_vertex k).choose
 
+/-- The point $o$ lies in the chart $x_3 \ne 0$. -/
 theorem range_vertex_subset :
     Set.range (vertex k).base ⊆ coordinateOpen (Spec (.of k)) (⟨3⟩ : CoordinateIndex.{u}) :=
   (exists_vertex k).choose_spec.choose
 
+/-- The point $o$ is a section of $\mathbf{P}^3 \to \operatorname{Spec}(k)$. -/
 @[reassoc (attr := simp)]
 theorem vertex_comp_spaceMorphism : vertex k ≫ spaceMorphism k = 𝟙 _ :=
   (exists_vertex k).choose_spec.choose_spec.1

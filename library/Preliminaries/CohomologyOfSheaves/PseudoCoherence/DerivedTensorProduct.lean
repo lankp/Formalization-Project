@@ -112,9 +112,9 @@ private theorem isApproximation_tensor (Y : RingedSpace.{u, u})
     IsApproximation ((T.tensor.obj P).map ψ ≫ (T.tensor.flip.obj B).map φ)
       (max (m + a) (n + b)) := by
   have hP := hφ.isLE hna hA
-  let : (T.tensor.obj P).CommShift ℤ := T.commShift_right P
+  let : (T.tensor.obj P).CommShift ℤ := T.commShiftRight P
   have : (T.tensor.obj P).IsTriangulated := T.exact_right P
-  let : (T.tensor.flip.obj B).CommShift ℤ := T.commShift_left B
+  let : (T.tensor.flip.obj B).CommShift ℤ := T.commShiftLeft B
   have : (T.tensor.flip.obj B).IsTriangulated := T.exact_left B
   have h₁ : IsApproximation ((T.tensor.obj P).map ψ) (m + a) :=
     DerivedCategory.approximation_of_isLE_functor (T.tensor.obj P) a (fun Z c _ ↦ add_comm a c ▸

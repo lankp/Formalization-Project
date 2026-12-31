@@ -30,13 +30,13 @@ commute with the shift and are triangulated.
 ## Main results
 
 * `RelativelyQuasiPerfect.instCommShiftTensorObj`: `M ⊗^L -` on `D(𝒪_X)` commutes with the shifts
-  (AxiomMath's `commShift_right`).
+  (AxiomMath's `commShiftRight`).
 * `RelativelyQuasiPerfect.instIsTriangulatedTensorObj`: `M ⊗^L -` on `D(𝒪_X)` is triangulated
   (AxiomMath's `exact_right`).
 * `RelativelyQuasiPerfect.instCommShiftTensorQc`: `M ⊗^L -` on `D_qc(X)` commutes with the shifts.
 * `RelativelyQuasiPerfect.instIsTriangulatedTensorQc`: `M ⊗^L -` on `D_qc(X)` is triangulated.
 * `RelativelyQuasiPerfect.instCommShiftTensorFlipObj`: `- ⊗^L E` on `D(𝒪_X)` commutes with the
-  shifts (AxiomMath's `commShift_left`).
+  shifts (AxiomMath's `commShiftLeft`).
 * `RelativelyQuasiPerfect.instIsTriangulatedTensorFlipObj`: `- ⊗^L E` on `D(𝒪_X)` is triangulated
   (AxiomMath's `exact_left`).
 * `RelativelyQuasiPerfect.instCommShiftTensorQcRight`: `- ⊗^L E` on `D_qc(X)` commutes with the
@@ -58,9 +58,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
 
 namespace DCAG.RelativelyQuasiPerfect
 
-/-- `M ⊗^L -` on `D(𝒪_X)` commutes with the shifts (AxiomMath's `commShift_right`). -/
+/-- `M ⊗^L -` on `D(𝒪_X)` commutes with the shifts (AxiomMath's `commShiftRight`). -/
 instance instCommShiftTensorObj (M : D B S hS X) : ((AlgebraicSpace.tensor X).obj M).CommShift ℤ :=
-  (smallEtaleDerivedTensorProduct B S hS X).commShift_right M
+  (smallEtaleDerivedTensorProduct B S hS X).commShiftRight M
 
 /-- `M ⊗^L -` on `D(𝒪_X)` is triangulated (AxiomMath's `exact_right`). -/
 instance instIsTriangulatedTensorObj
@@ -80,10 +80,10 @@ instance instIsTriangulatedTensorQc (M : (Dqc X).FullSubcategory) :
     fun F ↦ AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor X M.obj F.obj M.property
       F.property
 
-/-- `- ⊗^L E` on `D(𝒪_X)` commutes with the shifts (AxiomMath's `commShift_left`). -/
+/-- `- ⊗^L E` on `D(𝒪_X)` commutes with the shifts (AxiomMath's `commShiftLeft`). -/
 instance instCommShiftTensorFlipObj
     (E : D B S hS X) : ((AlgebraicSpace.tensor X).flip.obj E).CommShift ℤ :=
-  (smallEtaleDerivedTensorProduct B S hS X).commShift_left E
+  (smallEtaleDerivedTensorProduct B S hS X).commShiftLeft E
 
 /-- `- ⊗^L E` on `D(𝒪_X)` is triangulated (AxiomMath's `exact_left`). -/
 instance instIsTriangulatedTensorFlipObj (E : D B S hS X) :

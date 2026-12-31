@@ -131,7 +131,7 @@ def homUnitShiftSmallEtaleDerivedSheafHomEquiv (X : AlgebraicSpaces B S hS)
           ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) ⟶
       (((smallEtaleDerivedSheafHom B S hS X).obj (op P)).obj E)⟦i⟧) ≃ (P ⟶ E⟦i⟧) :=
   let T := smallEtaleDerivedTensorProduct B S hS X
-  letI : ((smallEtaleDerivedTensor B S hS X).flip.obj P).CommShift ℤ := T.commShift_left P
+  letI : ((smallEtaleDerivedTensor B S hS X).flip.obj P).CommShift ℤ := T.commShiftLeft P
   let O := (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj
     (SheafOfModules.unit
       ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))

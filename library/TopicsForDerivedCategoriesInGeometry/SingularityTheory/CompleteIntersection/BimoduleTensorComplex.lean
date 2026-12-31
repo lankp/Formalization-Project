@@ -52,15 +52,13 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {k R : Type u} [CommRing k] [CommRing R] [Algebra k R]
 
-set_option quotPrecheck false in
 /-- The first inclusion `R → R ⊗[k] R`. -/
 local notation "ι₁" =>
-  (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := R) (B := R)).toRingHom
+  AlgHom.toRingHom (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := R) (B := R))
 
-set_option quotPrecheck false in
 /-- The second inclusion `R → R ⊗[k] R`. -/
 local notation "ι₂" =>
-  (Algebra.TensorProduct.includeRight (R := k) (A := R) (B := R)).toRingHom
+  AlgHom.toRingHom (Algebra.TensorProduct.includeRight (R := k) (A := R) (B := R))
 
 /-- The complex of `R`-modules, through the left action, underlying the total tensor product over
 `R ⊗[k] R` of a complex `K` of `R ⊗[k] R`-modules with the extension of scalars of a complex `M` of

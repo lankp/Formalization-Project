@@ -115,6 +115,14 @@ theorem coeff_poincareSeries (X : DerivedCat K) (a : ℤ) (hX : X.IsLE a) (n : �
     (poincareSeries X a hX).coeff n =
       Module.finrank K ((homologyFunctor (ModuleCat.{u} K) (-n)).obj X) := rfl
 
+/-- The Poincaré series of a complex with cohomology in degrees at most `a` has no term below
+$t^{-a}$. -/
+private theorem neg_le_of_mem_support_poincareSeries (X : DerivedCat K) (a : ℤ) (hX : X.IsLE a)
+    {i : ℤ} (h : i ∈ (poincareSeries X a hX).support) : -a ≤ i := by
+  by_contra hlt
+  have := ModuleCat.subsingleton_of_isZero (isZero_of_isLE X a (-i) (by lia))
+  exact h (by simp [Module.finrank_zero_of_subsingleton])
+
 /-- The Poincaré series of $X \otimes^{\mathbf{L}} Y$ is the product of those of $X$ and $Y$. -/
 theorem poincareSeries_derivedTensor (X Y : DerivedCat K) (a b : ℤ) (hX : X.IsLE a) (hY : Y.IsLE b)
     (hXf : ∀ i, Module.Finite K ((homologyFunctor (ModuleCat.{u} K) i).obj X))
@@ -130,14 +138,8 @@ theorem poincareSeries_derivedTensor (X Y : DerivedCat K) (a b : ℤ) (hX : X.Is
   refine Finset.sum_bij_ne_zero (fun ij _ _ ↦ -ij.1) ?_ ?_ ?_ ?_
   · intro ij h h0
     rw [Finset.mem_antidiagonal] at h
-    have h₂ : -b ≤ ij.2 := by
-      by_contra hlt
-      have := ModuleCat.subsingleton_of_isZero (isZero_of_isLE Y b (-ij.2) (by lia))
-      exact h.2.1 (by simp [Module.finrank_zero_of_subsingleton])
-    have h₁ : -a ≤ ij.1 := by
-      by_contra hlt
-      have := ModuleCat.subsingleton_of_isZero (isZero_of_isLE X a (-ij.1) (by lia))
-      exact h.1 (by simp [Module.finrank_zero_of_subsingleton])
+    have h₁ := neg_le_of_mem_support_poincareSeries X a hX h.1
+    have h₂ := neg_le_of_mem_support_poincareSeries Y b hY h.2.1
     rw [Finset.mem_Icc]
     lia
   · intro ij h _ ij' h' _ he

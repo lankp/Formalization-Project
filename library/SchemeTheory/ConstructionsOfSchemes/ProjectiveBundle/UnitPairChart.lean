@@ -203,13 +203,10 @@ theorem exists_solution_of_subsingleton [Subsingleton T] [Nonempty T]
   let f := g ≫ projectiveBundleMapOfEpi v
   let t : T := Classical.arbitrary T
   have hr (U : (projectiveBundle X (Scheme.unitPair X)).Opens) (h : f.base t ∈ U) :
-      Set.range f.base ⊆ U := by
-    rintro _ ⟨s, rfl⟩
-    rwa [Subsingleton.elim s t]
+      Set.range f.base ⊆ U := Set.range_subset_iff.2 fun s ↦ Subsingleton.elim t s ▸ h
   have hr' (U : (projectiveBundle X (Scheme.unitPair X)).Opens) (h : Set.range f.base ⊆ U) :
-      Set.range g.base ⊆ (projectiveBundleMapOfEpi v ⁻¹ᵁ U : (projectiveBundle X R).Opens) := by
-    rintro _ ⟨s, rfl⟩
-    exact h ⟨s, rfl⟩
+      Set.range g.base ⊆ (projectiveBundleMapOfEpi v ⁻¹ᵁ U : (projectiveBundle X R).Opens) :=
+    Set.range_subset_iff.2 fun s ↦ h ⟨s, rfl⟩
   obtain h | h :=
     UnitSplitting.mem_splitQuotientComplement_or_mem UnitSplitting.unitPairInl
       UnitSplitting.unitPairInr rfl (f.base t)
@@ -217,24 +214,21 @@ theorem exists_solution_of_subsingleton [Subsingleton T] [Nonempty T]
     have hk := (UnitSplitting.unitPairInl_kills_iff M _ _).mp
       (UnitSplitting.kills_splitCoordVector UnitSplitting.unitPairInl Scheme.freePUnitIso v w g hf)
     refine ⟨![1, UnitSplitting.unitPairInl.splitCoordVector Scheme.freePUnitIso f hf PUnit.unit],
-      Or.inl rfl, ?_, ?_⟩
-    · refine Fin.forall_fin_two.mpr ⟨?_, ?_⟩
-      · exact (congrArg (· + _) (mul_one _)).trans hk.1
-      · exact (congrArg (· + _) (mul_one _)).trans hk.2
-    · refine Fin.forall_fin_two.mpr ⟨fun _ ↦ hr' _ hf, fun hc ↦ hr' _ ?_⟩
-      exact UnitSplitting.range_subset_splitQuotientComplement_of_isUnit UnitSplitting.unitPairInl
-        UnitSplitting.unitPairInr rfl f hf hc
+      Or.inl rfl, Fin.forall_fin_two.mpr ⟨(congrArg (· + _) (mul_one _)).trans hk.1,
+        (congrArg (· + _) (mul_one _)).trans hk.2⟩,
+      Fin.forall_fin_two.mpr ⟨fun _ ↦ hr' _ hf, fun hc ↦ hr' _ ?_⟩⟩
+    exact UnitSplitting.range_subset_splitQuotientComplement_of_isUnit UnitSplitting.unitPairInl
+      UnitSplitting.unitPairInr rfl f hf hc
   · have hf := hr _ h
     have hk := (UnitSplitting.unitPairInr_kills_iff M _ _).mp
       (UnitSplitting.kills_splitCoordVector UnitSplitting.unitPairInr Scheme.freePUnitIso v w g hf)
     refine ⟨![UnitSplitting.unitPairInr.splitCoordVector Scheme.freePUnitIso f hf PUnit.unit, 1],
-      Or.inr rfl, ?_, ?_⟩
-    · refine Fin.forall_fin_two.mpr ⟨?_, ?_⟩
-      · exact (congrArg _ (mul_one _)).trans ((add_comm _ _).trans hk.1)
-      · exact (congrArg _ (mul_one _)).trans ((add_comm _ _).trans hk.2)
-    · refine Fin.forall_fin_two.mpr ⟨fun hc ↦ hr' _ ?_, fun _ ↦ hr' _ hf⟩
-      exact UnitSplitting.range_subset_splitQuotientComplement_of_isUnit UnitSplitting.unitPairInr
-        UnitSplitting.unitPairInl rfl f hf hc
+      Or.inr rfl, Fin.forall_fin_two.mpr
+        ⟨(congrArg _ (mul_one _)).trans ((add_comm _ _).trans hk.1),
+          (congrArg _ (mul_one _)).trans ((add_comm _ _).trans hk.2)⟩,
+      Fin.forall_fin_two.mpr ⟨fun hc ↦ hr' _ ?_, fun _ ↦ hr' _ hf⟩⟩
+    exact UnitSplitting.range_subset_splitQuotientComplement_of_isUnit UnitSplitting.unitPairInr
+      UnitSplitting.unitPairInl rfl f hf hc
 
 variable (hv : IsColimit (CokernelCofork.ofπ v w))
 

@@ -246,6 +246,46 @@ private theorem exists_retraction_awayMap {B A : Type*} [CommRing B] [CommRing A
     commutes' := DFunLike.congr_fun (Subsingleton.elim (σ₀.comp (IsScalarTower.toAlgHom B _ _))
       (AlgHom.id B (Localization.Away f))) }, fun x ↦ IsLocalization.Away.lift_eq _ hu x⟩
 
+/-- Let `L` be both the localization of `B` at `p` and that of the `B`-algebra `A` at `Q`. Then the
+image in `A` of an element outside `p` lies outside `Q`. -/
+private theorem algebraMap_notMem_of_isLocalization_atPrime {B A : Type*} [CommRing B] [CommRing A]
+    [Algebra B A] (p : Ideal B) [p.IsPrime] (Q : Ideal A) [Q.IsPrime] (L : Type*) [CommRing L]
+    [Algebra B L] [Algebra A L] [IsScalarTower B A L] [IsLocalization.AtPrime L p]
+    [IsLocalization.AtPrime L Q] {f : B} (hf : f ∉ p) : algebraMap B A f ∉ Q := fun h ↦
+  (IsLocalization.AtPrime.to_map_mem_maximal_iff L p f).not.mpr hf <|
+    IsScalarTower.algebraMap_apply B A L f ▸
+      (IsLocalization.AtPrime.to_map_mem_maximal_iff L Q _).mpr h
+
+/-- Let `L` be the localization of `B` at `p` and a `B_f`-algebra. If the image in `L` of `a ∈ B_f`
+is a unit, then `(B_f)_a = B_r` for some `r ∉ p`. -/
+private theorem exists_notMem_isLocalization_away_of_isLocalization_atPrime {B L : Type*}
+    [CommRing B] [CommRing L] [IsLocalRing L] [Algebra B L] (f : B)
+    [Algebra (Localization.Away f) L] [IsScalarTower B (Localization.Away f) L] (p : Ideal B)
+    [p.IsPrime] [IsLocalization.AtPrime L p] {a : Localization.Away f}
+    (ha : algebraMap _ L a ∉ IsLocalRing.maximalIdeal L) :
+    ∃ r ∉ p, IsLocalization.Away r (Localization.Away a) := by
+  obtain ⟨r, hr, h⟩ := exists_notMem_comap_isLocalization_away f
+    ((IsLocalRing.maximalIdeal L).comap (algebraMap (Localization.Away f) L)) ha
+  rw [Ideal.comap_comap, ← IsScalarTower.algebraMap_eq, ← Ideal.under_def,
+    IsLocalization.AtPrime.under_maximalIdeal L p] at hr
+  exact ⟨r, hr, h⟩
+
+/-- Let `τ : A_f → B_f` be a map of `B`-algebras that becomes bijective away from `s ∈ A`, and let
+`B_r` be the localization of `B_f` away from `τ(s)`. Then `A_{f s} ≅ B_r`. -/
+private theorem nonempty_algEquiv_localizationAway {B A : Type*} [CommRing B] [CommRing A]
+    [Algebra B A] (f : B) (τ : Localization.Away (algebraMap B A f) →ₐ[B] Localization.Away f)
+    (s : A) (hτ : Function.Bijective (Localization.awayMap τ.toRingHom (algebraMap A _ s))) (r : B)
+    [IsLocalization.Away r (Localization.Away (τ (algebraMap A _ s)))] :
+    Nonempty (Localization.Away (algebraMap B A f * s) ≃ₐ[B] Localization.Away r) := by
+  have : IsLocalization.Away (algebraMap B A f * s)
+      (Localization.Away (algebraMap A (Localization.Away (algebraMap B A f)) s)) :=
+    IsLocalization.Away.mul' (Localization.Away (algebraMap B A f)) _ _ s
+  exact ⟨((IsLocalization.algEquiv (.powers (algebraMap B A f * s))
+    (Localization.Away (algebraMap B A f * s))
+      (Localization.Away (algebraMap A (Localization.Away (algebraMap B A f)) s))).restrictScalars
+        B).trans ((AlgEquiv.ofBijective (Localization.awayMapₐ τ _) hτ).trans
+          (IsLocalization.algEquiv (.powers r) _ _))⟩
+
 /-- Let `A` be a `B`-algebra of finite presentation and let `L` be both the localization of `B` at a
 prime `p` and the localization of `A` at a prime `Q`. Then `A_a ≅ B_f` as `B`-algebras for some
 `f ∉ p` and `a ∉ Q`. -/
@@ -259,11 +299,8 @@ theorem exists_notMem_algEquiv_localizationAway_of_isLocalization_atPrime
   have : IsLocalRing L := IsLocalization.AtPrime.isLocalRing L p
   obtain ⟨f, hf, σ, l, hl, hσ⟩ := exists_mem_algHom_localizationAway_of_finitePresentation
     (R := B) (S := A) (T := B) (M := p.primeCompl) (Tm := L) (IsScalarTower.toAlgHom B A L)
-  set C := Localization.Away f
-  set u := algebraMap B A f
-  have hu : u ∉ Q := fun h ↦ (IsLocalization.AtPrime.to_map_mem_maximal_iff L p f).not.mpr hf <|
-    IsScalarTower.algebraMap_apply B A L f ▸
-      (IsLocalization.AtPrime.to_map_mem_maximal_iff L Q u).mpr h
+  set C := Localization.Away f; set u := algebraMap B A f
+  have hu : u ∉ Q := algebraMap_notMem_of_isLocalization_atPrime p Q L hf
   let A' := Localization.Away u
   let : Algebra C A' := (Localization.awayMap (algebraMap B A) f).toAlgebra
   have : IsScalarTower B C A' := isScalarTower_awayMap f
@@ -277,26 +314,18 @@ theorem exists_notMem_algEquiv_localizationAway_of_isLocalization_atPrime
   let : Algebra A' L := ((algebraMap C L).comp σ'.toRingHom).toAlgebra
   have : IsScalarTower A A' L := .of_algebraMap_eq fun x ↦
     (IsScalarTower.algebraMap_apply A C L x).trans (congrArg (algebraMap C L) (hσ' x).symm)
-  have : IsLocalization (Q.primeCompl.map (algebraMap A A')) L :=
-    IsLocalization.isLocalization_of_submonoid_le A' L (.powers u) Q.primeCompl
-      (Submonoid.powers_le.mpr hu)
+  have := IsLocalization.isLocalization_of_submonoid_le A' L (.powers u) Q.primeCompl
+    (Submonoid.powers_le.mpr hu)
   obtain ⟨_, ⟨s, hs, rfl⟩, hbij⟩ := exists_mem_awayMap_bijective
     (L := L) (Q.primeCompl.map (algebraMap A A')) σ' fun x hx ↦
       (congrArg (algebraMap C L) hx).trans (map_zero _)
-  obtain ⟨r, hr, _⟩ := exists_notMem_comap_isLocalization_away f
-    ((IsLocalRing.maximalIdeal L).comap (algebraMap C L)) (a := σ' (algebraMap A A' s)) fun h ↦
+  obtain ⟨r, hr, _⟩ := exists_notMem_isLocalization_away_of_isLocalization_atPrime (L := L) f p
+    (a := σ' (algebraMap A A' s)) fun h ↦
       (IsLocalization.AtPrime.to_map_mem_maximal_iff L Q s).not.mpr hs <|
         IsScalarTower.algebraMap_apply A A' L s ▸ h
-  rw [Ideal.comap_comap, ← IsScalarTower.algebraMap_eq, ← Ideal.under_def,
-    IsLocalization.AtPrime.under_maximalIdeal L p] at hr
-  have : IsLocalization.Away (u * s) (Localization.Away (algebraMap A A' s)) :=
-    IsLocalization.Away.mul' A' _ u s
   have : IsLocalization.Away r (Localization.Away (σ'.restrictScalars B (algebraMap A A' s))) := ‹_›
   exact ⟨r, hr, u * s, fun h ↦ (‹Q.IsPrime›.mem_or_mem h).elim hu hs,
-    ⟨((IsLocalization.algEquiv (.powers (u * s)) (Localization.Away (u * s))
-      (Localization.Away (algebraMap A A' s))).restrictScalars B).trans
-        ((AlgEquiv.ofBijective (Localization.awayMapₐ (σ'.restrictScalars B) _) hbij).trans
-          (IsLocalization.algEquiv (.powers r) _ _))⟩⟩
+    nonempty_algEquiv_localizationAway f (σ'.restrictScalars B) s hbij r⟩
 
 /-- Let `S` and `S'` be `R`-algebras of finite presentation and `q ⊆ S`, `q' ⊆ S'` primes. If
 `S_q ≅ S'_{q'}` as `R`-algebras, then `S_g ≅ S'_{g'}` as `R`-algebras for some `g ∉ q` and

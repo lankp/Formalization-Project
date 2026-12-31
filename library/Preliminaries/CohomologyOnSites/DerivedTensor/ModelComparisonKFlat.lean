@@ -173,9 +173,69 @@ theorem derivedTensorProductFunctorModelIso_hom_app_app [IsGrothendieckAbelian.{
               (DCAG.DerivedModel.shrinkComparisonQhIso (Modules R)).symm).hom.app X).app Y) ≫
         (DCAG.Injectives.grothendieckModelEquiv.{u} (Modules R)).functor.map
             (((derivedTensorProductFunctorIsoDerivedBifunctor R (h := (HasDerivedCategory.standard
-            (Modules R)))).inv.app X).app Y) := by
-  simp [derivedTensorProductFunctorModelIso]
+            (Modules R)))).inv.app X).app Y) :=
   rfl
+
+/-- The standard model of the derived category of sheaves of modules. -/
+local notation "𝓢" => HasDerivedCategory.standard (Modules R)
+
+/-- The locally small model of the derived category of sheaves of modules. -/
+local notation "𝓛" => DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian (Modules R)
+
+/-- The comparison functor from the standard to the locally small model. -/
+local notation "𝐆" => Equivalence.functor (DCAG.Injectives.grothendieckModelEquiv (Modules R))
+
+/-- The tensor product of sheaves of modules. -/
+local notation "𝐓" => DCAG.SheafOfModules.Tensor.sheafTensor R
+
+/-- The functor from complexes to the homotopy category. -/
+local notation "𝐪" => HomotopyCategory.quotient (Modules R) (ComplexShape.up ℤ)
+
+/-- The comparison of the quotient functors to the two models. -/
+local notation "𝐬" => DCAG.DerivedModel.shrinkComparisonQhIso (Modules R)
+
+/-- The component at two K-flat complexes of the comparison of the derived bifunctors at the two
+models is the K-flat comparison at the locally small model followed by the image of the inverse of
+that at the standard model. -/
+private lemma derivedBifunctorModelIso_hom_app_app_of_kFlat
+    [IsGrothendieckAbelian.{u} (Modules R)] (K L : CochainComplex (Modules R) ℤ)
+    (hK : DCAG.SheafOfModules.KFlat R K) (hL : DCAG.SheafOfModules.KFlat R L) :
+    ((CochainComplex.KFlatBifunctor.derivedBifunctorModelIso 𝐓 𝓢 𝓛 𝓢 𝓛 𝓢 𝓛
+        (exists_kFlatLeft_quasiIso R) (exists_kFlat_quasiIso R) 𝐆 𝐆 𝐆
+        𝐬.symm 𝐬.symm 𝐬.symm).hom.app ((@DerivedCategory.Q _ _ _ 𝓢).obj K)).app
+          ((@DerivedCategory.Q _ _ _ 𝓢).obj L) =
+      (@CochainComplex.KFlatBifunctor.comparisonRight _ _ _ _ _ _ _ _ _ 𝐓 _ _ _
+          𝓛 𝓛 𝓛 _ _ K L hL).hom ≫
+        𝐆.map (@CochainComplex.KFlatBifunctor.comparisonRight _ _ _ _ _ _ _ _ _ 𝐓 _ _ _
+          𝓢 𝓢 𝓢 _ _ K L hL).inv := by
+  let k : (CochainComplex.KFlatBifunctor.kFlatObjectsLeft 𝐓).FullSubcategory :=
+    ⟨𝐪.obj K, kFlatLeft_of_kFlat R hK⟩
+  let l : (CochainComplex.KFlatBifunctor.kFlatObjects 𝐓).FullSubcategory := ⟨𝐪.obj L, hL⟩
+  refine modelIso_app_app_aux 𝐆 _ _ _
+    ((@DerivedCategory.quotientCompQhIso _ _ _ 𝓢).app K).symm
+    ((@DerivedCategory.quotientCompQhIso _ _ _ 𝓢).app L).symm
+    ((@DerivedCategory.quotientCompQhIso _ _ _ 𝓛).inv.app K)
+    ((@DerivedCategory.quotientCompQhIso _ _ _ 𝓛).inv.app L)
+    (𝐬.inv.app (𝐪.obj K)) (𝐬.inv.app (𝐪.obj L))
+    (DCAG.DerivedModel.map_quotientCompQhIso_inv_app_comp_shrinkComparisonQhIso_inv_app _ K)
+    (DCAG.DerivedModel.map_quotientCompQhIso_inv_app_comp_shrinkComparisonQhIso_inv_app _ L)
+    (((@CochainComplex.KFlatBifunctor.derivedBifunctorComparisonIso _ _ _ _ _ _ _ _ _ 𝐓 _ _ _
+      𝓢 𝓢 𝓢 _ _).app k).app l)
+    (((@CochainComplex.KFlatBifunctor.derivedBifunctorComparisonIso _ _ _ _ _ _ _ _ _ 𝐓 _ _ _
+      𝓛 𝓛 𝓛 _ _).hom.app k).app l)
+    (𝐬.hom.app (((CochainComplex.KFlatBifunctor.homotopyBifunctor 𝐓).obj (𝐪.obj K)).obj
+      (𝐪.obj L))) ?_
+    (@CochainComplex.KFlatBifunctor.totalComplexQhIso _ _ _ _ _ _ _ _ _ 𝐓 _ _ _ 𝓢 K L)
+    (@CochainComplex.KFlatBifunctor.totalComplexQhIso _ _ _ _ _ _ _ _ _ 𝐓 _ _ _ 𝓛 K L).hom
+    (totalComplexQhIso_aux 𝐆 (@DerivedCategory.Qh _ _ _ 𝓢) (@DerivedCategory.Qh _ _ _ 𝓛) 𝐬 _ _ _
+      (DCAG.DerivedModel.shrinkComparisonQhIso_hom_app_quotient_comp _ _))
+    _ ?_ _ ?_
+  · exact CochainComplex.KFlatBifunctor.derivedBifunctorModelIso_hom_app_app_quotient
+      (K := K) (L := L) (hK := kFlatLeft_of_kFlat R hK) (hL := hL) ..
+  · exact @CochainComplex.KFlatBifunctor.comparisonRight_hom_eq_of_kFlatLeft _ _ _ _ _ _ _ _ _
+      𝐓 _ _ _ 𝓢 𝓢 𝓢 _ _ K L (kFlatLeft_of_kFlat R hK) hL
+  · exact @CochainComplex.KFlatBifunctor.comparisonRight_hom_eq_of_kFlatLeft _ _ _ _ _ _ _ _ _
+      𝐓 _ _ _ 𝓛 𝓛 𝓛 _ _ K L (kFlatLeft_of_kFlat R hK) hL
 
 /-- **The derived tensor product at the two models, on K-flat complexes.** For `K`, `L` K-flat,
 the component of `derivedTensorProductFunctorModelIso` at `(Q K, Q L)` is the canonical composite
@@ -199,145 +259,15 @@ theorem derivedTensorProductFunctorModelIso_hom_app_app_of_kFlat
             (@canonicalDerivedTensorProduct _ _ _ R _ _ (HasDerivedCategory.standard (Modules R)) _
                 _ _) K L hK hL).inv := by
   rw [derivedTensorProductFunctorModelIso_hom_app_app]
-  refine conj_aux (DCAG.Injectives.grothendieckModelEquiv.{u} (Modules R)).functor
-    (((derivedTensorProductFunctorIsoDerivedBifunctor R (h :=
-        (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} (Modules R)))).app
-      ((DCAG.Injectives.grothendieckModelEquiv.{u} (Modules R)).functor.obj ((@DerivedCategory.Q
-          _ _ _ (HasDerivedCategory.standard (Modules R))).obj K))).app
-      ((DCAG.Injectives.grothendieckModelEquiv.{u} (Modules R)).functor.obj ((@DerivedCategory.Q
-          _ _ _ (HasDerivedCategory.standard (Modules R))).obj L)))
-    (((derivedTensorProductFunctorIsoDerivedBifunctor R (h := (HasDerivedCategory.standard (Modules
-        R)))).app
-      ((@DerivedCategory.Q _ _ _ (HasDerivedCategory.standard (Modules R))).obj K)).app
-          ((@DerivedCategory.Q _ _ _ (HasDerivedCategory.standard (Modules R))).obj L))
-    (((CochainComplex.KFlatBifunctor.derivedBifunctorModelIso
-        (DCAG.SheafOfModules.Tensor.sheafTensor R)
-          (HasDerivedCategory.standard (Modules R))
-              (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} (Modules R))
-              (HasDerivedCategory.standard (Modules R))
-              (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} (Modules R))
-              (HasDerivedCategory.standard (Modules R))
-              (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} (Modules R))
-          (exists_kFlatLeft_quasiIso R) (exists_kFlat_quasiIso R)
-              (DCAG.Injectives.grothendieckModelEquiv.{u} (Modules R)).functor
-              (DCAG.Injectives.grothendieckModelEquiv.{u} (Modules R)).functor
-              (DCAG.Injectives.grothendieckModelEquiv.{u} (Modules R)).functor
-          (DCAG.DerivedModel.shrinkComparisonQhIso (Modules R)).symm
-              (DCAG.DerivedModel.shrinkComparisonQhIso (Modules R)).symm
-              (DCAG.DerivedModel.shrinkComparisonQhIso (Modules R)).symm).hom.app
-              ((@DerivedCategory.Q _ _ _ (HasDerivedCategory.standard (Modules R))).obj K)).app
-      ((@DerivedCategory.Q _ _ _ (HasDerivedCategory.standard (Modules R))).obj L))
-    (@CochainComplex.KFlatBifunctor.comparisonRight _ _ _ _ _ _ _ _ _
-        (DCAG.SheafOfModules.Tensor.sheafTensor R) _ _ _
-          (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} (Modules R))
-              (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} (Modules R))
-              (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} (Modules R))
-          _ _ K L hL).hom (@CochainComplex.KFlatBifunctor.comparisonRight
-                _ _ _ _ _ _ _ _ _ (DCAG.SheafOfModules.Tensor.sheafTensor R) _ _ _
-          (HasDerivedCategory.standard (Modules R)) (HasDerivedCategory.standard (Modules R))
-              (HasDerivedCategory.standard (Modules R))
-          _ _ K L hL) ?hM _ (canonicalDerivedTensorProduct_comparison_hom
-                R (h := (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} (Modules
-                R))) K L hK hL)
-    _ (canonicalDerivedTensorProduct_comparison_hom R (h := (HasDerivedCategory.standard (Modules
-        R))) K L hK hL)
-  refine modelIso_app_app_aux (DCAG.Injectives.grothendieckModelEquiv.{u} (Modules R)).functor _
-      _ _
-      (kh₂ := (@DerivedCategory.Qh _ _ _
-          (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} (Modules R))).obj
-        ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj K))
-      (lh₂ := (@DerivedCategory.Qh _ _ _
-          (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} (Modules R))).obj
-        ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj L))
-      (h₂ := (@DerivedCategory.Qh _ _ _
-          (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} (Modules R))).obj
-        (((CochainComplex.KFlatBifunctor.homotopyBifunctor
-            (DCAG.SheafOfModules.Tensor.sheafTensor R)).obj
-          ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj K)).obj
-          ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj L)))
-      ((@DerivedCategory.quotientCompQhIso _ _ _ (HasDerivedCategory.standard (Modules R))).app
-          K).symm ((@DerivedCategory.quotientCompQhIso _ _ _ (HasDerivedCategory.standard (Modules
-          R))).app L).symm
-      ((@DerivedCategory.quotientCompQhIso _ _ _
-          (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} (Modules R))).inv.app
-          K) ((@DerivedCategory.quotientCompQhIso _ _ _
-          (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} (Modules R))).inv.app
-          L)
-      ((DCAG.DerivedModel.shrinkComparisonQhIso (Modules R)).inv.app
-          ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj K))
-      ((DCAG.DerivedModel.shrinkComparisonQhIso (Modules R)).inv.app
-          ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj L)) ?hA ?hB
-      (((@CochainComplex.KFlatBifunctor.derivedBifunctorComparisonIso _ _ _ _ _ _ _ _ _
-          (DCAG.SheafOfModules.Tensor.sheafTensor R) _ _ _
-          (HasDerivedCategory.standard (Modules R)) (HasDerivedCategory.standard (Modules R))
-              (HasDerivedCategory.standard (Modules R))
-          _ _).app (⟨(HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj
-                K, kFlatLeft_of_kFlat R hK⟩ :
-          (CochainComplex.KFlatBifunctor.kFlatObjectsLeft (DCAG.SheafOfModules.Tensor.sheafTensor
-              R)).FullSubcategory)).app (⟨(HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj L,
-              hL⟩ :
-          (CochainComplex.KFlatBifunctor.kFlatObjects (DCAG.SheafOfModules.Tensor.sheafTensor
-              R)).FullSubcategory)) (((@CochainComplex.KFlatBifunctor.derivedBifunctorComparisonIso
-              _ _ _ _ _ _ _ _ _ (DCAG.SheafOfModules.Tensor.sheafTensor R) _ _ _
-          (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} (Modules R))
-              (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} (Modules R))
-              (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} (Modules R))
-          _ _).hom.app (⟨(HomotopyCategory.quotient _ (ComplexShape.up
-                ℤ)).obj K, kFlatLeft_of_kFlat R hK⟩ :
-          (CochainComplex.KFlatBifunctor.kFlatObjectsLeft (DCAG.SheafOfModules.Tensor.sheafTensor
-              R)).FullSubcategory)).app (⟨(HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj L,
-              hL⟩ :
-          (CochainComplex.KFlatBifunctor.kFlatObjects (DCAG.SheafOfModules.Tensor.sheafTensor
-              R)).FullSubcategory))
-      ((DCAG.DerivedModel.shrinkComparisonQhIso (Modules R)).hom.app
-          (((CochainComplex.KFlatBifunctor.homotopyBifunctor
-          (DCAG.SheafOfModules.Tensor.sheafTensor R)).obj
-        ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj K)).obj
-        ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj L))) ?hM₂
-      (@CochainComplex.KFlatBifunctor.totalComplexQhIso _ _ _ _ _ _ _ _ _
-          (DCAG.SheafOfModules.Tensor.sheafTensor R) _ _ _ (HasDerivedCategory.standard (Modules
-          R)) K L)
-      (@CochainComplex.KFlatBifunctor.totalComplexQhIso _ _ _ _ _ _ _ _ _
-          (DCAG.SheafOfModules.Tensor.sheafTensor R) _ _ _
-          (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} (Modules R)) K L).hom
-      ?htq _ ?hcR₁ _ ?hcR₂
-  case hA =>
-    exact DCAG.DerivedModel.map_quotientCompQhIso_inv_app_comp_shrinkComparisonQhIso_inv_app
-        _ K
-  case hB =>
-    exact DCAG.DerivedModel.map_quotientCompQhIso_inv_app_comp_shrinkComparisonQhIso_inv_app
-        _ L
-  case hM₂ =>
-    refine Eq.trans (CochainComplex.KFlatBifunctor.derivedBifunctorModelIso_hom_app_app_quotient
-      (K := K) (L := L) (hK := kFlatLeft_of_kFlat R hK) (hL := hL) ..) ?_
-    congr 1
-  case htq =>
-    exact totalComplexQhIso_aux (DCAG.Injectives.grothendieckModelEquiv.{u} (Modules R)).functor
-        (@DerivedCategory.Qh _ _ _ (HasDerivedCategory.standard (Modules R)))
-        (@DerivedCategory.Qh _ _ _
-            (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} (Modules R)))
-            (DCAG.DerivedModel.shrinkComparisonQhIso (Modules R))
-        (((CochainComplex.KFlatBifunctor.homotopyComparisonIso
-            (DCAG.SheafOfModules.Tensor.sheafTensor R)).hom.app K).app L)
-        ((@DerivedCategory.quotientCompQhIso _ _ _ (HasDerivedCategory.standard (Modules
-            R))).hom.app (CochainComplex.KFlatBifunctor.totalComplex
-            (DCAG.SheafOfModules.Tensor.sheafTensor R) K L))
-        ((@DerivedCategory.quotientCompQhIso _ _ _
-            (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} (Modules
-            R))).hom.app (CochainComplex.KFlatBifunctor.totalComplex
-            (DCAG.SheafOfModules.Tensor.sheafTensor R) K L))
-        (DCAG.DerivedModel.shrinkComparisonQhIso_hom_app_quotient_comp _ _)
-  case hcR₁ =>
-    let := HasDerivedCategory.standard (Modules R)
-    refine Eq.trans (CochainComplex.KFlatBifunctor.comparisonRight_hom_eq_of_kFlatLeft
-      (K := K) (L := L) (hK := kFlatLeft_of_kFlat R hK) (hL := hL) ..) ?_
-    congr 1
-  case hcR₂ =>
-    let := DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} (Modules R)
-    refine Eq.trans (CochainComplex.KFlatBifunctor.comparisonRight_hom_eq_of_kFlatLeft
-      (K := K) (L := L) (hK := kFlatLeft_of_kFlat R hK) (hL := hL) ..) ?_
-    congr 1
-
+  exact conj_aux 𝐆
+    (((derivedTensorProductFunctorIsoDerivedBifunctor R (h := 𝓛)).app
+      (𝐆.obj ((@DerivedCategory.Q _ _ _ 𝓢).obj K))).app
+        (𝐆.obj ((@DerivedCategory.Q _ _ _ 𝓢).obj L)))
+    (((derivedTensorProductFunctorIsoDerivedBifunctor R (h := 𝓢)).app
+      ((@DerivedCategory.Q _ _ _ 𝓢).obj K)).app ((@DerivedCategory.Q _ _ _ 𝓢).obj L)) _ _ _
+    (derivedBifunctorModelIso_hom_app_app_of_kFlat R K L hK hL)
+    _ (canonicalDerivedTensorProduct_comparison_hom R (h := 𝓛) K L hK hL)
+    _ (canonicalDerivedTensorProduct_comparison_hom R (h := 𝓢) K L hK hL)
 
 /-- `derivedTensorProductFunctorModelIso_hom_app_app_of_kFlat`, composed with the image of the
 K-flat comparison at the standard model: for `K`, `L` K-flat, the component at `(Q K, Q L)`

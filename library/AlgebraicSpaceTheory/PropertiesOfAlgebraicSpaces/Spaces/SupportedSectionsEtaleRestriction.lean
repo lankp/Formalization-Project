@@ -164,7 +164,7 @@ theorem sectionSupportedIn_etaleModulePullback_iff (f : X ⟶ Y) (hf : IsEtale B
     SectionSupportedIn B S hS X.1 X.2 (pointsMap B S hS X.1 f.hom ⁻¹' T)
         ((etaleModulePullback B S hS f hf).obj G) V s ↔
       SectionSupportedIn B S hS Y.1 Y.2 T G ((smallEtalePostcomp B S hS f hf).obj V) s :=
-  sectionSupportedOn_etaleAbelianRestriction_iff B S hS f hf T
+  sectionSupportedOn_abelianEtaleRestriction_iff B S hS f hf T
     (moduleAddSheaf B S hS Y.1 Y.2 G) V s
 
 /-- The étale restriction of the supported-section subsheaf of `G`, as a family of submodules of the

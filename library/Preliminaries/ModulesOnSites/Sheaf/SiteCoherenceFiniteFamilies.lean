@@ -104,7 +104,14 @@ private theorem hasColimitsOfShape_discrete_fin [HasWeakSheafify J AddCommGrpCat
     PresheafOfModules.hasColimitsOfShape _ _
   SheafOfModules.instHasColimitsOfShapeOfPresheafOfModulesObjFunctorOppositeRingCatIsSheaf _ _
 
-attribute [local instance] hasColimitsOfShape_discrete_fin
+/-- Finite families of sheaves of modules have a coproduct. -/
+theorem hasCoproduct_fin [HasWeakSheafify J AddCommGrpCat.{w}]
+    [J.WEqualsLocallyBijective AddCommGrpCat.{w}] {n : ℕ} (M : Fin n → SheafOfModules.{w} R) :
+    HasCoproduct M :=
+  have := hasColimitsOfShape_discrete_fin (R := R) n
+  inferInstance
+
+attribute [local instance] hasCoproduct_fin
 
 section Coproducts
 
@@ -135,8 +142,6 @@ private theorem splitTotal {n : ℕ} (M : Fin (n + 1) → SheafOfModules.{w} R) 
   · intro k
     simp [splitFst, splitSnd, splitInr]
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for the finite coproducts `∐ M` of sheaves of modules
 /-- A finite direct sum of coherent sheaves of modules is coherent, indexed by `Fin n`. -/
 @[ega "0 5.3.2" "more general"]
 theorem isCoherentOnSite_coprodFin : ∀ (n : ℕ) (M : Fin n → SheafOfModules.{w} R),

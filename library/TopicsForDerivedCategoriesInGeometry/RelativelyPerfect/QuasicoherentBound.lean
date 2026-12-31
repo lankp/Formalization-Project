@@ -136,7 +136,7 @@ theorem isRelativelyPerfect_iff_exists_bounds (f : Y ⟶ X) {E : D B S hS Y} (hE
           (tensorObj E ((pull f).obj
             ((DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) 0).obj M)))) := by
   let : ((tensor Y).obj E).CommShift ℤ :=
-    (smallEtaleDerivedTensorProduct B S hS Y).commShift_right E
+    (smallEtaleDerivedTensorProduct B S hS Y).commShiftRight E
   have : ((tensor Y).obj E).IsTriangulated :=
     (smallEtaleDerivedTensorProduct B S hS Y).exact_right E
   have : (pull f).IsTriangulated := isTriangulated_smallEtaleDerivedModulePullback B S hS f

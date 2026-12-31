@@ -86,6 +86,21 @@ theorem nonempty_retract_push_graph (p : U ⟶ T) (t : T ⟶ X) (hp : IsOpenImme
     (fun x y h ↦ hC.le ⟨y, rfl⟩ ⟨x, h⟩) (structureDerived _) (Perfectness.dbqc_structureDerived _).2
   exact ⟨hqc, hqs, ⟨⟨τ, _, hτ⟩⟩⟩
 
+/-- The projection formula for the structure sheaf:
+$K \otimes^{\mathbf{L}} \mathbf{R}\gamma_*\mathcal{O}_U \cong
+\mathbf{R}\gamma_*\mathbf{L}\gamma^*K$. -/
+private lemma nonempty_tensor_push_pull_structure_iso {U W : AlgebraicSpaces B S hS} (γ : U ⟶ W)
+    (hqc : IsQuasiCompact B S hS γ.hom) (hqs : IsQuasiSeparated B S hS γ.hom) {K : D B S hS W}
+    (hK : Dqc W K) : Nonempty (tensorObj K ((push γ).obj ((pull γ).obj (structureDerived W))) ≅
+      (push γ).obj ((pull γ).obj K)) := by
+  let O := (pull γ).obj (structureDerived W)
+  have hO : Dqc U O := derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS γ _
+    (Perfectness.dbqc_structureDerived W).2
+  have := isIso_smallEtaleProjectionFormulaMap B S hS γ hqc hqs O hO K hK
+  exact ⟨((tensorBraiding W).app K).app _ ≪≫ asIso (smallEtaleProjectionFormulaMap B S hS γ O K) ≪≫
+      (push γ).mapIso (((tensor U).mapIso (smallEtaleDerivedPullbackUnitIso B S hS γ)).app _ ≪≫
+        leftUnitIso _)⟩
+
 /-- Let `p : U ⟶ T` be an open immersion and `t : T ⟶ X` a separated, quasi-compact morphism such
 that `p ≫ t` is étale.  For `E` in $D_{qc}(T)$, `Lp^*E` is a direct summand of `L(p ≫ t)^*Rt_*E`: by
 flat base change the latter is the direct image to `U` of the pullback of `E` to `U ×_X T`, of which
@@ -115,14 +130,7 @@ theorem nonempty_retract_pull_pull_push (p : U ⟶ T) (t : T ⟶ X)
   let e₂ : tensorObj K (structureDerived W) ≅ K :=
     (smallEtaleDerivedTensorProduct B S hS W).unitIso K
   -- the projection formula for the graph
-  let O := (pull γ).obj (structureDerived W)
-  have hO : Dqc U O := derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS γ _
-    (Perfectness.dbqc_structureDerived W).2
-  have := isIso_smallEtaleProjectionFormulaMap B S hS γ hqc hqs O hO K hK
-  let e₃ : tensorObj K ((push γ).obj O) ≅ (push γ).obj ((pull γ).obj K) :=
-    ((tensorBraiding W).app K).app _ ≪≫ asIso (smallEtaleProjectionFormulaMap B S hS γ O K) ≪≫
-      (push γ).mapIso (((tensor U).mapIso (smallEtaleDerivedPullbackUnitIso B S hS γ)).app _ ≪≫
-        leftUnitIso _)
+  obtain ⟨e₃⟩ := nonempty_tensor_push_pull_structure_iso γ hqc hqs hK
   let e₄ : (push p₁).obj ((push γ).obj ((pull γ).obj K)) ≅ (pull p).obj E :=
     ((pullPushData B S hS).pushComp γ p₁).symm.app _ ≪≫ (eqToIso (by rw [h₁])).app _ ≪≫
       ((pullPushData B S hS).pushId U).app _ ≪≫ (pullComp B S hS γ q).symm.app E ≪≫

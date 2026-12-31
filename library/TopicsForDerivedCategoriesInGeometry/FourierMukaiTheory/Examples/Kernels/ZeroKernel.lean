@@ -3,16 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.RegularFibreProduct
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.RegularLocus
-import SchemeTheory.Descent.SchemeProperty.Regular
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Schemes.CuspidalCubic
-import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.Locus
-import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.ZeroKernel
+module
+
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.RegularFibreProduct
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.RegularLocus
+public import SchemeTheory.Descent.SchemeProperty.Regular
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Schemes.CuspidalCubic
+public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.Locus
+public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.ZeroKernel
 
 /-!
 # The singular Fourier–Mukai locus of the zero kernel
@@ -37,7 +39,7 @@ the regular locus of `X`.  For the cuspidal cubic it is neither empty nor everyt
 * [Lan26g] P. Lank, *Germwise singular Fourier–Mukai partnerships*.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open AlgebraicGeometry (yonedaSpace)
@@ -77,7 +79,7 @@ theorem isRegularSpace_localSpace_iff (hX : IsNoetherianSpace X) {p : Pts X}
   have h₂ : schemePointsHomeomorph B S hS s.U ((pointsEquivScheme B S hS s.U).symm s.point) =
       s.point := (pointsEquivScheme B S hS s.U).apply_symm_apply s.point
   rw [mem_regularLocus_yonedaSpace_iff, h₂]
-  rfl
+  exact Set.mem_ofPred_eq.symm.to_iff
 
 /-- Let `X` be a Noetherian algebraic space.  The zero kernel on `X ×_X X` defines the zero functor,
 and `FM_sg(0)` is the regular locus of `X`. -/

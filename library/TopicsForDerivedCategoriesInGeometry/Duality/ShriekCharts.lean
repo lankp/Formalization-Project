@@ -119,13 +119,11 @@ theorem exists_affine_charts_nonempty_upperShriek_iso {Y X : AlgebraicSpaces B S
   have sq := IsPullback.of_hasPullback f s
   have hsnd : IsFiniteType B S hS (pullback.snd f s).hom :=
     isFiniteType_of_isPullback_of_isAlgebraicSpace B S hS (pullback f s).2 Y.2
-      (chartSpace B S hS X Us).2 X.2
-      (AlgebraicSpaces.isPullback_hom B S hS sq) hft
+      (chartSpace B S hS X Us).2 X.2 (AlgebraicSpaces.isPullback_hom B S hS sq) hft
   have hsndsep : IsSeparated B S hS (pullback.snd f s).hom :=
     isSeparated_of_isPullback_algebraicSpaces B S hS sq hsep
-  have hY'N : IsNoetherian B S hS (pullback f s).1 :=
-    isNoetherian_of_isFiniteType_of_isQuasiSeparated (pullback f s).2
-      (chartSpace B S hS X Us).2 _ hsnd (isQuasiSeparated_of_isSeparated B S hS hsndsep) hUN
+  have hY'N := isNoetherian_of_isFiniteType_of_isQuasiSeparated (pullback f s).2
+    (chartSpace B S hS X Us).2 _ hsnd (isQuasiSeparated_of_isSeparated B S hS hsndsep) hUN
   obtain ⟨Vt, hVsurj, hVaff, -, hVN, hwqa⟩ := exists_noetherian_chart (pullback f s) hY'N
   let w := chartToSpace B S hS (pullback f s) Vt
   have hwét : IsEtale B S hS w.hom := isEtale_chartToSpace B S hS (pullback f s) Vt

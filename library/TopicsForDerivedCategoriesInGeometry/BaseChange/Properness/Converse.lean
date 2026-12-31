@@ -133,8 +133,7 @@ theorem isRelativelyPerfect_of_isQuasiPerfect_of_isQcqsHom {Y X : AlgebraicSpace
   have hpl : ((pull f).obj A).IsLE b' := isLE_smallEtaleDerivedModulePullback_obj f A b' hAb
   have hMb : (tensorObj E ((pull f).obj A)).IsLE (b + b') := isLE_tensorObj E ((pull f).obj A) b b'
   -- bounded below: Lemma 6.1 for a compact generator `G` of `D_qc(Y)`
-  obtain ⟨G, hG⟩ := exists_isCompactGeneratorQc Y hf.srcQc
-    hf.srcQs
+  obtain ⟨G, hG⟩ := exists_isCompactGeneratorQc Y hf.srcQc hf.srcQs
   have hGp : Perf Y (qcObj G) := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y hf.srcQc
     hf.srcQs G).1 hG.1
   -- `P = Rf_*(G ⊗^L K₀)` is perfect, hence bounded above
@@ -142,8 +141,7 @@ theorem isRelativelyPerfect_of_isQuasiPerfect_of_isQcqsHom {Y X : AlgebraicSpace
     RingedSite.IsPerfect.of_iso _ (hK₀.2 _ hGp)
       ((push f).mapIso (((tensorBraiding Y).app K₀.obj).app (qcObj G)))
   obtain ⟨c, hc⟩ := AlgebraicGeometry.Space.exists_isLE_of_isPerfect hXqc _ hP
-  have h61 := exists_isGE_iff_forall_shift_hom_eq_zero Y
-      hf.srcQc
+  have h61 := exists_isGE_iff_forall_shift_hom_eq_zero Y hf.srcQc
     hf.srcQs G hG _ hMq
   obtain ⟨a₀, ha₀⟩ := h61.2 ⟨max 0 (c - a + 1), le_max_left _ _, fun t ht g ↦
     hom_shift_tensorObj_pull_eq_zero f hf hXqc adjY E' hE hEpc G hc ⟨A, hAq⟩ hAa

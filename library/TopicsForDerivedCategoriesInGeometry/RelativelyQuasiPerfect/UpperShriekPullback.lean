@@ -244,25 +244,21 @@ The source statement is quoted at `isIso_tensorComparisonQcNatTrans_of_isQuasiPe
   "prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor"
   "(isomorphism, natural in B)"]
 theorem isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_of_isQcqsHom
-    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶
-    X) (hf : IsQcqsHom f)
+    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory}
     (adjY : (Dqc Y).ι ⊣ Q) {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
     (E : (Dqc Y).FullSubcategory) (hE : IsQuasiPerfect f E.obj) (G : (Dqc X).FullSubcategory) :
-    IsIso (tensorComparisonQcNatTrans f hf adjY E
-      G) := by
+    IsIso (tensorComparisonQcNatTrans f hf adjY E G) := by
   have : HasCoproducts.{u} (Dqc X).FullSubcategory :=
     (AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS) X.1 X.2
   have : HasCoproducts.{u} (Dqc Y).FullSubcategory :=
     (AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS) Y.1 Y.2
   -- small coproducts
-  have hR := (isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom
-    f hf adjY E hXqc).1 hE
+  have hR := (isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom f hf adjY E hXqc).1 hE
   have : PreservesColimitsOfSize.{u, u} (pullQc f) :=
     (pullQcPushQcAdj f hf.qc hf.qs).leftAdjoint_preservesColimits
   have hS : ∀ J : Type u, PreservesColimitsOfShape (Discrete J)
-      (pullQc f ⋙
-        tensorQc ((qcHom adjY E).obj ((upperTimes f hf).obj G))) := fun J ↦
+      (pullQc f ⋙ tensorQc ((qcHom adjY E).obj ((upperTimes f hf).obj G))) := fun J ↦
     have := preservesCoproducts_tensorQc adjY ((qcHom adjY E).obj ((upperTimes f hf).obj G)) J
     inferInstance
   have hT' : ∀ J : Type u, PreservesColimitsOfShape (Discrete J)
@@ -272,19 +268,14 @@ theorem isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_of_isQcqsHom
     inferInstance
   -- a compact generator of `D_qc(X)` (Stacks 09IY), perfect with its shifts (Stacks 09M8)
   obtain ⟨P, hP⟩ := exists_isCompactGeneratorQc X hXqc hf.tgtQs
-  have hτ : ∀ n : ℤ, IsIso ((tensorComparisonQcNatTrans f
-      hf adjY E G).app (P⟦n⟧)) := by
-    intro n
+  have hτ (n : ℤ) : IsIso ((tensorComparisonQcNatTrans f hf adjY E G).app (P⟦n⟧)) := by
     have hc : IsCompactAb.{u} (P⟦n⟧) := isCompactAb_shift _ n
       ((CategoricalPreliminaries.isCompactObject_iff_isCompactAb P).1 hP.isCompactObject)
     have hp : Perf X (P⟦n⟧).obj := (isCompactAb_iff_perf hXqc hf.tgtQs (P⟦n⟧)).1 hc
     rw [tensorComparisonQcNatTrans_app]
-    exact isIso_tensorComparisonQc_of_perf f hf
-        adjY E G
-      (P⟦n⟧) hp
-  exact isIso_tensorComparisonQcNatTrans_of_generator
-    f hf adjY E G P hP.isCompactObject
-      ((CategoricalPreliminaries.isWeakTriangulatedGenerator_singleton_iff P).2
+    exact isIso_tensorComparisonQc_of_perf f hf adjY E G (P⟦n⟧) hp
+  exact isIso_tensorComparisonQcNatTrans_of_generator f hf adjY E G P hP.isCompactObject
+    ((CategoricalPreliminaries.isWeakTriangulatedGenerator_singleton_iff P).2
       (isZeroDetecting_of_isCompactGeneratorQc hP)) hτ
 
 end Main

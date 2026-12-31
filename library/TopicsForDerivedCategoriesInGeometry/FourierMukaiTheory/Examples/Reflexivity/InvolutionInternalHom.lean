@@ -3,14 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Duality.Compactification
-import TopicsForDerivedCategoriesInGeometry.Reflexivity.InvolutionInternalHom
+module
+
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Duality.Compactification
+public import TopicsForDerivedCategoriesInGeometry.Reflexivity.InvolutionInternalHom
 
 /-!
 # Reflexivity with respect to the upper shriek of the structure sheaf: the identity
@@ -27,6 +29,8 @@ scheme and the zero object, and so does its conclusion.
 
 * [GL26] Lemma 8.5.
 -/
+
+public section
 
 universe u
 

@@ -130,9 +130,8 @@ theorem exists_divisor_eq_zero_and_canonicalDivisor_eq_add (hf : Prime f) (n : �
       have h₂ : (G : Y.GenericFunctions) = h.specToGeneric f :=
         (congrArg _ hF₀).trans (genericPullback_specToGeneric h (𝟙 _) hh.isMaximallyDominating f)
       rw [h₂, orderAt_specToGeneric h f hy hm]
-    have h₃ : h.genericPullback hh.isMaximallyDominating ↑(F ^ (-n)) = ↑(G ^ (-n)) := by
-      rw [← map_zpow]
-      rfl
+    have h₃ : h.genericPullback hh.isMaximallyDominating ↑(F ^ (-n)) = ↑(G ^ (-n)) :=
+      congrArg Units.val (map_zpow (Units.map (h.genericPullback _).toMonoidHom) F (-n))
     rw [canonicalDivisor_smul, h₃, Function.locallyFinsuppWithin.coe_add, Pi.add_apply,
       principalCycle_apply, Scheme.orderAt_units_zpow, h₁]
     ring

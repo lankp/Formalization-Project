@@ -73,13 +73,13 @@ theorem annihilator_map_basicOpen
   obtain ⟨_, _⟩ := isQuasicoherent_isFiniteType_of_isCoherent F
   exact Scheme.Modules.map_annihilator_sections_basicOpen F U f
 
-/-- The annihilators of the sections of a coherent module on a locally Noetherian scheme form an
-ideal sheaf; the closed subscheme it cuts out is the scheme-theoretic support of the module. -/
+/-- The annihilators of the sections of a coherent module form an ideal sheaf; the closed
+subscheme it cuts out is the scheme-theoretic support of the module. -/
 @[stacks 02OM "the ideal sheaf cutting out the support",
   ega "IV 4.6.16",
   ega "IV 4.6.18",
   sga "4 XVII 6.3.4" "special case"]
-noncomputable def annihilatorIdeal [IsLocallyNoetherian X] (F : X.Modules) [F.IsCoherent] :
+noncomputable def annihilatorIdeal (F : X.Modules) [F.IsCoherent] :
     X.IdealSheafData where
   ideal U := Module.annihilator Γ(X, U.1) Γ(F, U.1)
   map_ideal_basicOpen U f := annihilator_map_basicOpen F U f
@@ -87,14 +87,14 @@ noncomputable def annihilatorIdeal [IsLocallyNoetherian X] (F : X.Modules) [F.Is
 /-- The ideal of `annihilatorIdeal F` on an affine open is the annihilator of the sections
 there. -/
 @[simp]
-theorem ideal_annihilatorIdeal [IsLocallyNoetherian X] (F : X.Modules) [F.IsCoherent]
+theorem ideal_annihilatorIdeal (F : X.Modules) [F.IsCoherent]
     (U : X.affineOpens) :
     (annihilatorIdeal F).ideal U = Module.annihilator Γ(X, U.1) Γ(F, U.1) :=
   rfl
 
 /-- A section of the structure sheaf that vanishes on the scheme-theoretic support annihilates the
 module. -/
-theorem annihilatorIdeal_smul_eq_zero [IsLocallyNoetherian X] (F : X.Modules) [F.IsCoherent]
+theorem annihilatorIdeal_smul_eq_zero (F : X.Modules) [F.IsCoherent]
     (U : X.Opens) (a : Γ(X, U)) (ha : ((annihilatorIdeal F).subschemeι.app U).hom a = 0)
     (m : Γ(F, U)) : a • m = 0 := by
   apply F.isSheaf.section_ext (U := op U)

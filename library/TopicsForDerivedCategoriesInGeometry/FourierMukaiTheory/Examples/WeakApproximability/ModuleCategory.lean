@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import DerivedCategoriesInGeometry.Scheme.WeakApproximability.ModuleWeakApproximability
+module
+
+public import DerivedCategoriesInGeometry.Scheme.WeakApproximability.ModuleWeakApproximability
 
 /-!
 # Compact generation of the derived category of a ring
@@ -21,6 +23,8 @@ modules; this is the hypothesis of [GL26, Lemma 2.5].
 
 * [GL26] Lemma 2.5.
 -/
+
+public section
 
 universe u
 

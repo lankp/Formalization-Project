@@ -57,7 +57,7 @@ product of [Stacks, Tag 06YU], which commutes with the shift in each variable. -
 instance commShift_quasiCoherentDerivedTensor_flip_obj :
     ((quasiCoherentDerivedTensor Z).flip.obj L).CommShift ℤ :=
   letI : ((derivedTensor Z).flip.obj L.obj).CommShift ℤ :=
-    (DCAG.Cohomology.TorAmplitude.derTensor Z.toRingedSpace).commShift_left L.obj
+    (DCAG.Cohomology.TorAmplitude.derTensor Z.toRingedSpace).commShiftLeft L.obj
   Functor.CommShift.ofComp (quasiCoherentDerivedTensorFlipObjCompιIso Z L) ℤ
 
 /-- `- ⊗ᴸ L` is an exact functor on `D_QCoh(𝒪_Z)`: the derived tensor product is exact in each
@@ -65,7 +65,7 @@ variable, and `D_QCoh(𝒪_Z)` is a triangulated subcategory of `D(𝒪_Z)`. -/
 instance isTriangulated_quasiCoherentDerivedTensor_flip_obj :
     ((quasiCoherentDerivedTensor Z).flip.obj L).IsTriangulated := by
   let : ((derivedTensor Z).flip.obj L.obj).CommShift ℤ :=
-    (DCAG.Cohomology.TorAmplitude.derTensor Z.toRingedSpace).commShift_left L.obj
+    (DCAG.Cohomology.TorAmplitude.derTensor Z.toRingedSpace).commShiftLeft L.obj
   have : ((derivedTensor Z).flip.obj L.obj).IsTriangulated :=
     (DCAG.Cohomology.TorAmplitude.derTensor Z.toRingedSpace).exact_left L.obj
   have : NatTrans.CommShift (quasiCoherentDerivedTensorFlipObjCompιIso Z L).hom ℤ :=

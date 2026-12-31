@@ -3,19 +3,21 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.FibrationBaseChange
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Kernels.ZeroKernel
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Locus.OpenSubspace
-import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.ArithmeticConic.DiagonalKernel
-import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.ArithmeticConic.SingularityCategory
-import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.DiagonalIdealSetup
-import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.EtaleBaseChange
+module
+
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.FibrationBaseChange
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Kernels.ZeroKernel
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Locus.OpenSubspace
+public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.ArithmeticConic.DiagonalKernel
+public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.ArithmeticConic.SingularityCategory
+public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.DiagonalIdealSetup
+public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.EtaleBaseChange
 
 /-!
 # The ideal sheaf of the diagonal of an arithmetic conic
@@ -44,7 +46,7 @@ diagonal.  The loci `fm_sg(𝓘)` and `FM_sg(𝓘)` are the complement of the pr
 * [Lan26g] P. Lank, *Germwise singular Fourier–Mukai partnerships*.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open DCAG.AlgebraicSpace DCAG.AlgebraicSpace.Elliptic DCAG.IntegralTransform

@@ -103,7 +103,7 @@ theorem exists_ramificationIndex_kummerCover_eq_two :
     refine le_antisymm (Ideal.height_le_one_of_isPrincipal_of_mem_minimalPrimes
       (Ideal.span {(X : ℚ[X])}) _ ?_) (one_le_iff_ne_zero.2 ?_)
     · rw [Ideal.minimalPrimes_eq_subsingleton_self]
-      rfl
+      exact Set.mem_singleton _
     · rw [Ne, Ideal.height_eq_zero_iff_eq_bot, Ideal.span_singleton_eq_bot]
       exact X_ne_zero
   exact ⟨x, hc, hx' ▸ hX, ramificationIndex_kummerCover_of_mem oneX 2

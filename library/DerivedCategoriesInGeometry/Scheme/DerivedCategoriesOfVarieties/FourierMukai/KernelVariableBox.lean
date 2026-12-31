@@ -103,7 +103,7 @@ local instance isTriangulated_boxTwistPullback : (dpull f).IsTriangulated :=
 /-- `- ⊗^𝐋 A` commutes with the shift, by [Stacks, Tag 06YU]. -/
 local instance commShift_boxTwistTensor (A : DerivedCategory X.Modules) :
     (dtenR X A).CommShift ℤ :=
-  (canonicalDerivedTensorProduct X.toRingedSpace.sheaf).commShift_left A
+  (canonicalDerivedTensorProduct X.toRingedSpace.sheaf).commShiftLeft A
 
 /-- `- ⊗^𝐋 A` is exact, by [Stacks, Tag 06YU]. -/
 local instance isTriangulated_boxTwistTensor (A : DerivedCategory X.Modules) :

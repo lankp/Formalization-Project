@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineDerivedPushforwardPullbackTensor
-import TopicsForDerivedCategoriesInGeometry.Perfectness.NonVacuity
+module
+
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineDerivedPushforwardPullbackTensor
+public import TopicsForDerivedCategoriesInGeometry.Perfectness.NonVacuity
 
 /-!
 # Pushforward and pullback along points: the spectrum of a field
@@ -22,6 +24,8 @@ The hypotheses of [GL26, Lemma 3.1] hold over the spectrum of a field, and those
 
 * [GL26] Lemmas 3.1 and 3.3.
 -/
+
+public section
 
 universe u
 

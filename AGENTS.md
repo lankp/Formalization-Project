@@ -251,7 +251,7 @@ commands.  `/mathlib-review` reviews a change against this file; the `improve` s
 |---|---|---|---|
 | Build and gates | `lake build`, `scripts/check_gates.py --log <log>` | errors and warnings; headers, module docstrings, root imports and layers; `maxHeartbeats` and transition switches; file length | `scripts/gates-baseline.txt` |
 | Declaration linters | `scripts/lint_tiers.sh` | `docBlame`, `unusedArguments`, `simpNF`, … on all three tiers; with `--first`, as in CI, on the first; with `--spaces` on two | `scripts/nolints.json`, for AxiomMath's files |
-| Files of AxiomMath | `scripts/check_taken.py` | their findings by file and kind; `--table` counts them by part | `scripts/taken-baseline.tsv` |
+| Findings by file | `scripts/check_taken.py` | AxiomMath's files and ours, by kind; `--table` counts AxiomMath's by part | `scripts/taken-baseline.tsv`, `scripts/own-baseline.tsv` |
 | Pinned statements | `scripts/check_statements.sh` | the first tier; the others with `--spaces`, `--full` | `results/statement-baseline*.txt` |
 | Text linters | `scripts/lint_style.sh` | the Unicode allow-list, …; needs no build | `scripts/nolints-style.txt` |
 | End-to-end | `scripts/verify_all.sh` (`--ci`, `--full`) | the above; axiom audits; forbidden keywords; pins; tags against the TeX; the comparator; `preprints/`; self-tests of the scripts | — |

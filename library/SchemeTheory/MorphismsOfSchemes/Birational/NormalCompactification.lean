@@ -122,8 +122,7 @@ theorem exists_isNormal_isProper_isBirational_comp_eq [IsNoetherian W] (hW : IsN
       (i.isoOpensRange.hom ≫ inv (r ∣_ i.opensRange)).surjective
     refine Eq.trans ?_ (Scheme.Opens.range_ι (r ⁻¹ᵁ i.opensRange))
     rw [← h1.range_comp]
-    simp only [j, ← Category.assoc]
-    rfl
+    exact congrArg (fun g : Y ⟶ Z ↦ Set.range g) (Category.assoc _ _ _).symm
   have hf' : j ≫ r ≫ c.toBase = f := by
     rw [reassoc_of% hj]
     exact Over.w c.obj.hom

@@ -17,7 +17,7 @@ Let `f : X ⟶ Y` be an étale morphism of algebraic spaces.
 
 * `AlgebraicGeometry.Space.isEtaleChart_of_comp_etale`: a chart of `X` whose composite with `f` is
   an étale chart of `Y` is an étale chart of `X`.
-* `AlgebraicGeometry.Space.etaleAbelianRestriction_additive`: the inverse image of abelian sheaves
+* `AlgebraicGeometry.Space.abelianEtaleRestriction_additive`: the inverse image of abelian sheaves
   along `f` is additive.
 
 ## References
@@ -51,8 +51,8 @@ theorem isEtaleChart_of_comp_etale (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
 /-! ### Additivity -/
 
 /-- The inverse image of abelian sheaves along an étale morphism of algebraic spaces is additive. -/
-instance etaleAbelianRestriction_additive (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
-    (etaleAbelianRestriction.{u + 1} B S hS f hf).Additive where
+instance abelianEtaleRestriction_additive (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
+    (abelianEtaleRestriction.{u + 1} B S hS f hf).Additive where
   map_add := by
     refine Sheaf.hom_ext ?_
     ext U x

@@ -55,6 +55,56 @@ universe u
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
+/-- The associativity of the composition isomorphisms of `L(-)^*` on `D_qc` (Stacks 0D5S). -/
+private lemma pullbackCompIso_symm_assoc {W X Y Z : Scheme.{u}} (a : W ⟶ X) (b : X ⟶ Y)
+    (c : Y ⟶ Z) :
+    (quasiCoherentDerivedPullbackCompIso (a ≫ b) c).symm.hom ≫
+        whiskerLeft (quasiCoherentDerivedPullback' c)
+          (quasiCoherentDerivedPullbackCompIso a b).symm.hom =
+      eqToHom (by rw [Category.assoc]) ≫ (quasiCoherentDerivedPullbackCompIso a (b ≫ c)).symm.hom ≫
+        whiskerRight (quasiCoherentDerivedPullbackCompIso b c).symm.hom
+          (quasiCoherentDerivedPullback' a) ≫
+          (Functor.associator (quasiCoherentDerivedPullback' c) (quasiCoherentDerivedPullback' b)
+            (quasiCoherentDerivedPullback' a)).hom := by
+  refine NatTrans.ext (funext fun K ↦ ?_)
+  have h : (quasiCoherentDerivedPullback' a).mapIso
+        ((quasiCoherentDerivedPullbackCompIso b c).app K) ≪≫
+          (quasiCoherentDerivedPullbackCompIso a (b ≫ c)).app K =
+      (quasiCoherentDerivedPullbackCompIso a b).app _ ≪≫
+        (quasiCoherentDerivedPullbackCompIso (a ≫ b) c).app K :=
+    Iso.ext (quasiCoherentDerivedPullbackCompIso_assoc a b c K)
+  refine (congrArg Iso.inv h).symm.trans (Eq.trans ?_ (Category.id_comp _).symm)
+  exact (congrArg (_ ≫ ·) (Category.comp_id _)).symm
+
+/-- The left unit law of the composition isomorphisms of `L(-)^*` on `D_qc`. -/
+private lemma pullbackCompIso_symm_id_comp {X Y : Scheme.{u}} (f : X ⟶ Y) :
+    (quasiCoherentDerivedPullbackCompIso (𝟙 X) f).symm.hom ≫
+      whiskerLeft (quasiCoherentDerivedPullback' f)
+        (quasiCoherentDerivedPullbackIdIso X (isQuasicoherent_homology_derivedPullback' _)).hom =
+      eqToHom (by rw [Category.id_comp]) ≫
+        (Functor.rightUnitor (quasiCoherentDerivedPullback' f)).inv := by
+  refine NatTrans.ext (funext fun K ↦ ObjectProperty.hom_ext _ ?_)
+  have h := congrArg (fun i ↦ i.inv.app K.obj ≫
+    (derivedPullbackIdIso _).hom.app ((derivedPullback f).obj K.obj))
+      (derivedPullbackCompIso_id_comp _ f)
+  refine h.trans (Eq.trans ?_ (Category.id_comp _).symm)
+  exact (congrArg (· ≫ _) (Category.id_comp _)).trans (Iso.inv_hom_id_app _ _)
+
+/-- The right unit law of the composition isomorphisms of `L(-)^*` on `D_qc`. -/
+private lemma pullbackCompIso_symm_comp_id {X Y : Scheme.{u}} (f : X ⟶ Y) :
+    (quasiCoherentDerivedPullbackCompIso f (𝟙 Y)).symm.hom ≫ whiskerRight
+        (quasiCoherentDerivedPullbackIdIso Y (isQuasicoherent_homology_derivedPullback' _)).hom
+          (quasiCoherentDerivedPullback' f) =
+      eqToHom (by rw [Category.comp_id]) ≫
+        (Functor.leftUnitor (quasiCoherentDerivedPullback' f)).inv := by
+  refine NatTrans.ext (funext fun K ↦ ObjectProperty.hom_ext _ ?_)
+  have h := congrArg (fun i ↦ i.inv.app K.obj ≫
+    (derivedPullback f).map ((derivedPullbackIdIso _).hom.app K.obj))
+      (derivedPullbackCompIso_comp_id f)
+  refine h.trans (Eq.trans ?_ (Category.id_comp _).symm)
+  exact (congrArg (· ≫ _) (Category.id_comp _)).trans
+    ((derivedPullback f).mapIso ((derivedPullbackIdIso _).app K.obj)).inv_hom_id
+
 variable (P : ObjectProperty Scheme.{u}) [∀ X : P.FullSubcategory, CompactSpace X.obj]
   [∀ X : P.FullSubcategory, QuasiSeparatedSpace X.obj]
 
@@ -72,31 +122,9 @@ def schemeDqc : PullPseudofunctor P.FullSubcategory where
     (isQuasicoherent_homology_derivedPushforward_of_qcqs f.hom)
   pullId X := quasiCoherentDerivedPullbackIdIso X.obj (isQuasicoherent_homology_derivedPullback' _)
   pullComp f g := (quasiCoherentDerivedPullbackCompIso f.hom g.hom).symm
-  pull_assoc a b c := by
-    refine NatTrans.ext (funext fun K ↦ ?_)
-    have h : (quasiCoherentDerivedPullback' a.hom).mapIso
-          ((quasiCoherentDerivedPullbackCompIso b.hom c.hom).app K) ≪≫
-            (quasiCoherentDerivedPullbackCompIso a.hom (b.hom ≫ c.hom)).app K =
-        (quasiCoherentDerivedPullbackCompIso a.hom b.hom).app _ ≪≫
-          (quasiCoherentDerivedPullbackCompIso (a.hom ≫ b.hom) c.hom).app K :=
-      Iso.ext (quasiCoherentDerivedPullbackCompIso_assoc a.hom b.hom c.hom K)
-    refine (congrArg Iso.inv h).symm.trans (Eq.trans ?_ (Category.id_comp _).symm)
-    exact (congrArg (_ ≫ ·) (Category.comp_id _)).symm
-  pull_id_comp f := by
-    refine NatTrans.ext (funext fun K ↦ ObjectProperty.hom_ext _ ?_)
-    have h := congrArg (fun i ↦ i.inv.app K.obj ≫
-      (derivedPullbackIdIso _).hom.app ((derivedPullback f.hom).obj K.obj))
-        (derivedPullbackCompIso_id_comp _ f.hom)
-    refine h.trans (Eq.trans ?_ (Category.id_comp _).symm)
-    exact (congrArg (· ≫ _) (Category.id_comp _)).trans (Iso.inv_hom_id_app _ _)
-  pull_comp_id f := by
-    refine NatTrans.ext (funext fun K ↦ ObjectProperty.hom_ext _ ?_)
-    have h := congrArg (fun i ↦ i.inv.app K.obj ≫
-      (derivedPullback f.hom).map ((derivedPullbackIdIso _).hom.app K.obj))
-        (derivedPullbackCompIso_comp_id f.hom)
-    refine h.trans (Eq.trans ?_ (Category.id_comp _).symm)
-    exact (congrArg (· ≫ _) (Category.id_comp _)).trans
-      ((derivedPullback f.hom).mapIso ((derivedPullbackIdIso _).app K.obj)).inv_hom_id
+  pull_assoc a b c := by exact pullbackCompIso_symm_assoc a.hom b.hom c.hom
+  pull_id_comp f := by exact pullbackCompIso_symm_id_comp f.hom
+  pull_comp_id f := by exact pullbackCompIso_symm_comp_id f.hom
 
 /-- **The adjoint triple of pseudofunctors** `(Lf^*, Rf_*, f^×)` on `D_qc` of quasi-compact
 quasi-separated schemes: the adjoint pair `schemeDqc` with the right adjoints `f^×` of `Rf_*`

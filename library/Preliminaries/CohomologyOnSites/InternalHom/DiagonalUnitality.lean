@@ -60,8 +60,7 @@ def diagonalTensorUnit :
     structureSheafHomEvaluation X (tensorTotal X A (structureSheafComplex X))
 
 /-- The morphism `A ⟶ Tot(A ⊗ O[0])` sends `x` to `x ⊗ 1`. -/
-lemma diagonalTensorUnit_apply [HasWeakSheafify X.J AddCommGrpCat.{u}]
-    [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] (n : ℤ) (W : X.C)
+lemma diagonalTensorUnit_apply (n : ℤ) (W : X.C)
     (x : (A.X n).val.obj (op W)) :
     ((diagonalTensorUnit X (A := A)).f n).val.app (op W) x =
       tensorTotalSectionAt X A (structureSheafComplex X) W n 0 n (add_zero n) x

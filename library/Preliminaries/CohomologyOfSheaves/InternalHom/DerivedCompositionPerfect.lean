@@ -20,7 +20,6 @@ public import Preliminaries.CohomologyOnSites.Perfect.PerfectObjects
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.CompositionStructureSheafMiddle
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectHomFiniteFree
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
-public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorEssentiallySmall
 public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
 
 /-!

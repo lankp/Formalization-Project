@@ -188,7 +188,6 @@ theorem pullId_eq (X : S) :
     P.pullId X = (conjugateIsoEquiv Adjunction.id (P.adj (𝟙 X))).symm (P.pushId X).symm :=
   Iso.ext ((conjugateEquiv _ _).eq_symm_apply.2 (P.conj_id X))
 
-set_option linter.checkUnivs false in
 /-- **Remark 7.23 (3)**, the adjoint pair from `_*` (the dual of [Lipman, (3.6.8.1)]): from a
 covariant pseudofunctor `_*` on `S` (values `push f`, unit and composition isomorphisms and their
 three axioms) and adjunctions `f^* ⊣ f_*`, the adjoint pair of pseudofunctors `(^*, _*)` whose
@@ -260,7 +259,6 @@ theorem crossId_eq (X : S) :
     T.crossId X = (conjugateIsoEquiv Adjunction.id (T.adjCross (𝟙 X)) (T.pushId X)).symm :=
   Iso.ext (T.conjCross_id_inv X).symm
 
-set_option linter.checkUnivs false in
 /-- **Remark 7.23 (3)**, `^×` from `_*` ([Lipman, (3.6.8.1)]): from an adjoint pair of
 pseudofunctors `(^*, _*)` and adjunctions `f_* ⊣ f^×`, the adjoint triple whose structure
 isomorphisms of `^×` are the conjugates of those of `_*`.  The conjugacy conditions hold by
@@ -297,7 +295,6 @@ lemma ofPullPushData_crossId (P : PullPushData.{v, u, v₁, u₁} S)
       (conjugateIsoEquiv Adjunction.id (adjCross (𝟙 X)) (P.pushId X)).symm :=
   rfl
 
-set_option linter.checkUnivs false in
 /-- **Remark 7.23 (3)**, existence from `^*` ([Lipman, (3.6.8.1)]): a contravariant pseudofunctor
 `^*` with adjoint triples `f^* ⊣ f_* ⊣ f^×` extends to an adjoint triple of pseudofunctors, whose
 `obj`, `pull`, `push`, `cross`, `adj`, `adjCross`, `pullId`, `pullComp` are the given ones; the
@@ -308,7 +305,6 @@ abbrev ofPull (P : PullPseudofunctor.{v, u, v₁, u₁} S)
     (adjCross : ∀ {X Y : S} (f : X ⟶ Y), P.push f ⊣ cross f) : AdjointTriple.{v, u, v₁, u₁} S :=
   ofPullPushData P.toPullPushData cross adjCross
 
-set_option linter.checkUnivs false in
 /-- **Remark 7.23 (3)**, existence from `_*` (the dual of [Lipman, (3.6.8.1)]): a covariant
 pseudofunctor `_*` with adjoint triples `f^* ⊣ f_* ⊣ f^×` extends to an adjoint triple of
 pseudofunctors, whose `obj`, `pull`, `push`, `cross`, `adj`, `adjCross`, `pushId`, `pushComp` are
@@ -351,7 +347,6 @@ theorem isAdjointTriple :
   conjCross_comp := T.conjCross_comp
   conjCross_id := T.conjCross_id
 
-set_option linter.checkUnivs false in
 /-- The adjoint triple of data satisfying `IsAdjointTriple`. -/
 @[simps toPullPushData_obj toPullPushData_pull toPullPushData_push toPullPushData_adj cross adjCross
   toPullPushData_pullId toPullPushData_pullComp toPullPushData_pushId toPullPushData_pushComp
@@ -392,7 +387,6 @@ def ofIsAdjointTriple {obj : S → Type u₁} [∀ X, Category.{v₁} (obj X)]
   conjCross_comp := h.conjCross_comp
   conjCross_id := h.conjCross_id
 
-set_option linter.checkUnivs false in
 /-- **Remark 7.23 (3)** (`rem:abstract_nonsense_for_base_change3`), existence and uniqueness from
 `^*`: a contravariant pseudofunctor `^*` on `S` (`P`, with its axioms) and adjoint triples
 `f^* ⊣ f_* ⊣ f^×` extend in exactly one way to an adjoint triple of pseudofunctors: there is
@@ -437,7 +431,6 @@ theorem existsUnique_isAdjointTriple_of_pull
       ((adjCross f).comp (adjCross g)) (adjCross (f ≫ g)) i).symm) (hComp f g)).trans
         (T.crossComp_eq f g).symm)
 
-set_option linter.checkUnivs false in
 /-- **Remark 7.23 (3)** (`rem:abstract_nonsense_for_base_change3`), existence and uniqueness from
 `_*`: a covariant pseudofunctor `_*` on `S` (with its axioms) and adjoint triples
 `f^* ⊣ f_* ⊣ f^×` extend in exactly one way to an adjoint triple of pseudofunctors: there is
@@ -491,7 +484,6 @@ theorem existsUnique_isAdjointTriple_of_push (obj : S → Type u₁) [∀ X, Cat
   · funext X Y Z f g
     exact (T'.crossComp_eq f g).trans (T.crossComp_eq f g).symm
 
-set_option linter.checkUnivs false in
 /-- **Remark 7.23 (2)** (`rem:abstract_nonsense_for_base_change2`), in terms of morphisms: let
 `(^*, _*)` be an adjoint pair of pseudofunctors, and let functors `f^×`, adjunctions `f_* ⊣ f^×` and
 unit and composition isomorphisms of `^×` be given.  They form an adjoint triple if and only if
@@ -575,7 +567,6 @@ example {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) :
 
 end Example
 
-set_option linter.checkUnivs false in
 /-- **Remark 7.23 (4)** (`rem:abstract_nonsense_for_base_change4`), for the data of an adjoint
 triple: if `(^*, _*, ^×)` with its adjunctions and structure isomorphisms is an adjoint triple of
 pseudofunctors, so is `((^×)ᵒᵖ, (_*)ᵒᵖ, (^*)ᵒᵖ)` with the opposite adjunctions and the opposites of

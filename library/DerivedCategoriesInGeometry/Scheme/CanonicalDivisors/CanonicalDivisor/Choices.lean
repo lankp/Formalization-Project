@@ -85,8 +85,9 @@ theorem canonicalDivisor_map (h : Y ⟶ W) [IsProper h] (hh : IsBirational h)
   refine Eq.trans ?_ (congrArg ((modulesStalkFunctor W (h ζ.1)).map
     ((DerivedCategory.homologyFunctor W.Modules
       (s.degree ⟨h ζ.1, hh.bijOn.mapsTo ζ.2⟩)).map φ.hom.hom)) hu')
-  rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← Functor.map_comp]
-  rfl
+  rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
+  exact congrArg (fun ψ ↦ ConcreteCategory.hom ((modulesStalkFunctor W (h ζ.1)).map ψ) u)
+    (Functor.map_comp _ _ _)
 
 /-- The divisor $K_Y$ is the same for $\omega[n]$ and for $\omega$. -/
 theorem canonicalDivisor_shift (h : Y ⟶ W) [IsProper h] (hh : IsBirational h)

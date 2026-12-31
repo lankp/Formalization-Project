@@ -74,7 +74,7 @@ public theorem isZero_topRow_of_le {d : ℤ} (hd : -(n : ℤ) ≤ d) :
     isZero_dualSheaf_of_isZero ?_⟩
   have := isInvertible_det E hfree
   exact (DCAG.ProjectionFormula.tensorRightInvertible S _).map_isZero
-    ((DCAG.SymGraded.schemeSheafGradedAlgebra E hqc).negative_isZero _ (by omega))
+    ((DCAG.SymGraded.schemeSheafGradedAlgebra E hqc).negative_isZero _ (by lia))
 
 end DCAG.AlgebraicGeometry.ProjectiveBundleCohomology
 

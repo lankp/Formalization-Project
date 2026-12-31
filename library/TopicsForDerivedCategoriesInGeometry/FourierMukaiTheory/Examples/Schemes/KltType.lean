@@ -3,21 +3,23 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.CanonicalDivisor.Basic
-import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Discrepancy.Basic
-import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Pairs.Basic
-import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Pairs.DimensionOne
-import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.RationalSection.Basic
-import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.RationalSection.Existence
-import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperOverField.DualizingComplex
-import SchemeTheory.ChowHomologyAndChernClasses.DominantMorphisms
-import SchemeTheory.ChowHomologyAndChernClasses.ProjectiveIdentity
-import SchemeTheory.Divisors.RatCartier.LocalEquation
-import SchemeTheory.Divisors.StrictNormalCrossings.Basic
-import SchemeTheory.EtaleCohomology.Curves.ClosedPointCodimension
-import SchemeTheory.MorphismsOfSchemes.Birational.Basic
-import SchemeTheory.MorphismsOfSchemes.Birational.LogResolution.Defs
-import SchemeTheory.MorphismsOfSchemes.Birational.StrictTransform.Existence
+module
+
+public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.CanonicalDivisor.Basic
+public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Discrepancy.Basic
+public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Pairs.Basic
+public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Pairs.DimensionOne
+public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.RationalSection.Basic
+public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.RationalSection.Existence
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperOverField.DualizingComplex
+public import SchemeTheory.ChowHomologyAndChernClasses.DominantMorphisms
+public import SchemeTheory.ChowHomologyAndChernClasses.ProjectiveIdentity
+public import SchemeTheory.Divisors.RatCartier.LocalEquation
+public import SchemeTheory.Divisors.StrictNormalCrossings.Basic
+public import SchemeTheory.EtaleCohomology.Curves.ClosedPointCodimension
+public import SchemeTheory.MorphismsOfSchemes.Birational.Basic
+public import SchemeTheory.MorphismsOfSchemes.Birational.LogResolution.Defs
+public import SchemeTheory.MorphismsOfSchemes.Birational.StrictTransform.Existence
 
 /-!
 # Examples of klt pairs and of log resolutions
@@ -38,6 +40,8 @@ log resolution of $(W, 0)$.
 * [Lan26m] P. Lank, *Bondal–Orlov localization for klt type singularities*, Definition 9.9.
 -/
 
+@[expose] public section
+
 open CategoryTheory Order AlgebraicGeometry
 open DCAG.Duality AlgebraicGeometry.Scheme
 
@@ -54,9 +58,11 @@ variable (k : Type u) [Field k]
 instance isNormal_spec : IsNormal (Spec (.of k)) :=
   isNormal_spec_of_isNormalRing (IsNormalRing.of_isIntegrallyClosed k)
 
+/-- The spectrum of a field has dimension zero. -/
 theorem topologicalKrullDim_spec : topologicalKrullDim (Spec (.of k)) = 0 :=
   (PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim k).trans (ringKrullDim_eq_zero_of_field k)
 
+/-- The spectrum of a field has no point of codimension one. -/
 theorem coheight_spec_ne_one (w : Spec (.of k)) : coheight w ≠ 1 := fun h ↦ by
   have h1 := (coheight_le_topologicalKrullDim w).trans (topologicalKrullDim_spec k).le
   rw [h] at h1
@@ -67,6 +73,7 @@ theorem isWeilDivisor_apply_spec {D : AlgebraicCycle (Spec (.of k)) ℤ} (hD : D
     (w : Spec (.of k)) : D w = 0 :=
   not_not.1 fun h ↦ coheight_spec_ne_one k w (hD h)
 
+/-- The zero cycle on the spectrum of a field is a Weil divisor. -/
 theorem isWeilDivisor_zero_spec : (0 : AlgebraicCycle (Spec (.of k)) ℚ).IsWeilDivisor :=
   fun _ h ↦ (h rfl).elim
 

@@ -51,6 +51,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {S X Y Z W : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S) (h : Z ⟶ S)
 
+/-- The identities of $M$ and $K$ induce the identity of $\Phi_K(M)$. -/
 @[simp]
 theorem fourierMukaiMap_id (M : DerivedCategory X.Modules)
     (K : DerivedCategory (pullback f g).Modules) :
@@ -59,6 +60,8 @@ theorem fourierMukaiMap_id (M : DerivedCategory X.Modules)
     ((dpull (pullback.fst f g)).map_id M)).trans (dtenMap_id _ _))).trans
       ((dpush (pullback.snd f g)).map_id _)
 
+/-- Composites of morphisms of complexes and of kernels induce the composite of the morphisms of
+transforms. -/
 @[reassoc]
 theorem fourierMukaiMap_comp {M N P : DerivedCategory X.Modules} (m : M ⟶ N) (n : N ⟶ P)
     {K L J : DerivedCategory (pullback f g).Modules} (u : K ⟶ L) (v : L ⟶ J) :
@@ -80,6 +83,12 @@ private def IsoSq {C D : Type*} [Category C] [Category D] {F G F' G' : C ⥤ D}
     (i : F ≅ G) (i' : F' ≅ G') (A B : C) (a : F.obj A ⟶ F'.obj B) (b : G.obj A ⟶ G'.obj B) :
     Prop :=
   CommSq a (i.hom.app A) (i'.hom.app B) b
+
+/-- `IsoSq` for equal isomorphisms. -/
+private theorem isoSq_of_eq {C D : Type*} [Category C] [Category D] {F G F' G' : C ⥤ D}
+    {i j : F ≅ G} {i' j' : F' ≅ G'} (h : i = j) (h' : i' = j') {A B : C} {a : F.obj A ⟶ F'.obj B}
+    {b : G.obj A ⟶ G'.obj B} (w : IsoSq j j' A B a b) : IsoSq i i' A B a b := by
+  rwa [h, h']
 
 section Chain
 
@@ -235,7 +244,6 @@ private theorem fourierMukaiCompIsoAux_commSq [Flat g] (htor : TorIndependent f 
       ((fourierMukaiCompIsoAux f g h htor hL hL').hom.app N)
       (fourierMukaiMap f h m.hom (fourierMukaiConvolutionMap f g h u u')) := by
   let m₀ := (qcohι X).map m
-  let P := dpush (fourierMukaiPr23 f g h)
   let m₁ := (dpull (pullback.fst f g)).map m₀
   let m₂ := (dpull (fourierMukaiPr12 f g h)).map m₁
   let u₁ := (dpull (fourierMukaiPr12 f g h)).map u
@@ -244,10 +252,9 @@ private theorem fourierMukaiCompIsoAux_commSq [Flat g] (htor : TorIndependent f 
   have h₁ := dtenMap_commSq_left ((dbaseChange (fourierMukaiPr12 f g h)
     (fourierMukaiPr23 f g h) (pullback.snd f g) (pullback.fst g h)
     (shHom_comp_eq (isPullback_fourierMukaiPr12_pr23 f g h).w)).commSq_comp (dtenMap m₁ u)) u'
-  have h₂ := dtenMap_commSq_left (P.map_commSq (dpullTensorIso_commSq
-    (fourierMukaiPr12 f g h) m₁ u)) u'
+  have h₂ := dtenMap_commSq_left ((dpush (fourierMukaiPr23 f g h)).map_commSq
+    (dpullTensorIso_commSq (fourierMukaiPr12 f g h) m₁ u)) u'
   have h₃ := projectionFormulaMap_commSq (fourierMukaiPr23 f g h) (dtenMap m₂ u₁) u'
-  have h₄ := dtenAssocIso_commSq m₂ u₁ u₂
   have h₅ := dtenMap_commSq_left
     ((dpullCompIsoEq _ _ _ _ (fourierMukaiPr13_fst f g h).symm).hom.commSq_comp m₀) t
   have h₆ := (dpushCompIsoEq _ _ _ _
@@ -262,13 +269,10 @@ private theorem fourierMukaiCompIsoAux_commSq [Flat g] (htor : TorIndependent f 
   have := isIso_whiskerLeft_dbaseChange f g h htor hL
   have := isIso_whiskerLeft_dprojectionLeft f g h hK hK'
   have := isIso_whiskerLeft_dprojectionLeft f g h hL hL'
-  refine (congrArg₂ (fun i i' ↦ IsoSq i i' M N
-    (fourierMukaiMap g h (fourierMukaiMap f g m.hom u) u')
-    (fourierMukaiMap f h m.hom (fourierMukaiConvolutionMap f g h u u')))
-      (fourierMukaiCompIsoAux_eq f g h htor hK hK')
-      (fourierMukaiCompIsoAux_eq f g h htor hL hL')).mpr ?_
+  refine isoSq_of_eq (fourierMukaiCompIsoAux_eq f g h htor hK hK')
+    (fourierMukaiCompIsoAux_eq f g h htor hL hL') ?_
   apply chainIso_commSq
-  exacts [h₁, h₂, h₃, h₄, h₅, h₆, h₇]
+  exacts [h₁, h₂, h₃, dtenAssocIso_commSq m₂ u₁ u₂, h₅, h₆, h₇]
 
 /-- **The isomorphism $\Phi_{K'} \circ \Phi_K \cong \Phi_{K''}$, for the convolution $K''$ of $K$
 and $K'$, is natural in the complex and in the two kernels.** -/

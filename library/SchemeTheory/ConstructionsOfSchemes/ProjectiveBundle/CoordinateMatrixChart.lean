@@ -246,7 +246,7 @@ theorem exists_isOpenImmersion_bundleChart (i : Fin 2) (s : T ⟶ S) (x : I → 
     rw [Category.assoc, (isPullback_bundleOverCoordinateOpen (Q := Q) j).w, Category.assoc]
   refine ⟨m ≫ bundleOverCoordinateOpen Q j, hms ▸ hf, inferInstance, ?_, ?_, fun n ↦ ?_⟩
   · rw [bundleChart, Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, hmr]
-    rfl
+    exact (Scheme.Hom.coe_image ..).symm
   · rw [← Category.assoc, hms]
   · congr 1
 

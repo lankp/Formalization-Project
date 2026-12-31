@@ -51,11 +51,14 @@ section Functoriality
 
 variable {A A' A'' B B' B'' : DerivedCategory W.Modules}
 
+/-- The morphism $\mathrm{id}_A \otimes^{\mathbf L} \mathrm{id}_B$ is the identity. -/
 @[simp]
 theorem dtenMap_id (A B : DerivedCategory W.Modules) :
     dtenMap (𝟙 A) (𝟙 B) = 𝟙 ((dtenR W B).obj A) :=
   (Functor.uncurry.obj (derivedTensorProductFunctor W.toRingedSpace.sheaf)).map_id (A, B)
 
+/-- The tensor product of composites is the composite of the tensor products: $(a' a)
+\otimes^{\mathbf L} (b' b) = (a' \otimes^{\mathbf L} b') (a \otimes^{\mathbf L} b)$. -/
 @[reassoc]
 theorem dtenMap_comp (a : A ⟶ A') (a' : A' ⟶ A'') (b : B ⟶ B') (b' : B' ⟶ B'') :
     dtenMap (a ≫ a') (b ≫ b') = dtenMap a b ≫ dtenMap a' b' :=
@@ -69,10 +72,14 @@ theorem dtenMap_eq (a : A ⟶ A') (b : B ⟶ B') :
       ((derivedTensorProductFunctor W.toRingedSpace.sheaf).obj A').map b :=
   rfl
 
+/-- The morphism $a \otimes^{\mathbf L} \mathrm{id}_B$ is the value at $a$ of the functor $-
+\otimes^{\mathbf L} B$. -/
 theorem dtenMap_id_right (a : A ⟶ A') (B : DerivedCategory W.Modules) :
     dtenMap a (𝟙 B) = (dtenR W B).map a :=
   (congrArg (_ ≫ ·) (CategoryTheory.Functor.map_id _ B)).trans (Category.comp_id _)
 
+/-- The morphism $\mathrm{id}_A \otimes^{\mathbf L} b$ is the value at $b$ of the functor $A
+\otimes^{\mathbf L} -$. -/
 theorem dtenMap_id_left (A : DerivedCategory W.Modules) (b : B ⟶ B') :
     dtenMap (𝟙 A) b = ((derivedTensorProductFunctor W.toRingedSpace.sheaf).obj A).map b :=
   (congrArg (· ≫ _) ((dtenR W B).map_id A)).trans (Category.id_comp _)
@@ -83,6 +90,7 @@ theorem dtenMap_comp_map (a : A ⟶ A') (a' : A' ⟶ A'') (b : B ⟶ B') :
     dtenMap a b ≫ (dtenR W B').map a' = dtenMap (a ≫ a') b := by
   rw [← dtenMap_id_right, ← dtenMap_comp, Category.comp_id]
 
+/-- A morphism in the first factor alone may be composed before. -/
 @[reassoc]
 theorem map_comp_dtenMap (a : A ⟶ A') (a' : A' ⟶ A'') (b : B ⟶ B') :
     (dtenR W B).map a ≫ dtenMap a' b = dtenMap (a ≫ a') b := by

@@ -255,9 +255,9 @@ theorem isIso_smallEtaleProjectionFormulaMap_of_isAffineSpace (f : X ⟶ Y)
   let T₂ : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ⥤
     DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) :=
     (smallEtaleDerivedTensor B S hS X).obj E
-  let : T₁.CommShift ℤ := TY.commShift_right _
+  let : T₁.CommShift ℤ := TY.commShiftRight _
   let : T₁.IsTriangulated := TY.exact_right _
-  let : T₂.CommShift ℤ := TX.commShift_right _
+  let : T₂.CommShift ℤ := TX.commShiftRight _
   let : T₂.IsTriangulated := TX.exact_right _
   have (I : Type u) : PreservesColimitsOfShape (Discrete I) T₁ :=
     DCAG.SheafOfModules.DerivedTensorProduct.preservesColimitsOfShape_tensor_obj TY _ I

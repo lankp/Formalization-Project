@@ -110,7 +110,7 @@ theorem supp_dual (hX : IsNoetherianSpace X) {P : D B S hS X} (hP : Perf X P) :
 `RHom(P, Q) ≅ P^∨ ⊗ Q`. -/
 def homShiftEquivDualTensor {P : D B S hS X} (hP : Perf X P) (Q : D B S hS X) (j : ℤ) :
     (P ⟶ Q⟦j⟧) ≃ (structureObj X ⟶ (tensorObj (dual P) Q)⟦j⟧) :=
-  letI := (smallEtaleDerivedTensorProduct B S hS X).commShift_right (dual P)
+  letI := (smallEtaleDerivedTensorProduct B S hS X).commShiftRight (dual P)
   ((RelativelyQuasiPerfect.leftUnitIso P).homCongr (Iso.refl _)).symm.trans <|
     ((tensorSheafHomAdj P).homEquiv _ _).trans <|
       (Iso.refl _).homCongr ((sheafHomIsoTensorDualLeft P hP).app _ ≪≫

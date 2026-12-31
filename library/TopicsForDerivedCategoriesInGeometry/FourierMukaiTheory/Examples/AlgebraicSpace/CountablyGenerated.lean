@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Preliminaries.Topology.Specialization.Lifting
-import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.CountablyGenerated
-import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentNoetherian
+module
+
+public import Preliminaries.Topology.Specialization.Lifting
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.CountablyGenerated
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentNoetherian
 
 /-!
 # Example: the structure sheaf is countably generated
@@ -18,6 +20,8 @@ module.
 * `DCAG.Examples.isCountablyGenerated_structureSheaf`: the structure sheaf of a locally
   Noetherian algebraic space is countably generated.
 -/
+
+public section
 
 universe u
 

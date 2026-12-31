@@ -152,9 +152,9 @@ theorem isMonoidal_mateEquiv (α : G ⋙ L₂ ⟶ L₁ ⋙ H) [NatTrans.IsMonoid
   let := adj₁.rightAdjointLaxMonoidal
   let := adj₂.rightAdjointLaxMonoidal
   have hθ := mateEquiv_counit adj₁ adj₂ α
-  constructor
-  · apply (adj₂.homEquiv _ _).symm.injective
-    simp only [Adjunction.homEquiv_counit, Functor.map_comp, Category.assoc, hθ,
+  refine ⟨(adj₂.homEquiv _ _).symm.injective ?_,
+    fun X Y ↦ (adj₂.homEquiv _ _).symm.injective ?_⟩
+  · simp only [Adjunction.homEquiv_counit, Functor.map_comp, Category.assoc, hθ,
       LaxMonoidal.comp_ε]
     have e1 : L₂.map (G.map (ε R₁)) ≫ α.app (R₁.obj (𝟙_ D)) =
         α.app _ ≫ H.map (L₁.map (ε R₁)) := α.naturality (ε R₁)
@@ -162,9 +162,7 @@ theorem isMonoidal_mateEquiv (α : G ⋙ L₂ ⟶ L₁ ⋙ H) [NatTrans.IsMonoid
       reassoc_of% map_ε_comp_app_unit α, ← H.map_comp, Monoidal.ε_η, H.map_id,
       Category.comp_id, adj₂.counit_naturality, ← Category.assoc,
       map_rightAdjointLaxMonoidal_ε_comp_counit]
-  · intro X Y
-    apply (adj₂.homEquiv _ _).symm.injective
-    simp only [Adjunction.homEquiv_counit, Functor.map_comp, Category.assoc, hθ,
+  · simp only [Adjunction.homEquiv_counit, Functor.map_comp, Category.assoc, hθ,
       LaxMonoidal.comp_μ]
     have e1 : L₂.map (G.map (μ R₁ X Y)) ≫ α.app (R₁.obj (X ⊗ Y)) =
         α.app _ ≫ H.map (L₁.map (μ R₁ X Y)) := α.naturality (μ R₁ X Y)

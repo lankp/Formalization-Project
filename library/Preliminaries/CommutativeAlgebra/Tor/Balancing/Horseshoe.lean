@@ -20,6 +20,11 @@ Let `M` be a module over a commutative ring `R`, `P₀ → M` a surjection from 
   `M` by one of `K`.
 * `torIsoTor'.tor'Shift`: `Tor'_{j+2}(M, -) ≅ Tor'_{j+1}(K, -)`.
 * `torIsoTor'.app`: `Tor_i(M, -) ≅ Tor'_i(M, -)`.
+
+## Implementation notes
+
+The resolutions and their complexes are abbreviations: their terms unfold when Lean compares the
+types in a composition.
 -/
 
 @[expose] public section
@@ -27,11 +32,6 @@ Let `M` be a module over a commutative ring `R`, `P₀ → M` a surjection from 
 open LinearMap Submodule
 
 universe u
-
--- `torIsoTor'.fromLeftDerivedZero_natTrans`, `torIsoTor'.zeroIso`,
--- `lesShift.phi_preservesZeroMorphisms` and `lesShift.comp_naturality` rewrite through
--- `ModuleCat`/`Functor.leftDerived` bundling, which only unfolds with relaxed defeq transparency.
-set_option backward.isDefEq.respectTransparency false
 
 open CategoryTheory
 
@@ -47,27 +47,36 @@ projectivity of `Q_n(M)`, and the augmentation is `ε^P = biprod.desc (ε^K ≫ 
 -/
 
 /-- Chosen projective resolution of the syzygy `K = syzygy M`. -/
-noncomputable def torIsoTor'.hsResK (M : ModuleCat.{u} R) :
+noncomputable abbrev torIsoTor'.hsResK (M : ModuleCat.{u} R) :
     ProjectiveResolution (torIsoTor'.syzygy R M) :=
   CategoryTheory.projectiveResolution (torIsoTor'.syzygy R M)
 
 /-- Chosen projective resolution of `M`. -/
-noncomputable def torIsoTor'.hsResM (M : ModuleCat.{u} R) :
+noncomputable abbrev torIsoTor'.hsResM (M : ModuleCat.{u} R) :
     ProjectiveResolution M :=
   CategoryTheory.projectiveResolution M
+
+/-- The augmentation `Q₀ → X` of a projective resolution, as a morphism to `X` itself. -/
+noncomputable abbrev torIsoTor'.hsAug {X : ModuleCat.{u} R} (P : ProjectiveResolution X) :
+    P.complex.X 0 ⟶ X :=
+  P.π.f 0
+
+instance torIsoTor'.epi_hsAug {X : ModuleCat.{u} R} (P : ProjectiveResolution X) :
+    Epi (torIsoTor'.hsAug R P) :=
+  inferInstanceAs (Epi (P.π.f 0))
 
 /-- The lift `s₀ : Q₀(M) → P₀` of the augmentation `ε^M = resM.π.f 0` through the epimorphism
 `π = Projective.π M`. -/
 noncomputable def torIsoTor'.hsS0 (M : ModuleCat.{u} R) :
     (torIsoTor'.hsResM R M).complex.X 0 ⟶ (torIsoTor'.syzygySC R M).X₂ :=
   haveI : Epi (Projective.π M) := Projective.π_epi M
-  Projective.factorThru ((torIsoTor'.hsResM R M).π.f 0) (Projective.π M)
+  Projective.factorThru (torIsoTor'.hsAug R (torIsoTor'.hsResM R M)) (Projective.π M)
 
 /-- `s₀ ≫ π = ε^M`. -/
 theorem torIsoTor'.hsS0_spec (M : ModuleCat.{u} R) :
     torIsoTor'.hsS0 R M ≫ Projective.π M = (torIsoTor'.hsResM R M).π.f 0 := by
   have : Epi (Projective.π M) := Projective.π_epi M
-  exact Projective.factorThru_comp _ _
+  exact Projective.factorThru_comp (torIsoTor'.hsAug R (torIsoTor'.hsResM R M)) (Projective.π M)
 
 /-- The base connecting map `τ₁ : Q₁(M) → Q₀(K)` (indexed as `hsTau M 0`), a lift through the
 augmentation `ε^K` of the kernel factorization of `-(d^M₁ ≫ s₀)`. -/
@@ -79,7 +88,7 @@ noncomputable def torIsoTor'.hsTau0 (M : ModuleCat.{u} R) :
       (-((torIsoTor'.hsResM R M).complex.d 1 0 ≫ torIsoTor'.hsS0 R M)) (by
         rw [Preadditive.neg_comp, Category.assoc, torIsoTor'.hsS0_spec, neg_eq_zero]
         exact ProjectiveResolution.complex_d_comp_π_f_zero _))
-    ((torIsoTor'.hsResK R M).π.f 0)
+    (torIsoTor'.hsAug R (torIsoTor'.hsResK R M))
 
 /-- `τ₁ ≫ ε^K ≫ ι = -(d^M₁ ≫ s₀)` in `P₀`. -/
 theorem torIsoTor'.hsTau0_spec (M : ModuleCat.{u} R) :
@@ -87,21 +96,29 @@ theorem torIsoTor'.hsTau0_spec (M : ModuleCat.{u} R) :
         ≫ Limits.kernel.ι (Projective.π M)
       = -((torIsoTor'.hsResM R M).complex.d 1 0 ≫ torIsoTor'.hsS0 R M) := by
   have : Epi (Projective.π M) := Projective.π_epi M
-  rw [torIsoTor'.hsTau0, ← Category.assoc, Projective.factorThru_comp, Limits.kernel.lift_ι]
+  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ Limits.kernel.ι (Projective.π M))
+    (Projective.factorThru_comp _ (torIsoTor'.hsAug R (torIsoTor'.hsResK R M)))).trans
+      (Limits.kernel.lift_ι _ _ _))
+
+/-- If `τ ≫ ε ≫ ι = -(d ≫ s)` for a monomorphism `ι` and `d' ≫ d = 0`, then
+`-(d' ≫ τ) ≫ ε = 0`. -/
+private theorem neg_comp_comp_eq_zero {C : Type*} [Category C] [Preadditive C]
+    {A B D E F G : C} {d' : A ⟶ B} {d : B ⟶ F} {s : F ⟶ G} {τ : B ⟶ D} {ε : D ⟶ E} {ι : E ⟶ G}
+    (hι : Mono ι) (h : τ ≫ ε ≫ ι = -(d ≫ s)) (hd : d' ≫ d = 0) : (-(d' ≫ τ)) ≫ ε = 0 := by
+  rw [← cancel_mono ι, Limits.zero_comp, Preadditive.neg_comp, Preadditive.neg_comp, neg_eq_zero,
+    Category.assoc, Category.assoc, h, Preadditive.comp_neg, reassoc_of% hd, Limits.zero_comp,
+    neg_zero]
 
 /-- `-(d^M₂₁ ≫ τ₁) ≫ ε^K = 0`. -/
 theorem torIsoTor'.hsVanish_zero (M : ModuleCat.{u} R) :
     (-((torIsoTor'.hsResM R M).complex.d 2 1 ≫ torIsoTor'.hsTau0 R M))
-        ≫ (torIsoTor'.hsResK R M).π.f 0 = 0 := by
-  rw [← cancel_mono (Limits.kernel.ι (Projective.π M))]
-  have h := torIsoTor'.hsTau0_spec R M
-  simp only [Preadditive.neg_comp, Limits.zero_comp, Category.assoc] at h ⊢
-  rw [h, Preadditive.comp_neg, ← Category.assoc, HomologicalComplex.d_comp_d, Limits.zero_comp]
-  simp
+        ≫ (torIsoTor'.hsResK R M).π.f 0 = 0 :=
+  neg_comp_comp_eq_zero (inferInstanceAs (Mono (Limits.kernel.ι (Projective.π M))))
+    (torIsoTor'.hsTau0_spec R M) (HomologicalComplex.d_comp_d _ _ _ _)
 
 /-- The exact short complex of `Q_•(K)` at degree `m+1`: `Q_{m+2}(K) → Q_{m+1}(K) → Q_m(K)`,
 exact at the middle. -/
-noncomputable def torIsoTor'.hsSCsucc (M : ModuleCat.{u} R) (m : ℕ) :
+noncomputable abbrev torIsoTor'.hsSCsucc (M : ModuleCat.{u} R) (m : ℕ) :
     ShortComplex (ModuleCat.{u} R) :=
   ShortComplex.mk ((torIsoTor'.hsResK R M).complex.d (m + 2) (m + 1))
     ((torIsoTor'.hsResK R M).complex.d (m + 1) m) (HomologicalComplex.d_comp_d _ _ _ _)
@@ -112,7 +129,7 @@ theorem torIsoTor'.hsSCsucc_exact (M : ModuleCat.{u} R) (m : ℕ) :
   (torIsoTor'.hsResK R M).exact_succ m
 
 /-- The exact short complex of `Q_•(K)` at degree `0` (augmented): `Q₁(K) → Q₀(K) → K`. -/
-noncomputable def torIsoTor'.hsSC0 (M : ModuleCat.{u} R) :
+noncomputable abbrev torIsoTor'.hsSC0 (M : ModuleCat.{u} R) :
     ShortComplex (ModuleCat.{u} R) :=
   ShortComplex.mk ((torIsoTor'.hsResK R M).complex.d 1 0) ((torIsoTor'.hsResK R M).π.f 0)
     (ProjectiveResolution.complex_d_comp_π_f_zero _)
@@ -173,7 +190,7 @@ that the augmentation kills the image of `d^P_1` is `hsEpsP_zero`, and that the 
 resolves `P₀` is `hsPiP_quasiIso`. -/
 
 /-- The middle term `Q_n(P₀) := Q_n(K) ⊕ Q_n(M)`. -/
-noncomputable def torIsoTor'.hsXP (M : ModuleCat.{u} R) (n : ℕ) : ModuleCat.{u} R :=
+noncomputable abbrev torIsoTor'.hsXP (M : ModuleCat.{u} R) (n : ℕ) : ModuleCat.{u} R :=
   Limits.biprod ((torIsoTor'.hsResK R M).complex.X n) ((torIsoTor'.hsResM R M).complex.X n)
 
 /-- The twisted differential `d^P_n = [[d^K_n, τ_n],[0, d^M_n]] : Q_{n+1}(P₀) → Q_n(P₀)`,
@@ -210,7 +227,7 @@ theorem torIsoTor'.hsDP_comp (M : ModuleCat.{u} R) (n : ℕ) :
   · rw [HomologicalComplex.d_comp_d]
 
 /-- The twisted biproduct complex `Q_•(P₀) = (Q_•(K) ⊕ Q_•(M), d^P)`. -/
-noncomputable def torIsoTor'.hsQP (M : ModuleCat.{u} R) : ChainComplex (ModuleCat.{u} R) ℕ :=
+noncomputable abbrev torIsoTor'.hsQP (M : ModuleCat.{u} R) : ChainComplex (ModuleCat.{u} R) ℕ :=
   ChainComplex.of (torIsoTor'.hsXP R M) (torIsoTor'.hsDP R M) (torIsoTor'.hsDP_comp R M)
 
 /-- The augmentation `ε^P = biprod.desc (ε^K ≫ ι) s₀ : Q_0(P₀) → P₀`. -/
@@ -232,7 +249,8 @@ theorem torIsoTor'.hsEpsP_zero (M : ModuleCat.{u} R) :
       Limits.biprod.lift_desc,
        Limits.zero_comp, Limits.comp_zero,
       add_zero]
-  · rw [← Category.assoc, ProjectiveResolution.complex_d_comp_π_f_zero, Limits.zero_comp]
+  · exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ (torIsoTor'.syzygySC R M).f)
+      (ProjectiveResolution.complex_d_comp_π_f_zero _)).trans Limits.zero_comp)
   · change torIsoTor'.hsTau0 R M ≫ (torIsoTor'.hsResK R M).π.f 0
         ≫ (torIsoTor'.syzygySC R M).f
       + (torIsoTor'.hsResM R M).complex.d 1 0 ≫ torIsoTor'.hsS0 R M = 0
@@ -245,6 +263,11 @@ noncomputable def torIsoTor'.hsPiP (M : ModuleCat.{u} R) :
         M).X₂) :=
   ((torIsoTor'.hsQP R M).toSingle₀Equiv ((torIsoTor'.syzygySC R M).X₂)).symm
     ⟨torIsoTor'.hsEpsP R M, torIsoTor'.hsEpsP_zero R M⟩
+
+/-- In degree zero the augmentation is `hsEpsP`. -/
+theorem torIsoTor'.hsPiP_f_zero (M : ModuleCat.{u} R) :
+    (torIsoTor'.hsPiP R M).f 0 = torIsoTor'.hsEpsP R M :=
+  ChainComplex.toSingle₀Equiv_symm_apply_f_zero _ _
 
 section
 
@@ -328,7 +351,7 @@ theorem torIsoTor'.qiComp_zero (M : ModuleCat.{u} R) :
   simp [torIsoTor'.qiAlpha, torIsoTor'.qiBeta]
 
 /-- The short complex of complexes `Q_•(K) → Q_•(P₀) → Q_•(M)`. -/
-noncomputable def torIsoTor'.qiSC (M : ModuleCat.{u} R) :
+noncomputable abbrev torIsoTor'.qiSC (M : ModuleCat.{u} R) :
     ShortComplex (HomologicalComplex (ModuleCat.{u} R) (ComplexShape.down ℕ)) :=
   ShortComplex.mk _ _ (torIsoTor'.qiComp_zero R M)
 
@@ -344,6 +367,30 @@ theorem torIsoTor'.qiSC_shortExact (M : ModuleCat.{u} R) :
   · dsimp [torIsoTor'.qiSC, torIsoTor'.qiAlpha, torIsoTor'.hsXP]; simp
   · dsimp [torIsoTor'.qiSC, torIsoTor'.qiBeta, torIsoTor'.hsXP]; simp
 
+/-- The augmentations are compatible with the inclusion `K ↪ P₀`. -/
+theorem torIsoTor'.qiAlpha_comp_hsPiP (M : ModuleCat.{u} R) :
+    (torIsoTor'.qiAlpha R M).f 0 ≫ (torIsoTor'.hsPiP R M).f 0 =
+      (torIsoTor'.hsResK R M).π.f 0 ≫ (torIsoTor'.syzygySC R M).f :=
+  (congrArg ((torIsoTor'.qiAlpha R M).f 0 ≫ ·) (torIsoTor'.hsPiP_f_zero R M)).trans
+    (Limits.biprod.inl_desc _ _)
+
+/-- A morphism `[f, g]` from a biproduct followed by `p` is the second projection followed by `e`,
+if `f ≫ p = 0` and `g ≫ p = e`. -/
+private theorem snd_comp_eq_desc_comp {C : Type*} [Category C] [Preadditive C] {A B D E : C}
+    [Limits.HasBinaryBiproduct A B] {f : A ⟶ D} {g : B ⟶ D} {p : D ⟶ E} {e : B ⟶ E}
+    (hf : f ≫ p = 0) (hg : g ≫ p = e) :
+    (Limits.biprod.snd : A ⊞ B ⟶ B) ≫ e = Limits.biprod.desc f g ≫ p := by
+  apply Limits.biprod.hom_ext' <;> simp [hf, hg]
+
+/-- The augmentations are compatible with the projection `P₀ ↠ M`. -/
+theorem torIsoTor'.qiBeta_comp_hsResM_π (M : ModuleCat.{u} R) :
+    (torIsoTor'.qiBeta R M).f 0 ≫ (torIsoTor'.hsResM R M).π.f 0 =
+      (torIsoTor'.hsPiP R M).f 0 ≫ (torIsoTor'.syzygySC R M).g :=
+  (snd_comp_eq_desc_comp ((Category.assoc _ _ _).trans
+    ((congrArg (_ ≫ ·) (torIsoTor'.syzygySC R M).zero).trans Limits.comp_zero))
+      (torIsoTor'.hsS0_spec R M)).trans
+        (congrArg (· ≫ (torIsoTor'.syzygySC R M).g) (torIsoTor'.hsPiP_f_zero R M)).symm
+
 /-- The augmentation `hsPiP` is a quasi-isomorphism, i.e. `Q_•(P₀) → P₀` is a resolution. -/
 instance torIsoTor'.hsPiP_quasiIso (M : ModuleCat.{u} R) :
     QuasiIso (torIsoTor'.hsPiP R M) := by
@@ -354,22 +401,8 @@ instance torIsoTor'.hsPiP_quasiIso (M : ModuleCat.{u} R) :
     { τ₁ := (torIsoTor'.hsResK R M).π
       τ₂ := torIsoTor'.hsPiP R M
       τ₃ := (torIsoTor'.hsResM R M).π
-      comm₁₂ := by
-        apply HomologicalComplex.to_single_hom_ext (j := 0)
-        simp only [HomologicalComplex.comp_f, torIsoTor'.hsPiP,
-          ChainComplex.toSingle₀Equiv_symm_apply_f_zero, torIsoTor'.qiSC, torIsoTor'.qiAlpha,
-          torIsoTor'.hsEpsP, ChainComplex.single₀_map_f_zero, ShortComplex.map_f, T]
-        simp
-      comm₂₃ := by
-        apply HomologicalComplex.to_single_hom_ext (j := 0)
-        simp only [HomologicalComplex.comp_f, torIsoTor'.hsPiP,
-          ChainComplex.toSingle₀Equiv_symm_apply_f_zero, torIsoTor'.qiSC, torIsoTor'.qiBeta,
-          torIsoTor'.hsEpsP, ChainComplex.single₀_map_f_zero, ShortComplex.map_g, T]
-        apply Limits.biprod.hom_ext'
-        · simp [torIsoTor'.syzygySC]
-        · simp only [torIsoTor'.syzygySC, Limits.biprod.inr_desc_assoc,
-            Limits.biprod.inr_snd_assoc]
-          exact torIsoTor'.hsS0_spec R M }
+      comm₁₂ := HomologicalComplex.to_single_hom_ext (torIsoTor'.qiAlpha_comp_hsPiP R M).symm
+      comm₂₃ := HomologicalComplex.to_single_hom_ext (torIsoTor'.qiBeta_comp_hsResM_π R M).symm }
   have h₁ : QuasiIso φ.τ₁ := (torIsoTor'.hsResK R M).quasiIso
   have h₃ : QuasiIso φ.τ₃ := (torIsoTor'.hsResM R M).quasiIso
   have := torIsoTor'.quasiIso_τ₂_of_shortExact (R := R) (φ := φ)
@@ -377,7 +410,7 @@ instance torIsoTor'.hsPiP_quasiIso (M : ModuleCat.{u} R) :
   exact this
 
 /-- The twisted biproduct resolution `Q_•(P₀) → P₀` as a `ProjectiveResolution`. -/
-noncomputable def torIsoTor'.hsResP (M : ModuleCat.{u} R) :
+noncomputable abbrev torIsoTor'.hsResP (M : ModuleCat.{u} R) :
     ProjectiveResolution ((torIsoTor'.syzygySC R M).X₂) where
   complex := torIsoTor'.hsQP R M
   projective n := by
@@ -414,22 +447,14 @@ noncomputable def torIsoTor'.hsSplit (M : ModuleCat.{u} R) (i : ℕ) :
 /-- Compatibility of the augmentations with the syzygy inclusion `K ↪ P₀`. -/
 theorem torIsoTor'.hsComm_alpha (M : ModuleCat.{u} R) :
     (torIsoTor'.hsAlpha R M).f 0 ≫ (torIsoTor'.hsResP R M).π.f 0
-      = (torIsoTor'.hsResK R M).π.f 0 ≫ (torIsoTor'.syzygySC R M).f := by
-  simp only [torIsoTor'.hsAlpha, torIsoTor'.qiAlpha, torIsoTor'.hsResP,
-    torIsoTor'.hsPiP, ChainComplex.toSingle₀Equiv_symm_apply_f_zero, torIsoTor'.hsEpsP,
-    Limits.biprod.inl_desc]
+      = (torIsoTor'.hsResK R M).π.f 0 ≫ (torIsoTor'.syzygySC R M).f :=
+  torIsoTor'.qiAlpha_comp_hsPiP R M
 
 /-- Compatibility of the augmentations with the syzygy projection `P₀ ↠ M`. -/
 theorem torIsoTor'.hsComm_beta (M : ModuleCat.{u} R) :
     (torIsoTor'.hsBeta R M).f 0 ≫ (torIsoTor'.hsResM R M).π.f 0
-      = (torIsoTor'.hsResP R M).π.f 0 ≫ (torIsoTor'.syzygySC R M).g := by
-  simp only [torIsoTor'.hsBeta, torIsoTor'.qiBeta, torIsoTor'.hsResP,
-    torIsoTor'.hsPiP, ChainComplex.toSingle₀Equiv_symm_apply_f_zero, torIsoTor'.hsEpsP]
-  apply Limits.biprod.hom_ext'
-  · simp [torIsoTor'.syzygySC]
-  · simp only [torIsoTor'.syzygySC, Limits.biprod.inr_desc_assoc,
-      Limits.biprod.inr_snd_assoc]
-    exact (torIsoTor'.hsS0_spec R M).symm
+      = (torIsoTor'.hsResP R M).π.f 0 ≫ (torIsoTor'.syzygySC R M).g :=
+  torIsoTor'.qiBeta_comp_hsResM_π R M
 
 /-- The output of the horseshoe lemma (Weibel 2.2.8) for the syzygy short exact sequence
 `0 → K → P₀ → M → 0`: projective resolutions of `K`, of `P₀` and of `M`, together with a
@@ -460,7 +485,7 @@ structure torIsoTor'.Horseshoe (M : ModuleCat.{u} R) where
 `0 → K → P₀ → M → 0`: a degreewise split short exact sequence of projective resolutions
 lifting it, with `Q_n(P₀) := Q_n(K) ⊕ Q_n(M)` and lower-triangular differential
 `d^P_n = [[d^K_n, τ_n],[0, d^M_n]]`. -/
-noncomputable def torIsoTor'.horseshoe (M : ModuleCat.{u} R) :
+noncomputable abbrev torIsoTor'.horseshoe (M : ModuleCat.{u} R) :
     torIsoTor'.Horseshoe R M where
   resK := torIsoTor'.hsResK R M
   resP := torIsoTor'.hsResP R M
@@ -476,7 +501,7 @@ section tor'LESAux
 open CategoryTheory.Limits MonoidalCategory CategoryTheory.ShortComplex
 
 /-- The degreewise split short complex `Q_•(K) → Q_•(P₀) → Q_•(M)` of the horseshoe lemma. -/
-noncomputable def torIsoTor'.hsSCcplx (M : ModuleCat.{u} R) :
+noncomputable abbrev torIsoTor'.hsSCcplx (M : ModuleCat.{u} R) :
     ShortComplex (HomologicalComplex (ModuleCat.{u} R) (ComplexShape.down ℕ)) :=
   ShortComplex.mk (torIsoTor'.horseshoe R M).α (torIsoTor'.horseshoe R M).β
     (torIsoTor'.horseshoe R M).comp_zero
@@ -529,7 +554,7 @@ section oneIsoTor'KerAux
 open CategoryTheory.Limits MonoidalCategory CategoryTheory.ShortComplex
 
 /-- The tensored horseshoe short complex of complexes, as a function of `N`. -/
-noncomputable def torIsoTor'.oneIsoS (M N : ModuleCat.{u} R) :
+noncomputable abbrev torIsoTor'.oneIsoS (M N : ModuleCat.{u} R) :
     ShortComplex (HomologicalComplex (ModuleCat.{u} R) (ComplexShape.down ℕ)) :=
   (torIsoTor'.hsSCcplx R M).map
     ((tensorRight N).mapHomologicalComplex (ComplexShape.down ℕ))
@@ -589,32 +614,12 @@ theorem torIsoTor'.oneIso_hsq (M N : ModuleCat.{u} R) :
     HomologicalComplex.homologyMap (torIsoTor'.oneIsoS R M N).f 0 ≫ (torIsoTor'.oneIsoQ R M
         N).hom
       = (torIsoTor'.oneIsoP R M N).hom ≫ torIsoTor'.oneIsoκ R M N := by
-  change HomologicalComplex.homologyMap (torIsoTor'.oneIsoS R M N).f 0 ≫
-      ((torIsoTor'.horseshoe R M).resP.isoLeftDerivedObj (tensorRight N) 0).inv ≫
-        (Functor.leftDerivedZeroIsoSelf (tensorRight N)).hom.app ((torIsoTor'.syzygySC R M).X₂)
-    = (((torIsoTor'.horseshoe R M).resK.isoLeftDerivedObj (tensorRight N) 0).inv ≫
-        (Functor.leftDerivedZeroIsoSelf (tensorRight N)).hom.app (torIsoTor'.syzygy R M)) ≫
-        torIsoTor'.oneIsoκ R M N
-  have hnat := ProjectiveResolution.isoLeftDerivedObj_hom_naturality
-    (Limits.kernel.ι (Projective.π M))
-    (torIsoTor'.horseshoe R M).resK (torIsoTor'.horseshoe R M).resP
-    (torIsoTor'.horseshoe R M).α (torIsoTor'.horseshoe R M).comm_α (tensorRight N) 0
-  have hldz := (Functor.leftDerivedZeroIsoSelf (tensorRight N)).hom.naturality
-    (Limits.kernel.ι (Projective.π M))
-  have hSf : HomologicalComplex.homologyMap (torIsoTor'.oneIsoS R M N).f 0
-      = ((tensorRight N).mapHomologicalComplex (ComplexShape.down ℕ) ⋙
-          HomologicalComplex.homologyFunctor (ModuleCat.{u} R) (ComplexShape.down ℕ) 0).map
-          (torIsoTor'.horseshoe R M).α := rfl
-  have hnat' : ((tensorRight N).mapHomologicalComplex (ComplexShape.down ℕ) ⋙
-        HomologicalComplex.homologyFunctor (ModuleCat.{u} R) (ComplexShape.down ℕ) 0).map
-          (torIsoTor'.horseshoe R M).α
-        ≫ ((torIsoTor'.horseshoe R M).resP.isoLeftDerivedObj (tensorRight N) 0).inv
-      = ((torIsoTor'.horseshoe R M).resK.isoLeftDerivedObj (tensorRight N) 0).inv
-        ≫ ((tensorRight N).leftDerived 0).map (Limits.kernel.ι (Projective.π M)) := by
-    rw [Iso.comp_inv_eq, Category.assoc, hnat, Iso.inv_hom_id_assoc]
-  rw [hSf, ← Category.assoc, hnat', Category.assoc]
-  exact congrArg (((torIsoTor'.horseshoe R M).resK.isoLeftDerivedObj (tensorRight N) 0).inv ≫ ·)
-      hldz
+  exact comp_comp_eq_of_squares (lesShift.comp_inv_eq_inv_comp_of_comm _ _ _ _
+    (ProjectiveResolution.isoLeftDerivedObj_hom_naturality (Limits.kernel.ι (Projective.π M))
+      (torIsoTor'.horseshoe R M).resK (torIsoTor'.horseshoe R M).resP
+      (torIsoTor'.horseshoe R M).α (torIsoTor'.horseshoe R M).comm_α (tensorRight N) 0))
+    ((Functor.leftDerivedZeroIsoSelf (tensorRight N)).hom.naturality
+      (Limits.kernel.ι (Projective.π M))).symm
 
 /-- `e4`: `kernel (homologyMap S.f 0) ≅ kernel κ`. -/
 noncomputable def torIsoTor'.oneIsoE4 (M N : ModuleCat.{u} R) :
@@ -653,11 +658,8 @@ private theorem torIsoTor'.tor'_map_comp_isoLeftDerivedObj_hom {X : ModuleCat.{u
       = (P.isoLeftDerivedObj (tensorRight N) n).hom ≫ HomologicalComplex.homologyMap
         ((NatTrans.mapHomologicalComplex ((tensoringRight (ModuleCat.{u} R)).map g)
           (ComplexShape.down ℕ)).app P.complex) n := by
-  rw [show ((Tor' (ModuleCat.{u} R) n).obj X).map g
-        = (NatTrans.leftDerived ((tensoringRight (ModuleCat.{u} R)).map g) n).app X from rfl,
-    ProjectiveResolution.leftDerived_app_eq ((tensoringRight (ModuleCat.{u} R)).map g) P n,
-    Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  rfl
+  exact (Iso.eq_comp_inv _).mp ((ProjectiveResolution.leftDerived_app_eq
+    ((tensoringRight (ModuleCat.{u} R)).map g) P n).trans (Category.assoc _ _ _).symm)
 
 /-- Naturality in `N` of the comparison `e1 : Tor'_1(M, N) ≅ H_1(Q_•(M) ⊗ N)`. -/
 theorem torIsoTor'.oneIsoE1_naturality (M : ModuleCat.{u} R)
@@ -725,25 +727,10 @@ theorem torIsoTor'.oneIsoP_naturality (M : ModuleCat.{u} R) {N N' : ModuleCat.{u
         (torIsoTor'.oneIsoP R M N').hom
       = (torIsoTor'.oneIsoP R M N).hom ≫
         ((tensoringLeft (ModuleCat.{u} R)).obj (torIsoTor'.syzygy R M)).map g := by
-  have hτ₁ : HomologicalComplex.homologyMap (torIsoTor'.oneIsoφ R M g).τ₁ 0
-      = ((torIsoTor'.horseshoe R M).resK.isoLeftDerivedObj (tensorRight N) 0).inv ≫
-          (NatTrans.leftDerived ((tensoringRight (ModuleCat.{u} R)).map g) 0).app
-            (torIsoTor'.syzygy R M) ≫
-          ((torIsoTor'.horseshoe R M).resK.isoLeftDerivedObj (tensorRight N') 0).hom := by
-    have h := ProjectiveResolution.leftDerived_app_eq ((tensoringRight (ModuleCat.{u} R)).map g)
-      (torIsoTor'.horseshoe R M).resK 0 (X := torIsoTor'.syzygy R M)
-    rw [h]
-    simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
-    exact (Category.comp_id _).symm
-  dsimp only [torIsoTor'.oneIsoP]
-  simp only [Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Functor.leftDerivedZeroIsoSelf_hom,
-    Category.assoc]
-  rw [hτ₁]
-  rw [Category.assoc, Category.assoc, Iso.hom_inv_id_assoc]
-  have hfd := torIsoTor'.fromLeftDerivedZero_natTrans ((tensoringRight (ModuleCat.{u} R)).map g)
-  have hfd' := congrArg (fun t ↦ NatTrans.app t (torIsoTor'.syzygy R M)) hfd
-  simp only [NatTrans.comp_app] at hfd'
-  simp [hfd']
+  exact comp_comp_eq_of_squares (lesShift.comp_inv_eq_inv_comp_of_comm _ _ _ _
+    (torIsoTor'.tor'_map_comp_isoLeftDerivedObj_hom R (torIsoTor'.horseshoe R M).resK 0 g))
+    (NatTrans.congr_app (torIsoTor'.fromLeftDerivedZero_natTrans
+      ((tensoringRight (ModuleCat.{u} R)).map g)) (torIsoTor'.syzygy R M)).symm
 
 /-- `e4` compatibility with `kernel.ι`. -/
 @[reassoc]
@@ -763,19 +750,13 @@ theorem torIsoTor'.oneIsoE45_naturality (M : ModuleCat.{u} R) {N N' : ModuleCat.
         ((torIsoTor'.oneIsoE4 R M N').hom ≫ (torIsoTor'.oneIsoE5 R M N').hom)
       = ((torIsoTor'.oneIsoE4 R M N).hom ≫ (torIsoTor'.oneIsoE5 R M N).hom) ≫
         (torIsoTor'.oneKer R M).map g := by
-  apply (cancel_mono ((Limits.kernel.ι (torIsoTor'.oneIsoTKη R M)).app N')).mp
-  have hιnat : (torIsoTor'.oneKer R M).map g ≫ (Limits.kernel.ι (torIsoTor'.oneIsoTKη R M)).app
-      N'
-      = (Limits.kernel.ι (torIsoTor'.oneIsoTKη R M)).app N ≫
-        ((tensoringLeft (ModuleCat.{u} R)).obj (torIsoTor'.syzygy R M)).map g :=
-    (Limits.kernel.ι (torIsoTor'.oneIsoTKη R M)).naturality g
-  simp only [Category.assoc]
-  rw [hιnat]
-  simp only [torIsoTor'.oneIsoE5_hom_ι_assoc, torIsoTor'.oneIsoE5_hom_ι,
-    torIsoTor'.oneIsoE4_hom_ι_assoc, torIsoTor'.oneIsoE4_hom_ι]
-  rw [← Category.assoc, Limits.kernel.lift_ι]
-  simp only [Category.assoc]
-  rw [torIsoTor'.oneIsoP_naturality R M g]
+  exact comp_eq_comp_of_kernel_squares
+    (((evaluation (ModuleCat.{u} R) (ModuleCat.{u} R)).obj N').map_mono
+      (Limits.kernel.ι (torIsoTor'.oneIsoTKη R M)))
+    ((Limits.kernel.ι (torIsoTor'.oneIsoTKη R M)).naturality g)
+    (torIsoTor'.oneIsoE5_hom_ι R M N) (torIsoTor'.oneIsoE5_hom_ι R M N')
+    (torIsoTor'.oneIsoE4_hom_ι R M N) (torIsoTor'.oneIsoE4_hom_ι R M N')
+    (Limits.kernel.lift_ι _ _ _) (torIsoTor'.oneIsoP_naturality R M g)
 
 /-- Naturality in `N` of the composite comparison `Tor'_1(M, N) ≅ (oneKer M).obj N`. -/
 theorem torIsoTor'.oneIsoTor'KerComp_naturality (M : ModuleCat.{u} R)
@@ -855,23 +836,12 @@ theorem torIsoTor'.tor'ShiftComp_naturality (j : ℕ) (M : ModuleCat.{u} R)
     ((Tor' (ModuleCat.{u} R) (j + 2)).obj M).map g ≫ (torIsoTor'.tor'ShiftComp R j M N').hom
       = (torIsoTor'.tor'ShiftComp R j M N).hom ≫
         ((Tor' (ModuleCat.{u} R) (j + 1)).obj (torIsoTor'.syzygy R M)).map g := by
-  simp only [torIsoTor'.tor'ShiftComp, torIsoTor'.tor'ShiftδIso, Iso.trans_hom, Iso.symm_hom,
-    ShortComplex.ShortExact.δIso, asIso_hom, Category.assoc]
-  have hrel : (ComplexShape.down ℕ).Rel (j + 2) (j + 1) := by simp [ComplexShape.down_Rel]
-  have hδ := HomologicalComplex.HomologySequence.δ_naturality (torIsoTor'.oneIsoφ R M g)
-    (torIsoTor'.oneIsoS_shortExact R M N) (torIsoTor'.oneIsoS_shortExact R M N')
-    (j + 2) (j + 1) hrel
-  have hK := torIsoTor'.tor'Shift_eK_naturality R M (j + 1) g
-  have hKinv : HomologicalComplex.homologyMap (torIsoTor'.oneIsoφ R M g).τ₁ (j + 1) ≫
-        ((torIsoTor'.horseshoe R M).resK.isoLeftDerivedObj (tensorRight N') (j + 1)).inv
-      = ((torIsoTor'.horseshoe R M).resK.isoLeftDerivedObj (tensorRight N) (j + 1)).inv ≫
-        ((Tor' (ModuleCat.{u} R) (j + 1)).obj (torIsoTor'.syzygy R M)).map g := by
-    rw [Iso.eq_inv_comp, ← Category.assoc, Iso.comp_inv_eq, hK]
-  have hM := torIsoTor'.tor'Shift_e1_naturality R M (j + 2) g
-  rw [← Category.assoc (((Tor' (ModuleCat.{u} R) (j + 2)).obj M).map g), hM]
-  rw [Category.assoc]
-  congr 1
-  rw [← Category.assoc, ← hδ, Category.assoc, hKinv]
+  exact comp_comp_comp_eq_of_squares (torIsoTor'.tor'Shift_e1_naturality R M (j + 2) g)
+    (HomologicalComplex.HomologySequence.δ_naturality (torIsoTor'.oneIsoφ R M g)
+      (torIsoTor'.oneIsoS_shortExact R M N) (torIsoTor'.oneIsoS_shortExact R M N')
+      (j + 2) (j + 1) (by simp [ComplexShape.down_Rel]))
+    (lesShift.comp_inv_eq_inv_comp_of_comm _ _ _ _
+      (torIsoTor'.tor'Shift_eK_naturality R M (j + 1) g))
 
 end tor'ShiftAux
 

@@ -67,7 +67,7 @@ theorem tensor_push_map_eq_zero (hfqc : IsQuasiCompact B S hS f.hom)
   have := isIso_smallEtaleProjectionFormulaMap B S hS f hfqc hfqs K hK N hN
   have : ((tensor X').obj K).PreservesZeroMorphisms :=
     let T := smallEtaleDerivedTensorProduct B S hS X'
-    let _ := T.commShift_right K
+    let _ := T.commShiftRight K
     have := T.exact_right K
     Functor.IsTriangulated.instPreservesZeroMorphisms (F := T.tensor.obj K)
   have h1 : ((tensor X).obj ((push f).obj K)).map h ≫ smallEtaleProjectionFormulaMap B S hS f K N

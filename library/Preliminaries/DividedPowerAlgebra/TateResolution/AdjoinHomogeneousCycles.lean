@@ -81,9 +81,8 @@ theorem ker_homologyMap_adjoin (C : A.Under) (z : A.HomogeneousCycle) (n : ℕ) 
     LinearMap.ker ((C.adjoin z).homologyMap n) =
       (LinearMap.ker ((C.algebra.adjoinCycle (C.mapCycle z)).homologyMap n)).comap
         (C.homologyMap n) :=
-  Submodule.ext fun x ↦ by
-    rw [LinearMap.mem_ker, homologyMap_adjoin_apply]
-    rfl
+  Submodule.ext fun x ↦ LinearMap.mem_ker.trans
+    (iff_of_eq (congrArg (· = 0) (C.homologyMap_adjoin_apply z x)))
 
 /-- If $H(C) \to H(C\langle x\rangle)$ and $H(A) \to H(C)$ are surjective, so is their
 composite. -/
@@ -246,8 +245,8 @@ theorem map_classRange_le (C : A.Under) (z : A.HomogeneousCycle) (n : ℕ) :
     C.map_grade hc, ?_⟩
   · rw [mapCycle_val, ← map_mul]
     exact C.map_grade hzb
-  · rw [mapCycle_val, C.comm, ← map_mul, ← map_add, hx]
-    rfl
+  · rw [mapCycle_val, C.comm, ← map_mul, ← map_add]
+    exact congrArg C.hom hx
 
 /-- The image of $(w)H(A)$ in the homology of $C\langle x\rangle$ is zero, if that in $H(C)$ is,
 and so is the image of the class of the cycle killed by the variable. -/

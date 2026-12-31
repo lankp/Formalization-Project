@@ -173,7 +173,7 @@ theorem existsUnique_smul_of_isTraceFamily_trace
   · rw [smul_sub, map_sub, hφ, smul_smul, h₀, ← hf, mul_comm l]
     exact sub_eq_zero.2 (congrArg (· • _) (ha l))
   · rw [← hφ, hb, smul_smul, h₀, mul_comm l]
-    rfl
+    exact LinearMap.smulRight_apply _ _ _
 
 include hω in
 /-- The rational section $\operatorname{Tr}_{L/K} \otimes s$ of $g^!\omega$ exists and is unique. -/

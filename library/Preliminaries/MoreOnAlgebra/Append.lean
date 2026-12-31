@@ -38,9 +38,6 @@ Let `R` be a commutative ring. For sequences `f_1, ..., f_r` and `g_1, ..., g_s`
 
 @[expose] public section
 
--- The terms of the Koszul complex, `ModuleCat.of` of exterior powers, agree after unfolding.
-set_option backward.isDefEq.respectTransparency false
-
 open CategoryTheory MonoidalCategory
 
 namespace Koszul
@@ -375,13 +372,10 @@ private theorem ιMapObj_isoDirectSum {I J : Type*} (X : GradedObject I (ModuleC
             (Limits.coproductIsCoproduct (X.mapObjFun p m))).hom
       ≫ (ModuleCat.coprodIsoDirectSum (X.mapObjFun p m)).hom
       = ModuleCat.ofHom (DirectSum.lof R _ (fun k ↦ (X.mapObjFun p m k : Type _)) ⟨i, hi⟩) := by
-  rw [← Category.assoc,
-    show X.ιMapObj p i m hi = (X.cofanMapObj p m).ι.app ⟨⟨i, hi⟩⟩ from rfl,
-    (GradedObject.isColimitCofanMapObj X p m).comp_coconePointUniqueUpToIso_hom
-      (Limits.coproductIsCoproduct (X.mapObjFun p m)) ⟨⟨i, hi⟩⟩,
-    show (Limits.Cofan.mk (∐ X.mapObjFun p m) (Limits.Sigma.ι (X.mapObjFun p m))).ι.app ⟨⟨i, hi⟩⟩
-        = Limits.Sigma.ι (X.mapObjFun p m) ⟨i, hi⟩ from rfl,
-    ModuleCat.ι_coprodIsoDirectSum_hom]
+  exact ((Category.assoc _ _ _).symm.trans
+    ((GradedObject.isColimitCofanMapObj X p m).comp_coconePointUniqueUpToIso_hom
+      (Limits.coproductIsCoproduct (X.mapObjFun p m)) ⟨⟨i, hi⟩⟩ =≫ _)).trans
+        (ModuleCat.ι_coprodIsoDirectSum_hom _ _)
 
 /-- The cofan inclusion of the `(p, q)` block into the degree-`n` term of the total complex,
 followed by `totTensorXIsoDirectSum`, is the algebraic block inclusion `lof`. -/
@@ -395,7 +389,6 @@ theorem totTensor_ιMapObj_hom {r s : ℕ} (f : Fin r → R) (g : Fin s → R) (
       ≫ (totTensorXIsoDirectSum f g n).hom
       = ModuleCat.ofHom (DirectSum.lof R (totTensorIndex n) (totTensorSummand R r s n) pq) := by
   obtain ⟨pq, h⟩ := pq
-  rw [totTensorXIsoDirectSum, Iso.trans_hom]
   exact ιMapObj_isoDirectSum _ _ n pq h
 
 /-- The inclusion `ιTotal` of the `(p, q)` block into the degree-`n` term of the total complex,
@@ -426,15 +419,12 @@ theorem totTensor_d₁ {r s : ℕ} (f : Fin r → R) (g : Fin s → R) (p' q n :
   rw [HomologicalComplex₂.d₁_eq _ (ComplexShape.down ℕ) hrel q n h']
   rw [show (ComplexShape.down ℕ).ε₁ (ComplexShape.down ℕ) (ComplexShape.down ℕ) (p'+1, q) = 1 by
     simp [ComplexShape.ε₁]]
-  rw [one_smul, Category.assoc, totTensor_ιTotal_hom f g p' q n h']
-  rw [show ((((((CategoryTheory.MonoidalCategory.curriedTensor (ModuleCat
-      R)).mapBifunctorHomologicalComplex
-        (ComplexShape.down ℕ) (ComplexShape.down ℕ)).obj (seqComplex f)).obj (seqComplex g)).d
-        (p'+1) p').f q)
-      = ModuleCat.ofHom (TensorProduct.map (d (seqDual f) p') LinearMap.id) from by
-    change (seqComplex f).d (p'+1) p' ▷ (seqComplex g).X q = _
-    rw [seqComplex_d]; rfl]
-  rw [← ModuleCat.ofHom_comp]
+  rw [one_smul]
+  have hd : (seqComplex f).d (p' + 1) p' ▷ (seqComplex g).X q =
+      ModuleCat.ofHom (TensorProduct.map (d (seqDual f) p') LinearMap.id) :=
+    congrArg (· ▷ (seqComplex g).X q) (seqComplex_d f p')
+  exact (Category.assoc _ _ _).trans ((_ ≫= totTensor_ιTotal_hom f g p' q n h').trans
+    ((hd =≫ _).trans (ModuleCat.ofHom_comp _ _).symm))
 
 /-- The `d₁` part of the total differential out of a block with `p = 0` vanishes. -/
 theorem totTensor_d₁_eq_zero {r s : ℕ} (f : Fin r → R) (g : Fin s → R) (q n : ℕ) :
@@ -461,17 +451,13 @@ theorem totTensor_d₂ {r s : ℕ} (f : Fin r → R) (g : Fin s → R) (p q' n :
   rw [show (ComplexShape.down ℕ).ε₂ (ComplexShape.down ℕ) (ComplexShape.down ℕ) (p, q'+1)
         = ((-1:ℤˣ)^p) by
     simp [ComplexShape.ε₂, ComplexShape.ε_down_ℕ]]
-  rw [show (((((CategoryTheory.MonoidalCategory.curriedTensor (ModuleCat
-      R)).mapBifunctorHomologicalComplex
-        (ComplexShape.down ℕ) (ComplexShape.down ℕ)).obj (seqComplex f)).obj (seqComplex g)).X p).d
-            (q'+1) q'
-      = ModuleCat.ofHom (TensorProduct.map LinearMap.id (d (seqDual g) q')) from by
-    change (seqComplex f).X p ◁ (seqComplex g).d (q'+1) q' = _
-    rw [seqComplex_d]
-    rfl]
-  rw [Linear.units_smul_comp, Category.assoc, totTensor_ιTotal_hom f g p q' n h']
-  rw [← ModuleCat.ofHom_comp]
-  exact neg_one_units_pow_smul p _
+  have hd : (seqComplex f).X p ◁ (seqComplex g).d (q' + 1) q' =
+      ModuleCat.ofHom (TensorProduct.map LinearMap.id (d (seqDual g) q')) :=
+    congrArg ((seqComplex f).X p ◁ ·) (seqComplex_d g q')
+  refine (Linear.units_smul_comp _ _ _).trans (Eq.trans ?_ (neg_one_units_pow_smul p _))
+  exact congrArg ((-1 : ℤˣ) ^ p • ·) ((Category.assoc _ _ _).trans
+    ((_ ≫= totTensor_ιTotal_hom f g p q' n h').trans
+      ((hd =≫ _).trans (ModuleCat.ofHom_comp _ _).symm)))
 
 /-- The `d₂` part of the total differential out of a block with `q = 0` vanishes. -/
 theorem totTensor_d₂_eq_zero {r s : ℕ} (f : Fin r → R) (g : Fin s → R) (p n : ℕ) :
@@ -495,16 +481,17 @@ private theorem totTensor_partial_comp_hom {r s : ℕ} {f : Fin r → R} {g : Fi
       ⟨(p, q), hij⟩) ≫ ModuleCat.ofHom (totDiffDirectSum f g n) := by
   rcases p with _ | p' <;> rcases q with _ | q'
   · simp at hij
-  · rw [totTensor_d₁_eq_zero f g (q'+1) n, Limits.zero_comp, zero_add,
-      totTensor_d₂ f g 0 q' n hij]
+  · refine (congrArg₂ (· + ·) ((totTensor_d₁_eq_zero f g (q'+1) n =≫ _).trans Limits.zero_comp)
+      (totTensor_d₂ f g 0 q' n hij)).trans ((zero_add _).trans ?_)
     apply ModuleCat.hom_ext; apply LinearMap.ext; intro t
     simp only [totDiffDirectSum, ModuleCat.hom_smul, ModuleCat.hom_comp, ModuleCat.hom_ofHom,
       LinearMap.smul_apply, LinearMap.comp_apply]
     rw [DirectSum.toModule_lof]
     simp only [totDiffDirectSumSummand, zero_add,
       LinearMap.comp_apply, pow_zero, one_smul]
-  · rw [totTensor_d₂_eq_zero f g (p'+1) n, Limits.zero_comp, add_zero,
-      totTensor_d₁ f g p' 0 n hij]
+  · refine (congrArg₂ (· + ·) (totTensor_d₁ f g p' 0 n hij)
+      ((totTensor_d₂_eq_zero f g (p'+1) n =≫ _).trans Limits.zero_comp)).trans
+        ((add_zero _).trans ?_)
     apply ModuleCat.hom_ext; apply LinearMap.ext; intro t
     simp only [totDiffDirectSum, ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply]
     rw [DirectSum.toModule_lof]
@@ -512,8 +499,6 @@ private theorem totTensor_partial_comp_hom {r s : ℕ} {f : Fin r → R} {g : Fi
       LinearMap.comp_apply]
   · rw [totTensor_d₁ f g p' (q'+1) n hij, totTensor_d₂ f g (p'+1) q' n hij]
     apply ModuleCat.hom_ext; apply LinearMap.ext; intro t
-    simp only [totDiffDirectSum, ModuleCat.hom_add, ModuleCat.hom_smul, ModuleCat.hom_comp,
-      ModuleCat.hom_ofHom, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.comp_apply]
     refine Eq.trans ?_ (DirectSum.toModule_lof _ _ _).symm
     rfl
 
@@ -531,35 +516,16 @@ private theorem ιMapObj_comp_totTensor_d_comp_hom {r s : ℕ} {f : Fin r → R}
       (ComplexShape.down ℕ)).obj (seqComplex f)).obj (seqComplex g)).toGradedObject.ιMapObj
       ((ComplexShape.down ℕ).π (ComplexShape.down ℕ) (ComplexShape.down ℕ)) (p, q) (n + 1) hij
       ≫ (totTensorXIsoDirectSum f g (n + 1)).hom ≫ ModuleCat.ofHom (totDiffDirectSum f g n) := by
-  rw [← Category.assoc]
-  rw [show (((((CategoryTheory.MonoidalCategory.curriedTensor (ModuleCat
-      R)).mapBifunctorHomologicalComplex
-        (ComplexShape.down ℕ) (ComplexShape.down ℕ)).obj (seqComplex f)).obj
-        (seqComplex g)).toGradedObject).ιMapObj
-          (ComplexShape.π (ComplexShape.down ℕ) (ComplexShape.down ℕ) (ComplexShape.down ℕ)) (p, q)
-              (n+1) hij
-      ≫ (totTensor (seqComplex f) (seqComplex g)).d (n+1) n
-      = (((((CategoryTheory.MonoidalCategory.curriedTensor (ModuleCat
-          R)).mapBifunctorHomologicalComplex
-        (ComplexShape.down ℕ) (ComplexShape.down ℕ)).obj (seqComplex f)).obj (seqComplex g)).d₁
-        (ComplexShape.down ℕ) p q n)
-        + (((((CategoryTheory.MonoidalCategory.curriedTensor (ModuleCat
-            R)).mapBifunctorHomologicalComplex
-        (ComplexShape.down ℕ) (ComplexShape.down ℕ)).obj (seqComplex f)).obj (seqComplex g)).d₂
-        (ComplexShape.down ℕ) p q n) from by
-    change (((((CategoryTheory.MonoidalCategory.curriedTensor (ModuleCat
-        R)).mapBifunctorHomologicalComplex
-        (ComplexShape.down ℕ) (ComplexShape.down ℕ)).obj (seqComplex f)).obj (seqComplex g))).ιTotal
-          (ComplexShape.down ℕ) p q (n+1) hij
-        ≫ (((((CategoryTheory.MonoidalCategory.curriedTensor (ModuleCat
-            R)).mapBifunctorHomologicalComplex
-        (ComplexShape.down ℕ) (ComplexShape.down ℕ)).obj (seqComplex f)).obj (seqComplex g)).total
-          (ComplexShape.down ℕ)).d (n+1) n = _
-    rw [HomologicalComplex₂.total_d, Preadditive.comp_add, HomologicalComplex₂.ι_D₁,
-        HomologicalComplex₂.ι_D₂]]
-  rw [Preadditive.add_comp]
-  rw [← Category.assoc, totTensor_ιMapObj_hom f g (n+1) ⟨(p, q), hij⟩]
-  exact totTensor_partial_comp_hom hij
+  have h := (_ ≫= HomologicalComplex₂.total_d (((((curriedTensor
+    (ModuleCat R)).mapBifunctorHomologicalComplex (ComplexShape.down ℕ)
+      (ComplexShape.down ℕ)).obj (seqComplex f)).obj (seqComplex g))) (ComplexShape.down ℕ)
+        (n + 1) n).trans ((Preadditive.comp_add _ _ _ _ _ _).trans
+      (congrArg₂ (· + ·) (HomologicalComplex₂.ι_D₁ _ _ _ _ p q hij)
+        (HomologicalComplex₂.ι_D₂ _ _ _ _ p q hij)))
+  refine ((Category.assoc _ _ _).symm.trans
+    ((h =≫ _).trans (Preadditive.add_comp _ _ _ _ _ _))).trans ?_
+  exact (totTensor_partial_comp_hom hij).trans ((Category.assoc _ _ _).symm.trans
+    (totTensor_ιMapObj_hom f g (n + 1) ⟨(p, q), hij⟩ =≫ _)).symm
 
 /-- `totDiffDirectSum` realizes the categorical total differential: through
 the categorical↔DirectSum identification `totTensorXIsoDirectSum`, the total-complex
@@ -592,14 +558,14 @@ theorem seqComplex_append_comm {r s : ℕ} (f : Fin r → R) (g : Fin s → R)
         ≫ (totTensorXIsoDirectSum f g j).inv := by
     rw [← totTensor_d_eq_totDiffDirectSum f g j, Category.assoc, Category.assoc, Iso.hom_inv_id,
       Category.comp_id]
-  rw [seqComplex_d, seqComplexAppendXIso, seqComplexAppendXIso]
-  simp only [Iso.trans_hom, Iso.symm_hom, LinearEquiv.toModuleIso_hom]
-  rw [Category.assoc, key]
-  rw [← Category.assoc, ← Category.assoc]
-  congr 1
-  rw [← ModuleCat.ofHom_comp, ← ModuleCat.ofHom_comp]
-  congr 1
-  exact d_append_directSum_comm f g j
+  have hd : ModuleCat.ofHom (exteriorPowerAppendEquivDirectSum (R := R) (r := r) (s := s)
+        (j + 1)).toLinearMap ≫ ModuleCat.ofHom (totDiffDirectSum f g j) =
+      ModuleCat.ofHom (d (seqDual (Fin.append f g)) j) ≫
+        ModuleCat.ofHom (exteriorPowerAppendEquivDirectSum (R := R) (r := r) (s := s)
+          j).toLinearMap := ModuleCat.hom_ext (d_append_directSum_comm f g j)
+  exact ((Category.assoc _ _ _).trans (_ ≫= key)).trans
+    (((Category.assoc _ _ _).symm.trans (hd =≫ _)).trans
+      ((Category.assoc _ _ _).trans ((seqComplex_d _ j).symm =≫ _)))
 
 /-- The canonical isomorphism of chain complexes of `R`-modules
   `K_\bullet(R, f, g) \cong Tot(K_\bullet(R, f) \otimes_R K_\bullet(R, g))`

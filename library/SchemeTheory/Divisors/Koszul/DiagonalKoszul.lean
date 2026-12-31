@@ -126,8 +126,8 @@ theorem appLE_ratio_smul_secondSection {W : (pullback p p).Opens} (j l : Fin (n 
     refine Eq.trans ?_ (congrArg (resM h)
       (pullbackUnitSections_naturality (pullback.snd p p) L le_top (s l))).symm
     exact (resM_resT h _).symm
-  rw [h₁, h₁, ← ratio_smul s j l, pullbackUnitSections_smul, resM_smul]
-  rfl
+  rw [h₁, h₁, ← ratio_smul s j l, pullbackUnitSections_smul, resM_smul, Scheme.Hom.appLE,
+    CommRingCat.comp_apply]
 
 /-- The section of `pr₁^*K` over an open of `X ×_S X` defined by `e_l - (s_l / s_i) e_i`. -/
 def firstKernelSection {W : (pullback p p).Opens} (i l : Fin (n + 1))
@@ -205,12 +205,10 @@ theorem diagonal_app_diagonalFunction {W : (pullback p p).Opens} (i j l : Fin (n
     (pullback.diagonal p).app W (diagonalFunction p s i j l h₁ h₂) = 0 := by
   have k₁ : pullback.diagonal p ⁻¹ᵁ W ≤ nvCover s i := by
     refine ((pullback.diagonal p).preimage_mono h₁).trans (le_of_eq ?_)
-    rw [← Scheme.Hom.comp_preimage, pullback.diagonal_fst]
-    rfl
+    rw [← Scheme.Hom.comp_preimage, pullback.diagonal_fst, Scheme.Hom.id_preimage]
   have k₂ : pullback.diagonal p ⁻¹ᵁ W ≤ nvCover s j := by
     refine ((pullback.diagonal p).preimage_mono h₂).trans (le_of_eq ?_)
-    rw [← Scheme.Hom.comp_preimage, pullback.diagonal_snd]
-    rfl
+    rw [← Scheme.Hom.comp_preimage, pullback.diagonal_snd, Scheme.Hom.id_preimage]
   have e₁ (a : Γ(X, nvCover s i)) : (pullback.diagonal p).app W
       ((pullback.fst p p).appLE (nvCover s i) W h₁ a) = resR k₁ a :=
     app_appLE_of_comp_eq_id (pullback.diagonal_fst p) h₁ k₁ a
@@ -282,8 +280,7 @@ theorem ker_diagonal_app_eq_span_and_isKoszulRegular (i : Fin (n + 1)) :
       fun j ↦ ((pullback.snd p p).appLE (nvCover s i) W inf_le_right).hom
         (ratio s i (i.succAbove j)) -
           ((pullback.fst p p).appLE (nvCover s i) W inf_le_left).hom
-            (ratio s i (i.succAbove j)) := by
-    funext j
+            (ratio s i (i.succAbove j)) := funext fun j ↦ by
     rw [diagonalFunction, ratio_self, map_one, mul_one]
   rw [hf]
   refine ⟨?_, CommRingCat.isKoszulRegular_sub_of_isPushout hpush (e i) (hC i) (hX i)⟩

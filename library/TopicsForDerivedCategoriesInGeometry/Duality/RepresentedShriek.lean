@@ -179,9 +179,7 @@ theorem nonempty_representedShriek_iso {T' T : BigFppfOver B S hS} (g : T' ⟶ T
     inferInstanceAs (AlgebraicGeometry.IsProper j.toBase)
   have hgj : AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map gj) :=
     inferInstanceAs (AlgebraicGeometry.IsOpenImmersion j.immersion)
-  have hg : gj ≫ gp = g := by
-    ext
-    exact hfac
+  have hg : gj ≫ gp = g := by ext; exact hfac
   have : CompactSpace ((BigFppfOver.toScheme B S hS).obj Tb) :=
     inferInstanceAs (CompactSpace j.space)
   have : QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj Tb) :=

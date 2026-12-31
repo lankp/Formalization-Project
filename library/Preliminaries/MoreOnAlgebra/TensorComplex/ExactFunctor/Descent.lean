@@ -15,12 +15,14 @@ public import Mathlib.Combinatorics.Quiver.ReflQuiver
 
 For a cochain complex `G`, the functors `Tot(G ⊗ -)` and `Tot(- ⊗ G)` are additive, preserve
 homotopies and descend to functors on the homotopy category that commute with the shift.
+
+## Implementation notes
+
+The three lemmas `…_assoc` are stated by hand: `@[reassoc]` does not unfold `tleftCochain` and
+`trightCochain` and so leaves their composites associated to the left.
 -/
 
 @[expose] public section
-
--- The terms of `Tot(G ⊗ F)` are compared with those of `mapBifunctor`, which agree after unfolding.
-set_option backward.isDefEq.respectTransparency false
 
 open CategoryTheory CategoryTheory.MonoidalCategory CategoryTheory.Limits
 
@@ -139,7 +141,6 @@ variable (G : CochainComplex C ℤ) {K L M : CochainComplex C ℤ}
 omit [HasZeroObject C] [HasBinaryBiproducts C]
 
 /-- The value of `tleftCochainMap` on a summand. -/
-@[reassoc]
 theorem ι_tleftCochainMap_v {m : ℤ} (z : HomComplex.Cochain K L m) {p q q' n n' : ℤ}
     (h : p + q = n) (hn : n + m = n') (hq : q + m = q') :
     HomologicalComplex.ιMapBifunctor G K (curriedTensor C) (ComplexShape.up ℤ) p q n h ≫
@@ -148,12 +149,21 @@ theorem ι_tleftCochainMap_v {m : ℤ} (z : HomComplex.Cochain K L m) {p q q' n 
         HomologicalComplex.ιMapBifunctor G L (curriedTensor C) (ComplexShape.up ℤ) p q' n'
           (by change p + q' = n'; lia) := by
   subst hq
-  simp only [tleftCochainMap, HomComplex.Cochain.mk_v]
-  exact HomologicalComplex.ι_mapBifunctorDesc (F := curriedTensor C) (c := ComplexShape.up ℤ)
-    (K₁ := G) (K₂ := K) _ p q h
+  exact (_ ≫= HomComplex.Cochain.mk_v _ n n' hn).trans <| HomologicalComplex.ι_mapBifunctorDesc
+    (F := curriedTensor C) (c := ComplexShape.up ℤ) (K₁ := G) (K₂ := K) _ p q h
+
+/-- `ι_tleftCochainMap_v`, followed by a morphism. -/
+theorem ι_tleftCochainMap_v_assoc {m : ℤ} (z : HomComplex.Cochain K L m) {p q q' n n' : ℤ}
+    (h : p + q = n) (hn : n + m = n') (hq : q + m = q')
+    {Z : C} (g : ((tleftCochain G).obj L).X n' ⟶ Z) :
+    HomologicalComplex.ιMapBifunctor G K (curriedTensor C) (ComplexShape.up ℤ) p q n h ≫
+        (tleftCochainMap G z).v n n' hn ≫ g =
+      ((p * m).negOnePow • ((curriedTensor C).obj (G.X p)).map (z.v q q' hq) ≫
+        HomologicalComplex.ιMapBifunctor G L (curriedTensor C) (ComplexShape.up ℤ) p q' n'
+          (by change p + q' = n'; lia)) ≫ g :=
+  (Category.assoc _ _ _).symm.trans (ι_tleftCochainMap_v G z h hn hq =≫ g)
 
 /-- The value of `trightCochainMap` on a summand. -/
-@[reassoc]
 theorem ι_trightCochainMap_v {m : ℤ} (z : HomComplex.Cochain K L m) {p p' q n n' : ℤ}
     (h : p + q = n) (hn : n + m = n') (hp : p + m = p') :
     HomologicalComplex.ιMapBifunctor K G (curriedTensor C) (ComplexShape.up ℤ) p q n h ≫
@@ -162,12 +172,22 @@ theorem ι_trightCochainMap_v {m : ℤ} (z : HomComplex.Cochain K L m) {p p' q n
         HomologicalComplex.ιMapBifunctor L G (curriedTensor C) (ComplexShape.up ℤ) p' q n'
           (by change p' + q = n'; lia) := by
   subst hp
-  simp only [trightCochainMap, HomComplex.Cochain.mk_v]
-  exact HomologicalComplex.ι_mapBifunctorDesc (F := curriedTensor C) (c := ComplexShape.up ℤ)
-    (K₁ := K) (K₂ := G) _ p q h
+  exact (_ ≫= HomComplex.Cochain.mk_v _ n n' hn).trans <| HomologicalComplex.ι_mapBifunctorDesc
+    (F := curriedTensor C) (c := ComplexShape.up ℤ) (K₁ := K) (K₂ := G) _ p q h
+
+/-- `ι_trightCochainMap_v`, followed by a morphism. -/
+theorem ι_trightCochainMap_v_assoc {m : ℤ} (z : HomComplex.Cochain K L m) {p p' q n n' : ℤ}
+    (h : p + q = n) (hn : n + m = n') (hp : p + m = p')
+    {Z : C} (g : ((trightCochain G).obj L).X n' ⟶ Z) :
+    HomologicalComplex.ιMapBifunctor K G (curriedTensor C) (ComplexShape.up ℤ) p q n h ≫
+        (trightCochainMap G z).v n n' hn ≫ g =
+      ((curriedTensor C).map (z.v p p' hp)).app (G.X q) ≫
+        HomologicalComplex.ιMapBifunctor L G (curriedTensor C) (ComplexShape.up ℤ) p' q n'
+          (by change p' + q = n'; lia) ≫ g :=
+  (Category.assoc _ _ _).symm.trans
+    ((ι_trightCochainMap_v G z h hn hp =≫ g).trans (Category.assoc _ _ _))
 
 /-- `Tot(G ⊗ φ)` on a summand. -/
-@[reassoc]
 theorem ι_tleftCochain_map (φ : K ⟶ L) {p q n : ℤ} (h : p + q = n) :
     HomologicalComplex.ιMapBifunctor G K (curriedTensor C) (ComplexShape.up ℤ) p q n h ≫
         ((tleftCochain G).map φ).f n =
@@ -176,13 +196,73 @@ theorem ι_tleftCochain_map (φ : K ⟶ L) {p q n : ℤ} (h : p + q = n) :
   (HomologicalComplex.ι_mapBifunctorMap (𝟙 G) φ (curriedTensor C) _ p q n h).trans (by simp)
 
 /-- `Tot(φ ⊗ G)` on a summand. -/
-@[reassoc]
 theorem ι_trightCochain_map (φ : K ⟶ L) {p q n : ℤ} (h : p + q = n) :
     HomologicalComplex.ιMapBifunctor K G (curriedTensor C) (ComplexShape.up ℤ) p q n h ≫
         ((trightCochain G).map φ).f n =
       ((curriedTensor C).map (φ.f p)).app (G.X q) ≫
         HomologicalComplex.ιMapBifunctor L G (curriedTensor C) (ComplexShape.up ℤ) p q n h :=
   (HomologicalComplex.ι_mapBifunctorMap φ (𝟙 G) (curriedTensor C) _ p q n h).trans (by simp)
+
+/-- `ι_trightCochain_map`, followed by a morphism. -/
+theorem ι_trightCochain_map_assoc (φ : K ⟶ L) {p q n : ℤ} (h : p + q = n)
+    {Z : C} (g : ((trightCochain G).obj L).X n ⟶ Z) :
+    HomologicalComplex.ιMapBifunctor K G (curriedTensor C) (ComplexShape.up ℤ) p q n h ≫
+        ((trightCochain G).map φ).f n ≫ g =
+      ((curriedTensor C).map (φ.f p)).app (G.X q) ≫
+        HomologicalComplex.ιMapBifunctor L G (curriedTensor C) (ComplexShape.up ℤ) p q n h ≫ g :=
+  (Category.assoc _ _ _).symm.trans
+    ((ι_trightCochain_map G φ h =≫ g).trans (Category.assoc _ _ _))
+
+/-- The inclusion of a summand in `Tot(G ⊗ K)`. -/
+private noncomputable def ιLeft (G K : CochainComplex C ℤ) (p q n : ℤ) (h : p + q = n) :
+    ((curriedTensor C).obj (G.X p)).obj (K.X q) ⟶ ((tleftCochain G).obj K).X n :=
+  HomologicalComplex.ιMapBifunctor G K (curriedTensor C) (ComplexShape.up ℤ) p q n h
+
+private theorem ιLeft_hom_ext {A : C} {n : ℤ} {f g : ((tleftCochain G).obj K).X n ⟶ A}
+    (hfg : ∀ p q h, ιLeft G K p q n h ≫ f = ιLeft G K p q n h ≫ g) : f = g :=
+  HomologicalComplex.mapBifunctor.hom_ext hfg
+
+@[reassoc]
+private theorem ιLeft_v {m : ℤ} (z : HomComplex.Cochain K L m) {p q q' n n' : ℤ} (h : p + q = n)
+    (hn : n + m = n') (hq : q + m = q') :
+    ιLeft G K p q n h ≫ (tleftCochainMap G z).v n n' hn =
+      (p * m).negOnePow • ((curriedTensor C).obj (G.X p)).map (z.v q q' hq) ≫
+        ιLeft G L p q' n' (by lia) :=
+  ι_tleftCochainMap_v G z h hn hq
+
+@[reassoc]
+private theorem ιLeft_d {p p' q q' n n' : ℤ} (h : p + q = n) (hp : p + 1 = p') (hq : q + 1 = q')
+    (hn : n + 1 = n') :
+    ιLeft G K p q n h ≫ ((tleftCochain G).obj K).d n n' =
+      ((curriedTensor C).map (G.d p p')).app (K.X q) ≫ ιLeft G K p' q n' (by lia) +
+        p.negOnePow • ((curriedTensor C).obj (G.X p)).map (K.d q q') ≫
+          ιLeft G K p q' n' (by lia) :=
+  ι_curriedTensor_d G K h hp hq hn
+
+/-- The inclusion of a summand in `Tot(K ⊗ G)`. -/
+private noncomputable def ιRight (G K : CochainComplex C ℤ) (p q n : ℤ) (h : p + q = n) :
+    ((curriedTensor C).obj (K.X p)).obj (G.X q) ⟶ ((trightCochain G).obj K).X n :=
+  HomologicalComplex.ιMapBifunctor K G (curriedTensor C) (ComplexShape.up ℤ) p q n h
+
+private theorem ιRight_hom_ext {A : C} {n : ℤ} {f g : ((trightCochain G).obj K).X n ⟶ A}
+    (hfg : ∀ p q h, ιRight G K p q n h ≫ f = ιRight G K p q n h ≫ g) : f = g :=
+  HomologicalComplex.mapBifunctor.hom_ext hfg
+
+@[reassoc]
+private theorem ιRight_v {m : ℤ} (z : HomComplex.Cochain K L m) {p p' q n n' : ℤ} (h : p + q = n)
+    (hn : n + m = n') (hp : p + m = p') :
+    ιRight G K p q n h ≫ (trightCochainMap G z).v n n' hn =
+      ((curriedTensor C).map (z.v p p' hp)).app (G.X q) ≫ ιRight G L p' q n' (by lia) :=
+  ι_trightCochainMap_v G z h hn hp
+
+@[reassoc]
+private theorem ιRight_d {p p' q q' n n' : ℤ} (h : p + q = n) (hp : p + 1 = p') (hq : q + 1 = q')
+    (hn : n + 1 = n') :
+    ιRight G K p q n h ≫ ((trightCochain G).obj K).d n n' =
+      ((curriedTensor C).map (K.d p p')).app (G.X q) ≫ ιRight G K p' q n' (by lia) +
+        p.negOnePow • ((curriedTensor C).obj (K.X p)).map (G.d q q') ≫
+          ιRight G K p q' n' (by lia) :=
+  ι_curriedTensor_d K G h hp hq hn
 
 /-- `tleftCochainMap` extends the functor `Tot(G ⊗ -)`. -/
 theorem tleftCochainMap_ofHom (φ : K ⟶ L) :
@@ -210,20 +290,18 @@ theorem trightCochainMap_ofHom (φ : K ⟶ L) :
 theorem tleftCochainMap_add {m : ℤ} (z w : HomComplex.Cochain K L m) :
     tleftCochainMap G (z + w) = tleftCochainMap G z + tleftCochainMap G w := by
   ext n n' hn
-  apply HomologicalComplex.mapBifunctor.hom_ext
-  intro p q (h : p + q = n)
+  refine ιLeft_hom_ext G fun p q h ↦ ?_
   rw [HomComplex.Cochain.add_v, Preadditive.comp_add]
-  simp only [ι_tleftCochainMap_v G _ h hn rfl, HomComplex.Cochain.add_v, Functor.map_add,
+  simp only [ιLeft_v G _ h hn rfl, HomComplex.Cochain.add_v, Functor.map_add,
     Preadditive.add_comp, smul_add]
 
 /-- `trightCochainMap` is additive. -/
 theorem trightCochainMap_add {m : ℤ} (z w : HomComplex.Cochain K L m) :
     trightCochainMap G (z + w) = trightCochainMap G z + trightCochainMap G w := by
   ext n n' hn
-  apply HomologicalComplex.mapBifunctor.hom_ext
-  intro p q (h : p + q = n)
+  refine ιRight_hom_ext G fun p q h ↦ ?_
   rw [HomComplex.Cochain.add_v, Preadditive.comp_add]
-  simp only [ι_trightCochainMap_v G _ h hn rfl, HomComplex.Cochain.add_v, Functor.map_add,
+  simp only [ιRight_v G _ h hn rfl, HomComplex.Cochain.add_v, Functor.map_add,
     NatTrans.app_add, Preadditive.add_comp]
 
 /-- `tleftCochainMap` takes zero to zero. -/
@@ -243,12 +321,11 @@ theorem tleftCochainMap_comp {m m' k : ℤ} (z : HomComplex.Cochain K L m)
     (w : HomComplex.Cochain L M m') (hk : m + m' = k) :
     tleftCochainMap G (z.comp w hk) = (tleftCochainMap G z).comp (tleftCochainMap G w) hk := by
   ext n n' hn
-  apply HomologicalComplex.mapBifunctor.hom_ext
-  intro p q (h : p + q = n)
+  refine ιLeft_hom_ext G fun p q h ↦ ?_
   rw [HomComplex.Cochain.comp_v _ _ hk n (n + m) n' rfl (by lia),
-    ι_tleftCochainMap_v G _ h hn rfl, ι_tleftCochainMap_v_assoc G _ h rfl rfl,
+    ιLeft_v G _ h hn rfl, ιLeft_v_assoc G _ h rfl rfl,
     Linear.units_smul_comp, Category.assoc,
-    ι_tleftCochainMap_v G w (q' := q + k) (by lia) (by lia) (by lia),
+    ιLeft_v G w (q' := q + k) (by lia) (by lia) (by lia),
     HomComplex.Cochain.comp_v _ _ hk q (q + m) (q + k) rfl (by lia)]
   simp only [Linear.comp_units_smul, smul_smul, Functor.map_comp, Category.assoc, ← hk, mul_add,
     Int.negOnePow_add]
@@ -258,16 +335,14 @@ theorem trightCochainMap_comp {m m' k : ℤ} (z : HomComplex.Cochain K L m)
     (w : HomComplex.Cochain L M m') (hk : m + m' = k) :
     trightCochainMap G (z.comp w hk) = (trightCochainMap G z).comp (trightCochainMap G w) hk := by
   ext n n' hn
-  apply HomologicalComplex.mapBifunctor.hom_ext
-  intro p q (h : p + q = n)
+  refine ιRight_hom_ext G fun p q h ↦ ?_
   rw [HomComplex.Cochain.comp_v _ _ hk n (n + m) n' rfl (by lia),
-    ι_trightCochainMap_v G _ h hn rfl, ι_trightCochainMap_v_assoc G _ h rfl rfl,
-    ι_trightCochainMap_v G w (p' := p + k) (by lia) (by lia) (by lia),
+    ιRight_v G _ h hn rfl, ιRight_v_assoc G _ h rfl rfl,
+    ιRight_v G w (p' := p + k) (by lia) (by lia) (by lia),
     HomComplex.Cochain.comp_v _ _ hk p (p + m) (p + k) rfl (by lia)]
   simp only [Functor.map_comp, NatTrans.comp_app, Category.assoc]
 
 /-- The differential of `Tot(G ⊗ K)` on a summand. -/
-@[reassoc]
 theorem ι_tleftCochain_d {p p' q q' n n' : ℤ} (h : p + q = n) (hp : p + 1 = p') (hq : q + 1 = q')
     (hn : n + 1 = n') :
     HomologicalComplex.ιMapBifunctor G K (curriedTensor C) (ComplexShape.up ℤ) p q n h ≫
@@ -281,7 +356,6 @@ theorem ι_tleftCochain_d {p p' q q' n n' : ℤ} (h : p + q = n) (hp : p + 1 = p
   ι_curriedTensor_d G K h hp hq hn
 
 /-- The differential of `Tot(K ⊗ G)` on a summand. -/
-@[reassoc]
 theorem ι_trightCochain_d {p p' q q' n n' : ℤ} (h : p + q = n) (hp : p + 1 = p') (hq : q + 1 = q')
     (hn : n + 1 = n') :
     HomologicalComplex.ιMapBifunctor K G (curriedTensor C) (ComplexShape.up ℤ) p q n h ≫
@@ -298,16 +372,15 @@ theorem ι_trightCochain_d {p p' q q' n n' : ℤ} (h : p + q = n) (hp : p + 1 = 
 theorem δ_tleftCochainMap {m m' : ℤ} (hm : m + 1 = m') (z : HomComplex.Cochain K L m) :
     HomComplex.δ m m' (tleftCochainMap G z) = tleftCochainMap G (HomComplex.δ m m' z) := by
   ext n n' hn
-  apply HomologicalComplex.mapBifunctor.hom_ext
-  intro p q (h : p + q = n)
-  rw [ι_tleftCochainMap_v G _ h hn rfl, HomComplex.δ_v m m' hm _ n n' hn (n + m) (n + 1)
+  refine ιLeft_hom_ext G fun p q h ↦ ?_
+  rw [ιLeft_v G _ h hn rfl, HomComplex.δ_v m m' hm _ n n' hn (n + m) (n + 1)
       (by lia) rfl, HomComplex.δ_v m m' hm z q (q + m') rfl (q + m) (q + 1) (by lia) rfl,
-    Preadditive.comp_add, ι_tleftCochainMap_v_assoc G z h rfl rfl, Linear.comp_units_smul,
-    Linear.units_smul_comp, Category.assoc, ι_tleftCochain_d G (q' := q + m') (by lia) rfl (by lia)
-      (by lia), ι_tleftCochain_d_assoc G h rfl rfl rfl]
+    Preadditive.comp_add, ιLeft_v_assoc G z h rfl rfl, Linear.comp_units_smul,
+    Linear.units_smul_comp, Category.assoc, ιLeft_d G (q' := q + m') (by lia) rfl (by lia)
+      (by lia), ιLeft_d_assoc G h rfl rfl rfl]
   simp only [Preadditive.add_comp, Linear.units_smul_comp, Category.assoc]
-  rw [ι_tleftCochainMap_v G z (q' := q + m) (by lia) (by lia) rfl,
-    ι_tleftCochainMap_v G z (q' := q + m') (by lia) (by lia) (by lia)]
+  rw [ιLeft_v G z (q' := q + m) (by lia) (by lia) rfl,
+    ιLeft_v G z (q' := q + m') (by lia) (by lia) (by lia)]
   have hpm : ((p + 1) * m).negOnePow = m.negOnePow * (p * m).negOnePow := by
     rw [add_mul, one_mul, add_comm, Int.negOnePow_add]
   have hpm' : (p * m').negOnePow = p.negOnePow * (p * m).negOnePow := by
@@ -326,16 +399,15 @@ theorem δ_tleftCochainMap {m m' : ℤ} (hm : m + 1 = m') (z : HomComplex.Cochai
 theorem δ_trightCochainMap {m m' : ℤ} (hm : m + 1 = m') (z : HomComplex.Cochain K L m) :
     HomComplex.δ m m' (trightCochainMap G z) = trightCochainMap G (HomComplex.δ m m' z) := by
   ext n n' hn
-  apply HomologicalComplex.mapBifunctor.hom_ext
-  intro p q (h : p + q = n)
-  rw [ι_trightCochainMap_v G _ h hn rfl, HomComplex.δ_v m m' hm _ n n' hn (n + m) (n + 1)
+  refine ιRight_hom_ext G fun p q h ↦ ?_
+  rw [ιRight_v G _ h hn rfl, HomComplex.δ_v m m' hm _ n n' hn (n + m) (n + 1)
       (by lia) rfl, HomComplex.δ_v m m' hm z p (p + m') rfl (p + m) (p + 1) (by lia) rfl,
-    Preadditive.comp_add, ι_trightCochainMap_v_assoc G z h rfl rfl, Linear.comp_units_smul,
-    ι_trightCochain_d G (p' := p + m') (by lia) (by lia) rfl (by lia),
-    ι_trightCochain_d_assoc G h rfl rfl rfl]
+    Preadditive.comp_add, ιRight_v_assoc G z h rfl rfl, Linear.comp_units_smul,
+    ιRight_d G (p' := p + m') (by lia) (by lia) rfl (by lia),
+    ιRight_d_assoc G h rfl rfl rfl]
   simp only [Preadditive.add_comp, Linear.units_smul_comp, Category.assoc]
-  rw [ι_trightCochainMap_v G z (p' := p + m') (by lia) (by lia) (by lia),
-    ι_trightCochainMap_v G z (p' := p + m) (by lia) (by lia) rfl]
+  rw [ιRight_v G z (p' := p + m') (by lia) (by lia) (by lia),
+    ιRight_v G z (p' := p + m) (by lia) (by lia) rfl]
   have hs : m'.negOnePow * p.negOnePow = -(p + m).negOnePow := by
     rw [← hm, Int.negOnePow_succ, Int.negOnePow_add, neg_mul, mul_comm]
   simp only [Preadditive.comp_add, Linear.comp_units_smul, Functor.map_add, NatTrans.app_add,

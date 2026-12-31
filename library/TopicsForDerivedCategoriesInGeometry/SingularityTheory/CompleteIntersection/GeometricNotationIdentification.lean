@@ -66,13 +66,12 @@ attribute [local instance 10000] HasDerivedCategory.standard
 variable (k R : Type u) [CommRing k] [CommRing R] [Algebra k R]
 
 -- the first inclusion `R → R ⊗[k] R`
-set_option quotPrecheck false in
 local notation "ι₁" =>
-  (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := R) (B := R)).toRingHom
+  AlgHom.toRingHom (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := R) (B := R))
 
 -- the second inclusion `R → R ⊗[k] R`
-set_option quotPrecheck false in
-local notation "ι₂" => (Algebra.TensorProduct.includeRight (R := k) (A := R) (B := R)).toRingHom
+local notation "ι₂" =>
+  AlgHom.toRingHom (Algebra.TensorProduct.includeRight (R := k) (A := R) (B := R))
 
 /-! ### The comparisons as morphisms of functors of `M` -/
 

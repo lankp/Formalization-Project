@@ -211,6 +211,14 @@ private theorem exists_section_span_germ_eq_top {E : quasiCoherentDerivedCategor
   obtain ⟨γ, hγ⟩ := s'.exists_span_singleton_eq_top hE hx.le
   exact exists_span_germ_eq_top hO hxO _ hγ
 
+omit [IsNormal W] [IsNoetherian W] [IsNoetherian V] [IsNormal V] [IsFinite g] in
+/-- The pullback of a rational function which is not zero is not zero at any generic point. -/
+private lemma genericPullback_apply_ne_zero {f : W.GenericFunctions}
+    (hf : W.genericFunctionsEquiv f ≠ 0) (ζ : genericPoints V) : g.genericPullback hg f ζ ≠ 0 :=
+  functionFieldPullback_genericFunctionsEquiv g hg f ▸
+    (hf.isUnit.map ((Pi.evalRingHom (fun ζ : genericPoints V ↦ V.presheaf.stalk ζ.1) ζ).comp
+      (g.functionFieldPullback hg).hom)).ne_zero
+
 /-- The coefficients of the canonical divisor of `V` for the rational section
 $s' = \operatorname{Tr}_{L/K} \otimes s$: at a prime divisor with generic point `x` and ramification
 index `r` it is `r` times the coefficient of $K_W$ at `g x`, plus $r - 1$. -/
@@ -221,11 +229,9 @@ theorem divisor_apply_of_isFieldTraceSection (hW : IsExcellentOverRat W)
       g.ramificationIndex x * s.divisor hω (g x) + (g.ramificationIndex x - 1) := by
   have hgx : coheight (g x) = 1 := (coheight_apply_of_isFinite g hg x).trans hx
   obtain ⟨U, hU, hxU, hGE, a₀, ha₀⟩ := s.exists_isAffineOpen_isGE_bijective_smul hω hgx.le η₀
-  have hηx : genericPoint W ⤳ g x := (genericPoint_spec W).specializes (Set.mem_univ _)
-  have hη : genericPoint W ∈ U := hηx.mem_open U.2 hxU
+  have hη := ((genericPoint_spec W).specializes (Set.mem_univ (g x))).mem_open U.2 hxU
   have : Nonempty U := ⟨⟨_, hη⟩⟩
   obtain ⟨hd, ht⟩ := hs'
-  have ht := (isTraceFamily_iff g hg).1 ht
   let ζ := V.componentGenericPoint x
   have hζ := V.componentGenericPoint_specializes x
   have hω' := isDualizingComplex_properShriek g ω hω
@@ -235,15 +241,13 @@ theorem divisor_apply_of_isFieldTraceSection (hW : IsExcellentOverRat W)
   obtain ⟨l, hl⟩ := exists_linearMap_app_smul_eq g ω ha₀ n
   obtain ⟨u, hu, e, htr, he0, he⟩ := exists_forall_trace_preimageGerms_eq g hg hW hη hU hx hxU l
     (exists_forall_eq_mul_of_span_germ_eq_top hω g hU ha₀ hxU hn l hl)
-  have h := congrFun (preimageGerms_smul_eq_of_trace hω s g hg hU hη ht hf hl htr) ζ
+  have h := congrFun (preimageGerms_smul_eq_of_trace hω s g hg hU hη
+    ((isTraceFamily_iff g hg).1 ht) hf hl htr) ζ
   obtain ⟨v, hv⟩ := isUnit_germ (hU.preimage g) hxU hu
   have hpb := functionFieldPullback_genericFunctionsEquiv g hg f
-  have hf0' : g.genericPullback hg f ζ ≠ 0 := hpb ▸
-    ((hf0.isUnit.map (g.functionFieldPullback hg).hom).map
-      (Pi.evalRingHom (fun ζ : genericPoints V ↦ V.presheaf.stalk ζ.1) ζ)).ne_zero
-  have hu' : preimageGerms g hg U u ζ = V.presheaf.stalkSpecializes hζ v := by
-    rw [hv]
-    exact (TopCat.Presheaf.germ_stalkSpecializes_apply V.presheaf hxU hζ u).symm
+  have hf0' := genericPullback_apply_ne_zero g hg hf0 ζ
+  have hu' := (TopCat.Presheaf.germ_stalkSpecializes_apply V.presheaf hxU hζ u).symm.trans
+    (congrArg _ hv.symm)
   have hs := eq_smul_specializationMap_of_smul_eq (N := N) hζ v hu'
     (h.trans (congrArg₂ (· • ·) (congrArg (· * _) (congrFun hpb ζ))
       (TopCat.Presheaf.germ_stalkSpecializes_apply N.presheaf hxU hζ n).symm))

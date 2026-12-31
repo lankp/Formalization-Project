@@ -78,3 +78,4 @@ The same command resumes.  It ends with `every constant is checked, all accepted
 - **`joint`** checks several preprints together; `paper` then compares each preprint's own export with the
   joint one, and checks what differs.  A preprint counts as checked only with both.
 - **`since`** skips a constant if it and all it uses, proofs included, are the same in an earlier complete record.
+- **`table`** writes what `since` needs of a complete record to one small file, for a machine without the old export.

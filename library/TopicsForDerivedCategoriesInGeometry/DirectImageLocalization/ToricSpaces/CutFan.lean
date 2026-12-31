@@ -214,6 +214,59 @@ private theorem isPullback_lift_toricProductMap (h : IsRefinement Δ' Δ)
   · rw [Category.assoc, toricProductMap_snd, prod.lift_snd]
     exact (Category.assoc _ _ _).symm
 
+/-- The charts of `exists_chart` over the affine open subschemes `Z'` of the base change `P` of the
+toric scheme to an affine scheme `U` over `X`. -/
+private theorem exists_chart_of_isPullback (u : M) {U P : BigFppfOver B S hS}
+    {g : schemeSpace U ⟶ X} {c : P ⟶ U}
+    {a : (BigFppfOver.toScheme B S hS).obj P ⟶ toricScheme R Δ}
+    (sq : IsPullback a ((BigFppfOver.toScheme B S hS).map c) (toricScheme.toSpec R Δ)
+      (U.hom.hom ≫ b))
+    (hφ : IsEtale B S hS (prod.lift (schemeSpaceMap (liftObject b c a sq.w))
+      (schemeSpaceMap c ≫ g) : schemeSpace P ⟶ toricProduct b Δ X).hom)
+    (p : Pts (schemeSpace P)) {Z' W' : Scheme.{u}}
+    {j : Z' ⟶ (BigFppfOver.toScheme B S hS).obj P} {π : W' ⟶ Z'}
+    {k : W' ⟶ toricScheme R (cutFan Δ u)} (hZ : IsAffine Z')
+    (hj : AlgebraicGeometry.IsOpenImmersion j) (hjc : AlgebraicGeometry.QuasiCompact j)
+    (hz : schemePointsHomeomorph B S hS P p ∈ Set.range j)
+    (sqW : IsPullback k π (toricScheme.map R (isRefinement_cutFan Δ u)) (j ≫ a))
+    (h0 : IsIso π.appTop)
+    (h : ∀ q, 0 < q → IsZero (((DCAG.Cohomology.sectionsFunctor W' ⊤).rightDerived q).obj
+      (SheafOfModules.unit W'.ringCatSheaf))) :
+    ∃ (V W : AlgebraicSpaces B S hS) (φ : V ⟶ toricProduct b Δ X)
+      (ψ : W ⟶ toricProduct b (cutFan Δ u) X) (π : W ⟶ V), IsEtale B S hS φ.hom ∧
+        ptsMap (prod.lift (schemeSpaceMap (liftObject b c a sq.w)) (schemeSpaceMap c ≫ g) :
+          schemeSpace P ⟶ toricProduct b Δ X) p ∈ Set.range (ptsMap φ) ∧
+        IsPullback ψ π (toricProductMap b (isRefinement_cutFan Δ u) X) φ ∧
+        IsStructureUnitIso π := by
+  have hZ' : B.Contains Z' :=
+    Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact j P.left.property
+  have hπ : IsProper π := MorphismProperty.of_isPullback (P := @IsProper) sqW
+    (toricScheme.isProper_map_cutFan R u)
+  have hW' : B.Contains W' := Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact π hZ'
+  let Z : BigFppfOver B S hS := Over.mk ((⟨j⟩ : B.obj hZ' ⟶ P.left) ≫ P.hom)
+  let W : BigFppfOver B S hS := Over.mk ((⟨π⟩ : B.obj hW' ⟶ Z.left) ≫ Z.hom)
+  let j' : Z ⟶ P := Over.homMk ⟨j⟩ rfl
+  let π' : W ⟶ Z := Over.homMk ⟨π⟩ rfl
+  obtain ⟨z, hz⟩ := hz
+  let φ : schemeSpace Z ⟶ toricProduct b Δ X := schemeSpaceMap j' ≫
+    prod.lift (schemeSpaceMap (liftObject b c _ sq.w)) (schemeSpaceMap c ≫ g)
+  have hp : IsProperHom (schemeSpaceMap π') := (isProper_yoneda_map_iff B S hS _).2 hπ
+  have hw : k ≫ toricScheme.toSpec R (cutFan Δ u) =
+      (BigFppfOver.toScheme B S hS).map (π' ≫ j' ≫ c) ≫ U.hom.hom ≫ b := by
+    rw [← toricScheme.map_toSpec R (isRefinement_cutFan Δ u), reassoc_of% sqW.w]
+    exact congrArg (π ≫ j ≫ ·) sq.w
+  refine ⟨schemeSpace Z, schemeSpace W, φ, prod.lift (schemeSpaceMap (liftObject b _ k hw))
+    (schemeSpaceMap π' ≫ φ ≫ prod.snd), schemeSpaceMap π', ?_, ?_,
+    isPullback_lift_toricProductMap b (isRefinement_cutFan Δ u) g c sq.w j' π' hw sqW rfl, ?_⟩
+  · exact isEtale_comp B S hS (isEtale_of_isOpenImmersion B S hS
+      (isOpenImmersion_yoneda_map B S hS j' hj)) hφ
+  · refine ⟨(schemePointsHomeomorph B S hS Z).symm z, ?_⟩
+    refine (BaseChange.ptsMap_comp_apply _ _ _).trans (congrArg _ ?_)
+    exact ((schemePointsHomeomorph_symm_naturality B S hS j' z).trans
+      ((congrArg _ hz).trans (Homeomorph.symm_apply_apply _ _)))
+  · exact Examples.isIso_structureUnit_schemeSpaceMap π' hZ (isQuasiCompact_of_isProper hp)
+      (isQuasiSeparated_of_isProper hp) h0 h
+
 /-- **Lemma B.6** (`lem:cd2-toric-step`), the charts: every point of $X_Δ ×_{\mathrm{Spec}\,R} X$ is
 in the image of an étale morphism from an affine scheme `Z` over which the morphism
 $X_{Δ_u} ×_{\mathrm{Spec}\,R} X → X_Δ ×_{\mathrm{Spec}\,R} X$ is a morphism of schemes `W ⟶ Z` such
@@ -236,35 +289,10 @@ private theorem exists_chart (u : M) (hX : IsQuasiCompactSpace B S hS X.1)
       .of_hasPullback _ _
   have sqP := isPullback_lift_toricProduct b g c sq
   obtain ⟨p, rfl⟩ := isSurjective_of_isPullback B S hS sqP hgs x
-  obtain ⟨Z', W', j, π, k, hZ, hj, hjc, ⟨z, hz⟩, sqW, h0, h⟩ :=
+  obtain ⟨Z', W', j, π, k, hZ, hj, hjc, hz, sqW, h0, h⟩ :=
     toricScheme.exists_affine_chart R u t (schemePointsHomeomorph B S hS P p)
-  have hZ' : B.Contains Z' := Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact j hP
-  have hπ : IsProper π := MorphismProperty.of_isPullback (P := @IsProper) sqW
-    (toricScheme.isProper_map_cutFan R u)
-  have hW' : B.Contains W' := Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact π hZ'
-  let Z : BigFppfOver B S hS := Over.mk ((⟨j⟩ : B.obj hZ' ⟶ P.left) ≫ P.hom)
-  let W : BigFppfOver B S hS := Over.mk ((⟨π⟩ : B.obj hW' ⟶ Z.left) ≫ Z.hom)
-  let j' : Z ⟶ P := Over.homMk ⟨j⟩ rfl
-  let π' : W ⟶ Z := Over.homMk ⟨π⟩ rfl
-  let φ : schemeSpace Z ⟶ toricProduct b Δ X := schemeSpaceMap j' ≫
-    prod.lift (schemeSpaceMap (liftObject b c _ sq.w)) (schemeSpaceMap c ≫ g)
-  have hp : IsProperHom (schemeSpaceMap π') := (isProper_yoneda_map_iff B S hS _).2 hπ
-  have hw : k ≫ toricScheme.toSpec R (cutFan Δ u) =
-      (BigFppfOver.toScheme B S hS).map (π' ≫ j' ≫ c) ≫ U.hom.hom ≫ b := by
-    rw [← toricScheme.map_toSpec R (isRefinement_cutFan Δ u), reassoc_of% sqW.w,
-      pullback.condition]
-    rfl
-  refine ⟨schemeSpace Z, schemeSpace W, φ, prod.lift (schemeSpaceMap (liftObject b _ k hw))
-    (schemeSpaceMap π' ≫ φ ≫ prod.snd), schemeSpaceMap π', ?_, ?_,
-    isPullback_lift_toricProductMap b (isRefinement_cutFan Δ u) g c sq.w j' π' hw sqW rfl, ?_⟩
-  · refine isEtale_comp B S hS (isEtale_of_isOpenImmersion B S hS
-      (isOpenImmersion_yoneda_map B S hS j' hj)) (isEtale_of_isPullback B S hS _ _ _ _ sqP hg)
-  · refine ⟨(schemePointsHomeomorph B S hS Z).symm z, ?_⟩
-    refine (BaseChange.ptsMap_comp_apply _ _ _).trans (congrArg _ ?_)
-    exact ((schemePointsHomeomorph_symm_naturality B S hS j' z).trans
-      ((congrArg _ hz).trans (Homeomorph.symm_apply_apply _ _)))
-  · exact Examples.isIso_structureUnit_schemeSpaceMap π' hZ (isQuasiCompact_of_isProper hp)
-      (isQuasiSeparated_of_isProper hp) h0 h
+  exact exists_chart_of_isPullback b u sq (isEtale_of_isPullback B S hS _ _ _ _ sqP hg) p
+    hZ hj hjc hz sqW h0 h
 
 /-! ### Lemma B.6 -/
 

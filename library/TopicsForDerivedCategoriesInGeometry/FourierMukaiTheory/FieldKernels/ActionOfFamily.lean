@@ -317,8 +317,8 @@ theorem exists_modObj_of_family [IsReduced Y.left]
         (isClosed_imagePoint y)⟩ ≪≫ (Θ a).mapIso e1 ≪≫ e2))
   refine ⟨i, fun l y ↦ ?_⟩
   have h2 : y ≫ ModObj.translate Y l = lift l y ≫ m₂ := by
-    rw [ModObj.comp_translate, toUnit_unit, Category.id_comp, Hom.smul_def]
-    rfl
+    rw [ModObj.comp_translate, toUnit_unit, Category.id_comp]
+    exact Hom.smul_def ..
   rw [h2]
   exact h l y
 

@@ -863,7 +863,7 @@ private theorem correctionPolynomial_pushforward_unit_eq_zero (k : Type u) [Fiel
     (L : Fin r → X.Modules)
     [∀ i, DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
     (F : X.Modules) [Fintype (TopDimIntegralSubscheme F)]
-    {Y : Scheme.{u}} (i : Y ⟶ X) [IsClosedImmersion i] [IsIntegral Y] [IsLocallyNoetherian Y]
+    {Y : Scheme.{u}} (i : Y ⟶ X) [IsClosedImmersion i] [IsIntegral Y]
     (hsup : Set.range i.base ⊆ _root_.SheafOfModules.supp F)
     (hdimY : topologicalKrullDim Y = topologicalKrullDim (_root_.SheafOfModules.supp F)) :
     correctionPolynomial k f L F (componentEulerPolynomial k f L)

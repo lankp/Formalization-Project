@@ -435,7 +435,6 @@ section Main
 
 open CochainComplex.KFlat
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Let `A'` be a pushout of `A` and `R'` over `R`. If `A` and `R'` are Tor independent over `R`,
 then the comparison `K ⊗ᴸ_R R' ⟶ K ⊗ᴸ_A A'` is an isomorphism. -/
 @[stacks 0661]
@@ -484,30 +483,27 @@ theorem isIso_derivedBaseChangeComparison_of_torIndependent
         L_g L_h alpha_g alpha_h
       IsIso comparison.2.1 := by
   dsimp only
-  intro L_g L_h alpha_g alpha_h h_g h_h
-  have := h_g
-  have := h_h
-  let f := algebraMap R A
-  let g := algebraMap R R'
-  let h := algebraMap A A'
-  let i := algebraMap R' A'
-  let sq : h.comp f = i.comp g :=
-    (IsScalarTower.algebraMap_eq R A A').symm.trans (IsScalarTower.algebraMap_eq R R' A')
-  change IsIso (derivedBaseChangeComparison f g h i sq L_g L_h alpha_g alpha_h).2.1
-  generalize hc_eq : derivedBaseChangeComparison f g h i sq L_g L_h alpha_g alpha_h = c
+  intro L_g L_h alpha_g alpha_h _ _
+  generalize derivedBaseChangeComparison (algebraMap R A) (algebraMap R R') (algebraMap A A')
+    (algebraMap R' A') _ L_g L_h alpha_g alpha_h = c
   have hc : IsIso c.1 := isIso_baseChange_of_isPushout c.1 c.2.2.1
   refine DCAG.DerivedExtensionScalarsModelComp.isIso_of_isIso_app_kFlat.{uA, max v uR uRp uAp} c.2.1
     fun K hK ↦ ?_
+  let β_h : DerivedCategory.Q ⋙ L_h ⟶ CochainComplex.extendScalarsLarge.{max v uR uRp, uA, uAp}
+    (algebraMap A A') ⋙ DerivedCategory.Q := alpha_h
+  let β_g : DerivedCategory.Q ⋙ L_g ⟶ CochainComplex.extendScalarsLarge.{max v uA uAp, uR, uRp}
+    (algebraMap R R') ⋙ DerivedCategory.Q := alpha_g
+  have : L_h.IsLeftDerivedFunctor β_h (HomologicalComplex.quasiIso _ (.up ℤ)) :=
+    ‹L_h.IsLeftDerivedFunctor alpha_h _›
+  have : L_g.IsLeftDerivedFunctor β_g (HomologicalComplex.quasiIso _ (.up ℤ)) :=
+    ‹L_g.IsLeftDerivedFunctor alpha_g _›
   have hh : IsIso (alpha_h.app K) :=
     CochainComplex.DerivedTensor.KFlatDerived.isIso_extensionCounit_app_of_kFlat.{uA, uAp,
-      max v uR uRp}
-      h L_h alpha_h K hK
-  have hg : IsIso (alpha_g.app
-      ((CochainComplex.restrictScalarsLarge.{max v uRp uAp, uR, uA} f).obj K)) :=
+      max v uR uRp} (algebraMap A A') L_h β_h K hK
+  have hg : IsIso (alpha_g.app (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
+      (ComplexShape.up ℤ)).obj K)) :=
     isIso_extendScalarsCounit_app_restrict_of_torIndependent.{uR, uA, uRp, max v uAp}
-      hTor L_g alpha_g K hK
-  change IsIso (alpha_g.app
-    (((ModuleCat.restrictScalars f).mapHomologicalComplex (ComplexShape.up ℤ)).obj K)) at hg
+      hTor L_g β_g K hK
   have ht : IsIso ((NatTrans.mapHomologicalComplex c.1 (ComplexShape.up ℤ)).app K) := by
     change IsIso ((NatIso.mapHomologicalComplex (asIso c.1) (ComplexShape.up ℤ)).hom.app K)
     infer_instance

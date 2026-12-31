@@ -69,6 +69,19 @@ private theorem flat_lattice : Module.Flat R (lattice K B) := by
   exact (Submodule.Quotient.mk_eq_zero _).mpr
     ((smul_eq_zero.mp h).resolve_left (IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors r.2))
 
+omit [IsDomain R] [IsPrincipalIdealRing R] [Algebra R K] [IsFractionRing R K] in
+/-- A morphism that is surjective on the highest cohomology is so after derived extension of
+scalars. -/
+private theorem surjective_homologyMap_extendScalars (f : R →+* K) {B T : DerivedCat R} [T.IsLE 0]
+    (q : B ⟶ T) (hq : Function.Surjective ((homologyFunctor (ModuleCat.{u} R) 0).map q)) :
+    Function.Surjective ((homologyFunctor (ModuleCat.{u} K) 0).map
+      ((totalDerivedExtensionScalars.{u, u, u} f).functor.map q)) := by
+  refine (LinearMap.range_eq_top (f := ((homologyFunctor (ModuleCat.{u} K) 0).map _).hom)).mp ?_
+  rw [eq_top_iff, ← span_range_extendClass_eq_top f T 0, Submodule.span_le]
+  rintro _ ⟨z, rfl⟩
+  obtain ⟨y, rfl⟩ := hq z
+  exact ⟨_, extendClass_naturality f q 0 y⟩
+
 omit [IsDomain R] [IsPrincipalIdealRing R] in
 /-- If `B ⊗ᴸ K` is concentrated in degree zero, then `B → B^♯` becomes an isomorphism after
 tensoring with `K`. -/
@@ -105,12 +118,9 @@ private theorem exists_hom_lattice [B.IsLE 0] (hB : ∀ i ≠ 0, IsZero
     refine LinearMap.ext_on (span_range_extendClass_eq_top f B 0) ?_
     rintro _ ⟨y, rfl⟩
     exact (congr(b $(hg y)).trans (hb _)).trans congr(N.liftQ (extendClass f B 0) le_rfl $(hq' y))
-  refine (ConcreteCategory.isIso_iff_bijective _).mpr
-    ⟨Function.LeftInverse.injective (g := b) fun x ↦ congr($hbg x), LinearMap.range_eq_top.mp ?_⟩
-  rw [eq_top_iff, ← span_range_extendClass_eq_top f T 0, Submodule.span_le]
-  rintro _ ⟨z, rfl⟩
-  obtain ⟨y, rfl⟩ := hqs z
-  exact ⟨_, hg y⟩
+  exact (ConcreteCategory.isIso_iff_bijective _).mpr
+    ⟨Function.LeftInverse.injective (g := b) fun x ↦ congr($hbg x),
+      surjective_homologyMap_extendScalars K f q hqs⟩
 
 end TorsionFreeQuotient
 

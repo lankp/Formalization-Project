@@ -72,10 +72,10 @@ def derivedTensorSingleShiftIso (L L' : X.Modules)
       _ ≪≫
     ((derivedTensor X).obj _).mapIso
       (((DerivedCategory.singleFunctors X.Modules).shiftIso n (-n) 0 (by lia)).app L').symm ≪≫
-    ((Functor.commShiftIso (self := T.commShift_left _)
+    ((Functor.commShiftIso (self := T.commShiftLeft _)
       (T.tensor.flip.obj ((shiftFunctor _ n).obj B)) (-n)).app A) ≪≫
     (shiftFunctor _ (-n)).mapIso
-      ((Functor.commShiftIso (self := T.commShift_right A) (T.tensor.obj A) n).app B) ≪≫
+      ((Functor.commShiftIso (self := T.commShiftRight A) (T.tensor.obj A) n).app B) ≪≫
     (shiftFunctorCompIsoId (DerivedCategory X.Modules) n (-n) (add_neg_cancel n)).app _ ≪≫
     (nonempty_derivedTensorSingleIso X T L L' hL').some ≪≫
     (DerivedCategory.singleFunctor X.Modules 0).mapIso e

@@ -278,11 +278,9 @@ def toTrans : StrictPseudofunctor TriangCat.{v, u} Trans.TransCat.{v, u} :=
         (NatTrans.shift_app_comm η.τ (1 : ℤ) c).symm⟩
       map₂_id f := rfl
       map₂_comp η θ := rfl
-      map_id X := Trans.Hom.ext rfl (heq_of_eq (by
-        ext c; simp [Functor.commShiftIso_id_hom_app]))
+      map_id X := Trans.Hom.ext rfl (heq_of_eq (by ext c; simp [Functor.commShiftIso_id_hom_app]))
       map_comp f g := Trans.Hom.ext rfl (heq_of_eq (by
-        ext c
-        exact (Functor.commShiftIso_comp_hom_app f.F g.F (1 : ℤ) c).trans (by simp)))
+        ext c; exact (Functor.commShiftIso_comp_hom_app f.F g.F (1 : ℤ) c).trans (by simp)))
       map₂_whisker_left f g g' η := by
         apply Trans.Hom₂.ext; ext x
         simp only [Trans.comp_τ, Trans.eqToHom_τ]

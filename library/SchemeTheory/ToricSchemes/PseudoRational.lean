@@ -123,6 +123,26 @@ theorem character_mem_regularAt {v : M} (hv : v ∈ dualMonoid σ) {z : Z}
     (coe_character ..).trans (j.toFunctionField_comp i hj a)
   exact ha ▸ j.toFunctionField_mem_regularAt a hz
 
+/-- Let a linear map over `K` take the elements of a set into a submodule over `B`, and let the
+elements of `A` be, in `L`, in the image of `B`.  Then it takes the `A`-span of the set into this
+submodule. -/
+private theorem map_mem_of_mem_span_of_range {A K L B V W : Type*} [CommRing A] [CommRing K]
+    [Algebra A K] [CommRing L] [Algebra K L] [CommRing B] [Algebra B L] [AddCommGroup V]
+    [Module K V] [Module A V] [IsScalarTower A K V] [AddCommGroup W] [Module K W] [Module L W]
+    [IsScalarTower K L W] [Module B W] [IsScalarTower B L W]
+    (hA : ∀ a : A, algebraMap K L (algebraMap A K a) ∈ Set.range (algebraMap B L)) (φ : V →ₗ[K] W)
+    (N : Submodule B W) {s : Set V} (hs : ∀ v ∈ s, φ v ∈ N) {v : V} (hv : v ∈ Submodule.span A s) :
+    φ v ∈ N := by
+  induction hv using Submodule.span_induction with
+  | mem v hv => exact hs v hv
+  | zero => rw [map_zero]; exact zero_mem _
+  | add x y _ _ hx hy => rw [map_add]; exact add_mem hx hy
+  | smul r x _ hx =>
+    obtain ⟨r', hr'⟩ := hA r
+    have h : φ (r • x) = r' • φ x := by
+      rw [← algebraMap_smul L r', hr', algebraMap_smul, ← map_smul, algebraMap_smul]
+    exact h ▸ N.smul_mem _ hx
+
 include hi hσ hj hd in
 /-- Let `g : Z' ⟶ Z` be a dominant morphism from a normal integral scheme and `z'` a point of
 codimension one of `Z'` whose image lies in the open subscheme $U_σ$ of the toric variety `Z`.  Then
@@ -158,21 +178,14 @@ theorem pullbackForms_mem_integralForms_stalk {z' : Z'} (hz : Order.coheight z' 
       algebraMap Z.functionField Z'.functionField x ∈
         Set.range (algebraMap (Z'.presheaf.stalk z') Z'.functionField) :=
     Scheme.functionFieldMap_mem_regularAt g hx
-  induction hω using Submodule.span_induction with
-  | mem _ h =>
-    obtain ⟨u, hu, rfl⟩ := h
-    rw [map_smul, mapExteriorPower_torusForm, ← algebraMap_smul Z'.functionField,
-      algebraMap_character]
-    refine hσ.character_smul_torusForm_mem_integralForms b (Z'.presheaf.stalk z') (fun v hv ↦ ?_) hu
-    rw [← algebraMap_character k Z.functionField]
-    exact hreg (character_mem_regularAt j hj hv hzj)
-  | zero => rw [map_zero]; exact Submodule.zero_mem _
-  | add x y _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
-  | smul r x _ hx =>
-    obtain ⟨r', hr'⟩ := hreg ⟨r, rfl⟩
-    rw [← algebraMap_smul Z.functionField r x, map_smul, ← algebraMap_smul Z'.functionField, ← hr',
-      algebraMap_smul]
-    exact Submodule.smul_mem _ _ hx
+  refine map_mem_of_mem_span_of_range (fun a ↦ hreg ⟨a, rfl⟩)
+    (KaehlerDifferential.mapExteriorPower k Z.functionField Z'.functionField d) _ ?_ hω
+  rintro _ ⟨u, hu, rfl⟩
+  rw [map_smul, mapExteriorPower_torusForm, ← algebraMap_smul Z'.functionField,
+    algebraMap_character]
+  refine hσ.character_smul_torusForm_mem_integralForms b (Z'.presheaf.stalk z') (fun v hv ↦ ?_) hu
+  rw [← algebraMap_character k Z.functionField]
+  exact hreg (character_mem_regularAt j hj hv hzj)
 
 omit [Module.Finite ℤ M] [Module.Free ℤ M] [IsLocallyNoetherian Z] in
 include hi in

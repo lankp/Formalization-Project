@@ -234,22 +234,20 @@ theorem fullyFaithfulOn_and_isEquivalenceOn_dbCoh_of_forall_closedFibre (hS' : I
       IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K)) := by
   have hY₂ := isNoetherianSpace_of_isProperHom f₂ hS' hf₂
   have hW := isNoetherianSpace_of_isProperHom (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
-  have : (Dqc Y₂).IsClosedUnderIsomorphisms := AlgebraicSpace.instIsClosedUnderIsomorphismsDqc
-    Y₂
-  let Kq : (Dqc (pullback f₁ f₂)).FullSubcategory := ⟨K, hKq⟩
+  have := AlgebraicSpace.instIsClosedUnderIsomorphismsDqc Y₂
   have hqp := (isQuasiPerfect_snd_and_dbCoh_of_isRelPerfOverSnd f₁ f₂ hY₂ hf₁ hKq hKpc h2).1
   -- `Φ_K ⊣ Φ_{K'}` over `S'`; `Φ_K` and `Φ_{K'}` preserve `D^b_coh` (Proposition 6.8, Cor. 9.4)
-  let adj := descentAdj f₁ f₂ hY₂ hW hf₁ hf₂ Kq hqp
+  let adj := descentAdj f₁ f₂ hY₂ hW hf₁ hf₂ ⟨K, hKq⟩ hqp
   let e := transformDqcIso f₁ f₂
     (IntegralTransform.isQuasiCompact_of_isProper (isProperHom_snd hf₁))
-    (IntegralTransform.isQuasiSeparated_of_isProper (isProperHom_snd hf₁)) Kq
+    (IntegralTransform.isQuasiSeparated_of_isProper (isProperHom_snd hf₁)) ⟨K, hKq⟩
   have hDb (A : (Dqc Y₁).FullSubcategory) (hA : DbCoh Y₁ A.obj) :=
     (DbCoh Y₂).prop_of_iso (e.symm.app A)
       (transformOver_preserves_dbCoh_of_isRelativelyPerfect f₁ f₂ hS' hf₁ hf₂ hKq hKpc h1 A.obj hA)
   have hR := DCAG.BaseChange.dbCoh_obj_of_adjunction_transformOver f₁ f₂ hS' hf₁ hf₂ K
     hKq hKpc h2 _ e _ adj
-  have hfib := isIso_pull_map_unit_and_counit_representative f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ Kq hKpc
-    h1 h2 hY₂ hW hqp
+  have hfib := isIso_pull_map_unit_and_counit_representative f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂
+    ⟨K, hKq⟩ hKpc h1 h2 hY₂ hW hqp
   rw [fullyFaithfulOn_iff_of_iso e BaseChange.dbCoh_le_dqc,
     isEquivalenceOn_iff_of_iso e BaseChange.dbCoh_le_dqc BaseChange.dbCoh_le_dqc]
   -- `η_P` is invertible for `P ∈ D^b_coh(Y₁)`, `ε_Q` for `Q ∈ D^b_coh(Y₂)`
@@ -261,9 +259,8 @@ theorem fullyFaithfulOn_and_isEquivalenceOn_dbCoh_of_forall_closedFibre (hS' : I
         fun x hx hxft ↦ (hfib x).1 (H x hx hxft) A
   refine ⟨hff, fun H ↦ isEquivalenceOn_of_fullyFaithfulOn
     (hff fun x hx hxft ↦ (H x hx hxft).fullyFaithfulOn) fun B hB ↦ ⟨_, hR B hB, ⟨?_⟩⟩⟩
-  have : IsIso (adj.counit.app B) :=
-    isIso_of_isIso_pull_closedPt_dqc f₂ hS' hf₂ (adj.counit.app B) (hDb _ (hR B hB)) hB
-      fun x hx hxft ↦ (hfib x).2 (H x hx hxft) B
+  have := isIso_of_isIso_pull_closedPt_dqc f₂ hS' hf₂ (adj.counit.app B) (hDb _ (hR B hB)) hB
+    fun x hx hxft ↦ (hfib x).2 (H x hx hxft) B
   exact (asIso (adj.counit.app B)).symm
 
 /-- **Proposition 10.11 (2)** (`prop:descent`, case `prop:descent2_closed`).  In Setup 2.20 with

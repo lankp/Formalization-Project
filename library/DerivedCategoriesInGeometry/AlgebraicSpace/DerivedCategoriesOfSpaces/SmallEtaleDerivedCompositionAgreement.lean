@@ -119,8 +119,8 @@ theorem smallEtaleModulePullbackToposCompIso_eq (f : X ⟶ Y) (g : Y ⟶ Z) :
 theorem smallEtaleDerivedPullbackCompIso_eq (f : X ⟶ Y) (g : Y ⟶ Z) :
     smallEtaleDerivedPullbackCompIso B S hS f g =
       smallEtaleDerivedModulePullbackCompIso B S hS f g := by
-  rw [smallEtaleDerivedPullbackCompIso, smallEtaleModulePullbackToposCompIso_eq]
-  rfl
+  rw [smallEtaleDerivedPullbackCompIso, smallEtaleModulePullbackToposCompIso_eq,
+    smallEtaleDerivedModulePullbackCompIso]
 
 /-- **The two composition isomorphisms of derived pushforwards agree**
 (Stacks 0D6E): $\mathbf{R}g_* \circ \mathbf{R}f_* \cong \mathbf{R}(g \circ f)_*$. -/

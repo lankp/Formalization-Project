@@ -191,8 +191,7 @@ theorem exists_iso_push_nthOrderNeighbourhood_of_closedSubspaces (hX : IsNoether
   let Zn := nthOrderNeighbourhood B S hS X Z n
   let W := closedSubspaceSpace B S hS X Zn
   let i : W ⟶ X := nthOrderNeighbourhoodInclusion B S hS X Z n
-  have hW : IsNoetherianSpace W := isNoetherian_closedSubfunctor B S hS X hX
-    Zn.2
+  have hW : IsNoetherianSpace W := isNoetherian_closedSubfunctor B S hS X hX Zn.2
   let ι := (isCoherent.{u, u} B S hS X.1 X.2).ι
   let ιW := (isCoherent.{u, u} B S hS W.1 W.2).ι
   let F := ιW ⋙ modulePushforward B S hS i

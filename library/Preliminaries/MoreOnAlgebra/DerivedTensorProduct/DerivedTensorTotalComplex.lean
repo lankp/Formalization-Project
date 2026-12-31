@@ -101,9 +101,9 @@ def derivedTensorFlipIso (L : DerivedCategory (ModuleCat.{u} S)) :
 /-- The isomorphism `derivedTensorFlipIso L` commutes with the shifts. -/
 instance instCommShiftDerivedTensorFlipIsoHom (L : DerivedCategory (ModuleCat.{u} S)) :
     NatTrans.CommShift (derivedTensorFlipIso L).hom ℤ := by
-  have h : (canonicalDerivedTensorProduct S).commShift_left L =
+  have h : (canonicalDerivedTensorProduct S).commShiftLeft L =
       Functor.CommShift.ofIso (derivedTensorFlipIso L) ℤ :=
-    canonicalDerivedTensorProduct_commShift_left S L
+    canonicalDerivedTensorProduct_commShiftLeft S L
   have h₁ := Functor.CommShift.ofIso_compatibility (derivedTensorFlipIso L) ℤ
   rw [← h] at h₁
   exact h₁
@@ -182,7 +182,7 @@ compatibly with the shifts (AxiomMath's `derivedBifunctorCanonicalTensorIso`). -
 instance instCommShiftDerivedBifunctorCanonicalTensorIsoAppHom
     (K : DerivedCategory (ModuleCat.{u} S)) :
     NatTrans.CommShift ((derivedBifunctorCanonicalTensorIso S).app K).hom ℤ := by
-  have h := canonicalDerivedTensorProduct_commShift_right S K
+  have h := canonicalDerivedTensorProduct_commShiftRight S K
   have h₁ := Functor.CommShift.ofIso_compatibility
     ((derivedBifunctorCanonicalTensorIso S).app K) ℤ
   rw [← h] at h₁

@@ -55,7 +55,7 @@ def derivedPushforwardSingleIsoOfIsAffineHom {X Y : Scheme.{u}} (f : X ⟶ Y) [I
       (DerivedCategory.singleFunctor Y.Modules a).obj ((Scheme.Modules.pushforward f).obj F) :=
   isoSingleOfConcentrated _ a _
     (fun q hq => isZero_homology_derivedPushforward_single f F a q fun k hk =>
-      DCAG.AffineHigherDirectImage.isZero_rightDerived_pushforward f F k (by omega))
+      DCAG.AffineHigherDirectImage.isZero_rightDerived_pushforward f F k (by lia))
     ((DCAG.Duality.DerivedPushforward.singleCompDerivedPushforwardHomologyIso f a a 0
         (by simp)).app F ≪≫
       (DCAG.AlgebraicGeometry.DerivedPushforward.pushforwardRightDerivedZeroIso f).app F)

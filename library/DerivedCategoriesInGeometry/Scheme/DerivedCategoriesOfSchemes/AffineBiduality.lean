@@ -19,7 +19,6 @@ public import Preliminaries.DerivedCategories.DerivedCategory.TriangleMorphismHo
 public import Preliminaries.DerivedCategories.Functor
 public import Preliminaries.Injectives.Spaltenstein.RightDerivedFunctor
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
-public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorEssentiallySmall
 public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
 public import Preliminaries.SitesAndSheaves.InheritedTopology.Functoriality
 public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral

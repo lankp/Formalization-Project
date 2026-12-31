@@ -107,9 +107,9 @@ private theorem divisor_pullback_fromSpecStalk_apply [IsNormal (Spec (CommRingCa
     have h : toSpec (maximalIdeal R) (p z) =
         Spec.map ((toSpec (maximalIdeal R)).specToStalk c) z := by
       rw [specMap_specToStalk]
-      rfl
+      exact (Scheme.Hom.comp_apply ..).symm
     rw [h]
-    rfl
+    exact Ideal.mem_comap
   rw [RationalSection.divisor_pullback_apply _
     (isDualizingComplex_properShriek (toSpec (maximalIdeal R)) ω hω)]
   refine (canonicalDivisor_toSpec_maximalIdeal_apply hn hd hb hω s hs hz').trans
@@ -133,6 +133,32 @@ private theorem dvd_map_of_mem_span {R S ι : Type*} [CommRing R] [CommRing S] (
   have h : Ideal.span (Set.range x) ≤ (Ideal.span {f}).comap ψ :=
     Ideal.span_le.2 (Set.range_subset_iff.2 fun i ↦ Ideal.mem_span_singleton.2 (hf i))
   exact Ideal.mem_span_singleton.1 (h ha)
+
+omit [IsRegularLocalRing R] in
+/-- The maximal ideal of a local ring of positive dimension is not zero. -/
+private lemma maximalIdeal_ne_bot_of_ringKrullDim_eq [IsLocalRing R] {n : ℕ}
+    (hd : ringKrullDim R = n + 1) : maximalIdeal R ≠ ⊥ := fun h0 ↦ by
+  have h1 := hd.symm.trans (ringKrullDim_eq_zero_of_isField (isField_iff_maximalIdeal_eq.2 h0))
+  norm_cast at h1
+
+/-- If a ring homomorphism maps the generators of an ideal to multiples of the image of one of them,
+it maps all elements to such multiples. -/
+private lemma dvd_map_of_perm {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) {n : ℕ}
+    {x : Fin (n + 1) → R} (σ : Equiv.Perm (Fin (n + 1))) {t : Fin n → S}
+    (ht : ∀ i, f (x (σ i.succ)) = f (x (σ 0)) * t i) {a : R} (ha : a ∈ Ideal.span (Set.range x)) :
+    f (x (σ 0)) ∣ f a :=
+  dvd_map_of_mem_span f (fun i ↦ by
+    obtain ⟨j, rfl⟩ := σ.surjective i
+    exact Fin.cases dvd_rfl (fun i ↦ ⟨t i, ht i⟩) j) ha
+
+omit [IsRegularLocalRing R] in
+/-- At a point over the closed point the elements of the maximal ideal are not units. -/
+private lemma specToStalk_mem_maximalIdeal [IsLocalRing R] {X : Scheme.{u}}
+    (f : X ⟶ Spec (CommRingCat.of R)) {c : X} (hc : f c = closedPoint R) {a : R}
+    (ha : a ∈ maximalIdeal R) : f.specToStalk c a ∈ maximalIdeal (X.presheaf.stalk c) :=
+  (mem_maximalIdeal _).2 fun h ↦ (isUnit_specToStalk_iff _ c _).1 h (by
+    rw [hc]
+    exact ha)
 
 /-- **The blowup of the centre.**  Let `R` be an excellent regular local ring of dimension
 $n + 1 \geq 2$ with parameters $x_0, \dots, x_n$, $h \colon Y \to \operatorname{Spec} R$ proper and
@@ -172,29 +198,19 @@ theorem exists_canonicalDivisor_eq_add_blowup [IsNormal (Spec (CommRingCat.of R)
         canonicalDivisor h hh hω s y =
           canonicalDivisor h₁ hh₁ hω₁ s₁ y₁ + n * m (σ 0) := by
   have := IsRegularLocalRing.isDomain R
-  have hm0 : maximalIdeal R ≠ ⊥ := fun h0 ↦ by
-    have h1 := hd.symm.trans (ringKrullDim_eq_zero_of_isField (isField_iff_maximalIdeal_eq.2 h0))
-    norm_cast at h1
   have := isNoetherian_blowUpSpec (maximalIdeal R)
   have hX := isRegular_blowUpSpec_maximalIdeal hd
   have : IsNormal (blowUpSpec (maximalIdeal R)) := isNormal_of_isRegular _ hX
   have hE := isExcellentScheme_spec R hR
-  have hb := isBirational_toSpec hm0
+  have hb := isBirational_toSpec (maximalIdeal_ne_bot_of_ringKrullDim_eq hd)
   obtain ⟨c, _, Y₁, _, _, h₁, _, hh₁, hω₁, y₁, e, hc, hy₁, he, hK⟩ :=
     exists_canonicalDivisor_eq_fromSpecStalk hE hX h (toSpec (maximalIdeal R)) hh hb hω s hy
   obtain ⟨σ, t, ht, hz⟩ := exists_isPartOfRegularSystemOfParameters_stalk hd hx (hc.trans hy')
   have hreg := ((isRegular_iff_regular_stalks _).1 hX).2 c
   have hf : ∀ i, x i ∈ maximalIdeal R := fun i ↦ hx ▸ Ideal.subset_span ⟨i, rfl⟩
   have hdvd : ∀ a ∈ maximalIdeal R, (toSpec (maximalIdeal R)).specToStalk c (x (σ 0)) ∣
-      (toSpec (maximalIdeal R)).specToStalk c a := fun a ha ↦
-    dvd_map_of_mem_span ((toSpec (maximalIdeal R)).specToStalk c).hom (fun i ↦ by
-      obtain ⟨j, rfl⟩ := σ.surjective i
-      exact Fin.cases dvd_rfl (fun i ↦ ⟨t i, ht i⟩) j) (hx ▸ ha)
-  have hmem : (toSpec (maximalIdeal R)).specToStalk c (x (σ 0)) ∈
-      maximalIdeal ((blowUpSpec (maximalIdeal R)).presheaf.stalk c) := by
-    refine (mem_maximalIdeal _).2 fun h' ↦ (isUnit_specToStalk_iff _ c _).1 h' ?_
-    rw [hc, hy']
-    exact hf _
+      (toSpec (maximalIdeal R)).specToStalk c a := fun a ha ↦ dvd_map_of_perm _ σ ht (hx ▸ ha)
+  have hmem := specToStalk_mem_maximalIdeal (toSpec (maximalIdeal R)) (hc.trans hy') (hf (σ 0))
   have hprime := prime_of_isPartOfRegularSystemOfParameters
     (hz (k := 0) Fin.elim0 (fun i ↦ i.elim0) (fun _ ↦ ⟨_, hmem⟩) rfl fun i ↦ i.elim0)
   have := IsRegularLocalRing.isDomain ((blowUpSpec (maximalIdeal R)).presheaf.stalk c)

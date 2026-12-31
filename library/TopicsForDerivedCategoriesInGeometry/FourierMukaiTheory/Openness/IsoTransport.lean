@@ -143,10 +143,8 @@ def spanTransformIso (p : W ⟶ A₁) (q : W ⟶ A₂) (K : D B S hS W) (p' : W'
     (hp : p' ≫ φ₁.hom = ψ.hom ≫ p) (hq : q' ≫ φ₂.hom = ψ.hom ≫ q)
     (κ : K' ≅ (pull ψ.hom).obj K) :
     spanTransform p' q' K' ≅ pull φ₁.inv ⋙ spanTransform p q K ⋙ pull φ₂.hom := by
-  have hp' : p' = (ψ.hom ≫ p) ≫ φ₁.inv := by
-    rw [← hp, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  have hq' : q' = (ψ.hom ≫ q) ≫ φ₂.inv := by
-    rw [← hq, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  have hp' : p' = (ψ.hom ≫ p) ≫ φ₁.inv := (Iso.eq_comp_inv φ₁).2 hp
+  have hq' : q' = (ψ.hom ≫ q) ≫ φ₂.inv := (Iso.eq_comp_inv φ₂).2 hq
   -- `Lp'^* ≅ L(φ₁⁻¹)^* ⋙ Lp^* ⋙ Lψ^*`
   let s₁ : pull p' ≅ pull φ₁.inv ⋙ pull p ⋙ pull ψ.hom :=
     eqToIso (congrArg (fun f ↦ pull f) hp') ≪≫
@@ -157,18 +155,15 @@ def spanTransformIso (p : W ⟶ A₁) (q : W ⟶ A₂) (K : D B S hS W) (p' : W'
     eqToIso (congrArg (fun f ↦ push f) hq') ≪≫
       (BaseChange.pullPushData B S hS).pushComp (ψ.hom ≫ q) φ₂.inv ≪≫
         isoWhiskerRight ((BaseChange.pullPushData B S hS).pushComp ψ.hom q) (push φ₂.inv)
-  -- `Lψ^* ⋙ Rψ_* ≅ 𝟭`
-  let u : pull ψ.hom ⋙ push ψ.hom ≅ 𝟭 (D B S hS W) :=
-    isoWhiskerLeft (pull ψ.hom) (pushIsoPull ψ) ≪≫ (pullEquivalence ψ).unitIso.symm
   -- `Lψ^* ⋙ Rq'_* ≅ Rq_* ⋙ Lφ₂^*`
   let s₃ : pull ψ.hom ⋙ push q' ≅ push q ⋙ pull φ₂.hom :=
     isoWhiskerLeft (pull ψ.hom) s₂ ≪≫
       (Iso.refl _ : pull ψ.hom ⋙ (push ψ.hom ⋙ push q) ⋙ push φ₂.inv ≅
         (pull ψ.hom ⋙ push ψ.hom) ⋙ push q ⋙ push φ₂.inv) ≪≫
-      isoWhiskerRight u (push q ⋙ push φ₂.inv) ≪≫ Functor.leftUnitor _ ≪≫
+      isoWhiskerRight (isoWhiskerLeft (pull ψ.hom) (pushIsoPull ψ) ≪≫
+        (pullEquivalence ψ).unitIso.symm) (push q ⋙ push φ₂.inv) ≪≫ Functor.leftUnitor _ ≪≫
       isoWhiskerLeft (push q) (pushIsoPull φ₂.symm)
-  exact
-    (isoWhiskerRight s₁ ((tensor W').flip.obj K' ⋙ push q') :
+  exact (isoWhiskerRight s₁ ((tensor W').flip.obj K' ⋙ push q') :
       pull p' ⋙ (tensor W').flip.obj K' ⋙ push q' ≅
         (pull φ₁.inv ⋙ pull p ⋙ pull ψ.hom) ⋙ (tensor W').flip.obj K' ⋙ push q') ≪≫
     (isoWhiskerLeft (pull φ₁.inv ⋙ pull p)

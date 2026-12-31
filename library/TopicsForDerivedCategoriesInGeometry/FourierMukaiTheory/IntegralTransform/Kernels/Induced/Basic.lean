@@ -147,7 +147,7 @@ theorem diagCounit_eq (A : D B S hS Y) :
 theorem diagShiftCounit_eq (n : ℤ) (A : D B S hS Y) :
     diagShiftCounit f n A =
       letI : ((tensor (pullback f f)).obj ((pull (pullback.fst f f)).obj A)).CommShift ℤ :=
-        (smallEtaleDerivedTensorProduct B S hS (pullback f f)).commShift_right _
+        (smallEtaleDerivedTensorProduct B S hS (pullback f f)).commShiftRight _
       (((tensor (pullback f f)).obj ((pull (pullback.fst f f)).obj A) ⋙
           push (pullback.snd f f)).commShiftIso n).hom.app (diagKernel f) ≫ (diagCounit f A)⟦n⟧' :=
   rfl

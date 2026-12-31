@@ -44,12 +44,6 @@ admitting a resolution by finite free modules.
 
 @[expose] public section
 
--- The syzygy construction and the truncation comparisons below elaborate deep instance
--- problems.
--- Needed so that the `singleFunctor`, mapping-cone and stupid-truncation normalisations below
--- close by `rfl`.
-set_option backward.isDefEq.respectTransparency false
-
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open scoped ZeroObject
 
@@ -165,7 +159,7 @@ private theorem exact_comp_mono_iff {C : Type*} [Category* C] [HasZeroMorphisms 
 /-- An epimorphism onto the kernel of `f`, followed by the kernel inclusion, gives a short
 complex exact at the middle term. -/
 private theorem exact_epi_kernel {C : Type*} [Category* C] [Abelian C]
-    {X Y P : C} (f : X ⟶ Y) (p : P ⟶ kernel f) [Epi p] :
+    {X Y P : C} (f : X ⟶ Y) (p : P ⟶ kernel f) (_ : Epi p) :
     (ShortComplex.mk (p ≫ kernel.ι f) f (by simp)).Exact := by
   let α : ShortComplex.mk (p ≫ kernel.ι f) f (by simp) ⟶
       ShortComplex.mk (kernel.ι f) f (kernel.condition f) :=
@@ -187,7 +181,7 @@ private theorem quasiIso_toSingle_iff {C : Type*} [Category* C] [Abelian C]
       (ShortComplex.mk (F.d 1 0) (π.f 0) ((F.toSingle₀Equiv N) π).2).Exact ∧
         Epi (π.f 0) := by
     rw [ChainComplex.quasiIsoAt₀_iff,
-      ShortComplex.quasiIso_iff_of_zeros' _ (by simp) (by simp) (by simp)]
+      ShortComplex.quasiIso_iff_of_zeros' _ (by simp) rfl rfl]
     rfl
   constructor
   · intro h
@@ -239,14 +233,17 @@ private theorem syzygy_pseudoCoherentFrom
       IsModulePseudoCoherentFrom (R := R) (syzygy N n) (m + n) := by
   intro n
   induction n with
-  | zero => simpa only [syzygy, Nat.cast_zero, add_zero] using fun _ : (0 : ℤ) ≤ -m ↦ hN
+  | zero =>
+    intro _
+    rw [Nat.cast_zero, add_zero]
+    exact hN
   | succ n ih =>
     intro hn
     have hS := ih (by lia)
     have hfin := finite_of_modulePseudoCoherentFrom (syzygy N n) hS (by lia)
     obtain ⟨hP, hF⟩ := (presentationCover (syzygy N n)).finiteFree hfin
-    simpa only [syzygy, Nat.cast_add, Nat.cast_one, ← add_assoc] using
-      kernel_modulePseudoCoherentFrom _ _ (presentationCover (syzygy N n)).π (m + n) hS
+    rw [Nat.cast_add, Nat.cast_one, ← add_assoc]
+    exact kernel_modulePseudoCoherentFrom _ _ (presentationCover (syzygy N n)).π (m + n) hS
 
 /-- The differential of the syzygy resolution: cover the next syzygy and include it. -/
 private noncomputable def resolutionDifferential [Small.{v} R]
@@ -255,10 +252,14 @@ private noncomputable def resolutionDifferential [Small.{v} R]
       (presentationCover (syzygy N n)).source :=
   (presentationCover (syzygy N (n + 1))).π ≫ kernel.ι (presentationCover (syzygy N n)).π
 
+private theorem comp_kernel_ι_comp_eq_zero {C : Type*} [Category* C] [Abelian C] {X Y P : C}
+    (f : X ⟶ Y) (p : P ⟶ kernel f) : (p ≫ kernel.ι f) ≫ f = 0 := by simp
+
 /-- Consecutive differentials of the syzygy resolution compose to zero. -/
 private theorem resolutionDifferential_comp [Small.{v} R] (N : ModuleCat.{v} R) (n : ℕ) :
-    resolutionDifferential N (n + 1) ≫ resolutionDifferential N n = 0 := by
-  simp [resolutionDifferential, Category.assoc]
+    resolutionDifferential N (n + 1) ≫ resolutionDifferential N n = 0 :=
+  (Category.assoc _ _ _).symm.trans
+    ((comp_kernel_ι_comp_eq_zero _ _ =≫ _).trans zero_comp)
 
 /-- The syzygy resolution of `N` as a chain complex. -/
 private noncomputable def resolutionComplex [Small.{v} R] (N : ModuleCat.{v} R) :
@@ -271,6 +272,11 @@ private theorem resolutionComplex_d [Small.{v} R] (N : ModuleCat.{v} R) (n : ℕ
     (resolutionComplex N).d (n + 1) n = resolutionDifferential N n := by
   simp [resolutionComplex]
 
+private theorem exact_mk_comp_of_mono {C : Type*} [Category* C] [Abelian C] {X Y Z Z' : C}
+    {f : X ⟶ Y} {g : Y ⟶ Z} {w : f ≫ g = 0} (h : (ShortComplex.mk f g w).Exact) {m : Z ⟶ Z'}
+    (_ : Mono m) (w' : f ≫ g ≫ m = 0) : (ShortComplex.mk f (g ≫ m) w').Exact :=
+  (exact_comp_mono_iff (ShortComplex.mk f g w) m).mpr h
+
 /-- The syzygy resolution is exact in every positive degree. -/
 private theorem resolutionComplex_exactAt [Small.{v} R] (N : ModuleCat.{v} R) (n : ℕ) :
     (resolutionComplex N).ExactAt (n + 1) := by
@@ -278,11 +284,9 @@ private theorem resolutionComplex_exactAt [Small.{v} R] (N : ModuleCat.{v} R) (n
   change (ShortComplex.mk ((resolutionComplex N).d (n + 2) (n + 1))
     ((resolutionComplex N).d (n + 1) n) _).Exact
   simp only [resolutionComplex_d]
-  exact (exact_comp_mono_iff
-    (ShortComplex.mk (resolutionDifferential N (n + 1))
-      (presentationCover (syzygy N (n + 1))).π (by simp [resolutionDifferential]))
-    (kernel.ι (presentationCover (syzygy N n)).π)).mpr
-      (exact_epi_kernel _ _)
+  have : Mono (kernel.ι (presentationCover (syzygy N n)).π) := inferInstance
+  exact exact_mk_comp_of_mono (exact_epi_kernel (presentationCover (syzygy N (n + 1))).π
+    (presentationCover (syzygy N (n + 2))).π (presentationCover _).epi) this _
 
 /-- The syzygy resolution, packaged as a `ModuleResolution`. -/
 private noncomputable def chosenResolution [Small.{v} R] (N : ModuleCat.{v} R) :
@@ -290,14 +294,15 @@ private noncomputable def chosenResolution [Small.{v} R] (N : ModuleCat.{v} R) :
   complex := resolutionComplex N
   hasHomology _ := inferInstance
   π := (ChainComplex.toSingle₀Equiv _ _).symm
-    ⟨(presentationCover N).π, by simp [resolutionComplex_d, resolutionDifferential, syzygy]⟩
+    ⟨(presentationCover N).π,
+      (resolutionComplex_d N 0 =≫ _).trans (comp_kernel_ι_comp_eq_zero _ _)⟩
   quasiIso := by
     rw [quasiIso_toSingle_iff]
     refine ⟨?_, ?_, resolutionComplex_exactAt N⟩
-    · simpa only [ChainComplex.toSingle₀Equiv_symm_apply_f_zero, resolutionComplex_d,
-        resolutionDifferential, syzygy] using
-        exact_epi_kernel (presentationCover N).π (presentationCover (syzygy N 1)).π
-    · simpa using (presentationCover N).epi
+    · simp only [resolutionComplex_d]
+      exact exact_epi_kernel (presentationCover N).π (presentationCover (syzygy N 1)).π
+        (presentationCover _).epi
+    · exact (presentationCover N).epi
 
 /-- For an `m`-pseudo-coherent module, the terms of the syzygy resolution are finite free as
 far down as the degree `m` allows. -/
@@ -392,8 +397,11 @@ private theorem modulePseudoCoherentFrom_of_resolution
     have hK := ih (kernel (F.π.f 0)) G (fun n hn ↦ by
       rw [hG n]
       exact hF (n + 1) (by lia))
-    apply modulePseudoCoherentFrom_of_kernel (F.complex.X 0) N (F.π.f 0) (-(↑(d + 1)))
-    simpa only [Nat.cast_add, Nat.cast_one, neg_add_rev, neg_add_cancel_comm] using hK
+    let p : F.complex.X 0 ⟶ N := F.π.f 0
+    have : Epi p := hp
+    refine modulePseudoCoherentFrom_of_kernel (F.complex.X 0) N p (-(↑(d + 1))) ?_
+    rw [show -((d + 1 : ℕ) : ℤ) + 1 = -(d : ℤ) by lia]
+    exact hK
 
 /-- Finite generation, finite presentation, finite free resolutions of a fixed length, and
 infinite finite free resolutions characterize the corresponding forms of pseudo-coherence for a

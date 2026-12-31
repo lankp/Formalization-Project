@@ -185,9 +185,8 @@ theorem fst_section_eq (s : Z ⟶ pullback b b) (hs : s ≫ pullback.snd b b = �
     (s ≫ pullback.fst b b).base z = z := by
   have : IsClosedImmersion (s ≫ pullback.snd b b) := hs ▸ inferInstance
   have : IsClosedImmersion s := IsClosedImmersion.of_comp s (pullback.snd b b)
-  have h₂ : pullback.snd b b (s z) = z := by
-    rw [← Scheme.Hom.comp_apply, hs]
-    rfl
+  have h₂ : pullback.snd b b (s z) = z :=
+    (Scheme.Hom.comp_apply ..).symm.trans congr($hs z)
   have hv : s z ∈ Scheme.Modules.derivedSupp E :=
     ((Scheme.Modules.derivedSupp_eq_of_iso e).trans
       (derivedSupp_dpush_derivedUnitObject s)).superset ⟨z, rfl⟩

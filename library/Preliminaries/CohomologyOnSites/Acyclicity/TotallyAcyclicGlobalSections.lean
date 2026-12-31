@@ -118,7 +118,7 @@ lemma subsingleton_ext_unit (M : SheafOfModules.{u} R) (n : ℕ)
       exact Module.Flat.isTorsionFree)
   let c := (ModuleSheafCohomology.extComparisonIso (SheafOfModules.toSheaf R)
     ((Presheaf.freeAbelianSheaf J).obj (finalSheaf J).obj) (SheafOfModules.unit R)
-    (fun I _ m e => ext_eq_zero_of_isTorsionFree_largeSite.{u} J R I _ htf m e)
+    (fun I _ m e => ModuleSheafCohomology.ext_eq_zero_of_isTorsionFree.{u} J R I _ htf m e)
     (unitCoyonedaIsoFreeAbelianSheaf J R) n).app M
   exact c.addCommGroupIsoToAddEquiv.subsingleton_congr.mpr hM
 

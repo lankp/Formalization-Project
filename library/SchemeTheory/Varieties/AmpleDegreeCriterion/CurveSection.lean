@@ -247,7 +247,7 @@ theorem nonempty_and_isAffineOpen_nonvanishingOpen_of_le [IsIntegral X] (P : X.M
 
 /-- On a proper curve over a field, the dimension of `Γ(X, ℒ^{⊗ N})` exceeds every bound, for `ℒ`
 invertible of positive degree. -/
-private theorem exists_lt_finrank_tensorPower [IsCurve k f] [IsProper f]
+private theorem exists_lt_finrank_tensorPower [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1)
     (L : X.Modules) [DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     (hdeg : 0 < invertibleCurveDegree k f hdim L) (c : ℕ) :

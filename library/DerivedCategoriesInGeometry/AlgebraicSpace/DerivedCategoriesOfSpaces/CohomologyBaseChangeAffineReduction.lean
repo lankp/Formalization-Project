@@ -65,7 +65,7 @@ theorem isPerfect_derivedModulePushforward_derivedTensor_of_single (f : X ⟶ Y)
     derivedModulePushforward B S hS f
   let Φ : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
       DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) := T ⋙ R
-  let : T.CommShift ℤ := (smallEtaleDerivedTensorProduct B S hS X).commShift_right E
+  let : T.CommShift ℤ := (smallEtaleDerivedTensorProduct B S hS X).commShiftRight E
   let : T.IsTriangulated := (smallEtaleDerivedTensorProduct B S hS X).exact_right E
   let : R.CommShift ℤ := derivedModulePushforward_commShift B S hS f
   let : R.IsTriangulated := derivedModulePushforward_isTriangulated B S hS f
@@ -114,7 +114,7 @@ theorem isPerfect_derivedModulePushforward_derivedTensor_of_affineHom {X₀ : Al
   let ι := ObjectProperty.ι (QcohDerived B S hS X)
   let Φ : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 ⥤
       DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) := ι ⋙ T ⋙ R
-  let : T.CommShift ℤ := (smallEtaleDerivedTensorProduct B S hS X).commShift_left G
+  let : T.CommShift ℤ := (smallEtaleDerivedTensorProduct B S hS X).commShiftLeft G
   let : T.IsTriangulated := (smallEtaleDerivedTensorProduct B S hS X).exact_left G
   let : R.CommShift ℤ := derivedModulePushforward_commShift B S hS f
   let : R.IsTriangulated := derivedModulePushforward_isTriangulated B S hS f

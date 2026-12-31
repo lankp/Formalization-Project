@@ -73,9 +73,10 @@ theorem commShift_of_ιMapBifunctor_singleLeft (K : CochainComplex D ℤ)
       refine Eq.trans ?_ (hΦ _ q h).symm
       refine (Category.assoc _ _ _).symm.trans
         ((congrArg (· ≫ (Φ.app L).f (q + m)) e₁).trans ?_)
-      refine Eq.trans ?_ (hΦ L (q + m) (by lia))
-      simp
-      rfl
+      simp only [shiftFunctor_obj_X', Functor.id_obj, shiftFunctor_obj_X, zero_mul,
+        Int.negOnePow_zero, shiftFunctorObjXIso, HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom,
+        CategoryTheory.Functor.map_id, Iso.refl_inv, Category.comp_id, Category.id_comp, one_smul]
+      exact hΦ L (q + m) (by lia)
     · exact (Functor.map_isZero (F.flip.obj ((CategoryTheory.shiftFunctor _ m).obj L |>.X q))
         (hK p hp)).eq_of_src _ _
 

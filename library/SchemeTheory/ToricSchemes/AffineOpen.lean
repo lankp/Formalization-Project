@@ -56,11 +56,11 @@ theorem eq_top_of_forall_rescale_preimage_eq [Infinite k] [Module.Free ℤ M] [M
     refine (PrimeSpectrum.mem_vanishingIdeal _ _).2 fun x hx ↦ ?_
     refine (PrimeSpectrum.mem_vanishingIdeal _ _).1 hf
       (PrimeSpectrum.comap (AddMonoidAlgebra.rescale t).toRingHom x) fun hx' ↦ hx ?_
-    rw [← hV t]
-    exact hx'
+    rwa [← hV t]
   obtain ⟨x, hx⟩ := (TopologicalSpace.Opens.ne_bot_iff_nonempty V).1 hne
   have h1 : ∃ f ∈ J, f ≠ 0 := by
-    by_contra! H
+    by_contra H
+    push Not at H
     have h2 : (PrimeSpectrum.vanishingIdeal C : Ideal _) = ⊥ := eq_bot_iff.2 fun f hf ↦ H f hf
     rw [h2, PrimeSpectrum.zeroLocus_bot] at hC
     exact hC.le (Set.mem_univ x) hx

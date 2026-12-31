@@ -79,9 +79,8 @@ theorem nonempty_derivedStalk_iso_restrictScalars (u : U) {E : DerivedCategory P
     ((ConcreteCategory.isIso_iff_bijective (q.stalkMap (c u))).mp inferInstance)
   let r := ModuleCat.restrictScalars.{u, u, u} (q.stalkMap (c u)).hom
   let r' := ModuleCat.restrictScalars.{u, u, u} (c.stalkMap u).hom
-  have h : (c.stalkMap u).hom.comp (q.stalkMap (c u)).hom = ((c ≫ q).stalkMap u).hom := by
-    rw [Scheme.Hom.stalkMap_comp]
-    rfl
+  have h : (c.stalkMap u).hom.comp (q.stalkMap (c u)).hom = ((c ≫ q).stalkMap u).hom :=
+    (congrArg CommRingCat.Hom.hom (Scheme.Hom.stalkMap_comp c q u)).symm
   let i : (derivedStalkFunctor (q (c u))).obj E ≅
       (r' ⋙ r).mapDerivedCategory.obj ((derivedStalkFunctor u).obj N) :=
     (asIso (totalDerivedExtensionScalarsAdjunction (q.stalkMap (c u)).hom).unit).app _ ≪≫

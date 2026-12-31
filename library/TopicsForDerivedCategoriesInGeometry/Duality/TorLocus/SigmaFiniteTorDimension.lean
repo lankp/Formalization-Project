@@ -132,10 +132,8 @@ theorem isIso_pullQc_map_sigma_of_hasFiniteTorDimension {W₀ Y X : AlgebraicSpa
   have hjq := isQcqsHom_of_qcqs c.j hf.noetherian_source.1 hf.noetherian_source.2.1 hPN.2.1
   have hfqcqs := hf.isQcqsHom
   -- exactness
-  have : (quasicoherentDerivedRightAdjoint c.p hP.srcQc hP.srcQs
-    hP.tgtQs).IsTriangulated :=
-    (quasicoherentDualityAdjunction c.p hP.srcQc hP.srcQs
-      hP.tgtQs).isTriangulated_rightAdjoint
+  have :=
+    (quasicoherentDualityAdjunction c.p hP.srcQc hP.srcQs hP.tgtQs).isTriangulated_rightAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS c.j hjq.qc hjq.qs).isTriangulated_leftAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS ι hιq.qc hιq.qs).isTriangulated_leftAdjoint
   have :=
@@ -147,14 +145,13 @@ theorem isIso_pullQc_map_sigma_of_hasFiniteTorDimension {W₀ Y X : AlgebraicSpa
   -- the functors respect coproducts
   have h₁ := preservesCoproducts_pullQc_tensorQcBi_pullQc f hfqcqs.qc hfqcqs.qs ι hιq.qc hιq.qs M
   have h₂ := preservesCoproducts_tensorQcBi_upperShriek_pullQc hf c ι hι hιf G'
-  have : IsIso (Functor.whiskerRight (sigmaLeft c hXN.1 hXN.2.1 G)
-      (quasicoherentDerivedModulePullback ι)) :=
+  let ν := Functor.whiskerRight (sigmaLeft c hXN.1 hXN.2.1 G) (quasicoherentDerivedModulePullback ι)
+  have : IsIso ν :=
     isIso_of_isIso_app_of_isCompactObject hXN.1 hXN.2.1 _ fun E hE ↦ by
       have := isIso_sigma_of_perf c hXN.1 hXN.2.1 E G
         ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hXN.1 hXN.2.1 E).1 hE)
       exact @Functor.map_isIso _ _ _ _ _ _ (quasicoherentDerivedModulePullback ι) _ this
-  exact NatIso.isIso_app_of_isIso (Functor.whiskerRight (sigmaLeft c hXN.1 hXN.2.1 G)
-    (quasicoherentDerivedModulePullback ι)) E
+  exact NatIso.isIso_app_of_isIso ν E
 
 /-- **Lemma 2.24, last sentence** (`lem:neeman189`; [Nee23, Proposition 13.11]): let `f : Y ⟶ X` be
 a 1-morphism of `(Sp/S)_{Noeth,sep,fp}` of finite tor-dimension, `c : f = p ∘ j` a compactification

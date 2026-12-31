@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import TriangulatedCategories.WeakApproximability.GluingNonVacuity
+module
+
+public import TriangulatedCategories.WeakApproximability.GluingNonVacuity
 
 /-!
 # Gluing of weak approximability: the trivial recollement
@@ -19,6 +21,8 @@ recollement of a triangulated category with the zero subcategory.
 
 * [LP26] Setup 4.4.
 -/
+
+public section
 
 universe v u
 

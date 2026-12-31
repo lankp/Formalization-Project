@@ -85,12 +85,10 @@ private def isColimitTensorModuleFunctor {R : Type u} [CommRing R]
     IsScalarTower.of_algebraMap_eq fun r ↦ ((c.ι.app (G.obj j)).hom.commutes r).symm
   have : DirectedSystem S fun i j h ↦ ⇑(f i j h) := directedSystem_commAlgCat (G ⋙ F)
   have hf : ∀ (i j : J) (h : i ≤ j) (x : S i),
-      algebraMap (S j) c.pt (f i j h x) = algebraMap (S i) c.pt x := by
-    intro i j h x
-    exact congrArg (fun a : F.obj (G.obj i) ⟶ c.pt ↦ a.hom x) (c.w (G.map (homOfLE h)))
+      algebraMap (S j) c.pt (f i j h x) = algebraMap (S i) c.pt x := fun i j h x ↦
+    congrArg (fun a : F.obj (G.obj i) ⟶ c.pt ↦ a.hom x) (c.w (G.map (homOfLE h)))
   have hinj : ∀ (j : J) (x : S j), algebraMap (S j) c.pt x = 0 →
-      ∃ k : J, ∃ h : j ≤ k, f j k h x = 0 := by
-    intro j x hx
+      ∃ k : J, ∃ h : j ≤ k, f j k h x = 0 := fun j x hx ↦ by
     obtain ⟨k, h, hh⟩ := (Types.FilteredColimit.isColimit_eq_iff' hG x (0 : S j)).mp
       (hx.trans (map_zero (algebraMap (S j) c.pt)).symm)
     exact ⟨k, leOfHom h, hh.trans (map_zero (f j k (leOfHom h)))⟩
@@ -189,17 +187,15 @@ private theorem exists_directed_stage_complex_operators {R₀ : Type uR} [CommRi
   classical
   let R := c.pt ⊗[R₀] A₀
   let B := fun k : K ↦ stageAlgebra F A₀ (G.obj k)
-  obtain ⟨k, Mk, _, _, hMk, ⟨αk⟩⟩ := exists_directed_stage_finitePresentation_baseChange hc A₀ G N
+  obtain ⟨k, Mk, _, _, _, ⟨αk⟩⟩ := exists_directed_stage_finitePresentation_baseChange hc A₀ G N
   let : Algebra (B k) R := (stageToLimitMap c A₀ (G.obj k)).toAlgebra
-  let := hMk
   let M := ULift.{uM} Mk
   let : Module.FinitePresentation (B k) M :=
     Module.FinitePresentation.of_equiv (ULift.moduleEquiv : M ≃ₗ[B k] Mk).symm
   let α : R ⊗[B k] M ≃ₗ[R] N := (LinearEquiv.baseChange (B k) R M Mk ULift.moduleEquiv).trans αk
   let := fun l : {l : K // k ≤ l} ↦ (stageDirectedMap F A₀ G k l.1 l.2).toRingHom.toAlgebra
   let := fun l : {l : K // k ≤ l} ↦ (stageToLimitMap c A₀ (G.obj l.1)).toAlgebra
-  obtain ⟨htower, hmap, -⟩ := stage_above_finitePresentation_baseChange hc A₀ G k
-  let := htower
+  obtain ⟨_, hmap, -⟩ := stage_above_finitePresentation_baseChange hc A₀ G k
   obtain ⟨l, el, dl, hsel, hel, hdl⟩ :=
     exists_operators_baseChange α s e d hs (hmap M (Option ↥s → M))
   let Ml := B l.1 ⊗[B k] M
@@ -209,15 +205,14 @@ private theorem exists_directed_stage_complex_operators {R₀ : Type uR} [CommRi
   let := fun m : {m : K // l.1 ≤ m} ↦ (stageDirectedMap F A₀ G l.1 m.1 m.2).toRingHom.toAlgebra
   let := fun m : {m : K // l.1 ≤ m} ↦ (stageToLimitMap c A₀ (G.obj m.1)).toAlgebra
   obtain ⟨htower', -, heq⟩ := stage_above_finitePresentation_baseChange hc A₀ G l.1
-  let := htower'
   obtain ⟨m, hem, hdm, hddm⟩ :=
     exists_baseChange_complex_relations (heq Ml) s el dl hsel hel' hdel hddl
   let : IsScalarTower (B l.1) (B m.1) R := htower' m
   refine ⟨m.1, B m.1 ⊗[B l.1] Ml, inferInstance, inferInstance, fun n ↦ (el n).baseChange (B m.1),
     dl.baseChange (B m.1), inferInstance, fun n hn ↦ by simp [hsel n hn], hem, hdm, hddm,
     (TensorProduct.AlgebraTensorModule.cancelBaseChange (B l.1) (B m.1) R R Ml).trans αl, ?_, ?_⟩
-  · exact fun n ↦ baseChange_cancelBaseChange_equivariant αl (el n) (e n) fun x ↦ by
-      rw [hel, apply_conj_symm_apply]
+  · exact fun n ↦ baseChange_cancelBaseChange_equivariant αl (el n) (e n) fun x ↦
+      hel n ▸ apply_conj_symm_apply αl _ x
   · exact baseChange_cancelBaseChange_equivariant αl dl d fun x ↦ by rw [hdl, apply_conj_symm_apply]
 
 /-- A bounded complex is zero outside the interval of its bounds. -/
@@ -287,6 +282,55 @@ private theorem exists_stage_flat_complex_operators {R₀ : Type uR} [CommRing R
   · exact fun n ↦ baseChange_cancelBaseChange_equivariant α (e' n) (e n) (hαe n)
   · exact baseChange_cancelBaseChange_equivariant α d' d hαd
 
+/-- The direct sum of the terms of such a complex, with its idempotents and its differential, comes
+from some `A_i`. -/
+private theorem exists_stage_totalModule_operators
+    {R₀ : Type uR} [CommRing R₀]
+    {I : Type uI} [Category.{uJ} I] [IsFiltered I] {F : I ⥤ CommAlgCat.{uR} R₀}
+    {c : Cocone F}
+    (hc : IsColimit ((CommAlgCat.uliftFunctor.{max uI uJ, uR, uR} R₀).mapCocone c))
+    (A₀ : Type uA) [CommRing A₀] [Algebra R₀ A₀] [Module.Flat R₀ A₀] [Algebra.FinitePresentation R₀
+      A₀]
+    (P : CochainComplex (ModuleCat.{max uR uA uM} (c.pt ⊗[R₀] A₀)) ℤ)
+    (a b : ℤ) [P.IsStrictlyGE a] [P.IsStrictlyLE b]
+    (hP : ∀ n, Module.Flat c.pt ((ModuleCat.restrictScalars
+      (algebraMap c.pt (c.pt ⊗[R₀] A₀))).obj (P.X n)) ∧
+      Module.FinitePresentation (c.pt ⊗[R₀] A₀) (P.X n)) :
+    ∃ (i : I) (M : Type (max uR uA uM)) (_ : AddCommGroup M)
+      (_ : Module (stageAlgebra F A₀ i) M)
+      (e : ℤ → M →ₗ[stageAlgebra F A₀ i] M) (d : M →ₗ[stageAlgebra F A₀ i] M),
+      letI := (stageToLimitMap c A₀ i).toAlgebra
+      Module.FinitePresentation (stageAlgebra F A₀ i) M ∧
+      (letI : Module (F.obj i) M := Module.compHom M (algebraMap (F.obj i) (stageAlgebra F A₀ i))
+       Module.Flat (F.obj i) M) ∧
+      (∀ n ∉ Finset.Icc a b, e n = 0) ∧ (∀ n, IsIdempotentElem (e n)) ∧
+      (∀ n, d ∘ₗ e n = e (n + 1) ∘ₗ d) ∧ d ∘ₗ d = 0 ∧
+      ∃ f : (c.pt ⊗[R₀] A₀) ⊗[stageAlgebra F A₀ i] M ≃ₗ[c.pt ⊗[R₀] A₀]
+          totalModule.{max uR uA, max uR uA uM} P (Finset.Icc a b),
+        (∀ n x, f ((e n).baseChange (c.pt ⊗[R₀] A₀) x) =
+          totalIdem.{max uR uA, max uR uA uM} P (Finset.Icc a b) n (f x)) ∧
+        (∀ x, f (d.baseChange (c.pt ⊗[R₀] A₀) x) =
+          totalDiff.{max uR uA, max uR uA uM} P (Finset.Icc a b) (f x)) := by
+  classical
+  let s := Finset.Icc a b
+  have hs := subsingleton_X_of_notMem_Icc P a b
+  let := fun n ↦ (hP n).2
+  let := fun n : ℤ ↦ Module.compHom (P.X n) (algebraMap c.pt (c.pt ⊗[R₀] A₀))
+  let : ∀ n : ℤ, Module.Flat c.pt (P.X n) := fun n ↦ (hP n).1
+  let : ∀ n : s, Module.Flat c.pt (P.X n) := fun n ↦ (hP n).1
+  let : ∀ n : ℤ, IsScalarTower c.pt (c.pt ⊗[R₀] A₀) (P.X n) :=
+    fun n ↦ IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+  let : Module.Flat c.pt (totalModule P s) := flat_pi_of_finite (fun n : s ↦ P.X n)
+  have hse : ∀ n ∉ s, totalIdem.{max uR uA, max uR uA uM} P s n = 0 := by
+    intro n hn
+    simp [totalIdem, totalInc_eq_zero hn]
+  exact exists_stage_flat_complex_operators.{uI, uJ, uR, uA, uM} hc A₀
+      (totalModule.{max uR uA, max uR uA uM} P s) s (totalIdem.{max uR uA, max uR uA uM} P s)
+      (totalDiff.{max uR uA, max uR uA uM} P s) hse
+        (isIdempotentElem_totalIdem.{max uR uA, max uR uA uM} hs)
+      (totalDiff_comp_totalIdem.{max uR uA, max uR uA uM} hs)
+        (totalDiff_comp_totalDiff.{max uR uA, max uR uA uM} hs)
+
 /-- A bounded complex of finitely presented `A`-modules that are flat over `R` comes from such a
 complex over some `A_i`, with the same bounds. -/
 private theorem exists_stage_bounded_flat_finitePresentation_complex
@@ -309,25 +353,9 @@ private theorem exists_stage_bounded_flat_finitePresentation_complex
       Nonempty (((ModuleCat.extendScalars.{max uR uA, max uR uA, max uR uA uM}
         (stageToLimitMap c A₀ i)).mapHomologicalComplex (.up ℤ)).obj Q ≅ P) := by
   classical
-  let s := Finset.Icc a b
   have hs := subsingleton_X_of_notMem_Icc P a b
-  let := fun n ↦ (hP n).2
-  let := fun n : ℤ ↦ Module.compHom (P.X n) (algebraMap c.pt (c.pt ⊗[R₀] A₀))
-  let : ∀ n : ℤ, Module.Flat c.pt (P.X n) := fun n ↦ (hP n).1
-  let : ∀ n : s, Module.Flat c.pt (P.X n) := fun n ↦ (hP n).1
-  let : ∀ n : ℤ, IsScalarTower c.pt (c.pt ⊗[R₀] A₀) (P.X n) :=
-    fun n ↦ IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
-  let : Module.Flat c.pt (totalModule P s) := flat_pi_of_finite (fun n : s ↦ P.X n)
-  have hse : ∀ n ∉ s, totalIdem.{max uR uA, max uR uA uM} P s n = 0 := by
-    intro n hn
-    simp [totalIdem, totalInc_eq_zero hn]
   obtain ⟨i, M, _, _, e, d, hM, hflatM, hse', he, hd, hdd, f, hf, hfd⟩ :=
-    exists_stage_flat_complex_operators.{uI, uJ, uR, uA, uM} hc A₀
-      (totalModule.{max uR uA, max uR uA uM} P s) s (totalIdem.{max uR uA, max uR uA uM} P s)
-      (totalDiff.{max uR uA, max uR uA uM} P s) hse
-        (isIdempotentElem_totalIdem.{max uR uA, max uR uA uM} hs)
-      (totalDiff_comp_totalIdem.{max uR uA, max uR uA uM} hs)
-        (totalDiff_comp_totalDiff.{max uR uA, max uR uA uM} hs)
+    exists_stage_totalModule_operators.{uI, uJ, uR, uA, uM} hc A₀ P a b hP
   let := (stageToLimitMap c A₀ i).toAlgebra
   let := hM
   let : Module (F.obj i) M := Module.compHom M (algebraMap (F.obj i) (stageAlgebra F A₀ i))
@@ -336,9 +364,9 @@ private theorem exists_stage_bounded_flat_finitePresentation_complex
   let := hflatM
   refine ⟨i, complexOfIdempotents M e d hd hdd, ?_, ?_, ?_, ?_⟩
   · exact isStrictlyGE_complexOfIdempotents hd hdd a fun n hn ↦
-      hse' n (by simp only [s, Finset.mem_Icc]; lia)
+      hse' n (by simp only [Finset.mem_Icc]; lia)
   · exact isStrictlyLE_complexOfIdempotents hd hdd b fun n hn ↦
-      hse' n (by simp only [s, Finset.mem_Icc]; lia)
+      hse' n (by simp only [Finset.mem_Icc]; lia)
   · intro n
     exact ⟨flat_range_of_isIdempotentElem (he n),
       finitePresentation_range_of_isIdempotentElem (he n)⟩
@@ -465,8 +493,12 @@ attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] TotalDerivedExtensionScalars.isLeftDerived
 open scoped ChangeOfRings
 
-set_option backward.isDefEq.respectTransparency false in
--- the instance for `αR` is found only with the extension of scalars of complexes unfolded
+private lemma isIso_of_comp_eq {C : Type*} [Category* C] {X Y Z X₁ X₂ X₃ : C} {f : X ⟶ Y}
+    {g : Y ⟶ Z} {a : X ⟶ X₁} {b : X₁ ⟶ X₂} {c : X₂ ⟶ X₃} {d : X₃ ⟶ Z} (_ : IsIso f)
+    (_ : IsIso a) (_ : IsIso b) (_ : IsIso c) (_ : IsIso d) (w : f ≫ g = (a ≫ b ≫ c) ≫ d) :
+    IsIso g :=
+  IsIso.of_isIso_fac_left w
+
 /-- For a Tor-independent pushout square of rings, the derived extension of scalars along `A → B` is
 computed by the extension of scalars on the complexes whose restriction to `R` has this property for
 `R → S`. -/
@@ -480,32 +512,20 @@ private lemma isIso_comparison_app_of_torIndependent
       DerivedCategory (ModuleCat.{max v uR uA uS uB} S))
     (LA : DerivedCategory (ModuleCat.{max v uR uA uS uB} A) ⥤
       DerivedCategory (ModuleCat.{max v uR uA uS uB} B))
-    (αR : DerivedCategory.Q ⋙ LR ⟶
-      extensionOfScalarsComplexGeneral.{uR, max v uA uB, uS} (algebraMap R S))
-    (αA : DerivedCategory.Q ⋙ LA ⟶
-      extensionOfScalarsComplexGeneral.{uA, max v uR uS, uB} (algebraMap A B))
-    [LR.IsLeftDerivedFunctor αR (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA uS uB} R) (.up
-      ℤ))]
-    [LA.IsLeftDerivedFunctor αA (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA uS uB} A) (.up
-      ℤ))]
+    (αR : DerivedCategory.Q ⋙ LR ⟶ (ModuleCat.extendScalars.{uR, uS, max v uR uA uS uB}
+      (algebraMap R S)).mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q)
+    (αA : DerivedCategory.Q ⋙ LA ⟶ (ModuleCat.extendScalars.{uA, uB, max v uR uA uS uB}
+      (algebraMap A B)).mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q)
+    (_ : LR.IsLeftDerivedFunctor αR (HomologicalComplex.quasiIso _ (.up ℤ)))
+    (_ : LA.IsLeftDerivedFunctor αA (HomologicalComplex.quasiIso _ (.up ℤ)))
     (P : CochainComplex (ModuleCat.{max v uR uA uS uB} A) ℤ)
-    [IsIso (αR.app (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex (.up
-      ℤ)).obj P))] :
-    IsIso (αA.app P) := by
+    (hP : IsIso (αR.app (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
+      (.up ℤ)).obj P))) : IsIso (αA.app P) := by
   let Res := ModuleCat.restrictScalars.{max v uR uA uS uB} (algebraMap R A)
   let Res' := ModuleCat.restrictScalars.{max v uR uA uS uB} (algebraMap S B)
-  let : Res.IsLeftAdjoint :=
-    (ModuleCat.restrictCoextendScalarsAdj.{max v uR uA uS uB, uR, uA} _).isLeftAdjoint
-  let : Res.IsRightAdjoint :=
-    (ModuleCat.extendRestrictScalarsAdj.{max v uR uA uS uB, uR, uA} _).isRightAdjoint
-  let : Res'.IsLeftAdjoint :=
-    (ModuleCat.restrictCoextendScalarsAdj.{max v uR uA uS uB, uS, uB} _).isLeftAdjoint
-  let : Res'.IsRightAdjoint :=
-    (ModuleCat.extendRestrictScalarsAdj.{max v uR uA uS uB, uS, uB} _).isRightAdjoint
-  let sq : (algebraMap A B).comp (algebraMap R A) = (algebraMap S B).comp (algebraMap R S) :=
-    (IsScalarTower.algebraMap_eq R A B).symm.trans (IsScalarTower.algebraMap_eq R S B)
   let τ := RingTheory.TorIndependence.derivedBaseChangeComparison.{uR, uA, uS, uB, v}
-    (algebraMap R A) (algebraMap R S) (algebraMap A B) (algebraMap S B) sq
+    (algebraMap R A) (algebraMap R S) (algebraMap A B) (algebraMap S B)
+    ((IsScalarTower.algebraMap_eq R A B).symm.trans (IsScalarTower.algebraMap_eq R S B))
     LR LA αR αA
   have : IsIso τ.2.1 :=
     RingTheory.TorIndependence.isIso_derivedBaseChangeComparison_of_torIndependent.{uR,
@@ -521,8 +541,10 @@ private lemma isIso_comparison_app_of_torIndependent
     Functor.associator_inv_app, Functor.whiskerRight_app] at hh
   simp only [Category.id_comp] at hh
   have ht : IsIso (Res'.mapDerivedCategory.map (αA.app P)) := by
-    have hi := IsIso.of_isIso_fac_left hh
-    simpa only [isIso_comp_right_iff] using hi
+    have hi := isIso_of_comp_eq (by infer_instance) (by infer_instance) hP (by infer_instance)
+      (by infer_instance) hh
+    simp only [isIso_comp_right_iff] at hi
+    exact hi
   let := ht
   exact isIso_of_mapDerivedCategory_map Res' (αA.app P)
 
@@ -550,11 +572,12 @@ private lemma isIso_comparison_app_of_isPushout
     (ComplexShape.up ℤ)
   have (n : ℤ) : Module.Flat R ((Res.obj P).X n) := inferInstanceAs
     (Module.Flat R ((ModuleCat.restrictScalars (algebraMap R A)).obj (P.X n)))
-  have : IsIso (LR.comparison.app (Res.obj P)) :=
+  have hP : IsIso (LR.comparison.app (Res.obj P)) :=
     isIso_comparison_app_of_isStrictlyLE_flat LR (Res.obj P) b
   have : Algebra.IsPushout R A S B := Algebra.IsPushout.symm inferInstance
   exact isIso_comparison_app_of_torIndependent.{uR, uA, uR, uA, uM}
-    (torIndependent_of_flat' (R := R) (A := A) (B := S)) LR.functor L LR.comparison α P
+    (torIndependent_of_flat' (R := R) (A := A) (B := S)) LR.functor L LR.comparison α
+      LR.isLeftDerived ‹_› P hP
 
 /-- On a complex over `A_i` that is bounded above and flat over `R_i`, the derived extension of
 scalars to `A` is the extension of scalars. -/

@@ -111,6 +111,14 @@ theorem exists_distinguished_rotation_twist (G : Z.Modules) [G.IsQuasicoherent]
 
 variable {U : S.Opens} (hU : (Set.range i)ᶜ ⊆ U) [IsIso ((ι ≫ ϖ) ∣_ U)]
 
+/-- For a cartesian square with a closed immersion `ι`, a point outside the image of `j` does not
+map to the image of `i`. -/
+private lemma apply_notMem_range_of_isPullback {P S Z H D : Scheme.{u}} {ϖ : P ⟶ S} {ι : H ⟶ P}
+    [IsClosedImmersion ι] {i : Z ⟶ S} {j : D ⟶ H} {p : D ⟶ Z} (sq : IsPullback (j ≫ ι) p ϖ i)
+    {y : H} (hyj : y ∉ Set.range j) : (ι ≫ ϖ) y ∉ Set.range i := fun ⟨z, hz⟩ ↦ by
+  obtain ⟨x, hx, -⟩ := Scheme.exists_preimage_of_isPullback sq (ι y) z (by simpa using hz.symm)
+  exact hyj ⟨x, ι.isClosedEmbedding.injective (by simpa using hx)⟩
+
 omit [AlgebraicGeometry.IsNoetherian P] in
 include sq h eL l hν k hU in
 /-- A triangulated subcategory with all $j_*p^*G$ and all $\pi^*X \otimes \mathcal{O}(1)$ contains
@@ -119,9 +127,8 @@ theorem prop_pointSheaf (Q : ObjectProperty (quasiCoherentDerivedCategory H)) [Q
     [Q.IsClosedUnderIsomorphisms] (hQ : orlovPart p j ≤ Q)
     (hQ' : (Lp (ι ≫ ϖ) ⋙ tensorRight L).essImage ≤ Q) (y : H) (hy : IsClosed {y}) :
     Q (pointSheaf y) := by
-  by_cases hyj : y ∈ Set.range j
-  · obtain ⟨z, rfl⟩ := hyj
-    obtain ⟨K, hK, ⟨x⟩⟩ := exists_pushforward_iso_pointSheaf j z hy
+  obtain ⟨z, rfl⟩ | hyj := em (y ∈ Set.range j)
+  · obtain ⟨K, hK, ⟨x⟩⟩ := exists_pushforward_iso_pointSheaf j z hy
     have (G : quasiCoherentDerivedCategory Z) := (h.of_isPullback sq).isIso_unit_app G
     obtain ⟨d⟩ := nonempty_dual_lineSingle_tensor ν hν
     refine Q.prop_of_iso x (prop_push (adjQ p) (adjQ j) eL (isZero_push_restrict_inv sq h eL l)
@@ -143,9 +150,7 @@ theorem prop_pointSheaf (Q : ObjectProperty (quasiCoherentDerivedCategory H)) [Q
         (β_ _ _ ≪≫ d) (Iso.refl _)
       exact ⟨_, _, f, g, w, boundedCoherent_tensor_pull_lineSingle i _
         (boundedCoherent_single hM), hT⟩
-  · have hy' : (ι ≫ ϖ) y ∈ U := hU fun ⟨z, hz⟩ ↦ by
-      obtain ⟨x, hx, -⟩ := Scheme.exists_preimage_of_isPullback sq (ι y) z (by simpa using hz.symm)
-      exact hyj ⟨x, ι.isClosedEmbedding.injective (by simpa using hx)⟩
+  · have hy' : (ι ≫ ϖ) y ∈ U := hU (apply_notMem_range_of_isPullback sq hyj)
     obtain ⟨a⟩ := nonempty_pullback_pointSheaf_iso (ι ≫ ϖ) U y hy'
     obtain ⟨b⟩ := nonempty_lineSingle_pullback ι h.isInvertible
       (DCAG.RelativeProj.isInvertible_pullback_obj ι 𝓛 h.isInvertible) (Iso.refl _)

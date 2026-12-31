@@ -147,15 +147,15 @@ variable {ℳ}
 action twisted by the grading sign of `p`. -/
 theorem leftSMul_of_mem (b : A) {p : ℤ} {v : M} (hv : v ∈ ℳ p) :
     leftSMul 𝒜 ℳ b v = v ⋆ signRingHom 𝒜 p.natAbs b := by
-  rw [leftSMul, DirectSum.decompose_of_mem _ hv, DirectSum.toAddMonoid_of]
-  rfl
+  rw [leftSMul, DirectSum.decompose_of_mem _ hv]
+  exact DirectSum.toAddMonoid_of _ _ _
 
 variable (ℳ) in
 /-- The left action is additive in the element of the module. -/
 theorem leftSMul_add (b : A) (v w : M) :
     leftSMul 𝒜 ℳ b (v + w) = leftSMul 𝒜 ℳ b v + leftSMul 𝒜 ℳ b w := by
-  rw [leftSMul, DirectSum.decompose_add, map_add]
-  rfl
+  rw [leftSMul, DirectSum.decompose_add]
+  exact map_add _ _ _
 
 variable {𝒜}
 

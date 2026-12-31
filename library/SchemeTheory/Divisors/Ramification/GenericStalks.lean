@@ -92,7 +92,8 @@ theorem exists_ne_zero_app_mem [Nonempty U] (I : Ideal Γ(V, g ⁻¹ᵁ U))
     (h : ∀ ζ : genericPoints V, ∃ c ∈ I,
       V.presheaf.germ _ ζ.1 (genericPoints_mem_preimage g hg ζ) c ≠ 0) :
     ∃ b : Γ(W, U), b ≠ 0 ∧ g.app U b ∈ I := by
-  by_contra! hI
+  by_contra hI
+  push Not at hI
   let : Algebra Γ(W, U) Γ(V, g ⁻¹ᵁ U) := (g.app U).hom.toAlgebra
   have : Module.Finite Γ(W, U) Γ(V, g ⁻¹ᵁ U) := IsFinite.finite_app (f := g) U hU
   have : Algebra.IsIntegral Γ(W, U) Γ(V, g ⁻¹ᵁ U) := inferInstance
@@ -116,12 +117,11 @@ theorem exists_ne_zero_app_mem [Nonempty U] (I : Ideal Γ(V, g ⁻¹ᵁ U))
     exact coheight_eq_zero_of_mem_genericPoints (genericPoint_mem_genericPoints W)
   obtain ⟨c, hc, hc'⟩ := h ⟨z, h4⟩
   let : Field (V.presheaf.stalk z) := (isField_stalk_of_mem_genericPoints h4).toField
-  have h5 : IsUnit (V.presheaf.germ _ z hz c) := isUnit_iff_ne_zero.2 hc'
   let : Algebra Γ(V, g ⁻¹ᵁ U) (V.presheaf.stalk z) := (V.presheaf.germ _ z hz).hom.toAlgebra
   have : IsLocalization.AtPrime (V.presheaf.stalk z) (hV.primeIdealOf ⟨z, hz⟩).asIdeal :=
     hV.isLocalization_stalk ⟨z, hz⟩
-  exact (IsLocalization.AtPrime.isUnit_to_map_iff _ (hV.primeIdealOf ⟨z, hz⟩).asIdeal c).1 h5
-    (hzP ▸ hP hc)
+  exact (IsLocalization.AtPrime.isUnit_to_map_iff _ (hV.primeIdealOf ⟨z, hz⟩).asIdeal c).1
+    (isUnit_iff_ne_zero.2 hc') (hzP ▸ hP hc)
 
 section Modules
 

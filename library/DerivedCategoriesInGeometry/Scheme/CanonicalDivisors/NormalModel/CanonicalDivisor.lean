@@ -97,8 +97,8 @@ theorem canonicalDivisor_apply_strictTransform {y : V.scheme} (hy : coheight y =
     canonicalDivisor V'.ρ V'.isBirational hω s
         (strictTransform (Hom.scheme ψ) (isBirational_scheme ψ) hy) =
       canonicalDivisor V.ρ V.isBirational hω s y := by
-  rw [canonicalDivisor_eq_canonicalDivisor_scheme hω s ψ, canonicalDivisor_strictTransform]
-  rfl
+  rw [canonicalDivisor_eq_canonicalDivisor_scheme hω s ψ, canonicalDivisor_strictTransform,
+    canonicalDivisor]
 
 /-- **Remark 10.4 (3)** (`subsec:klt-models-conventions-canonical`), discrepancies: the coefficients
 of $K_{V'} - \psi^*(K_V + B)$ are the discrepancies of $(V, B)$, computed with the dualizing complex
@@ -114,8 +114,8 @@ theorem canonicalDivisor_sub_ratCartierPullback_apply {B : AlgebraicCycle V.sche
         ratCartierPullback (Hom.scheme ψ) (isBirational_scheme ψ).isMaximallyDominating hB y =
       discrepancy (Hom.scheme ψ) (isBirational_scheme ψ) (isDualizingComplex_properShriek V.ρ ω hω)
         (s.properShriek V.ρ V.isBirational hω) hB y := by
-  rw [canonicalDivisor_eq_canonicalDivisor_scheme hω s ψ]
-  rfl
+  exact congrArg (fun D : AlgebraicCycle V'.scheme ℤ ↦ (D y : ℚ) - _)
+    (canonicalDivisor_eq_canonicalDivisor_scheme hω s ψ)
 
 /-- **Lemma 10.11** (`lem:klt-models-push`), (1), the first equality: the pushforward of the
 canonical divisor is the canonical divisor.

@@ -46,9 +46,6 @@ with terms in `𝒫`.
 
 @[expose] public section
 
--- The terms of the lifted complex are defined by recursion; they agree after unfolding.
-set_option backward.isDefEq.respectTransparency false
-
 open CategoryTheory
 
 namespace LiftAcyclic
@@ -219,8 +216,8 @@ theorem smul_top_eq_bot_of_hasTermsForm {P : ModuleCat.{v} R → Prop}
   have hkill : ∀ (r : R), r ∈ I → ∀ (y : (redFunctor I).obj M), r • y = 0 := by
     intro r hr y
     obtain ⟨z, rfl⟩ := Submodule.mkQ_surjective (I • (⊤ : Submodule R M)) y
-    rw [Submodule.mkQ_apply, ← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero]
-    exact Submodule.smul_mem_smul hr Submodule.mem_top
+    exact (Submodule.Quotient.mk_eq_zero (I • (⊤ : Submodule R M))).2
+      (Submodule.smul_mem_smul hr Submodule.mem_top)
   rw [eq_bot_iff, Submodule.smul_le]
   intro r hr x _
   rw [Submodule.mem_bot]
@@ -843,24 +840,14 @@ private noncomputable def redCompNatIso :
     induction x using TensorProduct.inductionOn with
     | tmul s m =>
       obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective s
-      let : Module R (R ⧸ I) := Module.compHom (R ⧸ I) (Ideal.Quotient.mk I)
-      simp only [ModuleCat.ExtendScalars.map_tmul,
-        TensorProduct.quotTensorEquivQuotSMul_mk_tmul]
-      rw [TensorProduct.quotTensorEquivQuotSMul_mk_tmul]
-      change (Submodule.Quotient.mk (r • f.hom m) : N ⧸ I • (⊤ : Submodule R N)) =
-        Submodule.Quotient.mk (f.hom (r • m))
-      exact congrArg (Submodule.Quotient.mk : N → N ⧸ I • (⊤ : Submodule R N))
-        (f.hom.map_smul r m).symm
+      refine (TensorProduct.quotTensorEquivQuotSMul_mk_tmul I r (f.hom m)).trans ?_
+      exact (congrArg (Submodule.Quotient.mk : N → N ⧸ I • (⊤ : Submodule R N))
+        (f.hom.map_smul r m).symm).trans (congrArg ((redFunctor I).map f).hom
+          (TensorProduct.quotTensorEquivQuotSMul_mk_tmul I r m).symm)
     | add x y hx hy =>
-      calc
-        (TensorProduct.quotTensorEquivQuotSMul N I)
-            (((ModuleCat.extendScalars.{u, u, max v u} (Ideal.Quotient.mk I)).map f).hom (x + y)) =
-          (TensorProduct.quotTensorEquivQuotSMul N I)
-              (((ModuleCat.extendScalars.{u, u, max v u} (Ideal.Quotient.mk I)).map f).hom x) +
-          (TensorProduct.quotTensorEquivQuotSMul N I)
-              (((ModuleCat.extendScalars.{u, u, max v u} (Ideal.Quotient.mk I)).map f).hom y) := by
-            rw [map_add, map_add]
-        _ = _ := by rw [hx, hy, map_add, map_add])
+      exact ((congrArg _ (map_add _ x y)).trans (map_add _ _ _)).trans
+        ((congrArg₂ (· + ·) hx hy).trans
+          ((map_add _ _ _).symm.trans (congrArg _ (map_add _ x y).symm))))
 
 private lemma extension_surjective_of_reduction_surjective
     {M N : ModuleCat.{max v u} R} (f : M ⟶ N)

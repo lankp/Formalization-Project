@@ -769,7 +769,7 @@ private theorem uliftExtLinearEquiv₀_lift_eq
 
 end Proof
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 400000 in
 -- Scalar restriction and lifted tensor products require substantial typeclass elaboration.
 /-- Stacks 087R. The canonical Ext base-change map is bijective in degree zero for finitely
 presented modules, below the pseudo-coherence cutoff, and in every degree for finite modules

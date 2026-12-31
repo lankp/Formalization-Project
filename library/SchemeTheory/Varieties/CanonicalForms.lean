@@ -54,6 +54,22 @@ theorem genericSection_formGerm_mem_canonicalForms (U : Z.Opens) [Nonempty U]
   rw [canonicalForms, genericSection_mem_stalkwiseSubmodule_iff]
   exact fun z _ hz ↦ (mem_integralForms_stalk_iff_exists_formGerm_eq k f d z _).mpr ⟨U, hz, s, rfl⟩
 
+/-- If the germ of `t` at the generic point is a basis, then every differential form of the function
+field is a unique multiple of the germ of `t`. -/
+private theorem bijective_smul_formGerm (U : Z.Opens) [Nonempty U]
+    (t : Γ(f.relativeDifferentialForms (d : ℤ), U)) (hη : genericPoint Z ∈ U)
+    (ht : IsStalkBasis (f.relativeDifferentialForms (d : ℤ)) (genericPoint Z)
+      ((f.relativeDifferentialForms (d : ℤ)).presheaf.germ U _ hη t)) :
+    letI : Algebra k Z.functionField := algebraStalkOfField k f (genericPoint Z)
+    Function.Bijective fun c : Z.functionField ↦ c • formGerm k f d U t := by
+  let : Algebra k Z.functionField := algebraStalkOfField k f (genericPoint Z)
+  refine ⟨fun c c' h ↦ ht.injective ((formStalkEquiv k f d (genericPoint Z)).injective
+    ((formStalkEquiv_smul k f d _ c _).trans
+      (h.trans (formStalkEquiv_smul k f d _ c' _).symm))), fun β ↦ ?_⟩
+  obtain ⟨c, hc⟩ := ht.surjective ((formStalkEquiv k f d (genericPoint Z)).symm β)
+  exact ⟨c, (formStalkEquiv_smul k f d _ c _).symm.trans
+    ((congrArg _ hc).trans (AddEquiv.apply_symm_apply _ β))⟩
+
 /-- Let `Z` be normal, and `t` a basis of the sheaf of differential forms `Ω^d_{Z/k}` over a
 nonempty open subset `U`, with germ `β₀` at the generic point.  Then the canonical forms over `U`
 are the products `c β₀` with `c` in `Γ(U, 𝒪_Z)`. -/
@@ -73,24 +89,17 @@ theorem genericSection_mem_canonicalForms_iff_of_isStalkBasis [IsNormal Z] [Loca
   have : IsLocallyNoetherian Z := LocallyOfFiniteType.isLocallyNoetherian f
   have hη : genericPoint Z ∈ U :=
     ((genericPoint_spec Z).mem_open_set_iff U.isOpen).mpr (by simpa using ‹Nonempty U›)
-  have hinj : Function.Injective fun c : Z.functionField ↦ c • β₀ := fun c c' h ↦
-    (ht _ hη).injective ((formStalkEquiv k f d (genericPoint Z)).injective
-      ((formStalkEquiv_smul k f d _ c _).trans (h.trans (formStalkEquiv_smul k f d _ c' _).symm)))
-  have hsurj (β : ⋀[Z.functionField]^d Ω[Z.functionField⁄k]) :
-      ∃ c : Z.functionField, c • β₀ = β := by
-    obtain ⟨c, hc⟩ := (ht _ hη).surjective ((formStalkEquiv k f d (genericPoint Z)).symm β)
-    exact ⟨c, (formStalkEquiv_smul k f d _ c _).symm.trans
-      ((congrArg _ hc).trans (AddEquiv.apply_symm_apply _ β))⟩
+  have hbij := bijective_smul_formGerm k f d U t hη (ht _ hη)
   intro β
   refine ⟨fun h ↦ ?_, ?_⟩
-  · obtain ⟨c, rfl⟩ := hsurj β
+  · obtain ⟨c, rfl⟩ : ∃ c : Z.functionField, c • β₀ = β := hbij.2 β
     rw [canonicalForms, genericSection_mem_stalkwiseSubmodule_iff] at h
     obtain ⟨a, ha⟩ := exists_germToFunctionField_eq_of_forall_mem_range Z U c fun z ↦
       mem_range_algebraMap_stalk_of_forall_coheight_eq_one z.1 fun y hy hyz ↦ by
         have hyU : y ∈ U := hyz.mem_open U.isOpen z.2
         obtain ⟨x, hx⟩ := h y hy hyU
         obtain ⟨r, hr⟩ := (ht y hyU).surjective ((formStalkEquiv k f d y).symm x)
-        refine ⟨r, hinj ?_⟩
+        refine ⟨r, hbij.1 ?_⟩
         have hrx : r • formStalkEquiv k f d y (F.presheaf.germ U y hyU t) = x :=
           (formStalkEquiv_smul k f d y r _).symm.trans
             ((congrArg _ hr).trans (AddEquiv.apply_symm_apply _ x))

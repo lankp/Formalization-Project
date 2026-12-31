@@ -741,9 +741,3 @@ satisfies all hypotheses.
 |---|---|---|---|
 | Prop 4.18 | `prop:not-normal` | — | Open generalizations: [JL22, Theorem 3.1] for bundles of any ranks and over a general base; proved are ranks two over a regular integral scheme of finite type over a field. |
 | Not 5.4 | `5.4` | — | Open generalizations: [KKMS73, Ch. I, § 2, Theorem 6 (i)], the converse: every fan is the fan of a toric variety, and two toric varieties with the same fan are isomorphic.  The structure `AlgebraicGeometry.TorusData` (`SchemeTheory/ToricSchemes/Sumihiro/Weights.lean`) becomes hypotheses of the lemmas that use it. |
-
-## Repairs
-
-| what | where |
-|---|---|
-| 36 declarations have an assumption that nothing uses | files taken from AxiomMath; `unusedArguments` in `scripts/nolints.json` |

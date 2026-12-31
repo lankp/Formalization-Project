@@ -82,6 +82,13 @@ theorem hasFiniteTorDimension_of_isPullback_of_isFlat {U₁ U Y₁ Y : Algebraic
   hasFiniteTorDimension_of_isPerfect k₁ (isPerfect_of_isPullback_of_isFlat B S hS sq hθY
     (isPerfect_of_hasFiniteTorDimension k hYN hkf hk))
 
+/-- A base change of a quasi-affine morphism is quasi-affine. -/
+private lemma isQuasiAffineHom_of_isPullback {A₁ A₂ A₃ A₄ : AlgebraicSpaces B S hS} {a : A₁ ⟶ A₂}
+    {b : A₁ ⟶ A₃} {c : A₂ ⟶ A₄} {d : A₃ ⟶ A₄} (sq : IsPullback a b c d)
+    (hc : AlgebraicSpace.IsQuasiAffineHom c) : AlgebraicSpace.IsQuasiAffineHom b :=
+  AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback (AlgebraicSpaces.isPullback_hom B S hS sq)
+    hc
+
 /-- **The diagram of the proof of [Nee23, Lemma 6.7]**: the base change of the square
 `W = X ×_Z Y` and of the open immersion `r : U ⟶ W` along an étale morphism `θ : T ⟶ Z` of
 Noetherian algebraic spaces.  The base change `j ≫ q : X₁ ⟶ T` of `g` and its factorization are
@@ -114,11 +121,9 @@ theorem exists_isPullback_cube_of_isEtale (sq : IsPullback u f g v) (hg : IsQcqs
     ((isProper_isStableUnderBaseChange B S hS).of_isPullback sqθ hgp)
   have hθY : Space.IsFlat B S hS θY.hom :=
     (isFlat_isStableUnderBaseChange B S hS).of_isPullback sqv (isFlat_of_isEtale B S hS hθ)
-  have hUqc := isQuasiCompactSpace_of_isImmersion_of_isNoetherian B S hS W.2 U.2
-    hWN r.hom
+  have hUqc := isQuasiCompactSpace_of_isImmersion_of_isNoetherian B S hS W.2 U.2 hWN r.hom
     (isImmersion_of_isOpenImmersion B S hS hr)
-  have hUN := isNoetherian_of_isOpenImmersion_of_isQuasiCompactSpace B S hS U.2
-    W.2 r.hom hr
+  have hUN := isNoetherian_of_isOpenImmersion_of_isQuasiCompactSpace B S hS U.2 W.2 r.hom hr
     hUqc hWN
   have hrft : IsLocallyOfFiniteType B S hS (r ≫ f).hom :=
     isLocallyOfFiniteType_comp B S hS U.2 W.2 Y.2 r.hom f.hom
@@ -128,10 +133,8 @@ theorem exists_isPullback_cube_of_isEtale (sq : IsPullback u f g v) (hg : IsQcqs
     ⟨hY₁N, hWN, isQcqsHom_of_qcqs _ hX₁N.1 hX₁N.2.1 hTN.2.1,
       isQcqsHom_of_qcqs _ hX₁N.1 hX₁N.2.1 hg.srcQs,
       isQcqsHom_of_qcqs _ hW₁N.1 hW₁N.2.1 hWN.2.1,
-      isQcqsHom_of_qcqs _ (isQuasiCompactSpace_of_isPullback sqU hUN.1 hWN.2.1
-        hW₁N.1)
-        (isAbsolutelyQuasiSeparated_of_isPullback sqU hUN.2.1 hW₁N.2.1)
-          hUN.2.1⟩,
+      isQcqsHom_of_qcqs _ (isQuasiCompactSpace_of_isPullback sqU hUN.1 hWN.2.1 hW₁N.1)
+        (isAbsolutelyQuasiSeparated_of_isPullback sqU hUN.2.1 hW₁N.2.1) hUN.2.1⟩,
     (isFlat_isStableUnderBaseChange B S hS).of_isPullback sqv.flip hvf, hθY,
     isOpenImmersion_of_isPullback B S hS sqU hr,
     hasFiniteTorDimension_of_isPullback_of_isFlat (sqU.paste_vert sqf) hθY hYN hrft hrf⟩
@@ -270,8 +273,7 @@ theorem isZero_pullQc_pullQc_upperTimes_pushQc_iff {n : ℕ} {T : BigFppfOver B 
     IsZero ((pullQc r).obj ((pullQc u).obj ((pullQc g).obj
       ((pushQc θ hθq.qc hθq.qs).obj M)))) := by
   have hTN : Space.IsNoetherian B S hS (representedSpace T).1 :=
-    isNoetherian_of_isEtale_of_isAffineSpace B S hS (representedSpace T).2 Z.2
-      θ.hom hθ
+    isNoetherian_of_isEtale_of_isAffineSpace B S hS (representedSpace T).2 Z.2 θ.hom hθ
       ⟨T, inferInstance, ⟨Iso.refl _⟩⟩ hZN.2.2
   have hq := isSmooth_isProper_projectiveSpaceSiteHom n T
   set q := representedSpaceMap B S hS (projectiveSpaceSiteHom n T)
@@ -281,14 +283,9 @@ theorem isZero_pullQc_pullQc_upperTimes_pushQc_iff {n : ℕ} {T : BigFppfOver B 
   have hθf := isFlat_of_isEtale B S hS hθ
   have huf := (isFlat_isStableUnderBaseChange B S hS).of_isPullback sq.flip hvf
   have hrfl := isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS hr)
-  have hθUa : AlgebraicSpace.IsQuasiAffineHom θU :=
-    AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback
-      (AlgebraicSpaces.isPullback_hom B S hS sqU.flip)
-      (AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback
-        (AlgebraicSpaces.isPullback_hom B S hS squ)
-        (AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback
-          (AlgebraicSpaces.isPullback_hom B S hS sqθ.flip)
-          (AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hZN.2.1 T inferInstance θ)))
+  have hθUa := isQuasiAffineHom_of_isPullback sqU.flip (isQuasiAffineHom_of_isPullback squ
+    (isQuasiAffineHom_of_isPullback sqθ.flip
+      (AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hZN.2.1 T inferInstance θ)))
   let e₁ := pushQcCompPullQcPullQcIso hθq hθX hθW hθU
     (pushQcUpperTimesIso sqθ hg hjq hθq.qc hθq.qs hθX.qc hθX.qs hθf) squ sqU huf hrfl
   let e₂ := pushQcCompPullQcPullQcIso hθq hθX hθW hθU

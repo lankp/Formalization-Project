@@ -41,6 +41,16 @@ local notation "Rp" => DerivedPushforward.qcqsRestrictedDerivedPushforward
 
 variable {X : Scheme.{u}} [CompactSpace X] [QuasiSeparatedSpace X]
 
+/-- The pullbacks of $\mathcal{O}(1)$ and $\mathcal{O}(-1)$ along a morphism to a projective space
+are inverse to each other. -/
+private def pullbackTwistTensorIso {Y : Scheme.{u}} {A : Type u} [CommRing A]
+    (i : Y ⟶ AlgebraicGeometry.Proj (polyGrading A 1)) :
+    (Scheme.Modules.pullback i).obj
+      (AlgebraicGeometry.ProjectiveSpectrum.Proj.twistingSheaf (polyGrading A 1) 1) ⊗
+        DerivedPushforward.restrictedTwistFamily i 1 ≅ 𝟙_ _ :=
+  β_ _ _ ≪≫ (AlgebraicGeometry.pullbackTensorIso i _ _).symm ≪≫ (Scheme.Modules.pullback i).mapIso
+    (twistingSheafNegOneTensorIso A 1) ≪≫ AlgebraicGeometry.pullbackTensorUnitIso i
+
 /-- Let $Q$ be a quotient of a finite locally free module of rank two and
 $\rho \colon \mathbf{P}(Q) \to X$ its projective bundle.  A complex $K$ with quasi-coherent
 cohomology is zero, if $\mathbf{R}\rho_*K$ and $\mathbf{R}\rho_*(K \otimes \mathcal{O}(1))$ are. -/
@@ -72,18 +82,13 @@ theorem isZero_of_pushforward_twist {G Q : X.Modules} [G.IsQuasicoherent] [Q.IsQ
       (dualSheaf (tautologicalDatumTwist Q))) := hT
   have := isQuasicoherent_of_isInvertible ((Scheme.Modules.pullback
     (projectiveBundleToBase X Q ⁻¹ᵁ U).ι).obj (dualSheaf (tautologicalDatumTwist Q)))
-  have k₁ : (Scheme.Modules.pullback i).obj
-      (AlgebraicGeometry.ProjectiveSpectrum.Proj.twistingSheaf (polyGrading A 1) 1) ⊗
-      DerivedPushforward.restrictedTwistFamily i 1 ≅ 𝟙_ _ := β_ _ _ ≪≫
-    (AlgebraicGeometry.pullbackTensorIso i _ _).symm ≪≫ (Scheme.Modules.pullback i).mapIso
-      (twistingSheafNegOneTensorIso A 1) ≪≫ AlgebraicGeometry.pullbackTensorUnitIso i
   have k₂ : (Scheme.Modules.pullback i).obj
       (AlgebraicGeometry.ProjectiveSpectrum.Proj.twistingSheaf (polyGrading A 1) 1) ⊗
       (Scheme.Modules.pullback (projectiveBundleToBase X Q ⁻¹ᵁ U).ι).obj
         (dualSheaf (tautologicalDatumTwist Q)) ≅ 𝟙_ _ := whiskerRightIso k _ ≪≫
     (AlgebraicGeometry.pullbackTensorIso _ _ _).symm ≪≫ (Scheme.Modules.pullback _).mapIso
       (β_ _ _ ≪≫ e) ≪≫ AlgebraicGeometry.pullbackTensorUnitIso _
-  obtain ⟨b⟩ := nonempty_iso_of_tensor_iso k₁ k₂
+  obtain ⟨b⟩ := nonempty_iso_of_tensor_iso (pullbackTwistTensorIso i) k₂
   exact ⟨quasiCoherentSingleIso b ≪≫ a.symm⟩
 
 end DCAG.Duality

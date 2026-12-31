@@ -90,45 +90,6 @@ public noncomputable abbrev matlisDualFiniteLengthFunctor (A : Type u) [CommRing
   (evaluation (ModuleCat.{max v u} A) (ModuleCat.{max v u} A)).obj E ⋙
     DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0
 
-/-- A finite module placed in degree zero has finite cohomology in every degree. -/
-lemma finiteCohomology_single
-    (A : Type u) [CommRing A]
-    (M : ModuleCat.{max v u} A) [Module.Finite A M] (i : ℤ) :
-    Module.Finite A
-      ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) i).obj
-        ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj M)) := by
-  let H : ModuleCat.{max v u} A :=
-    (DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) i).obj
-      ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj M)
-  by_cases hi : i = 0
-  · subst i
-    let e := (DerivedCategory.singleFunctorCompHomologyFunctorIso
-      (ModuleCat.{max v u} A) 0).app M
-    let f : M →ₗ[A] H := ModuleCat.homEquiv e.inv
-    have hf : Function.Surjective f := by
-      intro x
-      refine ⟨ModuleCat.homEquiv e.hom x, ?_⟩
-      change e.inv (e.hom x) = x
-      exact congrArg (fun g : H ⟶ H => g x) e.hom_inv_id
-    exact Module.Finite.of_surjective f hf
-  · let : ((DerivedCategory.Plus.singleFunctor (ModuleCat.{max v u} A) 0).obj M).IsGE
-        0 := inferInstance
-    let : ((DerivedCategory.Plus.singleFunctor (ModuleCat.{max v u} A) 0).obj M).IsLE
-        0 := inferInstance
-    let N := (DerivedCategory.Plus.homologyFunctor (ModuleCat.{max v u} A) i).obj
-      ((DerivedCategory.Plus.singleFunctor (ModuleCat.{max v u} A) 0).obj M)
-    have hz : Limits.IsZero N := by
-      by_cases hlt : i < 0
-      · exact DerivedCategory.Plus.isZero_homology_of_isGE _ 0 i hlt
-      · have hgt : 0 < i := by lia
-        exact DerivedCategory.Plus.isZero_homology_of_isLE _ 0 i hgt
-    have hzero : ∀ x : N, x = 0 := fun x => by
-      have hh := congrArg (fun f : N ⟶ N => f x) (hz.eq_of_tgt (0 : N ⟶ N) (𝟙 N))
-      simpa using hh.symm
-    have htop : (⊤ : Submodule A N) = ⊥ := by ext x; simp [hzero x]
-    change Module.Finite A N
-    exact Module.Finite.of_fg_top (htop.symm ▸ Submodule.fg_bot)
-
 /-- The cohomology modules of a finite module, as a complex in degree `0`, are finite. -/
 lemma finite_homology_singleFunctor_obj
     (A : Type u) [CommRing A]

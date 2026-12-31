@@ -411,8 +411,7 @@ private lemma extendScalarsComp_id_hom_app {A B : Type u} [CommRing A] [CommRing
       (ModuleCat.extendScalarsId.{u, max u v} B).inv.app ((ModuleCat.extendScalars.{u, u, max u v}
         f).obj M) := by
   ext m
-  rw [ModuleCat.extendScalarsComp_hom_app_one_tmul]
-  rfl
+  exact ModuleCat.extendScalarsComp_hom_app_one_tmul f (RingHom.id B) M m
 
 /-- The isomorphisms of complexes satisfy the right unit law. -/
 private lemma extensionScalarsComplexComp_id {A B : Type u} [CommRing A] [CommRing B]
@@ -455,8 +454,12 @@ private theorem extensionOfScalarsComplexComp_assoc
   ext i : 1
   exact extendScalarsComp_inv_app.{u, v} f g h (P.X i)
 
-set_option backward.isDefEq.respectTransparency false in
--- the values of `Q ⋙ L` on complexes are compared with those of `L` on their images
+/-- A functor takes a composition of three morphisms to that of their images. -/
+private theorem map_comp_comp_comp {D E : Type*} [Category* D] [Category* E] (F : D ⥤ E)
+    {X Y Z W : D} (a : X ⟶ Y) (b : Y ⟶ Z) (c : Z ⟶ W) {V : E} (d : F.obj W ⟶ V) :
+    F.map (a ≫ b ≫ c) ≫ d = F.map a ≫ F.map b ≫ F.map c ≫ d := by
+  simp only [Functor.map_comp, Category.assoc]
+
 /-- `derivedExtensionScalarsComp` is associative. -/
 private theorem derivedExtensionScalarsComp_assoc
     {A B C D : Type u} [CommRing A] [CommRing B] [CommRing C] [CommRing D]
@@ -468,17 +471,11 @@ private theorem derivedExtensionScalarsComp_assoc
       (derivedExtensionScalarsComp.{u, v} g h).hom.app
         ((totalDerivedExtensionScalars.{u, u, v} f).functor.obj X) ≫
         (derivedExtensionScalarsComp.{u, v} f (h.comp g)).hom.app X := by
-  let α : ((totalDerivedExtensionScalars.{u, u, v} f).functor ⋙
-    (totalDerivedExtensionScalars.{u, u, v} g).functor) ⋙
-    (totalDerivedExtensionScalars.{u, u, v} h).functor ⟶
-      (totalDerivedExtensionScalars.{u, u, v} (h.comp (g.comp f))).functor :=
+  let α :=
     Functor.whiskerRight (derivedExtensionScalarsComp.{u, v} f g).hom
       (totalDerivedExtensionScalars.{u, u, v} h).functor ≫
       (derivedExtensionScalarsComp.{u, v} (g.comp f) h).hom
-  let β : ((totalDerivedExtensionScalars.{u, u, v} f).functor ⋙
-    (totalDerivedExtensionScalars.{u, u, v} g).functor) ⋙
-    (totalDerivedExtensionScalars.{u, u, v} h).functor ⟶
-      (totalDerivedExtensionScalars.{u, u, v} (h.comp (g.comp f))).functor :=
+  let β :=
     (Functor.associator _ _ _).hom ≫
       Functor.whiskerLeft (totalDerivedExtensionScalars.{u, u, v} f).functor
         (derivedExtensionScalarsComp.{u, v} g h).hom ≫
@@ -494,13 +491,13 @@ private theorem derivedExtensionScalarsComp_assoc
       (congrArg (_ ≫ ·) (derivedExtensionScalarsComp_fac f (h.comp g) P)).symm
     refine ((totalDerivedExtensionScalars.{u, u, v} h).functor.map_comp_assoc _ _ _).symm.trans ?_
     rw [derivedExtensionScalarsComp_fac f g P]
-    simp only [Functor.map_comp, Category.assoc]
+    refine (map_comp_comp_comp _ _ _ _ _).trans ?_
     refine .trans ?_ (derivedExtensionScalarsComp_naturality_assoc g h
       ((totalDerivedExtensionScalars.{u, u, v} f).comparison.app P) _)
-    refine .trans ?_ (congrArg (_ ≫ ·) (derivedExtensionScalarsComp_fac_assoc g h _ _)).symm
-    simp only [Category.assoc]
-    refine congrArg (_ ≫ ·) (congrArg (_ ≫ ·) ?_)
-    exact extensionOfScalarsComplexComp_assoc f g h P
+    refine .trans ?_ (congrArg (_ ≫ ·)
+      ((derivedExtensionScalarsComp_fac_assoc g h _ _).trans (Category.assoc _ _ _))).symm
+    exact congrArg (_ ≫ ·) (congrArg (_ ≫ ·)
+      ((extensionOfScalarsComplexComp_assoc f g h P).trans (Category.assoc _ _ _).symm))
   simpa [α, β] using NatTrans.congr_app heq X
 
 /-- `derivedExtensionScalarsComp` satisfies the right unit law. -/
@@ -540,8 +537,22 @@ private def derivedHomBaseChange
     ((derivedExtensionScalarsComp.{u, v} f g).app L)
     ((totalDerivedExtensionScalars.{u, u, v} g).functor.map φ)
 
-set_option backward.isDefEq.respectTransparency false in
--- the values of `Q ⋙ L` on complexes are compared with those of `L` on their images
+/-- The image of `a ≫ q ≫ b⁻¹` under a functor, conjugated by `uP` and `uF`, in terms of comparison
+morphisms `cP`, `cF`, `a'` and `b'` that are compatible with `a`, `b` and `q`. -/
+private lemma inv_comp_map_comp_hom {D E : Type*} [Category* D] [Category* E] (G : D ⥤ E)
+    {K L X Y : D} {K' L' X' Y' X'' Y'' : E} (uP : G.obj K ≅ K') (uF : G.obj L ≅ L')
+    {a : K ⟶ X} {q : X ⟶ Y} {b : L ⟶ Y} {bi : Y ⟶ L} {a' : G.obj X ⟶ X'} {b' : G.obj Y ⟶ Y'}
+    {q' : X' ⟶ Y'} {iP : X' ≅ X''} {iF : Y' ≅ Y''} {cP : K' ⟶ X''} {cF : L' ⟶ Y''}
+    {ci : Y'' ⟶ L'} (hb : bi ≫ b = 𝟙 Y) (hc' : cF ≫ ci = 𝟙 L')
+    (hP : uP.hom ≫ cP = G.map a ≫ a' ≫ iP.hom) (hF : uF.hom ≫ cF = G.map b ≫ b' ≫ iF.hom)
+    (hq : G.map q ≫ b' = a' ≫ q') :
+    uP.inv ≫ G.map (a ≫ q ≫ bi) ≫ uF.hom = cP ≫ iP.inv ≫ q' ≫ iF.hom ≫ ci := by
+  have hu : uF.hom = G.map b ≫ b' ≫ iF.hom ≫ ci := by
+    rw [← Category.comp_id uF.hom, ← hc', reassoc_of% hF]
+  rw [Iso.inv_comp_eq, reassoc_of% hP, Iso.hom_inv_id_assoc, hu, ← G.map_comp_assoc,
+    Category.assoc, Category.assoc, hb, Category.comp_id, G.map_comp, Category.assoc,
+    reassoc_of% hq]
+
 /-- The extension of scalars of a morphism that is represented by a morphism of complexes. -/
 private lemma derivedHomBaseChange_ofHom
     {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
@@ -554,27 +565,21 @@ private lemma derivedHomBaseChange_ofHom
     derivedHomBaseChange f g
       ((totalDerivedExtensionScalars.{u, u, v} f).comparison.app P ≫
         DerivedCategory.Q.map ψ ≫
-        inv ((totalDerivedExtensionScalars.{u, u, v} f).comparison.app F)) =
+        (inv ((totalDerivedExtensionScalars.{u, u, v} f).comparison.app F) :)) =
       (totalDerivedExtensionScalars.{u, u, v} (g.comp f)).comparison.app P ≫
         (extensionOfScalarsComplexComp.{u, v} f g).hom.app P ≫
         DerivedCategory.Q.map
           (((ModuleCat.extendScalars.{u, u, max u v} g).mapHomologicalComplex (.up ℤ)).map ψ) ≫
         (extensionOfScalarsComplexComp.{u, v} f g).inv.app F ≫
-        inv ((totalDerivedExtensionScalars.{u, u, v} (g.comp f)).comparison.app F) := by
-  apply (cancel_mono
-    ((totalDerivedExtensionScalars.{u, u, v} (g.comp f)).comparison.app F)).mp
-  apply (cancel_epi ((derivedExtensionScalarsComp.{u, v} f g).hom.app (DerivedCategory.Q.obj P))).mp
-  dsimp [derivedHomBaseChange, Iso.homCongr]
-  simp only [Functor.map_comp, Category.assoc, Iso.hom_inv_id_app_assoc,
-    IsIso.inv_hom_id, Category.comp_id]
-  rw [derivedExtensionScalarsComp_fac f g F, reassoc_of% (derivedExtensionScalarsComp_fac f g P)]
-  simp only [← Functor.map_comp_assoc, IsIso.inv_hom_id, Iso.inv_hom_id_app_assoc]
-  simpa only [Category.comp_id, Functor.map_comp, Category.assoc, Functor.comp_map,
-    extensionOfScalarsComplexGeneral, extensionOfScalarsComplex] using
-    congrArg (fun t ↦
-    (totalDerivedExtensionScalars.{u, u, v} g).functor.map
-        ((totalDerivedExtensionScalars.{u, u, v} f).comparison.app P) ≫ t ≫
-      (extensionOfScalarsComplexComp.{u, v} f g).inv.app F)
+        (inv ((totalDerivedExtensionScalars.{u, u, v} (g.comp f)).comparison.app F) :) := by
+  exact inv_comp_map_comp_hom (totalDerivedExtensionScalars.{u, u, v} g).functor
+    ((derivedExtensionScalarsComp.{u, v} f g).app (DerivedCategory.Q.obj P))
+    ((derivedExtensionScalarsComp.{u, v} f g).app (DerivedCategory.Q.obj F))
+    (iP := (extensionOfScalarsComplexComp.{u, v} f g).symm.app P)
+    (iF := (extensionOfScalarsComplexComp.{u, v} f g).symm.app F)
+    (IsIso.inv_hom_id ((totalDerivedExtensionScalars.{u, u, v} f).comparison.app F))
+    (IsIso.hom_inv_id ((totalDerivedExtensionScalars.{u, u, v} (g.comp f)).comparison.app F))
+    (derivedExtensionScalarsComp_fac f g P) (derivedExtensionScalarsComp_fac f g F)
     ((totalDerivedExtensionScalars.{u, u, v} g).comparison.naturality ψ)
 
 /-- The extension of scalars of morphisms along `g` and then along `h` is that along `h ∘ g`. -/
@@ -624,8 +629,7 @@ private theorem derivedHomBaseChange_id
         (derivedExtensionScalarsId.{u, v} B).hom.app
           ((totalDerivedExtensionScalars.{u, u, v} f).functor.obj X) := by
     apply (cancel_mono ((derivedExtensionScalarsComp.{u, v} f (RingHom.id B)).hom.app X)).mp
-    simp only [Iso.inv_hom_id_app, derivedExtensionScalarsComp_id ]
-    rfl
+    exact (Iso.inv_hom_id_app _ X).trans (derivedExtensionScalarsComp_id f X).symm
   dsimp [derivedHomBaseChange, Iso.homCongr]
   rw [he K, ← (derivedExtensionScalarsId.{u, v} B).hom.naturality_assoc φ]
   rw [derivedExtensionScalarsComp_id f L]

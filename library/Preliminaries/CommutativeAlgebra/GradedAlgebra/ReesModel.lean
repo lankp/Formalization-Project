@@ -706,41 +706,40 @@ variable (R : Type uR) [CommRing R] (R' : Type uB) [CommRing R'] [Algebra R R']
 variable (M : Type uM) [AddCommGroup M] [Module R' M]
 
 /-- The module of finite sums `∑ mₑ Xᵉ` with `mₑ ∈ M`: finitely supported functions `ℕ → M`. It is
-an abbreviation so that their API applies. The ring `R'` does not enter. -/
-abbrev reesN (R' : Type uB) [CommRing R'] (M : Type uM) [AddCommGroup M] :
-    Type uM := ℕ →₀ M
+an abbreviation so that their API applies. -/
+abbrev reesN (M : Type uM) [AddCommGroup M] : Type uM := ℕ →₀ M
 
 /-- Multiplication by `X`: `single e m ↦ single (e + 1) m`. -/
-noncomputable def shiftEndo : Module.End R' (reesN R' M) :=
+noncomputable def shiftEndo : Module.End R' (reesN M) :=
   Finsupp.lmapDomain M R' (· + 1)
 
 /-- The degree-shift endomorphism sends `single e m` to `single (e + 1) m`. -/
 theorem shiftEndo_single (e : ℕ) (m : M) :
-    (shiftEndo R' M) (Finsupp.single e m : reesN R' M) = Finsupp.single (e + 1) m := by
+    (shiftEndo R' M) (Finsupp.single e m : reesN M) = Finsupp.single (e + 1) m := by
   change Finsupp.lmapDomain M R' (· + 1) (Finsupp.single e m) = _
   simp [Finsupp.lmapDomain_apply]
 
 /-- Iterating the degree shift `d` times sends `single e m` to `single (e + d) m`. -/
 theorem shiftEndo_pow_single (d e : ℕ) (m : M) :
-    ((shiftEndo R' M) ^ d) (Finsupp.single e m : reesN R' M) = Finsupp.single (e + d) m := by
+    ((shiftEndo R' M) ^ d) (Finsupp.single e m : reesN M) = Finsupp.single (e + d) m := by
   induction d with
   | zero => simp
   | succ n ih =>
     rw [pow_succ', Module.End.mul_apply, ih, shiftEndo_single]
     congr 1
 
-/-- The action of `R'[X]` on `reesN R' M` in which `X` shifts the degree. -/
-noncomputable def reesActHom : Polynomial R' →ₐ[R'] Module.End R' (reesN R' M) :=
+/-- The action of `R'[X]` on `reesN M` in which `X` shifts the degree. -/
+noncomputable def reesActHom : Polynomial R' →ₐ[R'] Module.End R' (reesN M) :=
   Polynomial.aeval (shiftEndo R' M)
 
-/-- The `Polynomial R'`-module structure on `reesN R' M` in which `X` acts as `shiftEndo R' M`
+/-- The `Polynomial R'`-module structure on `reesN M` in which `X` acts as `shiftEndo R' M`
 and `C c` acts as multiplication by `c`. -/
-noncomputable instance : Module (Polynomial R') (reesN R' M) :=
-  Module.compHom (reesN R' M) (reesActHom R' M).toRingHom
+noncomputable instance : Module (Polynomial R') (reesN M) :=
+  Module.compHom (reesN M) (reesActHom R' M).toRingHom
 
 /-- The key action formula: `(C c * X^d) • single e m = single (e+d) (c • m)`. -/
 theorem reesActHom_C_mul_X_pow_single (c : R') (d e : ℕ) (m : M) :
-    (reesActHom R' M) (Polynomial.C c * Polynomial.X ^ d) (Finsupp.single e m : reesN R' M)
+    (reesActHom R' M) (Polynomial.C c * Polynomial.X ^ d) (Finsupp.single e m : reesN M)
       = Finsupp.single (e + d) (c • m) := by
   unfold reesActHom
   rw [map_mul, map_pow, Polynomial.aeval_C, Polynomial.aeval_X]
@@ -758,18 +757,18 @@ noncomputable def reesPi (gens : Finset R') : reesS R R' gens →+* Polynomial R
 
 /-- The `S`-module structure on `N`, by restriction of scalars along `reesPi`. -/
 noncomputable instance reesNModule (gens : Finset R') :
-    Module (reesS R R' gens) (reesN R' M) :=
-  Module.compHom (reesN R' M) (reesPi R R' gens)
+    Module (reesS R R' gens) (reesN M) :=
+  Module.compHom (reesN M) (reesPi R R' gens)
 
 /-- Action of `s : S` on `N` is `reesPi s` acting via the `R'[X]`-structure. -/
-theorem reesN_smul_def (gens : Finset R') (s : reesS R R' gens) (x : reesN R' M) :
+theorem reesN_smul_def (gens : Finset R') (s : reesS R R' gens) (x : reesN M) :
     s • x = (reesPi R R' gens s) • x := rfl
 
 /-- An element `s` of `S` with polynomial part `C c * X ^ e` acts on `single n μ` as
 `single (n + e) (c • μ)`. -/
 private theorem smul_single_of_snd_eq (gens : Finset R') (s : reesS R R' gens) (c : R') (e : ℕ)
     (hs : (s : R × Polynomial R').2 = Polynomial.C c * Polynomial.X ^ e) (n : ℕ) (μ : M)
-    (x : reesN R' M) (hx : x = Finsupp.single n μ) :
+    (x : reesN M) (hx : x = Finsupp.single n μ) :
     s • x = Finsupp.single (n + e) (c • μ) := by
   subst hx
   rw [reesN_smul_def, reesPi_apply, hs]
@@ -777,30 +776,29 @@ private theorem smul_single_of_snd_eq (gens : Finset R') (s : reesS R R' gens) (
 
 /-- `f^k • single n μ = single (n+k) μ` (the shift action of powers of `f`). -/
 theorem reesFS_pow_smul_single (gens : Finset R') :
-    ∀ (k n : ℕ) (μ : M) (x : reesN R' M),
+    ∀ (k n : ℕ) (μ : M) (x : reesN M),
       x = Finsupp.single n μ → ((reesFS R R' gens ^ k) • x) = Finsupp.single (n + k) μ := by
   intro k n μ x hx
   simpa using smul_single_of_snd_eq R R' M gens (reesFS R R' gens ^ k) 1 k
     (by rw [ReesGrad.reesFS_pow_coe_snd, map_one, one_mul]) n μ x hx
 
-/-- The grading of `reesN R' M`: degree `e ≥ 0` consists of the `m Xᵉ`; the parts of negative degree
+/-- The grading of `reesN M`: degree `e ≥ 0` consists of the `m Xᵉ`; the parts of negative degree
 are zero. -/
-noncomputable def reesB (e : ℤ) : AddSubgroup (reesN R' M) :=
+noncomputable def reesB (e : ℤ) : AddSubgroup (reesN M) :=
   if 0 ≤ e then (Finsupp.singleAddHom (M := M) e.toNat).range else ⊥
 
-omit [Module R' M] in
-/-- The element `single n m` of `reesN R' M` is homogeneous of degree `n`. -/
+/-- The element `single n m` of `reesN M` is homogeneous of degree `n`. -/
 theorem mem_reesB_of_single (n : ℕ) (m : M) :
-    (Finsupp.single n m : reesN R' M) ∈ reesB R' M (n : ℤ) := by
+    (Finsupp.single n m : reesN M) ∈ reesB M (n : ℤ) := by
   unfold reesB
   rw [ite_eq_left (Int.natCast_nonneg n)]
   exact ⟨m, by simp [Finsupp.singleAddHom, Int.toNat_natCast]⟩
 
 /-- An element of `S` of degree `d` maps elements of degree `e` to elements of degree `d + e`. -/
 theorem reesGrading_gradedSMul (gens : Finset R') :
-    SetLike.GradedSMul (reesGrading R R' gens) (reesB R' M) := by
+    SetLike.GradedSMul (reesGrading R R' gens) (reesB M) := by
   refine ⟨fun {i j a b} ha hb ↦ ?_⟩
-  change a • b ∈ reesB R' M ((i : ℤ) + j)
+  change a • b ∈ reesB M ((i : ℤ) + j)
   rcases lt_or_ge j 0 with hj | hj
   · have hb0 : b = 0 := by rwa [reesB, ite_eq_right (by lia), AddSubgroup.mem_bot] at hb
     rw [hb0, smul_zero]
@@ -811,75 +809,70 @@ theorem reesGrading_gradedSMul (gens : Finset R') :
       (ReesGrad.snd_eq_of_mem_grading R R' gens i a ha) j.toNat m _ rfl
     have hij : (i : ℤ) + j = ((j.toNat + i : ℕ) : ℤ) := by lia
     rw [hij]
-    exact (congrArg (· ∈ reesB R' M ((j.toNat + i : ℕ) : ℤ)) h).mpr
-      (mem_reesB_of_single R' M _ _)
+    exact (congrArg (· ∈ reesB M ((j.toNat + i : ℕ) : ℤ)) h).mpr
+      (mem_reesB_of_single M _ _)
 
 /-- The map of `M` to the part of degree `n` of the direct sum. -/
 noncomputable def decompSingleAux (n : ℕ) :
-    M →+ DirectSum ℤ (fun e ↦ reesB R' M e) where
-  toFun m := DirectSum.of (fun e ↦ reesB R' M e) (n : ℤ)
-    ⟨Finsupp.single n m, mem_reesB_of_single R' M n m⟩
+    M →+ DirectSum ℤ (fun e ↦ reesB M e) where
+  toFun m := DirectSum.of (fun e ↦ reesB M e) (n : ℤ)
+    ⟨Finsupp.single n m, mem_reesB_of_single M n m⟩
   map_zero' := by
-    rw [show (⟨Finsupp.single n (0 : M), mem_reesB_of_single R' M n 0⟩ : reesB R' M (n : ℤ)) = 0
+    rw [show (⟨Finsupp.single n (0 : M), mem_reesB_of_single M n 0⟩ : reesB M (n : ℤ)) = 0
         from Subtype.ext (by simp)]
     exact map_zero _
   map_add' m₁ m₂ := by
-    rw [show (⟨Finsupp.single n (m₁ + m₂), mem_reesB_of_single R' M n (m₁ + m₂)⟩ : reesB R' M (n :
-        ℤ))
-        = ⟨Finsupp.single n m₁, mem_reesB_of_single R' M n m₁⟩
-          + ⟨Finsupp.single n m₂, mem_reesB_of_single R' M n m₂⟩
+    rw [show (⟨Finsupp.single n (m₁ + m₂), mem_reesB_of_single M n (m₁ + m₂)⟩ : reesB M (n : ℤ))
+        = ⟨Finsupp.single n m₁, mem_reesB_of_single M n m₁⟩
+          + ⟨Finsupp.single n m₂, mem_reesB_of_single M n m₂⟩
         from Subtype.ext (by simp [Finsupp.single_add])]
     exact map_add _ _ _
 
-omit [Module R' M] in
-/-- A homogeneous element of `reesN R' M` is zero or of the form `m Xᵏ` with `k` its degree. -/
-private theorem eq_zero_or_exists_single_of_mem_reesB {e : ℤ} {b : reesN R' M}
-    (hb : b ∈ reesB R' M e) : b = 0 ∨ ∃ (k : ℕ) (m : M), e = k ∧ b = Finsupp.single k m := by
+/-- A homogeneous element of `reesN M` is zero or of the form `m Xᵏ` with `k` its degree. -/
+private theorem eq_zero_or_exists_single_of_mem_reesB {e : ℤ} {b : reesN M}
+    (hb : b ∈ reesB M e) : b = 0 ∨ ∃ (k : ℕ) (m : M), e = k ∧ b = Finsupp.single k m := by
   unfold reesB at hb
   split_ifs at hb with he
   · obtain ⟨m, hm⟩ := hb
     exact .inr ⟨e.toNat, m, (Int.toNat_of_nonneg he).symm, hm.symm⟩
   · exact .inl hb
 
-omit [Module R' M] in
 /-- The decomposition map sends `m Xᵏ` to itself in degree `k`. -/
 private theorem liftAddHom_decompSingleAux_single (k : ℕ) (m : M) :
-    Finsupp.liftAddHom (fun n ↦ decompSingleAux R' M n) (Finsupp.single k m) =
-      DirectSum.of (fun e ↦ reesB R' M e) (k : ℤ)
-        ⟨Finsupp.single k m, mem_reesB_of_single R' M k m⟩ := by
+    Finsupp.liftAddHom (fun n ↦ decompSingleAux M n) (Finsupp.single k m) =
+      DirectSum.of (fun e ↦ reesB M e) (k : ℤ)
+        ⟨Finsupp.single k m, mem_reesB_of_single M k m⟩ := by
   rw [Finsupp.liftAddHom_apply, Finsupp.sum_single_index]
   · rfl
-  · exact (decompSingleAux R' M k).map_zero
+  · exact (decompSingleAux M k).map_zero
 
-omit [Module R' M] in
 /-- The sum of the components of an element is that element. -/
 private theorem coeAddMonoidHom_comp_liftAddHom_decompSingleAux :
-    (DirectSum.coeAddMonoidHom (reesB R' M)).comp
-      (Finsupp.liftAddHom (fun n ↦ decompSingleAux R' M n)) = .id _ := by
+    (DirectSum.coeAddMonoidHom (reesB M)).comp
+      (Finsupp.liftAddHom (fun n ↦ decompSingleAux M n)) = .id _ := by
   refine Finsupp.addHom_ext (M := M) fun n m ↦ ?_
-  change (DirectSum.coeAddMonoidHom (reesB R' M))
-    (Finsupp.liftAddHom (fun n ↦ decompSingleAux R' M n) (Finsupp.single n m)) = _
+  change (DirectSum.coeAddMonoidHom (reesB M))
+    (Finsupp.liftAddHom (fun n ↦ decompSingleAux M n) (Finsupp.single n m)) = _
   rw [liftAddHom_decompSingleAux_single]
   exact DirectSum.coeAddMonoidHom_of _ _ _
 
-omit [Module R' M] in
 /-- The components of a sum of homogeneous elements of distinct degrees are these elements. -/
 private theorem liftAddHom_decompSingleAux_comp_coeAddMonoidHom :
-    (Finsupp.liftAddHom (fun n ↦ decompSingleAux R' M n)).comp
-      (DirectSum.coeAddMonoidHom (reesB R' M)) = .id _ := by
+    (Finsupp.liftAddHom (fun n ↦ decompSingleAux M n)).comp
+      (DirectSum.coeAddMonoidHom (reesB M)) = .id _ := by
   refine DirectSum.addHom_ext' fun e ↦ AddMonoidHom.ext ?_
   rintro ⟨b, hb⟩
   simp only [AddMonoidHom.comp_apply, AddMonoidHom.id_apply, DirectSum.coeAddMonoidHom_of]
-  obtain rfl | ⟨k, m, rfl, rfl⟩ := eq_zero_or_exists_single_of_mem_reesB R' M hb
-  · exact (map_zero _).trans (map_zero (DirectSum.of (fun e ↦ reesB R' M e) e)).symm
-  · exact liftAddHom_decompSingleAux_single R' M k m
+  obtain rfl | ⟨k, m, rfl, rfl⟩ := eq_zero_or_exists_single_of_mem_reesB M hb
+  · exact (map_zero _).trans (map_zero (DirectSum.of (fun e ↦ reesB M e) e)).symm
+  · exact liftAddHom_decompSingleAux_single M k m
 
-/-- `reesN R' M` is the direct sum of its homogeneous parts. -/
+/-- `reesN M` is the direct sum of its homogeneous parts. -/
 @[reducible] noncomputable def reesDecomposition :
-    DirectSum.Decomposition (reesB R' M) :=
-  .ofAddHom (reesB R' M) (Finsupp.liftAddHom (fun n ↦ decompSingleAux R' M n))
-    (by exact coeAddMonoidHom_comp_liftAddHom_decompSingleAux R' M)
-    (by exact liftAddHom_decompSingleAux_comp_coeAddMonoidHom R' M)
+    DirectSum.Decomposition (reesB M) :=
+  .ofAddHom (reesB M) (Finsupp.liftAddHom (fun n ↦ decompSingleAux M n))
+    (by exact coeAddMonoidHom_comp_liftAddHom_decompSingleAux M)
+    (by exact liftAddHom_decompSingleAux_comp_coeAddMonoidHom M)
 
 end ReesGrad
 
@@ -900,11 +893,11 @@ theorem reesNfinGens_span :
     Submodule.span R' (reesNfinGens R' M : Set M) = ⊤ :=
   (Module.finite_def.mp (inferInstance : Module.Finite R' M)).choose_spec
 
-/-- The graded submodule `N` of `reesN R' M` generated over `S` by finitely many generators of `M`
+/-- The graded submodule `N` of `reesN M` generated over `S` by finitely many generators of `M`
 in degree `0`. -/
-noncomputable def reesNfin (gens : Finset R') : Submodule (reesS R R' gens) (reesN R' M) :=
+noncomputable def reesNfin (gens : Finset R') : Submodule (reesS R R' gens) (reesN M) :=
   Submodule.span (reesS R R' gens)
-    ((fun m : M ↦ (Finsupp.single 0 m : reesN R' M)) '' (reesNfinGens R' M : Set M))
+    ((fun m : M ↦ (Finsupp.single 0 m : reesN M)) '' (reesNfinGens R' M : Set M))
 
 /-- `N` is a finite `S`-module. -/
 theorem reesNfin_finite (gens : Finset R') :
@@ -915,7 +908,7 @@ theorem reesNfin_finite (gens : Finset R') :
 
 /-- The grading of `N`: the part of degree `n` is `N ∩ reesB n`. -/
 noncomputable def reesBfin (gens : Finset R') (n : ℤ) : AddSubgroup (reesNfin R R' M gens) :=
-  (reesB R' M n).comap (reesNfin R R' M gens).subtype.toAddMonoidHom
+  (reesB M n).comap (reesNfin R R' M gens).subtype.toAddMonoidHom
 
 /-- The action of `S` on `N` is graded. -/
 theorem reesBfin_gradedSMul (gens : Finset R') :
@@ -929,30 +922,28 @@ theorem reesBfin_gradedSMul (gens : Finset R') :
     Submodule.coe_smul] at hb ⊢
   exact (ReesGrad.reesGrading_gradedSMul R R' M gens).smul_mem ha hb
 
-/-- The homogeneous component of degree `n` of an element of `reesN R' M`. -/
-noncomputable def reesComp (n : ℕ) : reesN R' M →+ reesN R' M :=
+/-- The homogeneous component of degree `n` of an element of `reesN M`. -/
+noncomputable def reesComp (n : ℕ) : reesN M →+ reesN M :=
   (Finsupp.singleAddHom (M := M) n).comp (Finsupp.applyAddHom n)
 
-omit [Module.Finite R' M] in
-omit [Module R' M] in
 /-- The `n`-th component map fixes `single n u` and kills `single m u` for `m ≠ n`. -/
 theorem reesComp_single (n m : ℕ) (u : M) :
-    reesComp R' M n (Finsupp.single m u : reesN R' M)
-      = if m = n then (Finsupp.single m u : reesN R' M) else 0 := by
-  change Finsupp.single n ((Finsupp.applyAddHom n) (Finsupp.single m u : reesN R' M)) = _
+    reesComp M n (Finsupp.single m u : reesN M)
+      = if m = n then (Finsupp.single m u : reesN M) else 0 := by
+  change Finsupp.single n ((Finsupp.applyAddHom n) (Finsupp.single m u : reesN M)) = _
   rw [Finsupp.applyAddHom_apply]
   by_cases h : m = n
   · subst h; simp
   · rw [ite_eq_right h, Finsupp.single_apply, ite_eq_right h, Finsupp.single_zero]
 
-/-- The action of `s ∈ S` on `reesN R' M`, as a homomorphism of groups. -/
+/-- The action of `s ∈ S` on `reesN M`, as a homomorphism of groups. -/
 noncomputable def reesSmulHom (gens : Finset R') (s : reesS R R' gens) :
-    reesN R' M →+ reesN R' M :=
-  DistribSMul.toAddMonoidHom (reesN R' M) s
+    reesN M →+ reesN M :=
+  DistribSMul.toAddMonoidHom (reesN M) s
 
 omit [Module.Finite R' M] in
-/-- The bundled `S`-action on `reesN R' M` agrees with the scalar action. -/
-theorem reesSmulHom_apply (gens : Finset R') (s : reesS R R' gens) (y : reesN R' M) :
+/-- The bundled `S`-action on `reesN M` agrees with the scalar action. -/
+theorem reesSmulHom_apply (gens : Finset R') (s : reesS R R' gens) (y : reesN M) :
     reesSmulHom R R' M gens s y = s • y := rfl
 
 /-- The homogeneous component of degree `d` of an element of `S`. -/
@@ -974,7 +965,7 @@ omit [Module.Finite R' M] in
 /-- The degree-`d` piece of `s : S` acts on `single n' v` by shifting the degree by `d` and
 multiplying the coefficient by the `d`-th coefficient of `s`. -/
 theorem reesSpiece_smul_single (gens : Finset R') (d : ℕ) (s : reesS R R' gens)
-    (n' : ℕ) (v : M) (x : reesN R' M) (hx : x = Finsupp.single n' v) :
+    (n' : ℕ) (v : M) (x : reesN M) (hx : x = Finsupp.single n' v) :
     (reesSpiece R R' gens d s) • x
       = Finsupp.single (n' + d) (((s : R × Polynomial R').2.coeff d) • v) :=
   smul_single_of_snd_eq R R' M gens _ _ d (reesSpiece_snd R R' gens d s) n' v x hx
@@ -1004,15 +995,15 @@ omit [Module.Finite R' M] in
 /-- The component of degree `n` of `s_d y` is `s_d y_{n - d}`, where `s_d` is the component of
 degree `d` of `s`, and zero for `n < d`. -/
 theorem reesComp_reesSpiece_smul (gens : Finset R') (n d : ℕ) (s : reesS R R' gens)
-    (y : reesN R' M) :
-    reesComp R' M n (reesSmulHom R R' M gens (reesSpiece R R' gens d s) y)
+    (y : reesN M) :
+    reesComp M n (reesSmulHom R R' M gens (reesSpiece R R' gens d s) y)
       = if d ≤ n then reesSmulHom R R' M gens (reesSpiece R R' gens d s)
-          (reesComp R' M (n - d) y) else 0 := by
+          (reesComp M (n - d) y) else 0 := by
   classical
   by_cases hdn : d ≤ n
   · rw [ite_eq_left hdn]
-    have key : (reesComp R' M n).comp (reesSmulHom R R' M gens (reesSpiece R R' gens d s))
-        = (reesSmulHom R R' M gens (reesSpiece R R' gens d s)).comp (reesComp R' M (n - d)) := by
+    have key : (reesComp M n).comp (reesSmulHom R R' M gens (reesSpiece R R' gens d s))
+        = (reesSmulHom R R' M gens (reesSpiece R R' gens d s)).comp (reesComp M (n - d)) := by
       apply Finsupp.addHom_ext
       intro a b
       rw [AddMonoidHom.comp_apply, AddMonoidHom.comp_apply]
@@ -1023,7 +1014,7 @@ theorem reesComp_reesSpiece_smul (gens : Finset R') (n d : ℕ) (s : reesS R R' 
       · rw [ite_eq_right h1, ite_eq_right (show ¬ a = n - d by lia), map_zero]
     exact congrArg (fun f ↦ f y) key
   · rw [ite_eq_right hdn]
-    have key : (reesComp R' M n).comp (reesSmulHom R R' M gens (reesSpiece R R' gens d s)) = 0 := by
+    have key : (reesComp M n).comp (reesSmulHom R R' M gens (reesSpiece R R' gens d s)) = 0 := by
       apply Finsupp.addHom_ext
       intro a b
       rw [AddMonoidHom.comp_apply]
@@ -1032,9 +1023,9 @@ theorem reesComp_reesSpiece_smul (gens : Finset R') (n d : ℕ) (s : reesS R R' 
     exact congrArg (fun f ↦ f y) key
 
 /-- The homogeneous components of an element of `N` lie in `N`. -/
-theorem reesNfin_homogeneous (gens : Finset R') {x : reesN R' M}
+theorem reesNfin_homogeneous (gens : Finset R') {x : reesN M}
     (hx : x ∈ reesNfin R R' M gens) (n : ℕ) :
-    reesComp R' M n x ∈ reesNfin R R' M gens := by
+    reesComp M n x ∈ reesNfin R R' M gens := by
   classical
   rw [reesNfin] at hx
   induction hx using Submodule.span_induction generalizing n with
@@ -1058,13 +1049,11 @@ theorem reesNfin_homogeneous (gens : Finset R') {x : reesN R' M}
     · exact Submodule.smul_mem _ _ (ihy (n - d))
     · exact Submodule.zero_mem _
 
-omit [Module.Finite R' M] in
-omit [Module R' M] in
-/-- The `n`-th component of any element of `reesN R' M` is homogeneous of degree `n`. -/
-theorem reesComp_mem_reesB (n : ℕ) (x : reesN R' M) :
-    reesComp R' M n x ∈ reesB R' M (n : ℤ) := by
-  change Finsupp.single n ((Finsupp.applyAddHom n) x) ∈ reesB R' M (n : ℤ)
-  exact mem_reesB_of_single R' M n _
+/-- The `n`-th component of any element of `reesN M` is homogeneous of degree `n`. -/
+theorem reesComp_mem_reesB (n : ℕ) (x : reesN M) :
+    reesComp M n x ∈ reesB M (n : ℤ) := by
+  change Finsupp.single n ((Finsupp.applyAddHom n) x) ∈ reesB M (n : ℤ)
+  exact mem_reesB_of_single M n _
 
 /-- Let `N` be the direct sum of the subgroups `ℬ i`, and `f : S → N` injective. If `S` is the sum
 of the inverse images of the `ℬ i`, then it is their direct sum. -/
@@ -1093,17 +1082,17 @@ private theorem isInternal_comap {ι N S : Type*} [DecidableEq ι] [AddCommGroup
 in `N`. -/
 theorem isInternal_reesBfin (gens : Finset R') : DirectSum.IsInternal (reesBfin R R' M gens) := by
   classical
-  have : DirectSum.Decomposition (reesB R' M) := reesDecomposition R' M
-  refine isInternal_comap (reesB R' M) (DirectSum.Decomposition.isInternal _)
+  have : DirectSum.Decomposition (reesB M) := reesDecomposition M
+  refine isInternal_comap (reesB M) (DirectSum.Decomposition.isInternal _)
     (reesNfin R R' M gens).subtype.toAddMonoidHom Subtype.val_injective ?_
   refine eq_top_iff.2 fun y _ ↦ ?_
-  have hy : y = ∑ n ∈ (y : reesN R' M).support, (⟨reesComp R' M n (y : reesN R' M),
+  have hy : y = ∑ n ∈ (y : reesN M).support, (⟨reesComp M n (y : reesN M),
       reesNfin_homogeneous R R' M gens y.property n⟩ : reesNfin R R' M gens) := by
     apply Subtype.ext
     rw [AddSubmonoidClass.coe_finsetSum]
-    exact (Finsupp.sum_single (y : reesN R' M)).symm
+    exact (Finsupp.sum_single (y : reesN M)).symm
   rw [hy]
-  exact sum_mem fun n _ ↦ AddSubgroup.mem_iSup_of_mem (n : ℤ) (reesComp_mem_reesB R' M n _)
+  exact sum_mem fun n _ ↦ AddSubgroup.mem_iSup_of_mem (n : ℤ) (reesComp_mem_reesB M n _)
 
 /-- The decomposition of `N` into the subgroups `reesBfin n`. -/
 @[reducible] noncomputable def reesFinDecomposition (gens : Finset R') :
@@ -1112,8 +1101,8 @@ theorem isInternal_reesBfin (gens : Finset R') : DirectSum.IsInternal (reesBfin 
 
 /-- If `single a μ ∈ N` and `a ≤ b`, then `single b μ ∈ N`. -/
 private theorem single_mem_reesNfin_of_le (gens : Finset R') {a b : ℕ} (hab : a ≤ b) {μ : M}
-    (h : (Finsupp.single a μ : reesN R' M) ∈ reesNfin R R' M gens) :
-    (Finsupp.single b μ : reesN R' M) ∈ reesNfin R R' M gens := by
+    (h : (Finsupp.single a μ : reesN M) ∈ reesNfin R R' M gens) :
+    (Finsupp.single b μ : reesN M) ∈ reesNfin R R' M gens := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hab
   have := Submodule.smul_mem _ (reesFS R R' gens ^ k) h
   rwa [reesFS_pow_smul_single R R' M gens k a μ _ rfl] at this
@@ -1122,19 +1111,19 @@ private theorem single_mem_reesNfin_of_le (gens : Finset R') {a b : ℕ} (hab : 
 `single (D + e) (c • x) ∈ N`. -/
 private theorem smul_single_mem_reesNfin (gens : Finset R') (s : reesS R R' gens) (c : R')
     (e : ℕ) (hs : (s : R × Polynomial R').2 = Polynomial.C c * Polynomial.X ^ e) (D : ℕ) (x : M)
-    (hD : (Finsupp.single D x : reesN R' M) ∈ reesNfin R R' M gens) :
-    ∃ h : (Finsupp.single (D + e) (c • x) : reesN R' M) ∈ reesNfin R R' M gens,
+    (hD : (Finsupp.single D x : reesN M) ∈ reesNfin R R' M gens) :
+    ∃ h : (Finsupp.single (D + e) (c • x) : reesN M) ∈ reesNfin R R' M gens,
       s • (⟨Finsupp.single D x, hD⟩ : reesNfin R R' M gens)
         = ⟨Finsupp.single (D + e) (c • x), h⟩ := by
   have key := smul_single_of_snd_eq R R' M gens s c e hs D x _ rfl
-  have h : (Finsupp.single (D + e) (c • x) : reesN R' M) ∈ reesNfin R R' M gens := by
+  have h : (Finsupp.single (D + e) (c • x) : reesN M) ∈ reesNfin R R' M gens := by
     rw [← key]; exact Submodule.smul_mem _ s hD
   exact ⟨h, Subtype.ext key⟩
 
 /-- For every `m ∈ M` there is `D` with `m X ^ D ∈ N`. -/
 theorem exists_single_mem_reesNfin (gens : Finset R')
     (hgens : Algebra.adjoin R (gens : Set R') = ⊤) :
-    ∀ m : M, ∃ D : ℕ, (Finsupp.single D m : reesN R' M) ∈ reesNfin R R' M gens := by
+    ∀ m : M, ∃ D : ℕ, (Finsupp.single D m : reesN M) ∈ reesNfin R R' M gens := by
   classical
   set N := reesNfin R R' M gens with hNdef
   intro m
@@ -1161,34 +1150,32 @@ theorem exists_single_mem_reesNfin (gens : Finset R')
     exact ⟨D + (d + 1), h⟩
 
 /-- The map `∑ mₑ Xᵉ ↦ ∑ mₑ`. -/
-noncomputable def reesValSum : reesN R' M →+ M :=
+noncomputable def reesValSum : reesN M →+ M :=
   Finsupp.liftAddHom (fun _ : ℕ ↦ (AddMonoidHom.id M))
 
-omit [Module.Finite R' M] in
-omit [Module R' M] in
 /-- The evaluation `reesValSum` forgets the degree: it sends `single n μ` to `μ`. -/
 theorem reesValSum_single (n : ℕ) (μ : M) :
-    reesValSum R' M (Finsupp.single n μ : reesN R' M) = μ := by
+    reesValSum M (Finsupp.single n μ : reesN M) = μ := by
   change (Finsupp.liftAddHom (fun _ : ℕ ↦ (AddMonoidHom.id M))) (Finsupp.single n μ) = μ
   rw [Finsupp.liftAddHom_apply_single]; rfl
 
 omit [Module.Finite R' M] in
 /-- `reesValSum` is invariant under the action of `f`, which only shifts the degree. -/
-theorem reesValSum_f_smul (gens : Finset R') (y : reesN R' M) :
-    reesValSum R' M (reesFS R R' gens • y) = reesValSum R' M y := by
+theorem reesValSum_f_smul (gens : Finset R') (y : reesN M) :
+    reesValSum M (reesFS R R' gens • y) = reesValSum M y := by
   rw [reesN_smul_def, reesPi_apply]
   have hf2 : ((reesFS R R' gens : reesS R R' gens) : R × Polynomial R').snd = Polynomial.X := by
     have := ReesGrad.reesFS_pow_coe_snd R R' gens 1
     rwa [pow_one, pow_one] at this
   rw [hf2]
-  change reesValSum R' M ((reesActHom R' M) Polynomial.X y) = reesValSum R' M y
+  change reesValSum M ((reesActHom R' M) Polynomial.X y) = reesValSum M y
   have hsh : (reesActHom R' M) Polynomial.X y = (shiftEndo R' M) y := by
     change (Polynomial.aeval (shiftEndo R' M)) Polynomial.X y = _
     rw [Polynomial.aeval_X]
   rw [hsh]
-  change reesValSum R' M (Finsupp.lmapDomain M R' (· + 1) y) = reesValSum R' M y
+  change reesValSum M (Finsupp.lmapDomain M R' (· + 1) y) = reesValSum M y
   rw [Finsupp.lmapDomain_apply]
-  change reesValSum R' M (Finsupp.mapDomain (· + 1) y) = reesValSum R' M y
+  change reesValSum M (Finsupp.mapDomain (· + 1) y) = reesValSum M y
   change (Finsupp.liftAddHom (fun _ : ℕ ↦ (AddMonoidHom.id M))) (Finsupp.mapDomain (· + 1) y)
       = (Finsupp.liftAddHom (fun _ : ℕ ↦ (AddMonoidHom.id M))) y
   rw [Finsupp.liftAddHom_apply, Finsupp.liftAddHom_apply]

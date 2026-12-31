@@ -71,6 +71,7 @@ theorem qcHomFlip_obj (E K : (Dqc X).FullSubcategory) :
     (qcHomFlip QX E).obj (op K) = (qcHom adjX K).obj E :=
   rfl
 
+/-- The value of `𝐑𝓗om(-, E)` at a morphism `φ` is `𝐑𝓗om(φ, E)`, followed by the coherator. -/
 theorem qcHomFlip_map (E : (Dqc X).FullSubcategory) {K K' : (Dqc X).FullSubcategoryᵒᵖ}
     (φ : K ⟶ K') : (qcHomFlip QX E).map φ =
       QX.map (((sheafHom X).map ((Dqc X).ι.map φ.unop).op).app E.obj) :=

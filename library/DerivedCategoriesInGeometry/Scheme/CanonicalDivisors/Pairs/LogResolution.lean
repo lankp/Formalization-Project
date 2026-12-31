@@ -119,6 +119,13 @@ theorem IsLogResolution.isKltPair_iff (hW : IsExcellentScheme W) (hω : IsDualiz
     rw [discrepancy_strictTransform h hh.isBirational hω s _ (hw h')] at this
     exact neg_lt_neg_iff.1 this
 
+omit [IsNoetherian W] [IsNormal W] [IsNormal Y] in
+/-- The preimage of a Noetherian open subscheme is Noetherian. -/
+private lemma isNoetherian_preimage (h : Y ⟶ W) [QuasiCompact h] (U : W.Opens)
+    [IsNoetherian U.toScheme] : IsNoetherian (h ⁻¹ᵁ U).toScheme :=
+  { isLocallyNoetherian_of_isOpenImmersion (h ⁻¹ᵁ U).ι with
+    toCompactSpace := QuasiCompact.compactSpace_of_compactSpace (h ∣_ U) }
+
 /-- **Lemma 9.13 (3)** (`lem:vanishing-discrepancies`), a step of the proof of the last claim: if
 $(W, \Delta)$ is klt and has a log resolution, then $(U, \Delta|_U)$ is klt for every open subset
 `U` of `W`.
@@ -136,11 +143,7 @@ theorem IsLogResolution.isKltPair_morphismRestrict (hW : IsExcellentScheme W) (H
   obtain ⟨ω, hω, s, hΔ, -⟩ := H.exists_neg_one_lt_discrepancy
   have hb := hh.isBirational
   have h2 := (hh.isKltPair_iff hW hω s H.isWeilDivisor H.nonneg hΔ).1 H
-  have : IsLocallyNoetherian (h ⁻¹ᵁ U).toScheme :=
-    isLocallyNoetherian_of_isOpenImmersion (h ⁻¹ᵁ U).ι
-  have : CompactSpace (h ⁻¹ᵁ U).toScheme :=
-    QuasiCompact.compactSpace_of_compactSpace (h ∣_ U)
-  have : IsNoetherian (h ⁻¹ᵁ U).toScheme := {}
+  have : IsNoetherian (h ⁻¹ᵁ U).toScheme := isNoetherian_preimage h U
   have hω' := isDualizingComplex_pullbackQCoh_of_isOpenImmersion U.ι hω
   have hΔ₁ := isRatCartier_logCanonicalDivisor_pullback U.ι hω hω' s h₁ hΔ
   have hB (y) : crepantDivisor (h ∣_ U) (hb.morphismRestrict U) hω' (s.pullback U.ι) hΔ₁ y =

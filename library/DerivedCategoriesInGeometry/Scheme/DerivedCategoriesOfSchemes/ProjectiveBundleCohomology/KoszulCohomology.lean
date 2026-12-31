@@ -95,10 +95,10 @@ public theorem isZero_rightDerivedPlus_twist_neg {n : ℕ} (hn : 1 ≤ n)
       q).obj (D.algebra.piece (-(i : ℤ)))) := by
   rcases lt_trichotomy q 0 with hq | rfl | hq
   · exact DCAG.RightDerivedPlus.isZero_rightDerivedPlus_obj _ q hq _
-  · exact isZero_rightDerivedPlus_zero_of_neg E hqc D (by omega) hfree (by omega)
+  · exact isZero_rightDerivedPlus_zero_of_neg E hqc D (by lia) hfree (by lia)
   · by_cases hqn : q = n
     · subst hqn
-      exact isZero_rightDerivedPlus_pushforward_twist_top E hqc hn hfree D _ (by omega)
+      exact isZero_rightDerivedPlus_pushforward_twist_top E hqc hn hfree D _ (by lia)
     · exact isZero_rightDerivedPlus_pushforward_twist_of_ne E hqc n hfree D _ q hq.ne' hqn
 
 /-- The twist `𝒪(-k)` on the projective bundle. -/
@@ -230,7 +230,7 @@ public theorem isZero_rightDerived_koszulMiddle {p : ℕ} (hp : p + 1 ≤ n) (q 
   have := isFiniteLocallyFree_of_rank E hfree
   have := AlgebraicGeometry.ProperSmoothDeRham.isFiniteLocallyFree_exteriorPower_scheme E (p + 1)
   have h : IsZero (((bundlePushforward E hqc).rightDerived q).obj (negTwist E hqc D (p + 1))) :=
-    (isZero_rightDerivedPlus_twist_neg E hqc D hn hfree (i := p + 1) (by omega) hp q).of_iso
+    (isZero_rightDerivedPlus_twist_neg E hqc D hn hfree (i := p + 1) (by lia) hp q).of_iso
       ((DCAG.DerivedIndexing.rightDerivedIso (bundlePushforward E hqc) q).app _)
   exact (isZero_rightDerived_tensor_pullback _ _ _ q h).of_iso
     (((bundlePushforward E hqc).rightDerived q).mapIso (koszulMiddleIso E hqc D (p + 1) (p + 1)))
@@ -252,7 +252,7 @@ public def koszulChainIso : ∀ (p : ℕ), p ≤ n →
     (((bundlePushforward E hqc).rightDerived 0).obj (koszulTerm E hqc D 0) ≅
       ((bundlePushforward E hqc).rightDerived p).obj (koszulTerm E hqc D p))
   | 0, _ => Iso.refl _
-  | p + 1, hp => koszulChainIso p (by omega) ≪≫ koszulShiftIso E hqc D hn hfree hp p
+  | p + 1, hp => koszulChainIso p (by lia) ≪≫ koszulShiftIso E hqc D hn hfree hp p
 
 omit hn [E.IsQuasicoherent] in
 /-- The stalks of `π^* E` are free of rank `n + 1`. -/

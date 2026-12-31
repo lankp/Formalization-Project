@@ -3,22 +3,24 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.Qcqs
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Supported.CompactGeneration
-import TopicsForDerivedCategoriesInGeometry.Duality.NonVacuity
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Duality.Compactification
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Perfectness.Locality
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
-import TopicsForDerivedCategoriesInGeometry.Perfectness.Characterization
-import TopicsForDerivedCategoriesInGeometry.Reflexivity.DplusCoh
-import TopicsForDerivedCategoriesInGeometry.Reflexivity.EtaleLocal
-import TopicsForDerivedCategoriesInGeometry.Reflexivity.EtaleLocalCriterion
+module
+
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.Qcqs
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Supported.CompactGeneration
+public import TopicsForDerivedCategoriesInGeometry.Duality.NonVacuity
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Duality.Compactification
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Perfectness.Locality
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
+public import TopicsForDerivedCategoriesInGeometry.Perfectness.Characterization
+public import TopicsForDerivedCategoriesInGeometry.Reflexivity.DplusCoh
+public import TopicsForDerivedCategoriesInGeometry.Reflexivity.EtaleLocal
+public import TopicsForDerivedCategoriesInGeometry.Reflexivity.EtaleLocalCriterion
 
 /-!
 # Non-vacuity of GL26 Definition 8.1 and of the hypotheses of Lemmas 8.3 and 8.5
@@ -64,7 +66,7 @@ satisfiable.
 * [GL26] Definition 8.1.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 open ZeroObject

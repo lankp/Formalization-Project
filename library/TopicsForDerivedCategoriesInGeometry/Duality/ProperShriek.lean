@@ -217,12 +217,14 @@ def compUnitEquiv (hj : IsOpenImmersion B S hS j.hom)
     ((push j).obj M ⟶ E) ≃ ((push j).obj M ⟶ (push j).obj ((pull j).obj E)) :=
   Equiv.ofBijective _ (bijective_comp_unit j hj hcl M E)
 
+/-- The bijection `compUnitEquiv` is the composition with the unit `E ⟶ Rj_*Lj^*E`. -/
 theorem compUnitEquiv_apply (hj : IsOpenImmersion B S hS j.hom)
     (hcl : IsClosed (Set.range (pointsMap B S hS U.1 j.hom))) {M : D B S hS U} {E : D B S hS X}
     (φ : (push j).obj M ⟶ E) :
     compUnitEquiv j hj hcl M E φ = φ ≫ (pullPushAdj j).unit.app E :=
   rfl
 
+/-- The preimage of `ψ` under `compUnitEquiv`, followed by the unit, is `ψ`. -/
 @[simp]
 theorem compUnitEquiv_symm_apply_comp (hj : IsOpenImmersion B S hS j.hom)
     (hcl : IsClosed (Set.range (pointsMap B S hS U.1 j.hom))) {M : D B S hS U} {E : D B S hS X}

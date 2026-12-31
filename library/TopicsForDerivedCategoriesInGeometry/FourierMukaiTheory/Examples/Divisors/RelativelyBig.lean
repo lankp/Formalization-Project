@@ -103,8 +103,7 @@ theorem not_isRelativelyBig_projectiveLine_zero (k : Type u) [Field k] :
   let w : Spec (.of k) := IsLocalRing.closedPoint k
   obtain rfl : E = 0 := by
     ext x
-    have := congrArg (· x) hE
-    simpa using this
+    simpa using congrArg (· x) hE
   have : IsIso h.appTop := isIso_appTop_structureMorphism_projectiveSpaceOverRing 1 (.of k)
   obtain ⟨_, _, _⟩ := isIso_fiberι_and_appTop h w
   have := isCurve_projectiveSpaceOver_one k

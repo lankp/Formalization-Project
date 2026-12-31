@@ -202,6 +202,17 @@ section Space
 variable {f : Y ⟶ X} (hX : IsNoetherianSpace X) (hf : IsProperHom f) (h : IsStructureUnitIso f)
   {Z : Set (Pts X)} (hZ : IsClosed Z)
 
+/-- The open subspace of an elementary distinguished square of a Noetherian space is Noetherian,
+if it is quasi-compact. -/
+private lemma isNoetherianSpace_edsOpen {W : AlgebraicSpaces B S hS}
+    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U : Subfunctor W.1} {g : V ⟶ W.1}
+    (hsq : IsElementaryDistinguishedSquare B S hS W.2 U g) (hW : IsNoetherianSpace W)
+    (hU : IsQuasiCompactSpace B S hS U.toFunctor) : IsNoetherianSpace (edsOpen B S hS hsq) :=
+  ⟨hU, isAbsolutelyQuasiSeparated_edsOpen B S hS hW.2.1,
+    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (edsOpen B S hS hsq).2 W.2
+      (edsOpenHom B S hS hsq).hom (isLocallyOfFiniteType_of_isEtale' B S hS _
+        (isEtale_of_isOpenImmersion B S hS hsq.isOpenSubspace.2)) hW.2.2⟩
+
 include hX h in
 /-- The induction of the proof of Theorem 4.15, on the algebraic spaces étale over `X`.  The proof
 uses AxiomMath's `qcqs_induction_on_self` ([Stacks, Tag 08GP]). -/
@@ -229,11 +240,7 @@ private theorem isFF_of_forall_isEtale (hf : IsProperHom f)
       have hja : IsEtale B S hS (j ≫ a).hom := by
         rw [hjV]
         exact isEtale_comp B S hS (isEtale_of_isIso B S hS e.inv) V.2
-      have hU : IsNoetherianSpace (edsOpen B S hS hsq') :=
-        ⟨hUc, isAbsolutelyQuasiSeparated_edsOpen B S hS hWs,
-          isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (edsOpen B S hS hsq').2 W.1.left.2
-            (edsOpenHom B S hS hsq').hom (isLocallyOfFiniteType_of_isEtale' B S hS _
-              (isEtale_of_isOpenImmersion B S hS hsq.isOpenSubspace.2)) hN.2.2⟩
+      have hU := isNoetherianSpace_edsOpen hsq' hN hUc
       have hV : IsNoetherianSpace (Affine.space T) :=
         BaseChange.isNoetherianSpace_yonedaSpace_of_isEtale hX T hT (j ≫ a) hja
       refine full_and_faithful_quotientPush_of_square hsq' hN hp

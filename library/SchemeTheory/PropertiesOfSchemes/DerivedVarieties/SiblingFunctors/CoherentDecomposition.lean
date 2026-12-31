@@ -47,7 +47,6 @@ public import Preliminaries.DerivedCategories.Embedding.ExtendMap
 public import Preliminaries.DerivedCategories.HomotopyCategory.AdjunctionComparison
 public import Preliminaries.Injectives.DerivedCategory.DerivedLimit
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
-public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorEssentiallySmall
 public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
 public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
 public import Preliminaries.ModulesOnSites.Sheaf.FlatUnit

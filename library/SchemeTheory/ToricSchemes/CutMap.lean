@@ -139,8 +139,8 @@ omit [Module.Free ℤ M] [Module.Finite ℤ M] in
 private theorem specMap_coord_comp_C {σ τ : PointedCone K (K ⊗[ℤ] Module.Dual ℤ M)} (hle : τ ≤ σ)
     {m : M} (hm : m ∈ dualMonoid τ) :
     affineToricMap R hle = Spec.map (CommRingCat.ofHom ((coord R hle hm).comp C)) := by
-  rw [coord, eval₂RingHom_comp_C]
-  rfl
+  rw [coord]
+  exact congrArg (fun φ ↦ Spec.map (CommRingCat.ofHom φ)) (eval₂RingHom_comp_C _ _).symm
 
 omit [Module.Free ℤ M] [Module.Finite ℤ M] in
 /-- The locus of $U_τ$ where $χ^m$ is invertible is $U_{τ ∩ H_m^0}$. -/
@@ -252,8 +252,8 @@ theorem exists_affine_chart {T : Scheme.{u}} [IsAffine T] (t : T ⟶ Spec (.of R
     fun q hq ↦ isZero_rightDerived_sections_pullback Γ(T, ⊤) u σ hq⟩
   · have : QuasiCompact (j ≫ pullback.snd (toSpec R Δ) t) := inferInstance
     exact .of_comp j (pullback.snd (toSpec R Δ) t)
-  · rw [Scheme.Hom.comp_apply, hy, ← Scheme.Hom.comp_apply, Iso.inv_hom_id]
-    rfl
+  · rw [Scheme.Hom.comp_apply, hy]
+    exact congr($(sq.isoPullback.inv_hom_id) z)
   · have e : j ≫ pullback.fst (toSpec R Δ) t = ι Γ(T, ⊤) Δ σ ≫ baseChange R Δ Γ(T, ⊤) := by
       rw [Category.assoc, sq.isoPullback_hom_fst]
     rw [e]

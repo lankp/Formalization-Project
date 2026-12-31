@@ -47,19 +47,16 @@ namespace DCAG.CompleteIntersection
 
 variable (k R C : Type u) [CommRing k] [CommRing R] [CommRing C] [Algebra k R] [Algebra k C]
 
-set_option quotPrecheck false in
 /-- The first inclusion `X → X ⊗[k] Y`. -/
 local notation "inl" X:arg Y:arg =>
-  (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := X) (B := Y)).toRingHom
+  AlgHom.toRingHom (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := X) (B := Y))
 
-set_option quotPrecheck false in
 /-- The second inclusion `Y → X ⊗[k] Y`. -/
 local notation "inr" X:arg Y:arg =>
-  (Algebra.TensorProduct.includeRight (R := k) (A := X) (B := Y)).toRingHom
+  AlgHom.toRingHom (Algebra.TensorProduct.includeRight (R := k) (A := X) (B := Y))
 
-set_option quotPrecheck false in
 /-- The multiplication `R ⊗[k] R → R`. -/
-local notation "μ" => (Algebra.TensorProduct.lmul' k (S := R)).toRingHom
+local notation "μ" => AlgHom.toRingHom (Algebra.TensorProduct.lmul' k (S := R))
 
 /-! ### The multiplication of the first two factors -/
 

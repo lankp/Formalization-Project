@@ -248,7 +248,7 @@ private theorem apply_symm_eq_zero {R : Type*} [CommRing R] {Bm : Type*}
 
 private theorem bijective_of_flat_descent_of_exact {R : Type*} [CommRing R] {Bm : Type*}
     [AddCommGroup Bm] [Module R Bm] [Module.Flat R Bm] {N : Type*} [AddCommGroup N] [Module R N]
-    {MU : Type*} [AddCommGroup MU] [Module R MU] {I : Type*} [Finite I] {Mi : I → Type*}
+    {MU : Type*} [AddCommGroup MU] [Module R MU] {I : Type*} {Mi : I → Type*}
     [∀ i, AddCommGroup (Mi i)] [∀ i, Module R (Mi i)] {Mp : I × I → Type*}
     [∀ p, AddCommGroup (Mp p)] [∀ p, Module R (Mp p)] {MUi : I → Type*} [∀ i, AddCommGroup (MUi i)]
     [∀ i, Module R (MUi i)] {MUp : I × I → Type*} [∀ p, AddCommGroup (MUp p)]

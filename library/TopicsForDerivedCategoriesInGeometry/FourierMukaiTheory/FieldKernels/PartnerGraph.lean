@@ -167,7 +167,7 @@ theorem nonempty_tensor_dualizingSheaf_iso (hE : IsPartnerKernel f₁ f₂ E)
   obtain ⟨e₂⟩ := nonempty_dualizingComplex_iso_dualizingSheaf_shift f₂ h₂ hd₂
   have hn : natDim Y₂ = natDim Y₁ := by rw [natDim, natDim, h.topologicalKrullDim_eq]
   rw [hn] at e₂
-  let _ := (canonicalDerivedTensorProduct (pullback f₁ f₂).toRingedSpace.sheaf).commShift_right E
+  let _ := (canonicalDerivedTensorProduct (pullback f₁ f₂).toRingedSpace.sheaf).commShiftRight E
   let T := (derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E
   let n : ℤ := natDim Y₁
   exact ⟨(shiftFunctor _ n).preimageIso

@@ -103,6 +103,28 @@ variable {A B C D K L : Type*} [CommRing B] [IsDomain B] [CommRing A] [Algebra B
   [Algebra B L] [IsScalarTower B K L] [IsScalarTower B C L] [Algebra A K] [IsScalarTower B A K]
   [IsLocalization (Algebra.algebraMapSubmonoid C (nonZeroDivisors B)) L]
 
+omit [Module.Free A D] [Module.Finite A D] [Algebra B L] [IsScalarTower B C L] in
+/-- The localization `L` of `C` at the nonzero elements of `B` is that of `D` at the nonzero
+elements of `A`. -/
+private theorem isLocalization_algebraMapSubmonoid_nonZeroDivisors [Nontrivial A] [Algebra D L]
+    [IsScalarTower C D L] (hS : Algebra.algebraMapSubmonoid C M ≤
+      Algebra.algebraMapSubmonoid C (nonZeroDivisors B)) :
+    IsLocalization (Algebra.algebraMapSubmonoid D (nonZeroDivisors A)) L := by
+  have := IsLocalization.isLocalization_of_submonoid_le D L _ _ hS
+  have h (b : B) : algebraMap C D (algebraMap B C b) = algebraMap A D (algebraMap B A b) := by
+    rw [← IsScalarTower.algebraMap_apply, ← IsScalarTower.algebraMap_apply]
+  refine IsLocalization.isLocalization_of_is_exists_mul_mem L
+    ((Algebra.algebraMapSubmonoid C (nonZeroDivisors B)).map (algebraMap C D)) _ ?_ ?_
+  · rintro _ ⟨_, ⟨b, hb, rfl⟩, rfl⟩
+    exact ⟨_, IsLocalization.map_nonZeroDivisors_le M A ⟨b, hb, rfl⟩, (h b).symm⟩
+  · rintro ⟨_, a, ha, rfl⟩
+    obtain ⟨⟨b, s⟩, hb⟩ := IsLocalization.surj M a
+    refine ⟨algebraMap A D (algebraMap B A s), _, ⟨b, ?_, rfl⟩, ?_⟩
+    · refine mem_nonZeroDivisors_of_ne_zero fun hb0 ↦ ?_
+      rw [hb0, map_zero] at hb
+      exact nonZeroDivisors.ne_zero ha ((IsLocalization.map_units A s).mul_left_eq_zero.1 hb)
+    · rw [h, ← hb, map_mul, mul_comm]
+
 include M in
 /-- The trace of a localization of `C`, at elements of `C`. -/
 private theorem trace_algebraMap_eq (hM : M ≤ nonZeroDivisors B) (c : C) :
@@ -122,22 +144,9 @@ private theorem trace_algebraMap_eq (hM : M ≤ nonZeroDivisors B) (c : C) :
         ← IsScalarTower.algebraMap_apply C D L, IsScalarTower.algebraMap_apply A K L,
         ← IsScalarTower.algebraMap_apply B A K, ← IsScalarTower.algebraMap_apply B K L,
         ← IsScalarTower.algebraMap_apply B C L]))
-  have : IsLocalization (Algebra.algebraMapSubmonoid D (nonZeroDivisors A)) L := by
-    have := IsLocalization.isLocalization_of_submonoid_le D L _ _ hS
-    have h (b : B) : algebraMap C D (algebraMap B C b) = algebraMap A D (algebraMap B A b) := by
-      rw [← IsScalarTower.algebraMap_apply, ← IsScalarTower.algebraMap_apply]
-    refine IsLocalization.isLocalization_of_is_exists_mul_mem L
-      ((Algebra.algebraMapSubmonoid C (nonZeroDivisors B)).map (algebraMap C D)) _ ?_ ?_
-    · rintro _ ⟨_, ⟨b, hb, rfl⟩, rfl⟩
-      exact ⟨_, IsLocalization.map_nonZeroDivisors_le M A ⟨b, hb, rfl⟩, (h b).symm⟩
-    · rintro ⟨_, a, ha, rfl⟩
-      obtain ⟨⟨b, s⟩, hb⟩ := IsLocalization.surj M a
-      refine ⟨algebraMap A D (algebraMap B A s), _, ⟨b, ?_, rfl⟩, ?_⟩
-      · refine mem_nonZeroDivisors_of_ne_zero fun hb0 ↦ ?_
-        rw [hb0, map_zero] at hb
-        have := (algebraMap A K).domain_nontrivial
-        exact nonZeroDivisors.ne_zero ha ((IsLocalization.map_units A s).mul_left_eq_zero.1 hb)
-      · rw [h, ← hb, map_mul, mul_comm]
+  have := (algebraMap A K).domain_nontrivial
+  have : IsLocalization (Algebra.algebraMapSubmonoid D (nonZeroDivisors A)) L :=
+    isLocalization_algebraMapSubmonoid_nonZeroDivisors M hS
   rw [IsScalarTower.algebraMap_apply C D L]
   exact Algebra.trace_localization A (nonZeroDivisors A) _
 
@@ -186,39 +195,23 @@ variable {A B B' C K L : Type*} [CommRing B] [IsDomain B] [IsNoetherianRing B] [
   [Algebra B L] [IsScalarTower B K L] [IsScalarTower B C L]
   [IsLocalization (Algebra.algebraMapSubmonoid C (nonZeroDivisors B)) L]
 
-/-- Let `C` be a finite torsion-free algebra over the Noetherian domain `B`, and let $B' = C_q$ and
-$A = B_p$ be discrete valuation rings, `q` over `p`, with residue field of `A` of characteristic
-zero.  Let the linear form `l` generate the linear forms on `C` near `q`.  Near `q` the trace of
-$C \otimes_B K$ over $K = \operatorname{Frac}(B)$ is the multiple of `l` by an element `e` of
-valuation $r - 1$, for the ramification index `r` of $B'$ over `A`. -/
-theorem exists_forall_trace_eq_and_addVal_add_one_eq (p : Ideal B) [p.IsPrime]
-    [IsLocalization.AtPrime A p] (q : Ideal C) [q.IsPrime] [IsLocalization.AtPrime B' q]
-    {l : C →ₗ[B] B}
-    (hl : ∀ f : C →ₗ[B] B, ∃ v ∉ q, ∃ b, ∀ x, f (v * x) = l (b * x)) :
+omit [Algebra B B'] [IsScalarTower B C B'] [IsScalarTower B A B'] in
+/-- `exists_forall_trace_eq_and_addVal_add_one_eq` with the localization `D` of `C` at the elements
+of `B` outside `p` given. -/
+private theorem exists_forall_trace_eq_and_addVal_add_one_eq_of_localization (p : Ideal B)
+    [p.IsPrime] [IsLocalization.AtPrime A p] (q : Ideal C) [q.IsPrime] [IsLocalization.AtPrime B' q]
+    {D : Type*} [CommRing D] [Algebra C D]
+    [IsLocalization (Algebra.algebraMapSubmonoid C p.primeCompl) D] [Algebra A D] [Algebra B D]
+    [IsScalarTower B C D] [IsScalarTower B A D] [Algebra D B'] [IsScalarTower C D B']
+    [IsScalarTower A D B'] (hSq : Algebra.algebraMapSubmonoid C p.primeCompl ≤ q.primeCompl)
+    {l : C →ₗ[B] B} (hl : ∀ f : C →ₗ[B] B, ∃ v ∉ q, ∃ b, ∀ x, f (v * x) = l (b * x)) :
     ∃ u ∉ q, ∃ e : C, (∀ x : C, Algebra.trace K L (algebraMap C L (u * x)) =
         algebraMap B K (l (e * x))) ∧
       addVal B' (algebraMap C B' e) + 1 = ramificationIdx A B' := by
   have : Module.FinitePresentation B C := Module.finitePresentation_of_finite B C
   let M := p.primeCompl
-  let S := Algebra.algebraMapSubmonoid C M
-  let D := Localization S
-  let : Algebra A D := localizationAlgebra M C
-  have : IsScalarTower B A D := .of_algebraMap_eq' (IsLocalization.map_comp _).symm
-  have hSq : S ≤ q.primeCompl := by
-    rintro _ ⟨s, hs, rfl⟩ hq
-    have h1 := (IsLocalization.map_units A (⟨s, hs⟩ : M)).map (algebraMap A B')
-    rw [← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply B C B'] at h1
-    exact (IsLocalization.AtPrime.isUnit_to_map_iff B' q _).1 h1 hq
-  let : Algebra D B' := (IsLocalization.lift (M := S) (S := D) (g := algebraMap C B')
-    fun s ↦ IsLocalization.map_units B' (⟨s, hSq s.2⟩ : q.primeCompl)).toAlgebra
-  have : IsScalarTower C D B' := .of_algebraMap_eq fun c ↦ (IsLocalization.lift_eq _ c).symm
-  have : IsScalarTower B D B' := .of_algebraMap_eq fun b ↦ by
-    rw [IsScalarTower.algebraMap_apply B C D, ← IsScalarTower.algebraMap_apply C D B',
-      ← IsScalarTower.algebraMap_apply B C B']
-  have : IsScalarTower A D B' := .of_algebraMap_eq' (IsLocalization.ringHom_ext M
-    (RingHom.ext fun b ↦ by simp [← IsScalarTower.algebraMap_apply]))
   let n : Ideal D := (maximalIdeal B').comap (algebraMap D B')
-  have : IsLocalization.AtPrime B' n := isLocalization_atPrime_comap q S hSq
+  have : IsLocalization.AtPrime B' n := isLocalization_atPrime_comap q _ hSq
   have : Module.Finite A D := .of_isLocalization B C M
   have hM : M ≤ nonZeroDivisors B := p.primeCompl_le_nonZeroDivisors
   have : Module.IsTorsionFree A D :=
@@ -238,5 +231,37 @@ theorem exists_forall_trace_eq_and_addVal_add_one_eq (p : Ideal B) [p.IsPrime]
       obtain ⟨v, hv, b, h⟩ := key f
       exact ⟨_, fun h ↦ hv ((algebraMap_mem_comap_maximalIdeal_iff q v).1 h), _, h⟩)
         (fun h ↦ hu ((algebraMap_mem_comap_maximalIdeal_iff q u).1 h)) he
+
+/-- Let `C` be a finite torsion-free algebra over the Noetherian domain `B`, and let $B' = C_q$ and
+$A = B_p$ be discrete valuation rings, `q` over `p`, with residue field of `A` of characteristic
+zero.  Let the linear form `l` generate the linear forms on `C` near `q`.  Near `q` the trace of
+$C \otimes_B K$ over $K = \operatorname{Frac}(B)$ is the multiple of `l` by an element `e` of
+valuation $r - 1$, for the ramification index `r` of $B'$ over `A`. -/
+theorem exists_forall_trace_eq_and_addVal_add_one_eq (p : Ideal B) [p.IsPrime]
+    [IsLocalization.AtPrime A p] (q : Ideal C) [q.IsPrime] [IsLocalization.AtPrime B' q]
+    {l : C →ₗ[B] B}
+    (hl : ∀ f : C →ₗ[B] B, ∃ v ∉ q, ∃ b, ∀ x, f (v * x) = l (b * x)) :
+    ∃ u ∉ q, ∃ e : C, (∀ x : C, Algebra.trace K L (algebraMap C L (u * x)) =
+        algebraMap B K (l (e * x))) ∧
+      addVal B' (algebraMap C B' e) + 1 = ramificationIdx A B' := by
+  let M := p.primeCompl
+  let S := Algebra.algebraMapSubmonoid C M
+  let D := Localization S
+  let : Algebra A D := localizationAlgebra M C
+  have : IsScalarTower B A D := .of_algebraMap_eq' (IsLocalization.map_comp _).symm
+  have hSq : S ≤ q.primeCompl := by
+    rintro _ ⟨s, hs, rfl⟩ hq
+    have h1 := (IsLocalization.map_units A (⟨s, hs⟩ : M)).map (algebraMap A B')
+    rw [← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply B C B'] at h1
+    exact (IsLocalization.AtPrime.isUnit_to_map_iff B' q _).1 h1 hq
+  let : Algebra D B' := (IsLocalization.lift (M := S) (S := D) (g := algebraMap C B')
+    fun s ↦ IsLocalization.map_units B' (⟨s, hSq s.2⟩ : q.primeCompl)).toAlgebra
+  have : IsScalarTower C D B' := .of_algebraMap_eq fun c ↦ (IsLocalization.lift_eq _ c).symm
+  have : IsScalarTower B D B' := .of_algebraMap_eq fun b ↦ by
+    rw [IsScalarTower.algebraMap_apply B C D, ← IsScalarTower.algebraMap_apply C D B',
+      ← IsScalarTower.algebraMap_apply B C B']
+  have : IsScalarTower A D B' := .of_algebraMap_eq' (IsLocalization.ringHom_ext M
+    (RingHom.ext fun b ↦ by simp [← IsScalarTower.algebraMap_apply]))
+  exact exists_forall_trace_eq_and_addVal_add_one_eq_of_localization (A := A) (D := D) p q hSq hl
 
 end Hurwitz

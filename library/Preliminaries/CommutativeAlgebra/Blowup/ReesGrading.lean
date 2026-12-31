@@ -116,6 +116,14 @@ theorem coe_reesGradingEquivPow_symm {n : ℕ} (f : reesGrading I n) :
   rw [coe_reesGradingEquivPow]
   simp
 
+/-- The element of `Iⁿ` underlying a homogeneous element of degree `n` of the Rees algebra: its
+`n`-th coefficient. -/
+def reesElt {n : ℕ} (f : reesGrading I n) : R := (reesGradingEquivPow I n).symm f
+
+/-- The underlying element of a homogeneous element of degree `n` lies in `Iⁿ`. -/
+theorem reesElt_mem {n : ℕ} (f : reesGrading I n) : reesElt I f ∈ I ^ n :=
+  ((reesGradingEquivPow I n).symm f).2
+
 /-- The homogeneous pieces of the Rees algebra form a graded monoid: `1` has degree zero and
 the product of elements of degrees `m` and `n` has degree `m + n`. -/
 instance instGradedMonoidReesGrading : SetLike.GradedMonoid (reesGrading I) where
@@ -127,6 +135,12 @@ instance instGradedMonoidReesGrading : SetLike.GradedMonoid (reesGrading I) wher
       rw [Subalgebra.coe_mul, hca, hcb, monomial_mul_monomial]
     rw [h]
     simp [coeff_monomial, Ne.symm hi]
+
+/-- The element of `I⁰ = R` underlying the unit of the Rees algebra is `1`. -/
+theorem reesElt_one :
+    reesElt I (GradedMonoid.GOne.one (A := fun n ↦ reesGrading I n) : reesGrading I 0) = 1 := by
+  rw [reesElt, coe_reesGradingEquivPow_symm]
+  simp
 
 /-- The projection of the Rees algebra onto its degree-`n` part, sending `f` to the monomial
 `monomial n (f.coeff n)`. -/

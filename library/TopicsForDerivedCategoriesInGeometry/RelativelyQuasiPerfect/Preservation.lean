@@ -105,7 +105,7 @@ instance : (pushTensorPerf f E).ContainsZero where
 
 instance : (pushTensorPerf f E).IsStableUnderShift ℤ where
   isStableUnderShiftBy a := ⟨fun Q (h : Perf X ((push f).obj (tensorObj E Q))) ↦ by
-    let _ := (smallEtaleDerivedTensorProduct B S hS Y).commShift_right E
+    let _ := (smallEtaleDerivedTensorProduct B S hS Y).commShiftRight E
     let _ : (push f).CommShift ℤ := instCommShiftPush f
     change Perf X ((push f).obj (tensorObj E (Q⟦a⟧)))
     exact RingedSite.IsPerfect.of_iso _ (RingedSite.isPerfect_shift_general _ h a)

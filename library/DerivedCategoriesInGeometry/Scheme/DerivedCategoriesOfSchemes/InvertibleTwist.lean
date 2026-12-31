@@ -56,7 +56,7 @@ $K \otimes^{\mathbf{L}} A[n] \cong (K \otimes^{\mathbf{L}} A)[n]$. -/
 theorem nonempty_dtenR_shift_iso (K A : DerivedCategory X.Modules) (n : ℤ) :
     Nonempty ((dtenR X (A⟦n⟧)).obj K ≅ ((dtenR X A).obj K)⟦n⟧) :=
   let : (dtenLeft X K).CommShift ℤ :=
-    (DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct X.sheaf).commShift_right K
+    (DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct X.sheaf).commShiftRight K
   ⟨((dtenLeft X K).commShiftIso n).app A⟩
 
 /-- If $K \otimes^{\mathbf{L}} A[n] \cong K[n]$, then $K \otimes^{\mathbf{L}} A \cong K$. -/

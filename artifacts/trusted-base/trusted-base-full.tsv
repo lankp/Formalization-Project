@@ -862,6 +862,7 @@ SchemeTheory.MorphismsOfSchemes.CyclicCover.Defs	def	AlgebraicGeometry.CyclicCha
 SchemeTheory.MorphismsOfSchemes.CyclicCover.Defs	def	AlgebraicGeometry.CyclicChart.w	-
 SchemeTheory.MorphismsOfSchemes.CyclicCover.Defs	def	AlgebraicGeometry.CyclicChart.x	-
 SchemeTheory.MorphismsOfSchemes.CyclicCover.Defs	inductive	AlgebraicGeometry.CyclicChart	-
+SchemeTheory.MorphismsOfSchemes.Dominant.FunctionFieldMap	def	AlgebraicGeometry.Scheme.Hom.functionFieldMap	-
 SchemeTheory.MorphismsOfSchemes.FiniteFibreLocus.Defs	def	AlgebraicGeometry.Scheme.Hom.finiteFibreLocus	-
 SchemeTheory.MorphismsOfSchemes.KummerCover.Defs	def	AlgebraicGeometry.kummerCover	-
 SchemeTheory.MorphismsOfSchemes.LocalCompleteIntersection.Defs	def	AlgebraicGeometry.Scheme.IsLocalCompleteIntersection	-
@@ -1039,6 +1040,8 @@ TopicsForDerivedCategoriesInGeometry.Duality.Defs	def	DCAG.Duality.RhoData.c₁	
 TopicsForDerivedCategoriesInGeometry.Duality.Defs	def	DCAG.Duality.RhoData.c₂	-
 TopicsForDerivedCategoriesInGeometry.Duality.Defs	def	DCAG.Duality.RhoData.c₃	-
 TopicsForDerivedCategoriesInGeometry.Duality.Defs	def	DCAG.Duality.RhoData.i	-
+TopicsForDerivedCategoriesInGeometry.Duality.Defs	def	DCAG.Duality.RhoData.pullQcCompIso	-
+TopicsForDerivedCategoriesInGeometry.Duality.Defs	def	DCAG.Duality.RhoData.upperTimesIso	-
 TopicsForDerivedCategoriesInGeometry.Duality.Defs	def	DCAG.Duality.chi	-
 TopicsForDerivedCategoriesInGeometry.Duality.Defs	def	DCAG.Duality.chiData	-
 TopicsForDerivedCategoriesInGeometry.Duality.Defs	def	DCAG.Duality.chiNat	-
@@ -1165,7 +1168,6 @@ TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKernels.Defs	def	DC
 TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKernels.Defs	def	DCAG.FieldKernels.swapKernel	-
 TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKernels.Defs	inductive	DCAG.FieldKernels.IsPartnerKernel	-
 TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKernels.GenericStalkComparison.Defs	def	DCAG.FieldKernels.functionFieldEquiv	-
-TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKernels.GenericStalkComparison.Defs	def	DCAG.FieldKernels.functionFieldMap	-
 TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKernels.GenericStalkComparison.Defs	def	DCAG.FieldKernels.genericGraphPoint	-
 TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKernels.GenericStalkComparison.InducedStalkEquiv.Defs	constructor	DCAG.FieldKernels.IsInducedStalkEquiv.mk	-
 TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKernels.GenericStalkComparison.InducedStalkEquiv.Defs	inductive	DCAG.FieldKernels.IsInducedStalkEquiv	-
@@ -1315,7 +1317,6 @@ TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.AffineLineCounterexa
 TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.AffineLineCounterexample	def	DCAG.RelativelyQuasiPerfect.affineLineHom	-
 TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.AffineLineCounterexample	def	DCAG.RelativelyQuasiPerfect.affineLineObject	-
 TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.AffineLineCounterexample	def	DCAG.RelativelyQuasiPerfect.affineLineObjectHom	-
-TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.AffineLineCounterexample	def	DCAG.RelativelyQuasiPerfect.affineLineToField	-
 TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.BoxGeneration.BoxProduct	def	DCAG.RelativelyQuasiPerfect.boxObj	-
 TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Involution	def	DCAG.RelativelyQuasiPerfect.bidualNu	-
 TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Involution	def	DCAG.RelativelyQuasiPerfect.dualizingQc	-
@@ -1630,6 +1631,8 @@ TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.Hom.F	-
 TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.Hom.of	-
 TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.Hom.ξ	-
 TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.HomSquare	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.Hom₂.whiskerLeft	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.Hom₂.whiskerRight	-
 TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.Hom₂.τ	-
 TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.IsTransAdjunction	-
 TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.IsTransnatural	-

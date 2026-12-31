@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import TriangulatedCategories.TwoCategory.Translation
-import TriangulatedCategories.TwoCategory.Triangulated
+module
+
+public import TriangulatedCategories.TwoCategory.Translation
+public import TriangulatedCategories.TwoCategory.Triangulated
 
 /-!
 # The 2-categories of categories with translation and of triangulated categories
@@ -35,6 +37,8 @@ object and adjunctions.
 
 * [GL26] Definitions B.3 and B.8, Lemma B.4.
 -/
+
+public section
 
 universe v u
 

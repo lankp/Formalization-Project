@@ -247,8 +247,7 @@ theorem isIso_pushQc_map_relativeDualBaseChange (K : (Dqc Y.obj).FullSubcategory
     (F' := pullQc f'.hom) (G' := pushQc f'.hom (isQcqsHom f').qc (isQcqsHom f').qs)
     (dqcPullPushData.adj f') (upperTimesAdj f')
     (u := pullQc g.hom) (v := pullQc g'.hom)
-    (dqcPullPushData.lam (commSq_of_isPullback sq)).hom hθ
-    (pullStructureQcIso g.hom)
+    (dqcPullPushData.lam (commSq_of_isPullback sq)).hom hθ (pullStructureQcIso g.hom)
     (bijective_whiskerRight_comp_counit (tensorQcRightQcHomAdj adjY K)
       ((upperTimes f).obj (structureQcObj X.obj)))
     (bijective_whiskerRight_comp_counit (tensorQcRightQcHomAdj adjY' ((pullQc g'.hom).obj K))

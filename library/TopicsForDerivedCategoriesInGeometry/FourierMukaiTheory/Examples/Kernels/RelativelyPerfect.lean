@@ -3,24 +3,26 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.CubeComposition
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.FourierMukaiKernel
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonSmoothCubic
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Defs
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Noetherian
-import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.ProperOverField
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.BaseChangeCoherent
-import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.PreservationCriterion
-import TopicsForDerivedCategoriesInGeometry.BaseChange.Properness.CoherentTestObjects
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Kernels.Equivalence
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Schemes.Hypersurfaces
-import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.StructureSheaf
+module
+
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.CubeComposition
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.FourierMukaiKernel
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonSmoothCubic
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Defs
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Noetherian
+public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.ProperOverField
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+public import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.BaseChangeCoherent
+public import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.PreservationCriterion
+public import TopicsForDerivedCategoriesInGeometry.BaseChange.Properness.CoherentTestObjects
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Kernels.Equivalence
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Schemes.Hypersurfaces
+public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.StructureSheaf
 
 /-!
 # Relative perfectness on examples
@@ -51,7 +53,7 @@ Let `k` be a field and `X = Spec k[ε]`.
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open DCAG.AlgebraicSpace DCAG.CategoricalPreliminaries

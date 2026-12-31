@@ -128,8 +128,7 @@ private theorem exists_gradeCycles_mul {r : ℕ} (z : Fin r → B.cycles d) (s :
       rw [B.differential_mul_of_mem_grade (z i).2.1, (mem_cycles_iff.1 (z i).2).2, hdb,
         zero_mul, mul_zero, smul_zero, add_zero]),
     fun i ↦ gradeHomologyMulLeft_mk _ _ _ _ _ _ _ _ rfl, ?_⟩
-  simp only [Submodule.coe_sum]
-  rfl
+  exact (congrArg Subtype.val (Submodule.coe_sum _ _ _)).trans (Submodule.coe_sum _ _ _)
 
 /-- The elements of $(w_i)_{i \in s}H(A)$ of degree $d + n$, on cycles. -/
 theorem mk_mem_classIdeal_image_iff {r : ℕ} (z : Fin r → B.cycles d) (s : Finset (Fin r)) {n : ℕ}

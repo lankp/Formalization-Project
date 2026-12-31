@@ -45,7 +45,7 @@ its derived pullback to `Z` is the module associated with `𝒪(W) ⊗^L_{𝒪(V
 open CategoryTheory CategoryTheory.Limits
 open AlgebraicGeometry (yonedaSpace)
 open DCAG.Cohomology.DerivedPushforward (derivedPushforward pushforwardOnHomotopy
-  sourceQuasiIso)
+  moduleQuasiIso)
 
 universe u
 
@@ -227,7 +227,7 @@ theorem nonempty_singleFunctor_pullbackModules_pushforwardModules_unit_iso (g : 
   let N := (smallEtalePushforwardMapHomotopy B S hS g).obj (structureHomotopy B S hS Y')
   let uf := (pushforwardOnHomotopy (X := smallEtaleRingedTopos B S hS Y')
     (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS g)).totalRightDerivedUnit
-      DerivedCategory.Qh (sourceQuasiIso (smallEtaleRingedTopos B S hS Y'))
+      DerivedCategory.Qh (moduleQuasiIso (smallEtaleRingedTopos B S hS Y'))
   have := isIso_smallEtaleDerivedModulePullbackComparison_app_of_isEtale B S hS v hv N
   have := isIso_totalRightDerivedUnit_app_structureHomotopy B S hS g hg
   exact ⟨(DerivedCategory.singleFunctorIsoCompQh _ 0).app _ ≪≫

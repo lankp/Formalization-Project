@@ -117,7 +117,7 @@ theorem exists_isClosedImmersion_isField [IsLocalRing Γ((toScheme B S hS).obj U
   have sq := AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback q r.hom)
   obtain ⟨s, hs⟩ : ptsMap q w ∈ Set.range (ptsMap r.hom) := by
     rw [hrt, hw]
-    rfl
+    exact Set.mem_singleton t
   obtain ⟨v, -, -⟩ := exists_points_of_isPullback B S hS sq w s hs.symm
   have : Nonempty (Pts (pullback q r.hom)) := ⟨v⟩
   obtain ⟨U', hU', e, hF, he⟩ := exists_isClosedImmersion_isField_of_fieldSpace

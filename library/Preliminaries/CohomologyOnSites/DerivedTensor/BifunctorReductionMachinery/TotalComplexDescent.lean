@@ -4,7 +4,7 @@ StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/BifunctorReductionM
 TotalComplexDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
-this library needs; names of modules.
+this library needs; names of modules; proofs divided; docstrings.
 -/
 module
 
@@ -60,12 +60,9 @@ public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasShea
 /-!
 # Total tensor complex and descent to the homotopy category
 
-Part of
-`StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.BifunctorReductionMachinery`:
-the tensor bifunctor on complexes of `O`-modules, the
-complex-level functors of Statements 1 and 2, the additivity of `Tot(F(G, -))`, its descent
-`bifunctorPhi` through the homotopy quotient with its `CommShift` datum, and the cochain
-transport `Ψcoch` used to build the mapping-cone isomorphism.
+The tensor bifunctor on complexes of `O`-modules; for an additive bifunctor `F` and a complex `G`,
+the functor of homotopy categories given by `Tot(F(G, -))`, and the map `Ψcoch` that `Tot(F(G, -))`
+induces on cochains.
 -/
 
 @[expose] public section
@@ -108,15 +105,9 @@ instance presheafOfModules_monoidalPreadditive {C : Type*} [Category C]
 
 namespace DCAG.SheafOfModules.Tensor
 
--- Background and context.
--- `(C, O)` is a ringed site; here `O = R` is a sheaf of *commutative* rings.
--- `Mod(O)` is the abelian category `SheafOfModules (ringSheaf R)` of sheaves of
--- `O`-modules; it has countable direct sums.
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (R : Sheaf J CommRingCat.{w})
   [HasWeakSheafify J AddCommGrpCat] [J.WEqualsLocallyBijective AddCommGrpCat]
-
--- Main Definition(s)
 
 variable [HasBinaryBiproducts (SheafOfModules (ringSheaf R))]
 
@@ -152,33 +143,12 @@ def tensorComplex
     (ComplexShape.up ℤ)
 
 /-!
-## General reduction machinery (tag 0G6E)
+## The functor of homotopy categories given by a bifunctor and a complex
 
-The Stacks proof reduces both statements to the general fact (Derived Categories,
-Remark 13.10.9 / tag 0G6E): for an additive bifunctor `F : A ⥤ B ⥤ D` (`D` with
-the countable direct sums needed for the total complexes), fixing one complex
-variable `G^•` and taking `Tot(F(-, -))` of the double complex descends to an
-exact functor of homotopy categories.
-
-We package this once and for all, separately for the case where the fixed complex
-is the LEFT factor (`bifunctorPhi`, used for Statement 1) and the RIGHT factor
-(`bifunctorPhiR`, used for Statement 2).  The construction:
-
-1. The complex-level functor `Tot(F(G, -)) = (F.map₂HomologicalComplex …).obj G`
-   is additive (`map₂HomologicalComplex_obj_additive`) — proved by hand because
-   Mathlib provides no instance.
-2. It descends through the homotopy quotient because it is homotopy-invariant
-   (`HomologicalComplex.mapBifunctorMapHomotopy₂` for the left case,
-   `…Homotopy₁` for the right): `bifunctorPhi := Quotient.lift …`.  The lift
-   isomorphism `bifunctorPhiFactors` is the well-definedness witness `ξ`'s sibling
-   `quotF ⋙ Φ ≅ Tot(F(G, -)) ⋙ quotF`.
-3. `Φ` inherits additivity from the quotient being full and essentially
-   surjective (`Functor.additive_of_full_essSurj_comp`).
-4. `Φ` inherits a `CommShift ℤ` datum `ξ` from the existing complex-level
-   `CommShift` (the Koszul-sign isomorphism of tag 0FLG) via
-   `Quotient.liftCommShift`.
-5. `Φ` is triangulated — the genuine mathematical content (see
-   `bifunctorPhi_isTriangulated`).
+For an additive bifunctor `F : A ⥤ B ⥤ D` and a complex `G`, the functors `Tot(F(G, -))` and
+`Tot(F(-, G))` are additive, preserve homotopies and commute with the shift; so they give functors
+of homotopy categories, `bifunctorPhi` and `bifunctorPhiR`, which are triangulated
+[Stacks, Tag 0G6E].
 -/
 
 namespace Reduction
@@ -192,9 +162,7 @@ variable {A B D : Type*} [Category A] [Category B] [Category D]
 
 omit [HasZeroObject A] [HasZeroObject B] [HasZeroObject D]
   [HasBinaryBiproducts A] [HasBinaryBiproducts B] [HasBinaryBiproducts D] in
-/-- `Tot(F(G, -)) = (F.map₂HomologicalComplex …).obj G` is additive in `-`.
-Bilinearity of `F` in the second variable transports through `mapBifunctorMap`;
-proved by extensionality on the total-complex summands. -/
+/-- The functor `Tot(F(G, -))` is additive. -/
 lemma map₂HomologicalComplex_obj_additive
     (F : A ⥤ B ⥤ D) [F.Additive] [∀ X, (F.obj X).Additive]
     [∀ (K₁ : HomologicalComplex A (ComplexShape.up ℤ))
@@ -222,8 +190,7 @@ lemma map₂HomologicalComplex_obj_additive
 
 omit [HasZeroObject A] [HasZeroObject B] [HasZeroObject D]
   [HasBinaryBiproducts A] [HasBinaryBiproducts B] [HasBinaryBiproducts D] in
-/-- Right-factor variant of `map₂HomologicalComplex_obj_additive`:
-`Tot(F(-, G)) = (F.map₂HomologicalComplex …).flip.obj G` is additive in `-`. -/
+/-- The functor `Tot(F(-, G))` is additive. -/
 lemma map₂HomologicalComplex_flip_obj_additive
     (F : A ⥤ B ⥤ D) [F.Additive] [∀ X, (F.obj X).Additive]
     [∀ (K₁ : HomologicalComplex A (ComplexShape.up ℤ))
@@ -249,9 +216,7 @@ lemma map₂HomologicalComplex_flip_obj_additive
     Functor.map_add]
   simp only [NatTrans.app_add, Preadditive.add_comp]
 
-/-- **Left-factor case.**  The descended functor `Φ : K(B) ⥤ K(D)` lifting
-`F^• ↦ Tot(F(G, F^•))`.  Homotopy-invariance (`mapBifunctorMapHomotopy₂`) makes
-the descent well defined on homotopy classes. -/
+/-- The functor `K(B) ⥤ K(D)` given by `Tot(F(G, -))`. -/
 noncomputable def bifunctorPhi
     (F : A ⥤ B ⥤ D) [F.Additive] [∀ X, (F.obj X).Additive]
     [∀ (K₁ : HomologicalComplex A (ComplexShape.up ℤ))
@@ -269,7 +234,7 @@ noncomputable def bifunctorPhi
       rw [HomotopyCategory.eq_of_homotopy]
       exact HomologicalComplex.mapBifunctorMapHomotopy₂ (𝟙 G) hfg F (ComplexShape.up ℤ))
 
-/-- The lift isomorphism `quotient ⋙ Φ ≅ Tot(F(G, -)) ⋙ quotient` (left case). -/
+/-- `bifunctorPhi F G` after the quotient functor is the quotient functor after `Tot(F(G, -))`. -/
 noncomputable def bifunctorPhiFactors
     (F : A ⥤ B ⥤ D) [F.Additive] [∀ X, (F.obj X).Additive]
     [∀ (K₁ : HomologicalComplex A (ComplexShape.up ℤ))
@@ -282,8 +247,7 @@ noncomputable def bifunctorPhiFactors
   haveI := map₂HomologicalComplex_obj_additive F G
   Quotient.lift.isLift _ _ _
 
-/-- `Φ` (left case) is additive, since the quotient functor is full and
-essentially surjective and `quotient ⋙ Φ` is additive. -/
+/-- `bifunctorPhi F G` is additive. -/
 instance bifunctorPhi_additive
     (F : A ⥤ B ⥤ D) [F.Additive] [∀ X, (F.obj X).Additive]
     [∀ (K₁ : HomologicalComplex A (ComplexShape.up ℤ))
@@ -297,9 +261,7 @@ instance bifunctorPhi_additive
   exact Functor.additive_of_full_essSurj_comp
     (HomotopyCategory.quotient B (ComplexShape.up ℤ)) _
 
-/-- The functorial commutation-with-shift datum `ξ` for `Φ` (left case): the
-descent of the complex-level `CommShift ℤ` (the Koszul-sign isomorphism of tag
-0FLG) along the homotopy quotient. -/
+/-- `bifunctorPhi F G` commutes with the shift, as `Tot(F(G, -))` does [Stacks, Tag 0FLG]. -/
 @[reducible]
 noncomputable def bifunctorXi
     (F : A ⥤ B ⥤ D) [F.Additive] [∀ X, (F.obj X).Additive]
@@ -311,40 +273,8 @@ noncomputable def bifunctorXi
   haveI := map₂HomologicalComplex_obj_additive F G
   Quotient.liftCommShift _ _ _ _
 
-/- **C1 (cone-object iso).**  The complex-level bifunctor mapping-cone comparison:
-for `Ψ := (F.map₂HomologicalComplex …).obj G = Tot(F(G,-))`,
-`Ψ.obj (mappingCone φ) ≅ mappingCone (Ψ.map φ)`.
-
-This is the genuine kernel.  Mathlib's `CochainComplex.mappingCone.mapHomologicalComplexIso`
-builds the analogue for `Φ.mapHomologicalComplex` from the degreewise
-`mapHomologicalComplexXIso'` + the cochain transport `Cochain.map`
-(`z ↦ Cochain.mk (fun p q h => Φ.map (z.v p q h))`).  Here `Ψ` is NOT degreewise on
-`B`, but it IS the total complex of the degreewise bifunctor `F(G^p, (-)^q)`, so the
-transport must be rebuilt through the `mapBifunctorMap`/`ιMapBifunctor` API:
-on the `(p,q)` total-complex summand, a cochain component `z.v : (cone φ)^q → ?`
-transports as `F(G^p, z.v)`.  Build:
-  (a) the degreewise X-iso `(Ψ.obj (cone φ)).X n ≅ (cone (Ψ.map φ)).X n` from
-      additivity of `F(G^p,-)` (biproduct preservation) + the total-complex
-      decomposition, mirroring `mapHomologicalComplexXIso'`;
-  (b) check it is a chain map (differential compatibility — the off-diagonal `φ`
-      entry of the cone differential maps to `Ψ.map φ`, the diagonal `-d_K`/`d_L`
-      entries to those of `cone (Ψ.map φ)`), assembling the object iso.
-DEPENDENCY: no Mathlib support (this is the new API).
-
-FORMAL SKETCH (this step).  The construction mirrors the single-variable model
-`CochainComplex.mappingCone.mapHomologicalComplexIso`, but with the cochain
-transport `Cochain.map` (which exists only for `Φ.mapHomologicalComplex`)
-REPLACED by its bifunctor analogue `Ψcoch` below.  We then assemble the iso from
-`mappingCone.lift`/`mappingCone.desc`, exactly as the model does, using the
-algebra lemmas `Ψcoch_v`, `Ψcoch_ofHom`, `Ψcoch_comp`, `Ψcoch_δ` (the bifunctor
-analogues of `Cochain.map_v`, the `ofHom` compatibility, `Cochain.map_comp`, and
-`δ_map`).  Decomposed AND-style into those five helper sorries (C1a–C1f). -/
-
-/-- **C1a (the bifunctor cochain transport — the new primitive).**  Bifunctor
-analogue of `CochainComplex.HomComplex.Cochain.map`: transport a cochain
-`z : Cochain X Y n` of `B` through `Ψ = Tot(F(G,-))` to a cochain
-`Cochain (Ψ X) (Ψ Y) n` of `D`, degreewise on the total-complex summands via
-`mapBifunctorDesc`/`ιMapBifunctor`.  (Verified to type-check by a closer pass.) -/
+/-- The cochain `Tot(F(G, X)) → Tot(F(G, Y))` given by a cochain `z : X → Y` of degree `n`: on the
+summand of degrees `p` and `q` it is `(-1) ^ (n * p)` times `F(Gᵖ, z)`. -/
 noncomputable def Ψcoch
     (F : A ⥤ B ⥤ D) [F.Additive] [∀ X, (F.obj X).Additive]
     [∀ (K₁ : HomologicalComplex A (ComplexShape.up ℤ))
@@ -367,9 +297,7 @@ noncomputable def Ψcoch
 
 omit [HasZeroObject A] [HasZeroObject B] [HasZeroObject D]
   [HasBinaryBiproducts A] [HasBinaryBiproducts B] [HasBinaryBiproducts D] in
-/-- **C1b.**  Degreewise value of `Ψcoch` (mirror `Cochain.map_v`): on the
-`(p,q)` total-complex summand, `Ψcoch z` is `F(G^p, z.v …)`.  Proof via
-`ι_mapBifunctorDesc`. -/
+/-- The value of `Ψcoch z` on the summand of degrees `p` and `q`. -/
 lemma Ψcoch_v
     (F : A ⥤ B ⥤ D) [F.Additive] [∀ X, (F.obj X).Additive]
     [∀ (K₁ : HomologicalComplex A (ComplexShape.up ℤ))
@@ -389,8 +317,61 @@ lemma Ψcoch_v
 
 omit [HasZeroObject A] [HasZeroObject B] [HasZeroObject D]
   [HasBinaryBiproducts A] [HasBinaryBiproducts B] [HasBinaryBiproducts D] in
-/-- **C1c.**  `Ψcoch` of (the cochain of) a chain map `f : X ⟶ Y` is the cochain
-of `Ψ.map f` (mirror the `Cochain.ofHom` compatibility of `Cochain.map`). -/
+/-- Two ways of writing the target index of a morphism followed by `ιMapBifunctor` agree. -/
+private lemma map_comp_ιMapBifunctor_congr
+    (F : A ⥤ B ⥤ D) [F.Additive] [∀ X, (F.obj X).Additive]
+    [∀ (K₁ : HomologicalComplex A (ComplexShape.up ℤ))
+        (K₂ : HomologicalComplex B (ComplexShape.up ℤ)),
+        K₁.HasMapBifunctor K₂ F (ComplexShape.up ℤ)]
+    (G : HomologicalComplex A (ComplexShape.up ℤ)) (Y : CochainComplex B ℤ) {X' : B} {c : ℤ}
+    (f : ∀ r, c = r → (X' ⟶ Y.X r)) (p a' r r' : ℤ) (hr : c = r) (hr' : c = r')
+    (hι : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, r) = a')
+    (hι' : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, r') = a') :
+    (F.obj (G.X p)).map (f r hr) ≫ G.ιMapBifunctor Y F (ComplexShape.up ℤ) p r a' hι =
+      (F.obj (G.X p)).map (f r' hr') ≫ G.ιMapBifunctor Y F (ComplexShape.up ℤ) p r' a' hι' := by
+  subst hr hr'
+  rfl
+
+omit [HasZeroObject A] [HasZeroObject B] [HasZeroObject D]
+  [HasBinaryBiproducts A] [HasBinaryBiproducts B] [HasBinaryBiproducts D] in
+/-- Cochains of `Tot(F(G, -))` are equal if they agree after each `ιMapBifunctor`. -/
+private lemma cochain_ext_of_ιMapBifunctor_comp
+    (F : A ⥤ B ⥤ D) [F.Additive] [∀ X, (F.obj X).Additive]
+    [∀ (K₁ : HomologicalComplex A (ComplexShape.up ℤ))
+        (K₂ : HomologicalComplex B (ComplexShape.up ℤ)),
+        K₁.HasMapBifunctor K₂ F (ComplexShape.up ℤ)]
+    (G : HomologicalComplex A (ComplexShape.up ℤ)) {X Y : CochainComplex B ℤ} {n : ℤ}
+    {z z' : CochainComplex.HomComplex.Cochain
+      (((F.map₂HomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)
+        (ComplexShape.up ℤ)).obj G).obj X)
+      (((F.map₂HomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)
+        (ComplexShape.up ℤ)).obj G).obj Y) n}
+    (h : ∀ (a a' : ℤ) (h : a + n = a') (p q : ℤ) (hpq : p + q = a),
+      G.ιMapBifunctor X F (ComplexShape.up ℤ) p q a hpq ≫ z.v a a' h =
+        G.ιMapBifunctor X F (ComplexShape.up ℤ) p q a hpq ≫ z'.v a a' h) :
+    z = z' := by
+  refine CochainComplex.HomComplex.Cochain.ext _ _ fun a a' ha ↦ ?_
+  exact HomologicalComplex.mapBifunctor.hom_ext fun p q hpq ↦ h a a' ha p q hpq
+
+omit [HasZeroObject A] [HasZeroObject B] [HasZeroObject D]
+  [HasBinaryBiproducts A] [HasBinaryBiproducts B] [HasBinaryBiproducts D] in
+/-- `Ψcoch` is additive. -/
+lemma Ψcoch_add
+    (F : A ⥤ B ⥤ D) [F.Additive] [∀ X, (F.obj X).Additive]
+    [∀ (K₁ : HomologicalComplex A (ComplexShape.up ℤ))
+        (K₂ : HomologicalComplex B (ComplexShape.up ℤ)),
+        K₁.HasMapBifunctor K₂ F (ComplexShape.up ℤ)]
+    (G : HomologicalComplex A (ComplexShape.up ℤ)) {X Y : CochainComplex B ℤ} {n : ℤ}
+    (z₁ z₂ : CochainComplex.HomComplex.Cochain X Y n) :
+    Ψcoch F G (z₁ + z₂) = Ψcoch F G z₁ + Ψcoch F G z₂ := by
+  refine cochain_ext_of_ιMapBifunctor_comp F G fun a a' h p q hpq ↦ ?_
+  rw [CochainComplex.HomComplex.Cochain.add_v, Preadditive.comp_add, Ψcoch_v F G _ a a' h p q hpq,
+    Ψcoch_v F G _ a a' h p q hpq, Ψcoch_v F G _ a a' h p q hpq,
+    CochainComplex.HomComplex.Cochain.add_v, Functor.map_add, Preadditive.add_comp, smul_add]
+
+omit [HasZeroObject A] [HasZeroObject B] [HasZeroObject D]
+  [HasBinaryBiproducts A] [HasBinaryBiproducts B] [HasBinaryBiproducts D] in
+/-- `Ψcoch` takes the cochain of a morphism `f` to that of its image. -/
 lemma Ψcoch_ofHom
     (F : A ⥤ B ⥤ D) [F.Additive] [∀ X, (F.obj X).Additive]
     [∀ (K₁ : HomologicalComplex A (ComplexShape.up ℤ))
@@ -402,61 +383,19 @@ lemma Ψcoch_ofHom
       CochainComplex.HomComplex.Cochain.ofHom
         (((F.map₂HomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)
           (ComplexShape.up ℤ)).obj G).map f) := by
-  apply CochainComplex.HomComplex.Cochain.ext
-  intro a a' h
-  apply HomologicalComplex.mapBifunctor.hom_ext
-  intro p q hpq
-  have hpq2 : p + q = a := hpq
-  -- LHS
-  rw [Ψcoch_v F G (CochainComplex.HomComplex.Cochain.ofHom f) a a' h p q hpq2,
-    zero_mul, Int.negOnePow_zero, one_smul]
-  -- Normalise the index `q + 0` to `q` on the LHS cochain value and ι, then `ofHom_v`.
-  have hLHS : (F.obj (G.X p)).map
-        ((CochainComplex.HomComplex.Cochain.ofHom f).v q (q + 0) (by lia)) ≫
-        G.ιMapBifunctor Y F (ComplexShape.up ℤ) p (q + 0) a' (by change p + (q + 0) = a'; lia)
-      = (F.obj (G.X p)).map (f.f q) ≫
-        G.ιMapBifunctor Y F (ComplexShape.up ℤ) p q a' (by lia) := by
-    have key : ∀ (s : ℤ) (hs : q = s) (hv : q + 0 = s) (hι : (ComplexShape.up ℤ).π
-          (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, s) = a'),
-        (F.obj (G.X p)).map ((CochainComplex.HomComplex.Cochain.ofHom f).v q s hv) ≫
-            G.ιMapBifunctor Y F (ComplexShape.up ℤ) p s a' hι
-          = (F.obj (G.X p)).map (f.f q) ≫
-            G.ιMapBifunctor Y F (ComplexShape.up ℤ) p q a' (by lia) := by
-      intro s hs hv hι
-      subst hs
-      rw [CochainComplex.HomComplex.Cochain.ofHom_v]
-    exact key (q + 0) (by lia) rfl (by change p + (q + 0) = a'; lia)
-  rw [hLHS]
-  -- RHS: normalise `a'` to `a` and apply `ofHom_v`, then push ι through `mapBifunctorMap`.
-  have hRHS : G.ιMapBifunctor X F (ComplexShape.up ℤ) p q a hpq ≫
-        (CochainComplex.HomComplex.Cochain.ofHom
-          (((F.map₂HomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)
-            (ComplexShape.up ℤ)).obj G).map f)).v a a' h
-      = (F.obj (G.X p)).map (f.f q) ≫
-        G.ιMapBifunctor Y F (ComplexShape.up ℤ) p q a' (by lia) := by
-    have key : ∀ (b : ℤ) (hb : a = b) (hv : a + 0 = b) (hι : (ComplexShape.up ℤ).π
-          (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, q) = a),
-        G.ιMapBifunctor X F (ComplexShape.up ℤ) p q a hι ≫
-          (CochainComplex.HomComplex.Cochain.ofHom
-            (((F.map₂HomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)
-              (ComplexShape.up ℤ)).obj G).map f)).v a b hv
-          = (F.obj (G.X p)).map (f.f q) ≫
-            G.ιMapBifunctor Y F (ComplexShape.up ℤ) p q b (by lia) := by
-      intro b hb hv hι
-      subst hb
-      rw [CochainComplex.HomComplex.Cochain.ofHom_v,
-        Functor.map₂HomologicalComplex_obj_map,
-        HomologicalComplex.ι_mapBifunctorMap]
-      simp
-    exact key a' (by lia) h hpq
-  rw [hRHS]
+  refine cochain_ext_of_ιMapBifunctor_comp F G fun a a' h p q hpq ↦ ?_
+  obtain rfl : a = a' := by lia
+  rw [Ψcoch_v F G _ a a h p q hpq, zero_mul, Int.negOnePow_zero, one_smul,
+    map_comp_ιMapBifunctor_congr F G Y
+      (fun r hr ↦ (CochainComplex.HomComplex.Cochain.ofHom f).v q r hr) p a (q + 0) q
+      (by lia) (by lia) _ (by simpa using hpq),
+    CochainComplex.HomComplex.Cochain.ofHom_v, CochainComplex.HomComplex.Cochain.ofHom_v,
+    Functor.map₂HomologicalComplex_obj_map, HomologicalComplex.ι_mapBifunctorMap]
+  simp
 
 omit [HasZeroObject A] [HasZeroObject B] [HasZeroObject D]
   [HasBinaryBiproducts A] [HasBinaryBiproducts B] [HasBinaryBiproducts D] in
-/-- **C1d.**  `Ψcoch` is multiplicative for cochain composition (mirror
-`Cochain.map_comp`), since `F(G^p,-)` is a functor (preserves composition).
-SANITY CHECK PASSED: signs match via `(n₁+n₂)*p = n₁*p+n₂*p` (`Int.negOnePow_add`),
-`Cochain.comp_v` introduces no extra sign, G-index `p` preserved across composition. -/
+/-- `Ψcoch` commutes with composition. -/
 lemma Ψcoch_comp
     (F : A ⥤ B ⥤ D) [F.Additive] [∀ X, (F.obj X).Additive]
     [∀ (K₁ : HomologicalComplex A (ComplexShape.up ℤ))
@@ -467,58 +406,104 @@ lemma Ψcoch_comp
     (z₁ : CochainComplex.HomComplex.Cochain X Y n₁)
     (z₂ : CochainComplex.HomComplex.Cochain Y Z n₂) (h : n₁ + n₂ = n₁₂) :
     Ψcoch F G (z₁.comp z₂ h) = (Ψcoch F G z₁).comp (Ψcoch F G z₂) h := by
-  apply CochainComplex.HomComplex.Cochain.ext
-  intro a a' h'
-  apply HomologicalComplex.mapBifunctor.hom_ext
-  intro p q hpq
-  have hpq2 : p + q = a := hpq
-  -- LHS
-  rw [Ψcoch_v F G (z₁.comp z₂ h) a a' h' p q hpq2,
-    CochainComplex.HomComplex.Cochain.comp_v z₁ z₂ h q (q + n₁) (q + n₁₂)
-      rfl (by lia),
-    Functor.map_comp]
-  -- RHS
-  rw [CochainComplex.HomComplex.Cochain.comp_v (Ψcoch F G z₁) (Ψcoch F G z₂) h
-      a (a + n₁) a' rfl (by lia),
-    ← Category.assoc,
-    Ψcoch_v F G z₁ a (a + n₁) rfl p q hpq2,
-    Linear.units_smul_comp,
-    Category.assoc ((F.obj (G.X p)).map (z₁.v q (q + n₁) (by lia)))
-      (G.ιMapBifunctor Y F (ComplexShape.up ℤ) p (q + n₁) (a + n₁) (by simp; lia))
-      ((Ψcoch F G z₂).v (a + n₁) a' (by lia)),
-    Ψcoch_v F G z₂ (a + n₁) a' (by lia) p (q + n₁) (by lia),
-    Linear.comp_units_smul, smul_smul]
-  -- Reconcile signs and the intermediate index `q + n₁ + n₂ = q + n₁₂`.
+  refine cochain_ext_of_ιMapBifunctor_comp F G fun a a' h' p q hpq ↦ ?_
   have hsign : (n₁ * p).negOnePow * (n₂ * p).negOnePow = (n₁₂ * p).negOnePow := by
-    rw [← Int.negOnePow_add]; congr 1; rw [← h]; ring
-  have hbridge : (F.obj (G.X p)).map (z₂.v (q + n₁) (q + n₁ + n₂) (by lia)) ≫
-        G.ιMapBifunctor Z F (ComplexShape.up ℤ) p (q + n₁ + n₂) a' (by simp; lia)
-      = (F.obj (G.X p)).map (z₂.v (q + n₁) (q + n₁₂) (by lia)) ≫
-        G.ιMapBifunctor Z F (ComplexShape.up ℤ) p (q + n₁₂) a' (by simp; lia) := by
-    have key : ∀ (r : ℤ) (hr : (q + n₁) + n₂ = r) (hr' : (ComplexShape.up ℤ).π
-          (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, r) = a'),
-        (F.obj (G.X p)).map (z₂.v (q + n₁) r hr) ≫
-            G.ιMapBifunctor Z F (ComplexShape.up ℤ) p r a' hr'
-          = (F.obj (G.X p)).map (z₂.v (q + n₁) ((q + n₁) + n₂) rfl) ≫
-            G.ιMapBifunctor Z F (ComplexShape.up ℤ) p ((q + n₁) + n₂) a' (by simp; lia) := by
-      intro r hr hr'
-      subst hr
-      rfl
-    exact (key (q + n₁ + n₂) rfl (by simp; lia)).trans
-      (key (q + n₁₂) (by lia) (by simp; lia)).symm
-  rw [hsign, hbridge, ← Category.assoc]
+    rw [← Int.negOnePow_add, ← add_mul, h]
+  rw [Ψcoch_v F G (z₁.comp z₂ h) a a' h' p q hpq,
+    CochainComplex.HomComplex.Cochain.comp_v z₁ z₂ h q (q + n₁) (q + n₁₂) rfl (by lia),
+    CochainComplex.HomComplex.Cochain.comp_v (Ψcoch F G z₁) (Ψcoch F G z₂) h
+      a (a + n₁) a' rfl (by lia),
+    ← Category.assoc, Ψcoch_v F G z₁ a (a + n₁) rfl p q hpq, Linear.units_smul_comp,
+    Category.assoc, Ψcoch_v F G z₂ (a + n₁) a' (by lia) p (q + n₁) (by lia),
+    Linear.comp_units_smul, smul_smul, hsign,
+    map_comp_ιMapBifunctor_congr F G Z (fun r hr ↦ z₂.v (q + n₁) r hr) p a'
+      (q + n₁ + n₂) (q + n₁₂) rfl (by lia) (by simp; lia) (by simp; lia),
+    Functor.map_comp, Category.assoc]
 
 omit [HasZeroObject A] [HasZeroObject B] [HasZeroObject D]
   [HasBinaryBiproducts A] [HasBinaryBiproducts B] [HasBinaryBiproducts D] in
-/-- **C1e (the one nontrivial algebra fact).**  `Ψcoch` commutes with the
-cochain differential `δ` (mirror `δ_map`).  The `G`-side `d₁` contribution of the
-total differential cancels because the Koszul sign `(-1)^{n·p}` carried by `Ψcoch`
-satisfies `σ(p,n) + (-1)^m σ(p+1,n) = 0` (with `m = n+1`); only the `d₂` part
-(matching `δ` in `B`, transported by `F(G^p,-)`, with the same sign since the
-`G`-index `p` is unchanged) survives.
-SANITY CHECK PASSED: the sign-free statement was REFUTED for even `m`; the sign
-`(-1)^{n·p}` on `Ψcoch` was derived precisely to make this identity hold for all
-`n m`. -/
+/-- The differential of the total complex of `F(K₁, K₂)` on the summand of degrees `p` and `q`. -/
+lemma ιMapBifunctor_comp_d
+    (F : A ⥤ B ⥤ D) [F.Additive] [∀ X, (F.obj X).Additive]
+    [∀ (K₁ : HomologicalComplex A (ComplexShape.up ℤ))
+        (K₂ : HomologicalComplex B (ComplexShape.up ℤ)),
+        K₁.HasMapBifunctor K₂ F (ComplexShape.up ℤ)]
+    (K₁ : CochainComplex A ℤ) (K₂ : CochainComplex B ℤ) (p q p' q' j j' : ℤ) (hj : p + q = j)
+    (hp : p + 1 = p') (hq : q + 1 = q') (h₁ : p' + q = j') (h₂ : p + q' = j') :
+    HomologicalComplex.ιMapBifunctor K₁ K₂ F (ComplexShape.up ℤ) p q j hj ≫
+        (HomologicalComplex.mapBifunctor K₁ K₂ F (ComplexShape.up ℤ)).d j j' =
+      (F.map (K₁.d p p')).app (K₂.X q) ≫
+          HomologicalComplex.ιMapBifunctor K₁ K₂ F (ComplexShape.up ℤ) p' q j' h₁ +
+        p.negOnePow • ((F.obj (K₁.X p)).map (K₂.d q q') ≫
+          HomologicalComplex.ιMapBifunctor K₁ K₂ F (ComplexShape.up ℤ) p q' j' h₂) := by
+  subst hp hq
+  rw [HomologicalComplex.mapBifunctor.d_eq, Preadditive.comp_add,
+    HomologicalComplex.mapBifunctor.ι_D₁, HomologicalComplex.mapBifunctor.ι_D₂,
+    HomologicalComplex.mapBifunctor.d₁_eq K₁ K₂ F (ComplexShape.up ℤ) (i₁ := p)
+      (i₁' := p + 1) (by simp) q j' h₁,
+    HomologicalComplex.mapBifunctor.d₂_eq K₁ K₂ F (ComplexShape.up ℤ) p (i₂ := q)
+      (i₂' := q + 1) (by simp) j' h₂,
+    show (ComplexShape.up ℤ).ε₁ (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, q) = 1 from rfl,
+    show (ComplexShape.up ℤ).ε₂ (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, q)
+        = p.negOnePow from ComplexShape.ε_up_ℤ p, one_smul]
+
+omit [HasZeroObject A] [HasZeroObject B] [HasZeroObject D]
+  [HasBinaryBiproducts A] [HasBinaryBiproducts B] [HasBinaryBiproducts D] in
+/-- The value of `Ψcoch z` followed by the differential, on the summand of degrees `p` and `q`. -/
+private lemma ι_Ψcoch_v_comp_d
+    (F : A ⥤ B ⥤ D) [F.Additive] [∀ X, (F.obj X).Additive]
+    [∀ (K₁ : HomologicalComplex A (ComplexShape.up ℤ))
+        (K₂ : HomologicalComplex B (ComplexShape.up ℤ)),
+        K₁.HasMapBifunctor K₂ F (ComplexShape.up ℤ)]
+    (G : HomologicalComplex A (ComplexShape.up ℤ)) {X Y : CochainComplex B ℤ} {n : ℤ}
+    (z : CochainComplex.HomComplex.Cochain X Y n) (a b a' p q : ℤ) (h : a + n = b)
+    (h' : b + 1 = a') (hpq : p + q = a) :
+    G.ιMapBifunctor X F (ComplexShape.up ℤ) p q a hpq ≫ (Ψcoch F G z).v a b h ≫
+        (G.mapBifunctor Y F (ComplexShape.up ℤ)).d b a' =
+      (n * p).negOnePow • ((F.map (G.d p (p + 1))).app (X.X q) ≫
+          (F.obj (G.X (p + 1))).map (z.v q (q + n) rfl) ≫
+            G.ιMapBifunctor Y F (ComplexShape.up ℤ) (p + 1) (q + n) a' (by simp; lia)) +
+        ((n + 1) * p).negOnePow •
+          ((F.obj (G.X p)).map (z.v q (q + n) rfl ≫ Y.d (q + n) (q + (n + 1))) ≫
+            G.ιMapBifunctor Y F (ComplexShape.up ℤ) p (q + (n + 1)) a' (by simp; lia)) := by
+  rw [← Category.assoc, Ψcoch_v F G z a b h p q hpq, Linear.units_smul_comp, Category.assoc,
+    ιMapBifunctor_comp_d F G Y p (q + n) (p + 1) (q + (n + 1)) b a' (by lia) rfl (by ring)
+      (by lia) (by lia),
+    Preadditive.comp_add, Linear.comp_units_smul, smul_add, smul_smul, ← Int.negOnePow_add,
+    NatTrans.naturality_assoc, Functor.map_comp, Category.assoc, add_mul, one_mul]
+
+omit [HasZeroObject A] [HasZeroObject B] [HasZeroObject D]
+  [HasBinaryBiproducts A] [HasBinaryBiproducts B] [HasBinaryBiproducts D] in
+/-- The differential followed by the value of `Ψcoch z`, on the summand of degrees `p` and `q`. -/
+private lemma ι_comp_d_Ψcoch_v
+    (F : A ⥤ B ⥤ D) [F.Additive] [∀ X, (F.obj X).Additive]
+    [∀ (K₁ : HomologicalComplex A (ComplexShape.up ℤ))
+        (K₂ : HomologicalComplex B (ComplexShape.up ℤ)),
+        K₁.HasMapBifunctor K₂ F (ComplexShape.up ℤ)]
+    (G : HomologicalComplex A (ComplexShape.up ℤ)) {X Y : CochainComplex B ℤ} {n : ℤ}
+    (z : CochainComplex.HomComplex.Cochain X Y n) (a a' p q : ℤ) (h : a + 1 + n = a')
+    (hpq : p + q = a) :
+    G.ιMapBifunctor X F (ComplexShape.up ℤ) p q a hpq ≫
+        (G.mapBifunctor X F (ComplexShape.up ℤ)).d a (a + 1) ≫ (Ψcoch F G z).v (a + 1) a' h =
+      (n * (p + 1)).negOnePow • ((F.map (G.d p (p + 1))).app (X.X q) ≫
+          (F.obj (G.X (p + 1))).map (z.v q (q + n) rfl) ≫
+            G.ιMapBifunctor Y F (ComplexShape.up ℤ) (p + 1) (q + n) a' (by simp; lia)) +
+        ((n + 1) * p).negOnePow •
+          ((F.obj (G.X p)).map (X.d q (q + 1) ≫ z.v (q + 1) (q + (n + 1)) (by ring)) ≫
+            G.ιMapBifunctor Y F (ComplexShape.up ℤ) p (q + (n + 1)) a' (by simp; lia)) := by
+  rw [← Category.assoc, ιMapBifunctor_comp_d F G X p q (p + 1) (q + 1) a (a + 1) hpq rfl rfl
+      (by lia) (by lia),
+    Preadditive.add_comp, Category.assoc, Ψcoch_v F G z (a + 1) a' h (p + 1) q (by lia),
+    Linear.comp_units_smul, Linear.units_smul_comp, Category.assoc,
+    Ψcoch_v F G z (a + 1) a' h p (q + 1) (by lia), Linear.comp_units_smul, smul_smul,
+    ← Int.negOnePow_add,
+    map_comp_ιMapBifunctor_congr F G Y (fun r hr ↦ z.v (q + 1) r hr) p a'
+      (q + 1 + n) (q + (n + 1)) rfl (by ring) (by simp; lia) (by simp; lia),
+    Functor.map_comp, Category.assoc, show p + n * p = (n + 1) * p by ring]
+
+omit [HasZeroObject A] [HasZeroObject B] [HasZeroObject D]
+  [HasBinaryBiproducts A] [HasBinaryBiproducts B] [HasBinaryBiproducts D] in
+/-- `Ψcoch` commutes with the differential of cochains. -/
 lemma Ψcoch_δ
     (F : A ⥤ B ⥤ D) [F.Additive] [∀ X, (F.obj X).Additive]
     [∀ (K₁ : HomologicalComplex A (ComplexShape.up ℤ))
@@ -530,111 +515,27 @@ lemma Ψcoch_δ
     CochainComplex.HomComplex.δ n m (Ψcoch F G z) =
       Ψcoch F G (CochainComplex.HomComplex.δ n m z) := by
   by_cases hnm : n + 1 = m
-  · apply CochainComplex.HomComplex.Cochain.ext
-    intro a a' h
-    apply HomologicalComplex.mapBifunctor.hom_ext
-    intro p q hpq
-    have hpq2 : p + q = a := hpq
-    subst hnm
-    -- Helper: decompose `ι ≫ d` of the total complex into the two Koszul pieces.
-    have hd : ∀ (W : CochainComplex B ℤ) (p₀ q₀ p₀' q₀' j j' : ℤ) (hjj : p₀ + q₀ = j)
-        (hjj' : j + 1 = j') (hp : p₀ + 1 = p₀') (hq : q₀ + 1 = q₀'),
-        G.ιMapBifunctor W F (ComplexShape.up ℤ) p₀ q₀ j hjj ≫
-          (G.mapBifunctor W F (ComplexShape.up ℤ)).d j j'
-        = (F.map (G.d p₀ p₀')).app (W.X q₀) ≫
-            G.ιMapBifunctor W F (ComplexShape.up ℤ) p₀' q₀ j' (by simp; lia)
-          + p₀.negOnePow • ((F.obj (G.X p₀)).map (W.d q₀ q₀') ≫
-            G.ιMapBifunctor W F (ComplexShape.up ℤ) p₀ q₀' j' (by simp; lia)) := by
-      intro W p₀ q₀ p₀' q₀' j j' hjj hjj' hp hq
-      subst hp hq
-      rw [HomologicalComplex.mapBifunctor.d_eq, Preadditive.comp_add,
-        HomologicalComplex.mapBifunctor.ι_D₁, HomologicalComplex.mapBifunctor.ι_D₂,
-        HomologicalComplex.mapBifunctor.d₁_eq G W F (ComplexShape.up ℤ) (i₁ := p₀)
-          (i₁' := p₀ + 1) (by simp) q₀ j' (by simp; lia),
-        HomologicalComplex.mapBifunctor.d₂_eq G W F (ComplexShape.up ℤ) p₀ (i₂ := q₀)
-          (i₂' := q₀ + 1) (by simp) j' (by simp; lia),
-        show (ComplexShape.up ℤ).ε₁ (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p₀, q₀) = 1 from rfl,
-        show (ComplexShape.up ℤ).ε₂ (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p₀, q₀)
-            = p₀.negOnePow from by rw [← ComplexShape.ε_up_ℤ p₀]; rfl, one_smul]
-    rw [CochainComplex.HomComplex.δ_v n (n + 1) rfl _ a a' h (a' - 1) (a + 1)
-        (by ring) (by ring)]
-    rw [Preadditive.comp_add, Linear.comp_units_smul]
-    -- Term 1: ι_X ≫ (Ψcoch z).v a (a'-1) ≫ d
-    rw [← Category.assoc, Ψcoch_v F G z a (a' - 1) (by lia) p q hpq2,
-      Linear.units_smul_comp, Category.assoc,
-      show (((F.map₂HomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)
-          (ComplexShape.up ℤ)).obj G).obj Y).d (a' - 1) a'
-        = (G.mapBifunctor Y F (ComplexShape.up ℤ)).d (a' - 1) a' from rfl,
-      hd Y p (q + n) (p + 1) (q + (n + 1)) (a' - 1) a' (by lia) (by lia) rfl (by ring)]
-    -- Term 2: ι_X ≫ d ≫ (Ψcoch z).v (a+1) a'
-    rw [show (((F.map₂HomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)
-          (ComplexShape.up ℤ)).obj G).obj X).d a (a + 1)
-        = (G.mapBifunctor X F (ComplexShape.up ℤ)).d a (a + 1) from rfl,
-      ← Category.assoc, hd X p q (p + 1) (q + 1) a (a + 1) hpq2 rfl rfl rfl,
-      Preadditive.add_comp,
-      Category.assoc,
-      Ψcoch_v F G z (a + 1) a' (by lia) (p + 1) q (by lia),
-      Linear.comp_units_smul,
-      Linear.units_smul_comp, Category.assoc,
-      Ψcoch_v F G z (a + 1) a' (by lia) p (q + 1) (by lia)]
-    -- RHS expansion.
-    rw [Ψcoch_v F G (CochainComplex.HomComplex.δ n (n + 1) z) a a' h p q hpq2,
-      CochainComplex.HomComplex.δ_v n (n + 1) rfl z q (q + (n + 1)) (by ring)
-        (q + n) (q + 1) (by ring) (by ring),
-      Functor.map_add, Preadditive.add_comp, Functor.map_units_smul,
-      Linear.units_smul_comp]
-    -- Match terms.  Use functoriality to merge the composite F.map's on the RHS,
-    -- and naturality of `F.map (G.d p (p+1))` to align the two `d₁` (G-side) terms,
-    -- which then cancel by the Koszul sign identity.
-    rw [Functor.map_comp, Functor.map_comp,
-      ← Category.assoc ((F.map (G.d p (p + 1))).app (X.X q))
-        ((F.obj (G.X (p + 1))).map (z.v q (q + n) (by lia))),
-      ← (F.map (G.d p (p + 1))).naturality (z.v q (q + n) (by lia))]
-    -- Normalise the remaining index `q + 1 + n` to the common value `q + (n + 1)`.
-    -- Distribute the outer `(n+1).negOnePow` scalar and pull all scalars to the front.
-    simp only [smul_add, Preadditive.comp_add, Category.assoc,
-      Linear.comp_units_smul, smul_smul]
-    -- Sign facts.
-    have hL2 : (n * p).negOnePow * p.negOnePow = ((n + 1) * p).negOnePow := by
-      rw [show (n + 1) * p = n * p + p by ring, Int.negOnePow_add]
-    have hL4 : (n + 1).negOnePow * (p.negOnePow * (n * p).negOnePow)
-        = ((n + 1) * p).negOnePow * (n + 1).negOnePow := by
-      rw [← Int.negOnePow_add, ← Int.negOnePow_add, ← Int.negOnePow_add]; congr 1; ring
-    have hL13 : (n + 1).negOnePow * (n * (p + 1)).negOnePow = - (n * p).negOnePow := by
+  · subst hnm
+    refine cochain_ext_of_ιMapBifunctor_comp F G fun a a' h p q hpq ↦ ?_
+    have hsign : (n + 1).negOnePow * (n * (p + 1)).negOnePow = -(n * p).negOnePow := by
       rw [← Int.negOnePow_add, show (n + 1) + n * (p + 1) = (n * p) + (2 * n + 1) by ring,
         Int.negOnePow_add, Int.negOnePow_add, Int.negOnePow_two_mul]
       simp
-    -- The two `d₁` (G-side) terms (sharing one morphism) cancel via `hL13`; the
-    -- remaining `d₂` terms match the RHS via `hL2`, `hL4`, after bridging the index.
-    rw [hL2, hL4, hL13, Units.neg_smul]
-    -- Bridge the index `q + 1 + n` to `q + (n + 1)` in the surviving `d₂` term.
-    have key : ∀ (r : ℤ) (hr : (q + 1) + n = r) (hr' : p + r = a'),
-        (F.obj (G.X p)).map (z.v (q + 1) r hr) ≫
-            G.ιMapBifunctor Y F (ComplexShape.up ℤ) p r a' hr'
-          = (F.obj (G.X p)).map (z.v (q + 1) ((q + 1) + n) rfl) ≫
-            G.ιMapBifunctor Y F (ComplexShape.up ℤ) p ((q + 1) + n) a'
-              (by change p + ((q + 1) + n) = a'; lia) := by
-      intro r hr hr'
-      subst hr
-      rfl
-    have ebridge : (F.obj (G.X p)).map (z.v (q + 1) (q + 1 + n) (by lia)) ≫
-          G.ιMapBifunctor Y F (ComplexShape.up ℤ) p (q + 1 + n) a'
-            (by change p + (q + 1 + n) = a'; lia)
-        = (F.obj (G.X p)).map (z.v (q + 1) (q + (n + 1)) (by lia)) ≫
-          G.ιMapBifunctor Y F (ComplexShape.up ℤ) p (q + (n + 1)) a'
-            (by change p + (q + (n + 1)) = a'; lia) :=
-      (key (q + 1 + n) rfl (by show p + (q + 1 + n) = a'; lia)).trans
-        (key (q + (n + 1)) (by ring) (by show p + (q + (n + 1)) = a'; lia)).symm
-    rw [ebridge]
+    rw [CochainComplex.HomComplex.δ_v n (n + 1) rfl _ a a' h (a' - 1) (a + 1) (by ring) (by ring),
+      Preadditive.comp_add, Linear.comp_units_smul]
+    refine (congrArg₂ (fun (u v : (F.obj (G.X p)).obj (X.X q) ⟶
+        (G.mapBifunctor Y F (ComplexShape.up ℤ)).X a') ↦ u + (n + 1).negOnePow • v)
+      (ι_Ψcoch_v_comp_d F G z a (a' - 1) a' p q (by lia) (by lia) hpq)
+      (ι_comp_d_Ψcoch_v F G z a a' p q (by lia) hpq)).trans ?_
+    rw [Ψcoch_v F G _ a a' h p q hpq,
+      CochainComplex.HomComplex.δ_v n (n + 1) rfl z q (q + (n + 1)) rfl
+        (q + n) (q + 1) (by ring) rfl,
+      Functor.map_add, Functor.map_units_smul, Preadditive.add_comp, Linear.units_smul_comp,
+      smul_add, smul_add, smul_smul, smul_smul, smul_smul, hsign, Units.neg_smul,
+      mul_comm ((n + 1) * p).negOnePow]
     abel
-  · rw [CochainComplex.HomComplex.δ_shape n m hnm,
-      CochainComplex.HomComplex.δ_shape n m hnm]
-    apply CochainComplex.HomComplex.Cochain.ext
-    intro a a' h
-    apply HomologicalComplex.mapBifunctor.hom_ext
-    intro p q hpq
-    rw [Ψcoch_v]
-    simp
+  · rw [CochainComplex.HomComplex.δ_shape n m hnm, CochainComplex.HomComplex.δ_shape n m hnm]
+    exact (map_zero (AddMonoidHom.mk' (Ψcoch F G) (Ψcoch_add F G))).symm
 
 end Reduction
 

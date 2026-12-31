@@ -56,6 +56,8 @@ namespace DCAG.DeterminantalPartners
 that the numerals of `Fin 4` apply. -/
 abbrev CoordinateIndex : Type u := ULift.{u} (Fin 4)
 
+/-- A property holds for all indices of coordinates of $\mathbf{P}^3$ exactly if it holds for the
+four of them. -/
 theorem forall_coordinateIndex {p : CoordinateIndex.{u} → Prop} :
     (∀ n, p n) ↔ p ⟨0⟩ ∧ p ⟨1⟩ ∧ p ⟨2⟩ ∧ p ⟨3⟩ :=
   ⟨fun h ↦ ⟨h _, h _, h _, h _⟩, fun ⟨h0, h1, h2, h3⟩ ⟨n⟩ ↦ by fin_cases n <;> assumption⟩
@@ -64,6 +66,7 @@ theorem forall_coordinateIndex {p : CoordinateIndex.{u} → Prop} :
 def partnerMatrix : Matrix (Fin 2) (Fin 2) (MvPolynomial CoordinateIndex.{u} ℤ) :=
   !![X ⟨0⟩, -(X ⟨1⟩ ^ 2 + X ⟨2⟩ ^ 2); X ⟨1⟩, X ⟨0⟩ ^ 2]
 
+/-- The values of the entries of `partnerMatrix` at a point `x`. -/
 theorem evalMatrix_partnerMatrix {R : Type*} [CommRing R] (x : CoordinateIndex.{u} → R) :
     evalMatrix partnerMatrix x =
       !![x ⟨0⟩, -(x ⟨1⟩ ^ 2 + x ⟨2⟩ ^ 2); x ⟨1⟩, x ⟨0⟩ ^ 2] := by

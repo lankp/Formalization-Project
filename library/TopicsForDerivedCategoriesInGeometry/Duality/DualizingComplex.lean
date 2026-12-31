@@ -268,6 +268,30 @@ theorem nonempty_pullQc_upperShriek_iso {V U W : AlgebraicSpaces B S hS} {t : V 
     (pullQc q).mapIso (e₀ ≪≫ e₂.app _) ≪≫
     (quasicoherentDerivedModulePullbackCompIso q t).app _⟩
 
+/-- The composition of a separated morphism of finite type with a separated étale morphism of
+Noetherian spaces is separated of finite type. -/
+private lemma isSeparated_and_isFiniteType_comp {V : AlgebraicSpaces B S hS} {t : V ⟶ Y}
+    (ht : IsNoethSepFpHom t) (hsep : Space.IsSeparated B S hS f.hom)
+    (hft : Space.IsFiniteType B S hS f.hom) :
+    Space.IsSeparated B S hS (t ≫ f).hom ∧ Space.IsFiniteType B S hS (t ≫ f).hom :=
+  ⟨isSeparated_comp B S hS t.hom f.hom ht.separated hsep,
+    isFiniteType_comp B S hS V.2 Y.2 X.2 t.hom f.hom (isFiniteType_of_isNoethSepFpHom ht) hft⟩
+
+/-- A complex on a locally Noetherian space is dualizing if its pullback along one étale surjective
+morphism from a scheme is. -/
+private lemma isDualizingComplexOnSpace_of_isDualizingOnRepresented
+    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
+    {W : BigFppfOver B S hS}
+    [AlgebraicGeometry.IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj W)]
+    {w : representedSpace W ⟶ Y} (hw : IsEtale B S hS w.hom) (hw' : IsSurjective B S hS w.hom)
+    (L : (AlgebraicSpace.Dqc Y).FullSubcategory)
+    (h : IsDualizingOnRepresented B S hS W ((pullQc w).obj L).obj) :
+    IsDualizingComplexOnSpace B S hS Y.1 Y.2 hY L :=
+  (forall_isDualizingOnChart_iff_exists_surjective B S hS Y.1 Y.2 hY _).2
+    ⟨W, w.hom, presheaf_etale_of_isEtale B S hS hw,
+      (presheafSurjective_iff_isSurjective_yoneda B S hS Y.1 Y.2 W _).2 hw',
+      (isDualizingRestriction_iff_pull hY _ W w _).2 h⟩
+
 /-- **Lemma 3.3** (`lem:pullback_dualizing_complex`).  Let `f : Y ⟶ X` be a separated morphism of
 finite type between Noetherian algebraic spaces.  If `K` is a dualizing complex on `X`, then `f^!K`
 is a dualizing complex on `Y`, for every Nagata compactification of `f` defining `f^!`.
@@ -302,11 +326,7 @@ theorem isDualizingComplexOnSpace_upperShriek_obj (hYN :
   obtain ⟨W, q, p, sq⟩ := exists_isPullback_representedSpace (t ≫ f) s
   have : AlgebraicGeometry.IsNoetherian
       ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj U)) := hU₀
-  have hgsep : Space.IsSeparated B S hS (t ≫ f).hom :=
-    isSeparated_comp B S hS t.hom f.hom ht.separated hsep
-  have hgft : Space.IsFiniteType B S hS (t ≫ f).hom :=
-    isFiniteType_comp B S hS (representedSpace V.1.left).2 Y.2 X.2 t.hom f.hom
-      (isFiniteType_of_isNoethSepFpHom ht) hft
+  obtain ⟨hgsep, hgft⟩ := isSeparated_and_isFiniteType_comp ht hsep hft
   have hqét : IsEtale B S hS (representedSpaceMap B S hS q).hom :=
     isEtale_of_isPullback B S hS _ _ _ _ sq.flip hsét
   obtain ⟨hWN, hp₁, hp₂, hp₃⟩ := isNoetherian_and_isSeparated_of_isPullback hXN hVN hgsep hgft
@@ -320,15 +340,10 @@ theorem isDualizingComplexOnSpace_upperShriek_obj (hYN :
   have hpK := isDualizingOnRepresented_upperShriek_obj p hUN (compactificationBaseChange sq c')
     ((pullQc s).obj K) hsK
   -- `t ∘ q` is an étale presentation of `Y`
-  have hwét : IsEtale B S hS (representedSpaceMap B S hS q ≫ t).hom :=
-    isEtale_comp B S hS hqét htét
-  have hwsurj : IsSurjective B S hS (representedSpaceMap B S hS q ≫ t).hom :=
-    isSurjective_comp B S hS (isSurjective_of_isPullback B S hS sq.flip hU) hV
-  refine (forall_isDualizingOnChart_iff_exists_surjective B S hS Y.1 Y.2 hYN.2.2 _).2
-    ⟨W, (representedSpaceMap B S hS q ≫ t).hom, presheaf_etale_of_isEtale B S hS hwét,
-      (presheafSurjective_iff_isSurjective_yoneda B S hS Y.1 Y.2 W _).2 hwsurj,
-      (isDualizingRestriction_iff_pull hYN.2.2 _ W _ _).2 (isDualizingOnRepresented_of_iso ?_ hpK)⟩
-  exact (Dqc _).ι.mapIso e
+  exact isDualizingComplexOnSpace_of_isDualizingOnRepresented hYN.2.2
+    (isEtale_comp B S hS hqét htét)
+    (isSurjective_comp B S hS (isSurjective_of_isPullback B S hS sq.flip hU) hV) _
+    (isDualizingOnRepresented_of_iso ((Dqc _).ι.mapIso e) hpK)
 
 end Lemma33
 

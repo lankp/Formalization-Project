@@ -139,8 +139,8 @@ noncomputable def overGradeZero : StrictCommDGAlgebra.{v, v} A.GradeZero where
         refine (IsDifferentialGradedAlgebra.leibniz (𝒜 := A.grade) hx hy).trans
           (congrArg _ ?_)
         rcases Nat.even_or_odd i with h | h
-        · rw [h.neg_one_pow, h.neg_one_pow, one_smul, one_smul]
-          rfl
+        · rw [h.neg_one_pow, h.neg_one_pow]
+          exact (one_smul _ _).trans (one_smul _ _).symm
         · rw [h.neg_one_pow, h.neg_one_pow, neg_one_smul, neg_one_smul]
           rfl }
 

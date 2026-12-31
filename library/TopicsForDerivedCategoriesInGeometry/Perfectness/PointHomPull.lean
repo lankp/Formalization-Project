@@ -98,7 +98,7 @@ theorem dbqc_sheafHomObj_push_of_triangEnvelope {U T W : AlgebraicSpaces B S hS}
     Dbqc U (sheafHomObj P ((push i).obj (structureDerived W))) := by
   subst hi
   let _ : ((tensor U).flip.obj P).CommShift ℤ :=
-    (smallEtaleDerivedTensorProduct B S hS U).commShift_left P
+    (smallEtaleDerivedTensorProduct B S hS U).commShiftLeft P
   have : ((tensor U).flip.obj P).IsTriangulated :=
     (smallEtaleDerivedTensorProduct B S hS U).exact_left P
   let _ : ((AlgebraicSpace.sheafHom U).obj (op P)).CommShift ℤ :=

@@ -255,10 +255,7 @@ theorem push_dqcSupported
   -- hence `Rj_* E` is supported off `|v|(|V|) = j(V)`
   have h2 := cohomologySupportedOn_compl_range_of_isZero_pull (ι ≫ j) hv _
     ((isZero_push_obj (𝟙 V') h0).of_iso e)
-  have hrange' : Set.range (pointsMap B S hS V'.1 (ι ≫ j).hom) =
-      pointsMap B S hS U.1 j.hom '' V := by
-    rw [ObjectProperty.FullSubcategory.comp_hom, pointsMap_comp, Set.range_comp, hrange]
-  rwa [hrange'] at h2
+  rwa [ObjectProperty.FullSubcategory.comp_hom, pointsMap_comp, Set.range_comp, hrange] at h2
 
 end
 
@@ -274,7 +271,6 @@ theorem exists_nonneg_forall_isLE_push_of_isOpenImmersion
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).1 hX
   let W := yonedaSpace B S hS W₀
   let s : W ⟶ X := ObjectProperty.homMk s₀
-  have hs : IsEtale B S hS s.hom := hs₀
   have hssurj : IsSurjective B S hS s.hom :=
     (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 W₀ s₀).1 hs₀surj
   -- the fibered square `s' : U ×_X W ⟶ U`, `j' : U ×_X W ⟶ W`; `j` being representable by schemes,
@@ -283,7 +279,7 @@ theorem exists_nonneg_forall_isLE_push_of_isOpenImmersion
   let j' := representedSpaceMap B S hS g
   have hsq := AlgebraicSpaces.isPullback_hom B S hS sq
   have hs' : IsEtale B S hS s'.hom :=
-    isEtale_of_isPullback_of_isAlgebraicSpace B S hS hsq (yonedaSpace B S hS W').2 U.2 W.2 X.2 hs
+    isEtale_of_isPullback_of_isAlgebraicSpace B S hS hsq (yonedaSpace B S hS W').2 U.2 W.2 X.2 hs₀
   -- Lipman, Proposition 3.9.2: `Rj'_* D^{≤ 0}_qc(U ×_X W) ⊆ D^{≤ r}(W)`
   obtain ⟨r, hr, hb⟩ := exists_nonneg_forall_isLE_push_representedSpaceMap g
     (isQuasiCompact_of_isPullback B S hS hsq hjqc)
@@ -296,11 +292,10 @@ theorem exists_nonneg_forall_isLE_push_of_isOpenImmersion
     isZero_homology_pull_of_isEtale s' hs' E i ((DerivedCategory.isLE_iff _ _).1 h0 i hi)
   -- Stacks 08IR: `Ls^* Rj_* E ≅ Rj'_* L(s')^* E ∈ D^{≤ r}(W)`
   obtain ⟨e⟩ := nonempty_pull_obj_push_obj_iso_of_isEtale sq hjqc
-    (isQuasiSeparated_of_isOpenImmersion j hj) hs E hE
-  have h1 : ((pull s).obj ((push j).obj E)).IsLE r :=
-    have := hb _ hE' h0'
-    DerivedCategory.TStructure.t.isLE_of_iso e.symm r
-  exact isLE_of_isLE_pull_of_isEtale_of_isSurjective s hs hssurj _ r h1
+    (isQuasiSeparated_of_isOpenImmersion j hj) hs₀ E hE
+  have := hb _ hE' h0'
+  exact isLE_of_isLE_pull_of_isEtale_of_isSurjective s hs₀ hssurj _ r
+    (DerivedCategory.TStructure.t.isLE_of_iso e.symm r)
 
 /-- **Lemma 5.7** (`lem:qcqs_open_pushforward`), variant on `D(𝒪)`: let `j : U ⟶ X` be a
 quasi-compact open immersion of algebraic spaces with `X` quasi-compact.  Then

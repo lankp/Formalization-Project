@@ -39,6 +39,7 @@ namespace ModuleCat
 variable {A : Type u} [CommRing A] [Small.{v} A] (T : ModuleCat.{v} A) {N N' N'' : Type v}
   [AddCommGroup N] [Module A N] [AddCommGroup N'] [Module A N'] [AddCommGroup N''] [Module A N'']
 
+/-- The depth is at least `d` if and only if $\operatorname{Ext}^i(T,M)=0$ for all $i<d$. -/
 theorem le_depth_iff {M : ModuleCat.{v} A} {d : ℕ} :
     d ≤ T.depth M ↔ ∀ i < d, Subsingleton (Ext T M i) :=
   ⟨fun h _ hi ↦ subsingleton_ext_of_lt_depth (lt_of_lt_of_le (Nat.cast_lt.2 hi) h),

@@ -71,8 +71,8 @@ theorem eq_zero_of_unitPairMap_eq_zero {M : Matrix (Fin 2) (Fin 2) Γ(X, ⊤)} (
   have h11 : biprod.inr ≫ unitPairMap M ≫ biprod.snd = unitScalar (M 1 1) := by simp [unitPairMap]
   rw [h, zero_comp, comp_zero] at h00 h01 h10 h11
   have hz (a : Γ(X, ⊤)) (h : 0 = unitScalar a) : a = 0 := by
-    rw [← unitScalar_app_one a, ← h]
-    rfl
+    exact (unitScalar_app_one a).symm.trans
+      (congrArg (fun φ : X.unitModule ⟶ X.unitModule ↦ φ.app ⊤ (1 : Γ(X, ⊤))) h.symm)
   fin_cases r <;> fin_cases s
   exacts [hz _ h00, hz _ h01, hz _ h10, hz _ h11]
 

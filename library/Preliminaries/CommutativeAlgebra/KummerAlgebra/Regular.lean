@@ -200,9 +200,8 @@ theorem map_under_eq_maximalIdeal_of_forall_notMem [Finite ι] [NeZero w] [IsReg
   refine Eq.trans ?_ (span_range_toCotangent_eq_top_iff.1 h.span_eq_top)
   rw [IsScalarTower.algebraMap_eq B (Localization.AtPrime p) (Localization.AtPrime q),
     ← Ideal.map_map, IsLocalization.AtPrime.map_eq_maximalIdeal p]
-  refine (congrArg (Ideal.map _) hm.symm).trans ((Ideal.map_span _ _).trans ?_)
-  rw [← Set.range_comp]
-  rfl
+  exact (congrArg (Ideal.map _) hm.symm).trans ((Ideal.map_span _ _).trans
+    (congrArg Ideal.span (Set.range_comp _ _).symm))
 
 section Regular
 

@@ -3,17 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Birational.Schemes
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Normal
-import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Isomorphism
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.PoincareBundle.Product
-import TopicsForDerivedCategoriesInGeometry.SingularityTheory.RationalSingularities.LocalRing
+module
+
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Birational.Schemes
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Normal
+public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Isomorphism
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.PoincareBundle.Product
+public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.RationalSingularities.LocalRing
 
 /-!
 # Regular schemes have rational singularities
@@ -33,6 +35,8 @@ The algebraic space that the scheme represents has rational singularities as wel
 
 * [Lan26m] P. Lank, *Bondal–Orlov localization for klt type singularities*, Definition 8.16.
 -/
+
+public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

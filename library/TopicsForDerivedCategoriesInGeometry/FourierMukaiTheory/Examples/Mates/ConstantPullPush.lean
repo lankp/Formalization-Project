@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.BetaPasting
+module
+
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.BetaPasting
 
 /-!
 # Pasting of base change morphisms: constant pullbacks and pushforwards
@@ -19,6 +21,8 @@ morphisms are all invertible.
 
 * [GL26] Lemma 7.21.
 -/
+
+public section
 
 universe v u v₁ u₁
 

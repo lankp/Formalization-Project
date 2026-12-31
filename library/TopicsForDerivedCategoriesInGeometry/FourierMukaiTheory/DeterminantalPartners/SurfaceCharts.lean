@@ -74,8 +74,7 @@ theorem isLocalCompleteIntersection_quotient (hd : ringKrullDim
       (MvPolynomial (Fin 4) k ⧸ Ideal.span (Set.range (singularChartEquation k))) := by
   refine IsGlobalCompleteIntersection.isLocalCompleteIntersection
     (.inr ⟨4, 2, singularChartEquation k, .refl, by norm_num, ?_⟩)
-  rw [hd]
-  rfl
+  exact hd
 
 variable (k) in
 /-- The equation $s_2^2 = (t^3 - 1) s_1^2$ in the variables $s_2, t, s_1$. -/

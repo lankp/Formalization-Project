@@ -39,6 +39,27 @@ open IsLocalRing (closedPoint)
 
 namespace DCAG.FieldKernels
 
+/-- A morphism which takes the generic point to the generic point is dominant. -/
+private theorem isDominant_of_apply_genericPoint_eq {W T : Scheme.{u}} [IsIntegral W] [IsIntegral T]
+    (g : W ⟶ T) (h : g (genericPoint W) = genericPoint T) : IsDominant g := ⟨by
+  refine dense_iff_closure_eq.mpr (Set.eq_univ_of_univ_subset ?_)
+  rw [← (genericPoint_spec T).def]
+  exact closure_mono (Set.singleton_subset_iff.mpr ⟨_, h⟩)⟩
+
+/-- The maps of the local rings in a commutative square, over the generic points. -/
+private theorem stalkMap_comp_functionFieldMap_eq {P Y Z T W : Scheme.{u}} [IsIntegral Y]
+    [IsIntegral T] [IsIntegral W] (p₂ : P ⟶ Z) (π : T ⟶ Z)
+    (ε : Z.presheaf.stalk (π (genericPoint T)) ⟶ Y.functionField) (a : Spec Y.functionField ⟶ P)
+    (ha₂ : a ≫ p₂ = Spec.map ε ≫ Z.fromSpecStalk (π (genericPoint T))) {ν : W ⟶ P} {g₂ : W ⟶ T}
+    [IsDominant g₂] {e : Y.functionField ⟶ W.functionField}
+    (hae : Spec.map e ≫ a = W.fromSpecStalk (genericPoint W) ≫ ν) (hg₂ : g₂ ≫ π = ν ≫ p₂) :
+    π.stalkMap (genericPoint T) ≫ g₂.functionFieldMap = ε ≫ e := by
+  refine Spec.map_injective ((cancel_mono (Z.fromSpecStalk (π (genericPoint T)))).mp ?_)
+  rw [Spec.map_comp, Spec.map_comp, Category.assoc, Category.assoc,
+    SpecMap_stalkMap_fromSpecStalk, ← ha₂, ← Category.assoc (Spec.map e), hae, Category.assoc,
+    ← hg₂, ← Category.assoc, ← Category.assoc]
+  exact congrArg (· ≫ π) (functionFieldMap_fromSpecStalk g₂)
+
 /-- **The common normalization.**  Let `Y` be integral and `P` locally of finite type over a field,
 let `p₁ : P ⟶ Y` and `p₂ : P ⟶ Z` be morphisms and `a` a point of `P` with values in the function
 field of `Y` which is the generic point on `Y` and an isomorphism `ε` from a local ring on `Z`.  Let
@@ -69,25 +90,17 @@ theorem exists_common_normalization (k : Type u) [Field k] {P Y Z T : Scheme.{u}
     ((congrArg ν W.fromSpecStalk_closedPoint).trans hν₀)
   obtain ⟨_, hb₁, he₁⟩ := isDominant_and_isBirational_of_fromSpecStalk_comp_eq (ν ≫ p₁) e <| by
     rw [← ha₁, ← Category.assoc, ← Category.assoc, hae]
-  have : IsLocalHom ε.hom := inferInstance
   have hη : p₂ (ν (genericPoint W)) = π (genericPoint T) :=
     (congrArg p₂ hν₀).trans (apply_closedPoint_eq_of_comp_eq a p₂ ε ha₂)
   obtain ⟨g₂, hg₂⟩ := hT W (ν ≫ p₂) hη
   have hgen : g₂ (genericPoint W) = genericPoint T :=
     (eq_of_specializes_of_base_eq_of_isIntegralHom π (genericPoint_specializes _)
       (hη.symm.trans congr($hg₂.symm (genericPoint W)))).symm
-  have : IsDominant g₂ := ⟨by
-    refine dense_iff_closure_eq.mpr (Set.eq_univ_of_univ_subset ?_)
-    rw [← (genericPoint_spec T).def]
-    exact closure_mono (Set.singleton_subset_iff.mpr ⟨_, hgen⟩)⟩
-  have hcomp : π.stalkMap (genericPoint T) ≫ g₂.functionFieldMap = ε ≫ e := by
-    refine Spec.map_injective ((cancel_mono (Z.fromSpecStalk (π (genericPoint T)))).mp ?_)
-    rw [Spec.map_comp, Spec.map_comp, Category.assoc, Category.assoc,
-      SpecMap_stalkMap_fromSpecStalk, ← ha₂, ← Category.assoc (Spec.map e), hae, Category.assoc,
-      ← hg₂, ← Category.assoc, ← Category.assoc]
-    exact congrArg (· ≫ π) (functionFieldMap_fromSpecStalk g₂)
-  have : IsIso (π.stalkMap (genericPoint T) ≫ g₂.functionFieldMap) := by
-    rw [hcomp]; infer_instance
+  have : IsDominant g₂ := isDominant_of_apply_genericPoint_eq g₂ hgen
+  have hcomp : π.stalkMap (genericPoint T) ≫ g₂.functionFieldMap = ε ≫ e :=
+    stalkMap_comp_functionFieldMap_eq p₂ π ε a ha₂ hae hg₂
+  have : IsIso (π.stalkMap (genericPoint T) ≫ g₂.functionFieldMap) :=
+    hcomp ▸ inferInstance
   have : IsIso (π.stalkMap (genericPoint T)) :=
     (ConcreteCategory.isIso_iff_bijective _).mpr ⟨.of_comp (f := g₂.functionFieldMap)
       ((ConcreteCategory.bijective_of_isIso (π.stalkMap _ ≫ g₂.functionFieldMap)).1), hπ⟩

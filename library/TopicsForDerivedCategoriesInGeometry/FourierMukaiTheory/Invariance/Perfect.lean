@@ -133,8 +133,7 @@ theorem perf_of_homologicallyFinite (hX : IsNoetherianSpace X) (E : (Dqc X).Full
     (h : homologicallyFinite (fun F : (Dqc X).FullSubcategory ↦ DbCoh X F.obj) E) :
     Perf X E.obj := by
   refine DCAG.Perfectness.perf_of_fibreBoundedSomeClosed hX.1 hX.2.1 hE.dbqc
-    hE.isPseudoCoherent
-    (DCAG.Perfectness.fibreBoundedSomeClosed_iff.2 fun p hp ↦ ?_)
+    hE.isPseudoCoherent (DCAG.Perfectness.fibreBoundedSomeClosed_iff.2 fun p hp ↦ ?_)
   obtain ⟨x, hx, hpc⟩ :=
     BaseChange.exists_representative_isPseudoCoherent_push_structureDerived hX p hp
   refine ⟨x, hx, ?_⟩

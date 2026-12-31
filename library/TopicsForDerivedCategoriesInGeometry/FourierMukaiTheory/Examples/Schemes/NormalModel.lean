@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Preliminaries.Topology.Specialization.Lifting
-import SchemeTheory.Divisors.BirationalTransform.Basic
+module
+
+public import Preliminaries.Topology.Specialization.Lifting
+public import SchemeTheory.Divisors.BirationalTransform.Basic
 
 /-!
 # A normal integral scheme as a model of itself
@@ -21,6 +23,8 @@ and none is exceptional.
 
 normal model, birational transform
 -/
+
+public section
 
 open AlgebraicGeometry AlgebraicGeometry.NormalModel Order
 

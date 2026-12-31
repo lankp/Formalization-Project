@@ -325,7 +325,7 @@ theorem ext_liftedConstantSheaf_moduleToAbelianSheaf_eq_zero
   have : L.Faithful := hL.faithful
   have : L.Additive := ⟨fun {_ _ _ _} ↦ rfl⟩
   refine Functor.ext_eq_zero_of_forall_ext_eq_zero.{u + 1} L n (fun e' ↦ ?_) e
-  exact @ModuleSheafCohomology.ext_eq_zero_of_isTorsionFree _ _
+  exact @ModuleSheafCohomology.ext_eq_zero_of_isTorsionFree.{u} _ _
     (SmallEtale.topology B S hS X.1) _ _ _ _
     (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) I
     (by assumption) _

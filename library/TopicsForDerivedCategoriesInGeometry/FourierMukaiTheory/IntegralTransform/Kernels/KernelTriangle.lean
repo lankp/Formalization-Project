@@ -91,11 +91,15 @@ def spanTransformShiftIso (K : D B S hS W) (n : ℤ) :
   NatIso.ofComponents (fun F ↦ ((kernelFunctor p q F).commShiftIso n).app K)
     (fun a ↦ (NatTrans.shift_app_comm (kernelFunctorMap p q a) n K).symm)
 
+/-- At `F` the isomorphism `Φ_{K[n]} ≅ Φ_K[n]` is the one by which the functor of the kernel
+commutes with the shift. -/
 theorem spanTransformShiftIso_hom_app (K : D B S hS W) (n : ℤ) (F : D B S hS Y₁) :
     (spanTransformShiftIso p q K n).hom.app F =
       ((kernelFunctor p q F).commShiftIso n).hom.app K :=
   rfl
 
+/-- At `F` the inverse of `Φ_{K[n]} ≅ Φ_K[n]` is that of the isomorphism by which the functor of the
+kernel commutes with the shift. -/
 theorem spanTransformShiftIso_inv_app (K : D B S hS W) (n : ℤ) (F : D B S hS Y₁) :
     (spanTransformShiftIso p q K n).inv.app F =
       ((kernelFunctor p q F).commShiftIso n).inv.app K :=

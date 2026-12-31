@@ -203,8 +203,8 @@ theorem map_monomialSumMap (hmono : StrictMono e) (c : (G'.Variable →₀ ℕ) 
   rw [monomialSumMap_apply, monomialSumMap_apply, Finsupp.sum_embDomain,
     Finsupp.sum_mapRange_index (by simp), map_finsuppSum]
   refine Finsupp.sum_congr fun ν _ ↦ ?_
-  rw [map_mul, h.map_monomial hmono, h.map_coefficient]
-  rfl
+  rw [map_mul, h.map_monomial hmono]
+  exact congrArg (G.monomial (Finsupp.embDomain e ν) * ·) (h.map_coefficient (c ν))
 
 omit [LinearOrder G'.Variable] [LinearOrder G.Variable]
 

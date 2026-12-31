@@ -8,6 +8,7 @@ module
 public import Mathlib.AlgebraicGeometry.FunctionField
 public import Mathlib.AlgebraicGeometry.Stalk
 public import Preliminaries.Tags.Attribute
+public import SchemeTheory.MorphismsOfSchemes.Dominant.FunctionFieldMap
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKernels.GraphStalk.Defs
 
 /-!
@@ -19,8 +20,6 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKerne
   $k(Y_1)$.
 * `DCAG.FieldKernels.genericGraphPoint`: the morphism from $\operatorname{Spec}(k(Y_1))$ to
   $Y_1 \times_k Y_2$ with image $v_0$.
-* `DCAG.FieldKernels.functionFieldMap`: the homomorphism from $k(Y_1)$ to the local ring of
-  $U$ at its generic point.
 -/
 
 @[expose] public noncomputable section
@@ -36,17 +35,6 @@ section FunctionField
 variable {U Y₁ Y₂ : Scheme.{u}} [AlgebraicGeometry.IsIntegral U] [AlgebraicGeometry.IsIntegral Y₁]
   (i : U ⟶ Y₁) (φ : U ⟶ Y₂) [IsOpenImmersion i] [IsOpenImmersion φ]
 
-/-- The homomorphism from $k(Y_1)$ to the local ring of $U$ at its generic point given by $i$. -/
-def functionFieldMap : Y₁.functionField ⟶ U.presheaf.stalk (genericPoint U) :=
-  Y₁.presheaf.stalkSpecializes (specializes_of_eq (genericPoint_eq_of_isOpenImmersion i)) ≫
-    i.stalkMap (genericPoint U)
-
-instance : IsIso (functionFieldMap i) :=
-  have : IsIso (Y₁.presheaf.stalkSpecializes
-      (specializes_of_eq (genericPoint_eq_of_isOpenImmersion i))) :=
-    (Y₁.presheaf.stalkCongr (.of_eq (genericPoint_eq_of_isOpenImmersion i).symm)).isIso_hom
-  inferInstanceAs (IsIso (_ ≫ _))
-
 /-- **Notation 4.12** (`not:partner`), the first identification: the isomorphism from the local ring
 of $Y_2$ at $\xi_2 = \phi(\xi)$ to $k(Y_1)$.  Both are the local ring of $U$ at $\xi$.
 
@@ -55,7 +43,7 @@ with $k(Y_1)$." -/
 @[paper Lan26n "not:partner" "the local ring"]
 def functionFieldEquiv : Y₂.presheaf.stalk (φ (genericPoint U)) ≃+* Y₁.functionField :=
   (asIso (φ.stalkMap (genericPoint U)) ≪≫
-    (asIso (functionFieldMap i)).symm).commRingCatIsoToRingEquiv
+    (asIso i.functionFieldMap).symm).commRingCatIsoToRingEquiv
 
 variable {S : Scheme.{u}} {f₁ : Y₁ ⟶ S} {f₂ : Y₂ ⟶ S} {i φ} (w : φ ≫ f₂ = i ≫ f₁)
 
@@ -71,7 +59,7 @@ The identification of $\kappa(v_0)$ with $k(Y_1)$ is given by this morphism; its
 `genericGraphPoint_fst` and `genericGraphPoint_snd`. -/
 @[paper Lan26n "not:partner" "the residue field"]
 def genericGraphPoint : Spec Y₁.functionField ⟶ pullback f₁ f₂ :=
-  Spec.map (inv (functionFieldMap i)) ≫ U.fromSpecStalk (genericPoint U) ≫ graphMap w
+  Spec.map (inv i.functionFieldMap) ≫ U.fromSpecStalk (genericPoint U) ≫ graphMap w
 
 end FunctionField
 

@@ -27,7 +27,6 @@ public import Preliminaries.DerivedCategories.DerivableOfInverts
 public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
 public import Preliminaries.HomologicalAlgebra.Abelian.DeltaFunctor.Effaceable
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
-public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorEssentiallySmall
 public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
 public import Preliminaries.ModulesOnSites.OverFunctorFree
 public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorAdditiveOnOpens

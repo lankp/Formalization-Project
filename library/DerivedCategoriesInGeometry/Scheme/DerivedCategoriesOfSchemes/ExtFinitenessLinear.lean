@@ -96,20 +96,20 @@ def baseSectionFamily (a : A) : (X.left.ringCatSheaf.obj ⋙ forget RingCat).sec
 abbrev baseCatCenter (a : A) : CatCenter X.left.Modules :=
   DCAG.SheafOfModules.globalSectionToEnd X.left.ringCatSheaf (baseSectionFamily X a)
 
-/-- The action of the centre of the category of `𝒪_X`-modules on that category. -/
+/-- The modules on a scheme form a linear category over its centre. -/
 @[instance_reducible]
-def linearCatCenterModules : Linear (CatCenter X.left.Modules) X.left.Modules :=
+def Scheme.Modules.linearCatCenter (Y : Scheme.{u}) : Linear (CatCenter Y.Modules) Y.Modules :=
   Linear.ofRingMorphism (RingHom.id _)
 
 /-- An element of `A` acts on `𝒪_X`-modules by multiplication by its images in the sections of
 `𝒪_X`. -/
 theorem toCatCenter_eq_globalSectionToEnd (a : A) :
     letI : Linear A X.left.Modules := modulesLinear A X
-    letI := linearCatCenterModules X
+    letI := Scheme.Modules.linearCatCenter X.left
     Linear.toCatCenter A X.left.Modules a =
       Linear.toCatCenter (CatCenter X.left.Modules) X.left.Modules (baseCatCenter X a) := by
   let : Linear A X.left.Modules := modulesLinear A X
-  let := linearCatCenterModules X
+  let := Scheme.Modules.linearCatCenter X.left
   refine CatCenter.ext _ _ fun M ↦ ?_
   apply SheafOfModules.hom_ext
   apply PresheafOfModules.hom_ext
@@ -131,7 +131,7 @@ theorem derivedSheafHomFunctor_map_smul_id (K M : DerivedCategory X.left.Modules
     (derivedSheafHomFunctor X K).map (a • 𝟙 M) =
       a • 𝟙 ((derivedSheafHomFunctor X K).obj M) := by
   let : Linear A X.left.Modules := modulesLinear A X
-  let := linearCatCenterModules X
+  let := Scheme.Modules.linearCatCenter X.left
   have hD : ∀ {Y Z : DerivedCategory X.left.Modules} (g : Y ⟶ Z),
       a • g = baseCatCenter X a • g := fun {_ _} g ↦
     smul_eq_of_toCatCenter_eq a (baseCatCenter X a) (toCatCenter_eq_globalSectionToEnd X a) g

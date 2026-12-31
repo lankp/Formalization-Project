@@ -66,6 +66,18 @@ private theorem isZero_homology_singleFunctor {R : Type u} [CommRing R] (N : Mod
   · exact isZero_of_isGE _ i j hj
   · exact isZero_of_isLE _ i j hj
 
+/-- A complex with one nonzero term $P^i$ is $P^i[-i]$ in the derived category. -/
+private theorem nonempty_iso_singleFunctor_of_isZero {R : Type u} [CommRing R]
+    (P : CochainComplex (ModuleCat.{u} R) ℤ) {i : ℤ} (hzero : ∀ j, j ≠ i → IsZero (P.X j)) :
+    Nonempty (Q.obj P ≅ (singleFunctor (ModuleCat.{u} R) i).obj (P.X i)) := by
+  have : P.IsStrictlyGE i := (P.isStrictlyGE_iff i).2 fun j hj ↦ hzero j hj.ne
+  have : P.IsStrictlyLE i := (P.isStrictlyLE_iff i).2 fun j hj ↦ hzero j hj.ne'
+  obtain ⟨N, ⟨eN⟩⟩ := P.exists_iso_single i
+  let eN' : P.X i ≅ N := (HomologicalComplex.eval _ _ i).mapIso eN ≪≫
+    HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) i N
+  exact ⟨Q.mapIso eN ≪≫ (singleFunctorIsoCompQ _ i).symm.app N ≪≫
+    (singleFunctor _ i).mapIso eN'.symm⟩
+
 /-- Let $\varphi \colon R \to L$ be a local homomorphism from a local ring to a field and $M$ a
 pseudo-coherent complex of $R$-modules. If $M \otimes^{\mathbf{L}}_R L \cong L[-i]$, then
 $M \cong R[-i]$. -/
@@ -101,12 +113,7 @@ theorem nonempty_iso_single_of_extendScalars_field {R L : Type u} [CommRing R] [
         (Module.finrank_self L)
     rw [← hdim i, hd] at p
     exact ⟨p ≪≫ (ULift.moduleEquiv.trans (LinearEquiv.funUnique (Fin 1) R R)).toModuleIso⟩
-  have : P.IsStrictlyGE i := (P.isStrictlyGE_iff i).2 fun j hj ↦ hzero j hj.ne
-  have : P.IsStrictlyLE i := (P.isStrictlyLE_iff i).2 fun j hj ↦ hzero j hj.ne'
-  obtain ⟨N, ⟨eN⟩⟩ := P.exists_iso_single i
-  let eN' : P.X i ≅ N := (HomologicalComplex.eval _ _ i).mapIso eN ≪≫
-    HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) i N
-  exact ⟨eP.symm ≪≫ Q.mapIso eN ≪≫ (singleFunctorIsoCompQ _ i).symm.app N ≪≫
-    (singleFunctor _ i).mapIso (eN'.symm ≪≫ hone.some)⟩
+  obtain ⟨p⟩ := nonempty_iso_singleFunctor_of_isZero P hzero
+  exact ⟨eP.symm ≪≫ p ≪≫ (singleFunctor _ i).mapIso hone.some⟩
 
 end DerivedCategory

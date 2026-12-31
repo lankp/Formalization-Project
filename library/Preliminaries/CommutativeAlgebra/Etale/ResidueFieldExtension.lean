@@ -98,7 +98,6 @@ lemma exists_isUnit_and_scaleRoots_mem_lifts {A K : Type*} [CommRing A] [Field K
 
 private theorem scaleRoots_minpoly_mem_lifts {R : Type u}
     [CommRing R] (p : Ideal R) [p.IsPrime] (L : Type v) [Field L] [Algebra p.ResidueField L]
-    [Algebra R L]
     (α : L) (c : p.ResidueField)
     (hlifts : (minpoly p.ResidueField α).scaleRoots c ∈ lifts (algebraMap (R ⧸ p) p.ResidueField)) :
     (minpoly p.ResidueField α).scaleRoots c ∈ Polynomial.lifts (algebraMap R p.ResidueField) := by

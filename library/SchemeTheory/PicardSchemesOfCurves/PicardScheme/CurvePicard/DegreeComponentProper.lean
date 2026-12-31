@@ -230,7 +230,7 @@ theorem universallyClosed_picardSchemeDegreeComponent_zero :
   have := h2
   have := h3
   refine ⟨?_, e'.inv.homeomorph.compactSpace,
-    e'.inv.surjective.irreducibleSpace e'.inv.continuous⟩
+    e'.inv.homeomorph.surjective.irreducibleSpace e'.inv.continuous⟩
   rw [← inclusion_map_left_comp_inclusion_map_hom B hk e.hom]
   have : IsIso (B.inclusion.map e.hom.left) := inferInstanceAs (IsIso e'.hom)
   infer_instance

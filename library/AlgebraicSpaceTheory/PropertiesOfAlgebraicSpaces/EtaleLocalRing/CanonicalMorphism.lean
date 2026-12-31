@@ -85,6 +85,15 @@ theorem nonempty_ringEquiv_strictHenselizationRing (x : GeometricPoint B S hS X.
   ⟨(etaleLocalRingEquivChart X.2 (strictHenselizationNbhd X.2 x) (strictHenselizationSite X.2 x)
     (contains_strictHenselizationSite X.2 x)).1⟩
 
+/-- A morphism `t` to an object `N` over `F` gives the same morphism to `F` through every object to
+which `N` maps. -/
+private theorem yoneda_map_comp_hom_eq {C : Type*} [Category* C] {F : Cᵒᵖ ⥤ Type _}
+    {V₀ V N : CostructuredArrow yoneda F} (n₀ : N ⟶ V₀) (n : N ⟶ V) {T : C} {t : T ⟶ N.left}
+    {s : T ⟶ V₀.left} (h : t ≫ n₀.left = s) :
+    yoneda.map (t ≫ n.left) ≫ V.hom = yoneda.map s ≫ V₀.hom := by
+  rw [← h, yoneda.map_comp, yoneda.map_comp, Category.assoc, Category.assoc, CostructuredArrow.w,
+    CostructuredArrow.w]
+
 /-- For every étale neighborhood `V` of `x`, the canonical morphism `Spec 𝒪_{X,x} ⟶ X` factors
 through `V`, compatibly with the lifts of `x`. -/
 theorem exists_strictHenselizationToSpace_eq (x : GeometricPoint B S hS X.1)
@@ -119,13 +128,7 @@ theorem exists_strictHenselizationToSpace_eq (x : GeometricPoint B S hS X.1)
   refine ⟨t' ≫ n.hom.hom.left, ?_, ?_⟩
   · rw [← Category.assoc, hp']
     exact n.point_comp
-  · rw [yoneda.map_comp, Category.assoc]
-    refine (congrArg _ (CostructuredArrow.w n.hom.hom)).trans ?_
-    refine (congrArg _ (CostructuredArrow.w n₀.hom.hom)).symm.trans ?_
-    rw [← Category.assoc]
-    refine (congrArg (· ≫ _) (yoneda.map_comp _ _).symm).trans ?_
-    rw [ht']
-    rfl
+  · exact yoneda_map_comp_hom_eq n₀.hom.hom n.hom.hom ht'
 
 /-- Let `R` be a local ring, `f : Spec R ⟶ Z` a morphism of schemes and `q` the closed point of
 `Spec R`.  If a homomorphism `φ` from the local ring of `Z` at `f(q)` is isomorphic to the

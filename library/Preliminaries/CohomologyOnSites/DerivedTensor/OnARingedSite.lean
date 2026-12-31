@@ -225,12 +225,12 @@ variable (T : DerivedTensorProduct R)
 
 /-- Fixing the right argument gives a shift-compatible functor: the `commShiftFlipObj` half of
 the two-variable coherence `commShift₂`. -/
-abbrev commShift_left (L : DerivedModules R) : (T.tensor.flip.obj L).CommShift ℤ :=
+abbrev commShiftLeft (L : DerivedModules R) : (T.tensor.flip.obj L).CommShift ℤ :=
   T.commShift₂.commShiftFlipObj L
 
 /-- Fixing the left argument gives a shift-compatible functor: the `commShiftObj` half of the
 two-variable coherence `commShift₂`. -/
-abbrev commShift_right (K : DerivedModules R) : (T.tensor.obj K).CommShift ℤ :=
+abbrev commShiftRight (K : DerivedModules R) : (T.tensor.obj K).CommShift ℤ :=
   T.commShift₂.commShiftObj K
 
 end DerivedTensorProduct

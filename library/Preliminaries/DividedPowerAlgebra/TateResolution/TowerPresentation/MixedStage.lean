@@ -242,28 +242,23 @@ noncomputable def stageDividedPowers [IsHomogeneousVariableFamily Cᵢ ι T] (de
       (δ.dpow_mem hn ((mem_positiveEvenPart_stageGrade_iff δ ι T S x).1 hx))
   dpow_mem_grade {n e x} hn hx hxe :=
     δ.dpow_mem_grade hn ((mem_positiveEvenPart_stageGrade_iff δ ι T S x).1 hx) hxe
-  dpow_mul {m n x} hx := by
-    refine Subtype.ext ?_
+  dpow_mul {m n x} hx := Subtype.ext (by
     push_cast
-    exact δ.dpow_mul ((mem_positiveEvenPart_stageGrade_iff δ ι T S x).1 hx)
-  dpow_mul_even {n x y} hn hx hy := by
-    refine Subtype.ext ?_
+    exact δ.dpow_mul ((mem_positiveEvenPart_stageGrade_iff δ ι T S x).1 hx))
+  dpow_mul_even {n x y} hn hx hy := Subtype.ext (by
     push_cast
     exact δ.dpow_mul_even hn (mem_evenPart_of_mem_evenPart_stageGrade δ ι T S hx)
-      ((mem_positiveEvenPart_stageGrade_iff δ ι T S y).1 hy)
-  dpow_mul_odd {n e e' x y} hn hx hy := by
-    refine Subtype.ext ?_
+      ((mem_positiveEvenPart_stageGrade_iff δ ι T S y).1 hy))
+  dpow_mul_odd {n e e' x y} hn hx hy := Subtype.ext (by
     push_cast
-    exact δ.dpow_mul_odd hn hx hy
-  dpow_add {n x y} hx hy := by
-    refine Subtype.ext ?_
+    exact δ.dpow_mul_odd hn hx hy)
+  dpow_add {n x y} hx hy := Subtype.ext (by
     push_cast
     exact δ.dpow_add ((mem_positiveEvenPart_stageGrade_iff δ ι T S x).1 hx)
-      ((mem_positiveEvenPart_stageGrade_iff δ ι T S y).1 hy)
-  dpow_dpow {m n x} hm hn hx := by
-    refine Subtype.ext ?_
+      ((mem_positiveEvenPart_stageGrade_iff δ ι T S y).1 hy))
+  dpow_dpow {m n x} hm hn hx := Subtype.ext (by
     push_cast
-    exact δ.dpow_dpow hm hn ((mem_positiveEvenPart_stageGrade_iff δ ι T S x).1 hx)
+    exact δ.dpow_dpow hm hn ((mem_positiveEvenPart_stageGrade_iff δ ι T S x).1 hx))
 
 /-- The divided powers of a stage are those of $C$. -/
 @[simp]

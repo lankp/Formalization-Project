@@ -44,11 +44,6 @@ multiplication by `f` on the Koszul complex of `phi`.
 
 @[expose] public section
 
--- The cone objects `coneX` are `ModuleCat.of R (B.X (n+1) × A.X n)`, so recognizing an
--- element of `coneX … (n+1)` as a pair requires unfolding `coneX` and `ModuleCat.of`;
--- the `rw`/`simpa` steps in the `thetaLin` bijectivity proofs rely on that unfolding.
-set_option backward.isDefEq.respectTransparency false
-
 open scoped ExteriorAlgebra
 open CategoryTheory
 open DividedPowers.TateResolution.ExteriorOddVariable
@@ -406,9 +401,10 @@ theorem contr_gen_mul_incl (a : ExteriorAlgebra R E) :
 
 /-- `Θ₀` is bijective. -/
 theorem thetaLin_zero_bijective (φ : Module.Dual R E) : Function.Bijective (thetaLin φ 0) := by
-  refine ⟨fun x y hxy ↦ Subtype.ext ?_, fun ω ↦ ⟨⟨proj (M := E) ω,
+  refine ⟨fun (x y : ⋀[R]^0 E) hxy ↦ Subtype.ext ?_, fun ω ↦ ⟨⟨proj (M := E) ω,
     proj_grade 0 (Submodule.mem_map_of_mem ω.2)⟩, Subtype.ext ?_⟩⟩
-  · simpa using congrArg (proj (M := E) ∘ Subtype.val) hxy
+  · have key : incl (R := R) (M := E) x.1 = incl (R := R) (M := E) y.1 := congrArg Subtype.val hxy
+    simpa using congrArg (proj (M := E)) key
   · simpa [contr_eq_zero_of_mem_exteriorPower_zero ω.2] using
       incl_proj_add_gen_mul (ω : ExteriorAlgebra R (E × R))
 
@@ -416,10 +412,9 @@ theorem thetaLin_zero_bijective (φ : Module.Dual R E) : Function.Bijective (the
 theorem thetaLin_succ_bijective (φ : Module.Dual R E) (m : ℕ) :
     Function.Bijective (thetaLin φ (m+1)) := by
   refine ⟨?_, fun ω ↦ ?_⟩
-  · rintro ⟨b, a⟩ ⟨b', a'⟩ hxy
-    have key := congrArg Subtype.val hxy
-    rw [thetaLin_succ, thetaLin_succ, AddSubmonoid.coe_add, AddSubmonoid.coe_add, inclPow_coe,
-      wedgeE0Pow_succ_coe, inclPow_coe, wedgeE0Pow_succ_coe] at key
+  · rintro (⟨b, a⟩ : (⋀[R]^(m + 1) E) × (⋀[R]^m E)) (⟨b', a'⟩ : (⋀[R]^(m + 1) E) × (⋀[R]^m E)) hxy
+    have key : incl (M := E) b + gen (R := R) (M := E) * incl (M := E) a =
+      incl (M := E) b' + gen (R := R) (M := E) * incl (M := E) a' := congrArg Subtype.val hxy
     refine Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)
     · simpa [proj_gen] using congrArg (proj (M := E)) key
     · simpa [contr_incl, contr_gen_mul_incl] using congrArg (proj (M := E) ∘ contr) key
@@ -476,8 +471,8 @@ private theorem d_thetaLin_zero (φ : Module.Dual R E) (f : R)
         (mulByF (Koszul.complex φ) f) x) := by
   obtain ⟨b, a⟩ : (⋀[R]^1 E) × (⋀[R]^0 E) := x
   apply Subtype.ext
-  rw [thetaLin_zero, Koszul.d_apply_coe, thetaLin_succ_coe,
-    contraction_phiPrime_incl_add_gen_mul]
+  refine (Koszul.d_apply_coe ..).trans ?_
+  refine (contraction_phiPrime_incl_add_gen_mul φ f b a).trans ?_
   change _ = incl (M := E) ((Koszul.d φ 0 b : ExteriorAlgebra R E)
     + f • (a : ExteriorAlgebra R E))
   rw [Koszul.d_apply_coe, Koszul.contraction_eq_zero_of_mem_zero φ a.2, neg_zero,
@@ -489,23 +484,16 @@ private theorem d_thetaLin_succ (φ : Module.Dual R E) (f : R) (m : ℕ)
     Koszul.d (phiPrime φ f) (m + 1) (thetaLin φ (m + 1 + 1) x) =
       LinearMap.coprod (inclPow (m + 1)) (wedgeE0Pow (m + 1))
         (coneDSlin (Koszul.complex φ) (Koszul.complex φ) (mulByF (Koszul.complex φ) f) m x) := by
-  obtain ⟨b, a⟩ := x
-  apply Subtype.ext
-  rw [Koszul.d_apply_coe, thetaLin_succ_coe, contraction_phiPrime_incl_add_gen_mul,
-    LinearMap.coprod_apply, AddSubmonoid.coe_add, inclPow_coe, wedgeE0Pow_succ_coe]
-  have hd2 : (Koszul.complex φ).d (m + 2) (m + 1)
-      = ModuleCat.ofHom (Koszul.d φ (m + 1)) := Koszul.complex_d φ (m + 1)
-  have hd1 : (Koszul.complex φ).d (m + 1) m
-      = ModuleCat.ofHom (Koszul.d φ m) := Koszul.complex_d φ m
-  congr 2
-  · simp only [coneDSlin, LinearMap.prod_apply, Function.prod_apply, LinearMap.add_apply,
-      LinearMap.coe_comp, Function.comp_apply, LinearMap.fst_apply, LinearMap.snd_apply, hd2,
-      ModuleCat.hom_ofHom, mulByF_f]
-    rfl
-  · congr 1
-    simp only [coneDSlin, LinearMap.prod_apply, Function.prod_apply, LinearMap.neg_apply,
-      LinearMap.coe_comp, Function.comp_apply, LinearMap.snd_apply, hd1, ModuleCat.hom_ofHom]
-    rfl
+  obtain ⟨b, a⟩ : (⋀[R]^(m + 2) E) × (⋀[R]^(m + 1) E) := x
+  have hy : coneDSlin (Koszul.complex φ) (Koszul.complex φ) (mulByF (Koszul.complex φ) f) m (b, a) =
+      ((Koszul.d φ (m + 1) b + f • a, -Koszul.d φ m a) : (⋀[R]^(m + 1) E) × (⋀[R]^m E)) :=
+    Prod.ext (congrArg (fun k : (⋀[R]^(m + 2) E) →ₗ[R] (⋀[R]^(m + 1) E) ↦ k b + f • a)
+        (congrArg ModuleCat.Hom.hom (Koszul.complex_d φ (m + 1))))
+      (congrArg (fun k : (⋀[R]^(m + 1) E) →ₗ[R] (⋀[R]^m E) ↦ -k a)
+        (congrArg ModuleCat.Hom.hom (Koszul.complex_d φ m)))
+  refine Subtype.ext (Eq.trans ?_ (congrArg (fun y ↦
+    (LinearMap.coprod (inclPow (m + 1)) (wedgeE0Pow (m + 1)) y).1) hy).symm)
+  exact (Koszul.d_apply_coe ..).trans (contraction_phiPrime_incl_add_gen_mul φ f b a)
 
 /-- The family `(Θₙ)` is a chain map: it intertwines the cone differential with the
 Koszul differential of `φ'`. -/
@@ -515,12 +503,14 @@ theorem thetaLin_comm (φ : Module.Dual R E) (f : R) (n : ℕ) :
       = (coneComplex (Koszul.complex φ) (Koszul.complex φ)
             (mulByF (Koszul.complex φ) f)).d (n+1) n ≫
         (ModuleCat.ofHom (thetaLin φ n)) := by
-  apply ModuleCat.hom_ext
-  rw [ModuleCat.hom_comp, ModuleCat.hom_comp]
-  simp only [Koszul.complex, coneComplex, ChainComplex.of_d]
+  have hc : (coneComplex (Koszul.complex φ) (Koszul.complex φ) (mulByF (Koszul.complex φ) f)).d
+      (n + 1) n = coneD (Koszul.complex φ) (Koszul.complex φ) (mulByF (Koszul.complex φ) f) n := by
+    simp only [coneComplex, ChainComplex.of_d]
+  refine (congrArg (_ ≫ ·) (Koszul.complex_d (phiPrime φ f) n)).trans
+    (Eq.trans ?_ (congrArg (· ≫ _) hc).symm)
   cases n with
-  | zero => exact LinearMap.ext (d_thetaLin_zero φ f)
-  | succ m => exact LinearMap.ext (d_thetaLin_succ φ f m)
+  | zero => exact ModuleCat.hom_ext (LinearMap.ext (d_thetaLin_zero φ f))
+  | succ m => exact ModuleCat.hom_ext (LinearMap.ext (d_thetaLin_succ φ f m))
 
 /-- The degreewise isomorphism `C(f)ₙ ≅ Kₙ(phi')` whose forward map is `thetaLin φ n`. -/
 noncomputable def thetaIsoX (φ : Module.Dual R E) (f : R) (n : ℕ) :
@@ -551,7 +541,7 @@ theorem koszulComplex_phiPrime_iso_cone (φ : Module.Dual R E) (f : R) :
     fun _ ↦ rfl, fun _ _ _ ↦ rfl⟩
   intro i j hij
   obtain rfl : j + 1 = i := hij
-  simpa only [thetaIsoX_hom] using thetaLin_comm φ f j
+  exact thetaLin_comm φ f j
 
 end DCAG.MappingCone.NatIndexed
 

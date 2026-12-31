@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import TriangulatedCategories.Generation.EssentiallyDense
+module
+
+public import TriangulatedCategories.Generation.EssentiallyDense
 
 /-!
 # Essentially dense functors: the identity
@@ -15,6 +17,8 @@ The identity functor of a pretriangulated category is essentially dense.
 * `DCAG.Examples.isEssentiallyDense_id`: non-vacuity: the identity functor is essentially
   dense.
 -/
+
+public section
 
 universe v u
 

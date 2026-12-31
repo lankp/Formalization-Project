@@ -121,7 +121,7 @@ lemma isZero_derivedTensor_of_isZero_left {Λ : Type u} [CommRing Λ]
     (T : CochainComplex.DerivedTensor.DerivedTensorProduct Λ)
     (A B : TorAmplitudeTriangle.DerivedCat Λ) (hA : IsZero A) :
     IsZero ((T.tensor.obj A).obj B) := by
-  let _ := T.commShift_left B
+  let _ := T.commShiftLeft B
   let _ := T.exact_left B
   exact Functor.map_isZero (T.tensor.flip.obj B) hA
 

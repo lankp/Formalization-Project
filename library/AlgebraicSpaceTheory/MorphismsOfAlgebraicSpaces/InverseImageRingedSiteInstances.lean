@@ -18,7 +18,6 @@ public import Preliminaries.CohomologyOnSites.PseudoCoherent.TriangulatedSubcate
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FiniteFreeSummands
 public import Preliminaries.CohomologyOnSites.TensorComplex.Restriction
 public import Preliminaries.CohomologyOnSites.TorAmplitude.Basic
-public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorEssentiallySmall
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Locality
 
 /-!

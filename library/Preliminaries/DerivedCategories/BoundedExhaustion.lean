@@ -48,6 +48,13 @@ namespace DerivedCategory
 
 variable {A : Type*} [Category* A] [Abelian A] [HasDerivedCategory A]
 
+/-- A morphism of complexes which is zero in the derived category is zero there as the image of its
+homotopy class. -/
+private theorem map_quotient_map_eq_zero {K L : CochainComplex A ℤ} (g : K ⟶ L) (hg : Q.map g = 0) :
+    Qh.map ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).map g) = 0 :=
+  (cancel_mono ((quotientCompQhIso A).hom.app L)).1
+    (((quotientCompQhIso A).hom.naturality g).trans (by rw [hg, comp_zero, zero_comp]))
+
 /-- A morphism `g : K ⟶ L` of bounded complexes which is zero in the derived category becomes
 null-homotopic after composition with a quasi-isomorphism `K' ⟶ K` from a bounded complex: the
 bounded derived category is the localization of the homotopy category of bounded complexes at the
@@ -74,13 +81,10 @@ theorem exists_quasiIso_homotopy_zero {K L : CochainComplex A ℤ}
   let g' : q K hK ⟶ q L hL := ObjectProperty.homMk ((HomotopyCategory.quotient A _).map g)
   have h₀ : F.map g' = F.map 0 := by
     apply Bounded.ι.map_injective
-    have h₂ : Qh.map ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).map g) = 0 :=
-      (cancel_mono ((quotientCompQhIso A).hom.app L)).1
-        (((quotientCompQhIso A).hom.naturality g).trans (by rw [hg, comp_zero, zero_comp]))
     have h₃ (k : q K hK ⟶ q L hL) (hk : Qh.map k.hom = 0) : Bounded.ι.map (F.map k) = 0 :=
       (cancel_mono (e.hom.app (q L hL))).1
         ((e.hom.naturality k).trans ((congrArg _ hk).trans (by rw [comp_zero, zero_comp])))
-    exact (h₃ g' h₂).trans (h₃ 0 (Functor.map_zero _ _ _)).symm
+    exact (h₃ g' (map_quotient_map_eq_zero g hg)).trans (h₃ 0 (Functor.map_zero _ _ _)).symm
   obtain ⟨⟨X, hX⟩, s, hs, h⟩ := (MorphismProperty.map_eq_iff_precomp F W _ _).1 h₀
   obtain ⟨K', hK', rfl⟩ := (ObjectProperty.strictMap_iff _ _ _).1 hX
   obtain ⟨t, ht⟩ := (HomotopyCategory.quotient A _).map_surjective s.hom
@@ -216,6 +220,17 @@ variable [HasDerivedCategory A] [∀ i, HasDerivedCategory (B i)] [∀ i, (J i).
   [∀ i, (J i).Full] [∀ i, (J i).Faithful] [∀ i, PreservesFiniteLimits (J i)]
   [∀ i, PreservesFiniteColimits (J i)]
 
+omit [Abelian A] [HasDerivedCategory A] in
+/-- The inverse of the image under `H` of a morphism that is `s` up to isomorphisms. -/
+private theorem inv_map_of_eq {D : Type*} [Category* D] (H : A ⥤ D) {X Y X' Y' : A} (k : X ≅ Y)
+    (k' : X' ≅ Y') {s : Y' ⟶ Y} {s' : X' ⟶ X} (hs : s' = k'.hom ≫ s ≫ k.inv) [IsIso (H.map s)]
+    [IsIso (H.map s')] :
+    CategoryTheory.inv (H.map s') = H.map k.hom ≫ CategoryTheory.inv (H.map s) ≫ H.map k'.inv := by
+  apply IsIso.inv_eq_of_hom_inv_id
+  rw [hs, H.map_comp, H.map_comp, Category.assoc, Category.assoc, ← H.map_comp_assoc k.inv,
+    k.inv_hom_id, H.map_id, Category.id_comp, IsIso.hom_inv_id_assoc, ← H.map_comp,
+    k'.hom_inv_id, H.map_id]
+
 /-- Let `J i : B i ⥤ A` be a directed family of fully faithful exact functors of abelian categories
 such that every object of `A` lies in the essential image of some `J i`.  Every morphism of `Dᵇ(A)`
 is isomorphic to the image of a morphism of `Dᵇ(B i)` for some `i`. -/
@@ -249,16 +264,11 @@ theorem exists_arrow_iso_mapDerivedCategory_map
   refine ⟨i, Q.obj K₀, Q.obj L₀, CategoryTheory.inv (Q.map s₀) ≫ Q.map g₀, bounded_Q_obj hK₀,
     bounded_Q_obj hL₀, ⟨ε ≪≫ Arrow.isoMk (Q.mapIso k ≪≫ e.symm) (Q.mapIso l ≪≫ e'.symm) ?_⟩⟩
   have h₄ : CategoryTheory.inv (Q.map (G.map s₀)) =
-      Q.map k.hom ≫ CategoryTheory.inv (Q.map s) ≫ Q.map k'.inv := by
-    apply IsIso.inv_eq_of_hom_inv_id
-    rw [hs, Q.map_comp, Q.map_comp, Category.assoc, Category.assoc, ← Q.map_comp_assoc k.inv,
-      k.inv_hom_id, Q.map_id, Category.id_comp, IsIso.hom_inv_id_assoc, ← Q.map_comp,
-      k'.hom_inv_id, Q.map_id]
+      Q.map k.hom ≫ CategoryTheory.inv (Q.map s) ≫ Q.map k'.inv := inv_map_of_eq Q k k' hs
   change (Q.map k.hom ≫ e.inv) ≫ e.hom ≫ (CategoryTheory.inv (Q.map s) ≫ Q.map g) ≫ e'.inv =
     (CategoryTheory.inv (Q.map (G.map s₀)) ≫ Q.map (G.map g₀)) ≫ Q.map l.hom ≫ e'.inv
   have h₅ : Q.map k'.inv ≫ Q.map (G.map g₀) ≫ Q.map l.hom = Q.map g := by
-    rw [hg, ← Q.map_comp, ← Q.map_comp]
-    simp
+    simp [hg, ← Functor.map_comp]
   rw [h₄, ← h₅]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
 

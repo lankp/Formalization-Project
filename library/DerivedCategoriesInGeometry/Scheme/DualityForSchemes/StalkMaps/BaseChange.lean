@@ -68,6 +68,10 @@ variable {W W' V V' : Scheme.{u}} [CompactSpace W] [QuasiSeparatedSpace W]
     [CompactSpace V'] [QuasiSeparatedSpace V'] {p' : V' ⟶ V} {h' : V' ⟶ W'} {h : V ⟶ W}
     {p : W' ⟶ W}
 
+private lemma comp_assoc₄ {C : Type*} [Category* C] {X₀ X₁ X₂ X₃ X₄ : C} (a : X₀ ⟶ X₁) (b : X₁ ⟶ X₂)
+    (c : X₂ ⟶ X₃) (d : X₃ ⟶ X₄) : a ≫ b ≫ c ≫ d = (a ≫ b ≫ c) ≫ d := by
+  simp only [Category.assoc]
+
 /-- The map $(\mathbf{R}h_*L)_{h(p'(x))} \to L_{p'(x)} \to (\mathbf{L}(p')^*L)_x$ is also the
 composite through the stalk of $\mathbf{L}p^*\mathbf{R}h_*L$ and the base change map to
 $\mathbf{R}h'_*\mathbf{L}(p')^*L$. -/
@@ -106,18 +110,9 @@ theorem pushforwardStalkMap_baseChangeQCoh (sq : IsPullback p' h' h p)
   have h3 := ConcreteCategory.congr_hom ((T.map_comp _ _).symm.trans
     ((T.congr_map (pullbackQCoh_map_baseChangeQCoh_comp_counit sq L)))) P₂
   refine (congrArg (T.map ((adjunctionQCoh h').counit.app _)) h1).trans (h3.trans ?_)
-  refine Eq.trans ?_ h2.symm
-  refine Eq.trans ?_ (congrArg (T.map ((pullbackQCoh p').map ((adjunctionQCoh h).counit.app L))) hP)
-  have h4 : ((quasiCoherentDerivedPullbackCompIso h' p).hom.app A ≫
-      (quasiCoherentDerivedPullbackCongr sq.w).inv.app A ≫
-        (quasiCoherentDerivedPullbackCompIso p' h).inv.app A ≫
-          (pullbackQCoh p').map ((adjunctionQCoh h).counit.app L)) =
-      ((quasiCoherentDerivedPullbackCompIso h' p).hom.app A ≫
-      (quasiCoherentDerivedPullbackCongr sq.w).inv.app A ≫
-        (quasiCoherentDerivedPullbackCompIso p' h).inv.app A) ≫
-          (pullbackQCoh p').map ((adjunctionQCoh h).counit.app L) := by
-    simp only [Category.assoc]
-  exact ConcreteCategory.congr_hom ((T.congr_map h4).trans (T.map_comp _ _)) P₂
+  refine Eq.trans ?_
+    ((congrArg (T.map ((pullbackQCoh p').map ((adjunctionQCoh h).counit.app L))) hP).trans h2.symm)
+  exact ConcreteCategory.congr_hom ((T.congr_map (comp_assoc₄ _ _ _ _)).trans (T.map_comp _ _)) P₂
 
 /-- The relation $\tau(s') = s$ for a morphism $t \colon \mathbf{R}h_*G \to \omega$ implies the one
 for the images of `s'` and `s` and the morphism $\mathbf{R}h'_*\mathbf{L}(p')^*G \to

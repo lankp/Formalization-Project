@@ -105,6 +105,35 @@ private theorem map_mapDerivedCategoryHomologyFunctorIso_hom_app_Q {C₃ : Type 
   rw [F.mapDerivedCategoryHomologyFunctorIso_hom_app_Q, Functor.map_comp, Functor.map_comp]
   exact congr(_ ≫ _ ≫ $(G.map_comp _ _))
 
+/-- The image under a functor `H` of the isomorphism `R(G) ∘ R(F) ≅ R(G ∘ F)` at a complex `P`. -/
+private theorem map_mapDerivedCategoryCompIso_hom_app_Q_obj {C₃ : Type u₃} [Category.{v₃} C₃]
+    [Abelian C₃] [HasDerivedCategory.{w₃} C₃] {E : Type*} [Category* E] (F : C₁ ⥤ C₂) (G : C₂ ⥤ C₃)
+    [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F] [G.Additive]
+    [PreservesFiniteLimits G] [PreservesFiniteColimits G] [PreservesFiniteLimits (F ⋙ G)]
+    [PreservesFiniteColimits (F ⋙ G)] (H : DerivedCategory C₃ ⥤ E) (P : CochainComplex C₁ ℤ) :
+    H.map ((Functor.mapDerivedCategoryCompIso F G).hom.app (DerivedCategory.Q.obj P)) =
+      H.map (G.mapDerivedCategory.map (F.mapDerivedCategoryFactors.hom.app P)) ≫
+        H.map (G.mapDerivedCategoryFactors.hom.app ((F.mapHomologicalComplex (.up ℤ)).obj P)) ≫
+          H.map (DerivedCategory.Q.map ((Functor.mapHomologicalComplexCompIso (Iso.refl (F ⋙ G))
+            (ComplexShape.up ℤ)).hom.app P)) ≫
+            H.map ((F ⋙ G).mapDerivedCategoryFactors.inv.app P) := by
+  rw [Functor.mapDerivedCategoryCompIso_hom_app_Q_obj, Functor.map_comp, Functor.map_comp,
+    Functor.map_comp]
+
+omit [HasDerivedCategory C₁] [HasDerivedCategory C₂] in
+/-- The isomorphism of complexes `G(F(P)) ≅ (G ∘ F)(P)` is the identity on cohomology. -/
+private theorem homologyFunctor_map_mapHomologicalComplexCompIso_hom {C₃ : Type u₃}
+    [Category.{v₃} C₃] [Abelian C₃] [HasDerivedCategory.{w₃} C₃] (F : C₁ ⥤ C₂) (G : C₂ ⥤ C₃)
+    [F.Additive] [G.Additive] (n : ℤ) (P : CochainComplex C₁ ℤ) :
+    (DerivedCategory.homologyFunctor C₃ n).map (DerivedCategory.Q.map
+        ((Functor.mapHomologicalComplexCompIso (Iso.refl (F ⋙ G)) (ComplexShape.up ℤ)).hom.app P)) ≫
+      (DerivedCategory.homologyFunctorFactors C₃ n).hom.app
+        (((F ⋙ G).mapHomologicalComplex (.up ℤ)).obj P) =
+      (DerivedCategory.homologyFunctorFactors C₃ n).hom.app
+        ((G.mapHomologicalComplex (.up ℤ)).obj ((F.mapHomologicalComplex (.up ℤ)).obj P)) :=
+  ((DerivedCategory.homologyFunctorFactors C₃ n).hom.naturality _).trans
+    ((congrArg (_ ≫ ·) (HomologicalComplex.homologyMap_id _ n)).trans (comp_id _))
+
 /-- The isomorphism `Hⁿ(F(K)) ≅ F(Hⁿ(K))` is compatible with the composition of exact functors. -/
 @[reassoc]
 theorem Functor.homologyMap_mapDerivedCategoryCompIso_hom_app {C₃ : Type u₃} [Category.{v₃} C₃]
@@ -130,28 +159,17 @@ theorem Functor.homologyMap_mapDerivedCategoryCompIso_hom_app {C₃ : Type u₃}
   have h₂ := (G.mapDerivedCategoryHomologyFunctorIso n).hom.naturality
     (F.mapDerivedCategoryFactors.hom.app P)
   have h₃ := G.mapDerivedCategoryHomologyFunctorIso_hom_app_Q n P'
-  let c := (mapHomologicalComplexCompIso (Iso.refl (F ⋙ G)) (ComplexShape.up ℤ)).hom.app P
-  have hc : H.map (DerivedCategory.Q.map c) ≫
-      (DerivedCategory.homologyFunctorFactors C₃ n).hom.app
-        (((F ⋙ G).mapHomologicalComplex (.up ℤ)).obj P) =
-      (DerivedCategory.homologyFunctorFactors C₃ n).hom.app
-        ((G.mapHomologicalComplex (.up ℤ)).obj P') :=
-    ((DerivedCategory.homologyFunctorFactors C₃ n).hom.naturality c).trans
-      ((congrArg (_ ≫ ·) (HomologicalComplex.homologyMap_id _ n)).trans (comp_id _))
-  have h₅ : H.map ((mapDerivedCategoryCompIso F G).hom.app (DerivedCategory.Q.obj P)) =
-      H.map (G.mapDerivedCategory.map (F.mapDerivedCategoryFactors.hom.app P)) ≫
-        H.map (G.mapDerivedCategoryFactors.hom.app P') ≫ H.map (DerivedCategory.Q.map c) ≫
-          H.map ((F ⋙ G).mapDerivedCategoryFactors.inv.app P) := by
-    rw [Functor.mapDerivedCategoryCompIso_hom_app_Q_obj, Functor.map_comp, Functor.map_comp,
-      Functor.map_comp]
   have h₆ : H.map ((F ⋙ G).mapDerivedCategoryFactors.inv.app P) ≫
-      H.map ((F ⋙ G).mapDerivedCategoryFactors.hom.app P) = 𝟙 _ := by
-    rw [← Functor.map_comp, Iso.inv_hom_id_app, Functor.map_id]
+      H.map ((F ⋙ G).mapDerivedCategoryFactors.hom.app P) = 𝟙 _ :=
+    (Iso.app _ _).inv_hom_id_map _
   have h₇ : G.map ((DerivedCategory.homologyFunctorFactors C₂ n).inv.app P') ≫
-      G.map ((DerivedCategory.homologyFunctorFactors C₂ n).hom.app P') = 𝟙 _ := by
-    rw [← Functor.map_comp, Iso.inv_hom_id_app, Functor.map_id]
-  exact (congrArg₂ (· ≫ ·) h₅ ((F ⋙ G).mapDerivedCategoryHomologyFunctorIso_hom_app_Q n P)).trans
-    ((paste_comp h₆ hc h₁ h₂ h₇ h₃).trans (congrArg (_ ≫ ·)
-      (map_mapDerivedCategoryHomologyFunctorIso_hom_app_Q F G n P)).symm)
+      G.map ((DerivedCategory.homologyFunctorFactors C₂ n).hom.app P') = 𝟙 _ :=
+    (Iso.app _ _).inv_hom_id_map _
+  exact (congrArg₂ (· ≫ ·)
+    (map_mapDerivedCategoryCompIso_hom_app_Q_obj F G H P)
+    ((F ⋙ G).mapDerivedCategoryHomologyFunctorIso_hom_app_Q n P)).trans
+    ((paste_comp h₆ (homologyFunctor_map_mapHomologicalComplexCompIso_hom F G n P) h₁ h₂ h₇
+      h₃).trans (congrArg (_ ≫ ·)
+        (map_mapDerivedCategoryHomologyFunctorIso_hom_app_Q F G n P)).symm)
 
 end CategoryTheory

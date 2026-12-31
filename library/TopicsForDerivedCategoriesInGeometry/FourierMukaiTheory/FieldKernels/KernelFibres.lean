@@ -97,10 +97,12 @@ section InclusionSnd
 
 variable [LocallyOfFiniteType f₂] {y : Y₂} (hy : IsClosed ({y} : Set Y₂))
 
+/-- The morphism $\iota_y'$ is a section of the first projection. -/
 @[reassoc (attr := simp)]
 theorem fibreInclusionSnd_fst : fibreInclusionSnd f₁ f₂ hy ≫ pullback.fst f₁ f₂ = 𝟙 Y₁ := by
   simp [fibreInclusionSnd]
 
+/-- The morphism $\iota_y'$ followed by the second projection is constant with value $y$. -/
 @[reassoc (attr := simp)]
 theorem fibreInclusionSnd_snd :
     fibreInclusionSnd f₁ f₂ hy ≫ pullback.snd f₁ f₂ = f₁ ≫ pointOfClosedPoint f₂ y hy := by

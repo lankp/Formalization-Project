@@ -145,17 +145,9 @@ private theorem homDescent_relativelyPerfect :
   surjective := exists_map_eq_relativelyPerfect F c hc A₀ D Dlim
   eventually_injective := exists_map_eq_map_relativelyPerfect F c hc A₀ D Dlim
 
-end Descent
-
+include hc in
 /-- Every complex over `A` that is perfect relative to `R` comes from some `A_i`. -/
-private theorem objectDescent_relativelyPerfect
-    {R₀ : Type uR} [CommRing R₀] {I : Type uI} [Category.{uJ} I] [IsFiltered I]
-    (F : I ⥤ CommAlgCat.{uR} R₀) (c : Cocone F)
-    (hc : IsColimit ((CommAlgCat.uliftFunctor.{max uI uJ, uR, uR} R₀).mapCocone c))
-    (A₀ : Type uA) [CommRing A₀] [Algebra R₀ A₀]
-    [Module.Flat R₀ A₀] [Algebra.FinitePresentation R₀ A₀]
-    (D : ∀ i : I, DerivedTensoringDatum.{uR, max uR uA uM} (F.obj i))
-    (Dlim : DerivedTensoringDatum.{uR, max uR uA uM} c.pt) :
+private theorem objectDescent_relativelyPerfect :
     letI small := (relativelyPerfectLimitPseudofunctor.{uI, uJ, uR, uA, uM} F c A₀ D Dlim).comp
       smallCatPseudofunctor.{max uI uJ, max uR uA uM + 1,
         max uR uA uM + 1}
@@ -175,6 +167,110 @@ private theorem objectDescent_relativelyPerfect
   refine ⟨stage, ULift.up ⟨model, property⟩, ⟨?_⟩⟩
   exact AsSmall.up.{max uR uA uM + 1, max uR uA uM + 1, max uI uJ}.mapIso (ObjectProperty.isoMk
     Plim isomorphism)
+
+omit [IsFiltered I] in
+/-- The comparison of the identity of `A_i` with the identity functor, on relatively perfect
+complexes, is that of the derived extensions of scalars. -/
+private theorem mapId_inv_app_hom_relativelyPerfect (stage : I)
+    (object : (relativelyPerfectLimitPseudofunctor.{uI, uJ, uR, uA, uM} F c A₀ D Dlim).obj
+      ⟨WithTerminal.of stage⟩)
+    (h : RingHom.id (stageAlgebra F A₀ stage) = stageMap F A₀ (𝟙 stage)) :
+    (((relativelyPerfectLimitPseudofunctor.{uI, uJ, uR, uA, uM} F c A₀ D Dlim).mapId
+        ⟨WithTerminal.of stage⟩).inv.toNatTrans.app object).hom =
+      (derivedExtensionScalarsId.{max uR uA, uM} (stageAlgebra F A₀ stage)).hom.app object.obj ≫
+        (derivedExtensionScalarsCongr.{max uR uA, uM} h).hom.app object.obj :=
+  derivedDiagram_mapId_inv (stageUnderFunctor (WithTerminal.lift F
+      (fun stage ↦ c.ι.app stage) (fun _ _ arrow ↦ c.w arrow)) A₀ ⋙
+        Under.forget (CommRingCat.of (ULift.{uR} A₀))) (WithTerminal.of stage) object.obj
+
+omit [IsFiltered I] in
+/-- The comparison of `A_i ⟶ A_j ⟶ A_k` with `A_i ⟶ A_k` on relatively perfect complexes is that of
+the derived extensions of scalars. -/
+private theorem mapComp_inv_app_hom_relativelyPerfect_stage {source middle target : I}
+    (first : source ⟶ middle) (second : middle ⟶ target)
+    (object : (relativelyPerfectLimitPseudofunctor.{uI, uJ, uR, uA, uM} F c A₀ D Dlim).obj
+      ⟨WithTerminal.of source⟩)
+    (h : (stageMap F A₀ second).comp (stageMap F A₀ first) = stageMap F A₀ (first ≫ second)) :
+    (((relativelyPerfectLimitPseudofunctor.{uI, uJ, uR, uA, uM} F c A₀ D Dlim).mapComp
+        ((WithTerminal.incl : I ⥤ WithTerminal I).map first).toLoc
+        ((WithTerminal.incl : I ⥤ WithTerminal I).map second).toLoc).inv.toNatTrans.app
+          object).hom =
+      (derivedExtensionScalarsComp.{max uR uA, uM} (stageMap F A₀ first)
+          (stageMap F A₀ second)).hom.app object.obj ≫
+        (derivedExtensionScalarsCongr.{max uR uA, uM} h).hom.app object.obj :=
+  derivedDiagram_mapComp_inv (stageUnderFunctor (WithTerminal.lift F
+      (fun stage ↦ c.ι.app stage) (fun _ _ arrow ↦ c.w arrow)) A₀ ⋙
+        Under.forget (CommRingCat.of (ULift.{uR} A₀)))
+    ((WithTerminal.incl : I ⥤ WithTerminal I).map first)
+    ((WithTerminal.incl : I ⥤ WithTerminal I).map second) object.obj
+
+omit [IsFiltered I] in
+/-- `mapComp_inv_app_hom_relativelyPerfect` on morphisms of complexes. -/
+private theorem mapComp_inv_app_hom_relativelyPerfect_limit {source target : I}
+    (arrow : source ⟶ target)
+    (object : (relativelyPerfectLimitPseudofunctor.{uI, uJ, uR, uA, uM} F c A₀ D Dlim).obj
+      ⟨WithTerminal.of source⟩)
+    (h : (stageToLimitMap c A₀ target).comp (stageMap F A₀ arrow) = stageToLimitMap c A₀ source) :
+    (((relativelyPerfectLimitPseudofunctor.{uI, uJ, uR, uA, uM} F c A₀ D Dlim).mapComp
+        ((WithTerminal.incl : I ⥤ WithTerminal I).map arrow).toLoc
+        (WithTerminal.homFrom target).toLoc).inv.toNatTrans.app object).hom =
+      (derivedExtensionScalarsComp.{max uR uA, uM} (stageMap F A₀ arrow)
+          (stageToLimitMap c A₀ target)).hom.app object.obj ≫
+        (derivedExtensionScalarsCongr.{max uR uA, uM} h).hom.app object.obj :=
+  congrArg Iso.hom (mapComp_inv_app_hom_relativelyPerfect F c A₀ D Dlim arrow object)
+
+/-- The complexes over `A_i` that are perfect relative to `R_i`. -/
+private abbrev stagePerfect (i : I) :
+    ObjectProperty (DerivedCategory (ModuleCat.{max uR uA uM} (stageAlgebra F A₀ i))) := fun K ↦
+  IsRelativelyPerfect.{uR, max uR uA, uM} (D i).tensor (D i).comparison (D i).isLeftDerived K
+
+/-- The complexes over `A` that are perfect relative to `R`. -/
+private abbrev limitPerfect :
+    ObjectProperty (DerivedCategory (ModuleCat.{max uR uA uM} (c.pt ⊗[R₀] A₀))) := fun K ↦
+  IsRelativelyPerfect.{uR, max uR uA, uM} Dlim.tensor Dlim.comparison Dlim.isLeftDerived K
+
+omit [IsFiltered I] in
+/-- The complexes over `A_i` that are perfect relative to `R_i` form a triangulated subcategory. -/
+private theorem isTriangulated_stagePerfect (i : I) :
+    (stagePerfect.{uI, uJ, uR, uA, uM} F A₀ D i).IsTriangulated :=
+  isTriangulated_relativelyPerfect (D i).tensor (D i).comparison (D i).isLeftDerived
+    (D i).commShift (D i).triangulated
+
+omit [IsFiltered I] in
+/-- The complexes over `A` that are perfect relative to `R` form a triangulated subcategory. -/
+private theorem isTriangulated_limitPerfect :
+    (limitPerfect.{uI, uJ, uR, uA, uM} F c A₀ Dlim).IsTriangulated :=
+  isTriangulated_relativelyPerfect Dlim.tensor Dlim.comparison Dlim.isLeftDerived Dlim.commShift
+    Dlim.triangulated
+
+/-- The categories of relatively perfect complexes over the `A_i`, as a functor. -/
+private abbrev strictStages : I ⥤ Cat :=
+  strictDiagram (terminalRestriction (smallRelativelyPerfect.{uI, uJ, uR, uA, uM} F c A₀ D Dlim))
+
+/-- The category of relatively perfect complexes over `A`, as a cocone. -/
+private abbrev strictLimit : Cocone (strictStages.{uI, uJ, uR, uA, uM} F c A₀ D Dlim) :=
+  strictCocone _ (terminalConeData (smallRelativelyPerfect.{uI, uJ, uR, uA, uM} F c A₀ D Dlim))
+
+/-- The category of relatively perfect complexes over `A` is the colimit of those over the `A_i`. -/
+private def isColimitStrictLimit : IsColimit (strictLimit.{uI, uJ, uR, uA, uM} F c A₀ D Dlim) :=
+  isColimitStrictCocone _ _
+    (HomDescent.toMorphismDescent _ _ (homDescent_relativelyPerfect F c hc A₀ D Dlim))
+
+/-- The point of `strictLimit` is the category of relatively perfect complexes over `A`. -/
+private abbrev strictLimitEquivalence :
+    (strictLimit.{uI, uJ, uR, uA, uM} F c A₀ D Dlim).pt ≌
+      (limitPerfect.{uI, uJ, uR, uA, uM} F c A₀ Dlim).FullSubcategory :=
+  (limitEquivalence _ _ (objectDescent_relativelyPerfect F c hc A₀ D Dlim)).trans
+    AsSmall.equiv.{max uR uA uM + 1, max uR uA uM + 1, max uI uJ}.symm
+
+/-- The morphisms between the derived extensions of scalars of two complexes of `A₀`-modules, for
+algebras over the copy of `A₀` in a larger universe. -/
+private abbrev uliftDerivedHomFunctor (K L : DerivedCategory (ModuleCat.{max uR uA uM} A₀)) :=
+  let W := (ModuleCat.restrictScalars.{max uR uA uM}
+    (ULift.ringEquiv.toRingHom : ULift.{uR} A₀ →+* A₀)).mapDerivedCategory
+  derivedHomFunctor.{max uR uA, uM} (W.obj K) (W.obj L)
+
+end Descent
 
 set_option maxHeartbeats 800000 in
 -- the statement compares composed functors on twelve categories
@@ -342,140 +438,35 @@ theorem relativelyPerfectComplexes_filteredColimit
               (leg j).hom.app Y ≫
               (S j).functor.map ((transition f).hom.app X) ≫
               limitComp.hom.app ((ObjectProperty.ι (P i)).obj X) := by
-  classical
-  dsimp only
-  refine ⟨derivedExtensionScalarsComp.{max uR uA, uM}, fun A _
-    ↦ derivedExtensionScalarsId.{max uR uA, uM} A,
-    fun f g P ↦ (derivedExtensionScalarsComp_fac f g P).symm, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  case refine_1 =>
-    intro A B C D' _ _ _ _ f g h X
-    exact derivedExtensionScalarsComp_assoc f g h X
-  case refine_2 =>
-    intro A B _ _ f X
-    exact derivedExtensionScalarsComp_id_left f X
-  case refine_3 =>
-    intro A B _ _ f X
-    exact derivedExtensionScalarsComp_id f X
-  case refine_4 =>
-    exact exists_relativelyPerfect_stage.{uI, uJ, uR, uA, uM} F c hc A₀ D Dlim
-  case refine_5 =>
-    intro K₀ L₀ hK hL
-    let W := (ModuleCat.restrictScalars.{max uR uA uM}
-      (ULift.ringEquiv.toRingHom : ULift.{uR} A₀ →+* A₀)).mapDerivedCategory
-    let H := derivedHomFunctor.{max uR uA, uM} (W.obj K₀) (W.obj L₀)
-    let U := CategoryTheory.uliftFunctor.{max uI uJ, max uR uA uM + 1}
-    refine ⟨stageUnderFunctor F A₀ ⋙ H ⋙ U, (fun _ ↦ Equiv.ulift),
-      U.mapCocone (H.mapCocone (stageUnderCocone c A₀)), Equiv.ulift, ?_, ?_, ?_⟩
-    case refine_1 =>
-      apply isColimitOfPreserves U
-      exact isColimitStageDerivedHomFunctor.{uI, uJ, uR, uA, uM} F c hc A₀ D₀ K₀ L₀ hK hL
-    case refine_2 =>
-      intro i j f x
-      rfl
-    case refine_3 =>
-      intro i g
-      rfl
-  case refine_6 =>
-    intro i
-    exact isTriangulated_relativelyPerfect (A := stageAlgebra F A₀ i) (D i).tensor
-      (D i).comparison (D i).isLeftDerived (D i).commShift (D i).triangulated
-  case refine_7 =>
-    exact isTriangulated_relativelyPerfect (A := c.pt ⊗[R₀] A₀) Dlim.tensor
-      Dlim.comparison Dlim.isLeftDerived Dlim.commShift Dlim.triangulated
-  case refine_8 =>
-    let P (stage : I) : ObjectProperty
-        (DerivedCategory (ModuleCat.{max uR uA uM} (stageAlgebra F A₀ stage))) :=
-      fun object ↦ IsRelativelyPerfect.{uR, max uR uA, uM}
-        (R := F.obj stage) (A := stageAlgebra F A₀ stage)
-        (D stage).tensor (D stage).comparison (D stage).isLeftDerived object
-    let Plim : ObjectProperty
-        (DerivedCategory (ModuleCat.{max uR uA uM} (c.pt ⊗[R₀] A₀))) :=
-      fun object ↦ IsRelativelyPerfect.{uR, max uR uA, uM}
-        (R := c.pt) (A := c.pt ⊗[R₀] A₀)
-        Dlim.tensor Dlim.comparison Dlim.isLeftDerived object
-    let baseWithLimit := WithTerminal.lift F (fun stage ↦ c.ι.app stage)
-      (fun _ _ arrow ↦ c.w arrow)
-    let ringsWithLimit := stageUnderFunctor baseWithLimit A₀ ⋙
-      Under.forget (CommRingCat.of (ULift.{uR} A₀))
-    let original := relativelyPerfectLimitPseudofunctor.{uI, uJ, uR, uA, uM} F c A₀ D Dlim
-    let small := original.comp
-      smallCatPseudofunctor.{max uI uJ, max uR uA uM + 1, max uR uA uM + 1}
-    let diagram := terminalRestriction small
-    let cone := terminalConeData small
-    let G := strictDiagram diagram
-    let eG (stage : I) : G.obj stage ≌ (P stage).FullSubcategory :=
-      smallTerminalStageEquivalence original stage
-    let transition : ∀ {source target : I} (arrow : source ⟶ target),
-        (eG source).inverse ⋙ (G.map arrow).toFunctor ⋙ (eG target).functor ⋙
-            ObjectProperty.ι (P target) ≅
-          ObjectProperty.ι (P source) ⋙
-            (totalDerivedExtensionScalars.{max uR uA, max uR uA, uM}
-              (stageMap F A₀ arrow)).functor := fun {source target} arrow ↦
-      Functor.isoWhiskerRight (smallTerminalTransitionIso original arrow)
-        (ObjectProperty.ι (P target))
-    let sG := strictCocone diagram cone
-    have homDescent := homDescent_relativelyPerfect.{uI, uJ, uR, uA, uM} F c hc A₀ D Dlim
-    let hsG : IsColimit sG :=
-      isColimitStrictCocone.{uI, uJ, max uR uA uM + 1} diagram cone
-        (HomDescent.toMorphismDescent.{uI, uJ, max uR uA uM + 1}
-          diagram cone homDescent)
-    have objectDescent := objectDescent_relativelyPerfect.{uI, uJ, uR, uA, uM} F c hc A₀ D Dlim
-    let eLimit : sG.pt ≌ Plim.FullSubcategory :=
-      (limitEquivalence diagram cone objectDescent).trans
-        AsSmall.equiv.{max uR uA uM + 1, max uR uA uM + 1, max uI uJ}.symm
-    let leg : ∀ stage : I,
-        (eG stage).inverse ⋙ (sG.ι.app stage).toFunctor ⋙ eLimit.functor ⋙ ObjectProperty.ι Plim ≅
-          ObjectProperty.ι (P stage) ⋙
-            (totalDerivedExtensionScalars.{max uR uA, max uR uA, uM}
-              (stageToLimitMap c A₀ stage)).functor := fun stage ↦
-      Functor.isoWhiskerRight (smallTerminalLegIso original stage)
-        (ObjectProperty.ι Plim)
-    refine ⟨G, eG, @transition, ?_, ?_, sG, hsG, eLimit, leg, ?_⟩
-    · intro stage object
-      let identityEquality : RingHom.id (stageAlgebra F A₀ stage) = stageMap F A₀ (𝟙 stage) := by
-        ext <;> simp [stageMap]
-      have projection : ((original.mapId ⟨WithTerminal.of stage⟩).inv.toNatTrans.app object).hom =
-          (derivedExtensionScalarsId.{max uR uA, uM} (stageAlgebra F A₀ stage)).hom.app object.obj ≫
-            (derivedExtensionScalarsCongr.{max uR uA, uM} identityEquality).hom.app object.obj := by
-        exact derivedDiagram_mapId_inv ringsWithLimit (WithTerminal.of stage) object.obj
-      have coherence := smallTerminalTransition_id original stage object
-      have projected := congrArg (fun morphism ↦ morphism.hom) coherence
-      exact (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) projection.symm)).trans projected
-    · intro source middle target first second object
-      let compositionEquality : (stageMap F A₀ second).comp (stageMap F A₀ first) =
-          stageMap F A₀ (first ≫ second) := by
-        ext <;> simp [stageMap, Algebra.TensorProduct.map_tmul]
-      have projection : ((original.mapComp
-          ((WithTerminal.incl : I ⥤ WithTerminal I).map first).toLoc
-          ((WithTerminal.incl : I ⥤ WithTerminal I).map second).toLoc).inv.toNatTrans.app
-            object).hom =
-          (derivedExtensionScalarsComp.{max uR uA, uM} (stageMap F A₀ first)
-            (stageMap F A₀ second)).hom.app object.obj ≫
-            (derivedExtensionScalarsCongr.{max uR uA, uM} compositionEquality).hom.app object.obj
-              := by
-        exact derivedDiagram_mapComp_inv ringsWithLimit
-          ((WithTerminal.incl : I ⥤ WithTerminal I).map first)
-          ((WithTerminal.incl : I ⥤ WithTerminal I).map second) object.obj
-      have coherence := smallTerminalTransition_comp original first second object
-      have projected := congrArg (fun morphism ↦ morphism.hom) coherence
-      exact (congrArg (_ ≫ ·)
-        (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) projection.symm)))).trans projected
-    · intro source target arrow object
-      let compositionEquality : (stageToLimitMap c A₀ target).comp (stageMap F A₀ arrow) =
-          stageToLimitMap c A₀ source := RingHom.ext (stageToLimitMap_comp_stageMap c A₀ arrow)
-      have projection : ((original.mapComp
-          ((WithTerminal.incl : I ⥤ WithTerminal I).map arrow).toLoc
-          (WithTerminal.homFrom target).toLoc).inv.toNatTrans.app object).hom =
-          (derivedExtensionScalarsComp.{max uR uA, uM} (stageMap F A₀ arrow)
-            (stageToLimitMap c A₀ target)).hom.app object.obj ≫
-            (derivedExtensionScalarsCongr.{max uR uA, uM} compositionEquality).hom.app object.obj
-              := by
-        exact derivedDiagram_mapComp_inv ringsWithLimit
-          ((WithTerminal.incl : I ⥤ WithTerminal I).map arrow)
-          (WithTerminal.homFrom target) object.obj
-      have coherence := smallTerminalLeg_compatibility original arrow object
-      have projected := congrArg (fun morphism ↦ morphism.hom) coherence
-      refine .trans ?_ (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) projection)))
-      exact projected
+  let original := relativelyPerfectLimitPseudofunctor.{uI, uJ, uR, uA, uM} F c A₀ D Dlim
+  refine ⟨derivedExtensionScalarsComp.{max uR uA, uM}, fun A _ ↦
+    derivedExtensionScalarsId.{max uR uA, uM} A,
+    fun f g P ↦ (derivedExtensionScalarsComp_fac f g P).symm, derivedExtensionScalarsComp_assoc,
+    derivedExtensionScalarsComp_id_left, derivedExtensionScalarsComp_id,
+    exists_relativelyPerfect_stage.{uI, uJ, uR, uA, uM} F c hc A₀ D Dlim, fun K₀ L₀ hK hL ↦ ?_,
+    isTriangulated_stagePerfect.{uI, uJ, uR, uA, uM} F A₀ D,
+    isTriangulated_limitPerfect.{uI, uJ, uR, uA, uM} F c A₀ Dlim,
+    strictStages.{uI, uJ, uR, uA, uM} F c A₀ D Dlim, smallTerminalStageEquivalence original,
+    fun {_ j} f ↦ Functor.isoWhiskerRight (smallTerminalTransitionIso original f)
+      (ObjectProperty.ι (stagePerfect.{uI, uJ, uR, uA, uM} F A₀ D j)), fun i X ↦ ?_,
+    fun f g X ↦ ?_, strictLimit.{uI, uJ, uR, uA, uM} F c A₀ D Dlim,
+    isColimitStrictLimit.{uI, uJ, uR, uA, uM} F c hc A₀ D Dlim,
+    strictLimitEquivalence.{uI, uJ, uR, uA, uM} F c hc A₀ D Dlim,
+    fun i ↦ Functor.isoWhiskerRight (smallTerminalLegIso original i)
+      (ObjectProperty.ι (limitPerfect.{uI, uJ, uR, uA, uM} F c A₀ Dlim)), fun f X ↦ ?_⟩
+  · let U := CategoryTheory.uliftFunctor.{max uI uJ, max uR uA uM + 1}
+    let H := uliftDerivedHomFunctor.{uR, uA, uM} A₀ K₀ L₀
+    exact ⟨stageUnderFunctor F A₀ ⋙ H ⋙ U, fun _ ↦ Equiv.ulift,
+      U.mapCocone (H.mapCocone (stageUnderCocone c A₀)), Equiv.ulift, isColimitOfPreserves U
+        (isColimitStageDerivedHomFunctor.{uI, uJ, uR, uA, uM} F c hc A₀ D₀ K₀ L₀ hK hL),
+      fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
+  · exact (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (mapId_inv_app_hom_relativelyPerfect F c A₀ D Dlim i
+      X _).symm)).trans (congrArg (·.hom) (smallTerminalTransition_id original i X))
+  · exact (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (congrArg (_ ≫ ·)
+      (mapComp_inv_app_hom_relativelyPerfect_stage F c A₀ D Dlim f g X _).symm)))).trans
+        (congrArg (·.hom) (smallTerminalTransition_comp original f g X))
+  · refine .trans ?_ (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (congrArg (_ ≫ ·)
+      (mapComp_inv_app_hom_relativelyPerfect_limit F c A₀ D Dlim f X _))))
+    exact congrArg (·.hom) (smallTerminalLeg_compatibility original f X)
 
 end PseudoCoherence

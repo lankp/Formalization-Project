@@ -195,10 +195,12 @@ def toDqcSupported (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) :
     DqcZ X T ⥤ (DqcSupported X T).FullSubcategory :=
   (DqcSupported X T).lift (ιZ X T) fun E ↦ dqcSupported_iff.2 ⟨E.obj.property, E.property⟩
 
+/-- The functor `toDqcSupported` keeps the complex of an object. -/
 theorem toDqcSupported_obj_obj (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1))
     (E : DqcZ X T) : ((toDqcSupported X T).obj E).obj = E.obj.obj :=
   rfl
 
+/-- On morphisms the functor `toDqcSupported` is the inclusion in `D(𝒪_X)`. -/
 theorem toDqcSupported_map_hom (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1))
     {E F : DqcZ X T} (φ : E ⟶ F) : ((toDqcSupported X T).map φ).hom = (ιZ X T).map φ :=
   rfl

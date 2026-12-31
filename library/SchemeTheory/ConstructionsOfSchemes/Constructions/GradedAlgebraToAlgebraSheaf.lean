@@ -82,20 +82,16 @@ end DCAG.GradedAlgebra
 
 namespace DCAG.CommRingSheaf
 
-/-- The commutative ring structure on a ring whose elements commute. -/
-@[instance_reducible]
-def commRing (S : RingCat.{u}) (h : ∀ a b : S, a * b = b * a) : CommRing S :=
-  { (inferInstance : Ring S) with mul_comm := h }
-
 /-- A ring whose elements commute, as a commutative ring. -/
 def ofRingCat (S : RingCat.{u}) (h : ∀ a b : S, a * b = b * a) : CommRingCat.{u} :=
-  @CommRingCat.of S (commRing S h)
+  let : CommRing S := { (inferInstance : Ring S) with mul_comm := h }
+  .of S
 
 /-- A ring homomorphism between rings whose elements commute, as a morphism of commutative
 rings. -/
 def ofRingCatHom {S T : RingCat.{u}} (hS : ∀ a b : S, a * b = b * a)
     (hT : ∀ a b : T, a * b = b * a) (f : S ⟶ T) : ofRingCat S hS ⟶ ofRingCat T hT :=
-  @CommRingCat.ofHom S T (commRing S hS) (commRing T hT) f.hom
+  CommRingCat.ofHom (R := ofRingCat S hS) (S := ofRingCat T hT) f.hom
 
 variable {C : Type u} [Category.{u} C]
 
@@ -132,8 +128,7 @@ def homMk (O : Sheaf J CommRingCat.{u}) {S : Sheaf J RingCat.{u}}
     O ⟶ sheaf S h :=
   ObjectProperty.homMk
     { app := fun W ↦
-        @CommRingCat.ofHom (O.obj.obj W) (S.obj.obj W) inferInstance
-          (commRing (S.obj.obj W) (h W)) (f.hom.app W).hom
+        CommRingCat.ofHom (S := ofRingCat (S.obj.obj W) (h W)) (f.hom.app W).hom
       naturality := fun W W' g ↦ by
         ext x
         exact congrArg (fun φ ↦ RingCat.Hom.hom φ x) (f.hom.naturality g) }

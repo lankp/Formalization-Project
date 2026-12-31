@@ -3,7 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import TriangulatedCategories.Generation.CompactnessRefutation
+module
+
+public import TriangulatedCategories.Generation.CompactnessRefutation
 
 /-!
 # Compact objects: the zero object
@@ -15,6 +17,8 @@ A zero object of a preadditive category is compact.
 * `DCAG.Examples.isCompactAb_zero`: non-vacuity of `IsCompactAb`: a zero object is compact
   (in any preadditive category).
 -/
+
+public section
 
 universe v u
 

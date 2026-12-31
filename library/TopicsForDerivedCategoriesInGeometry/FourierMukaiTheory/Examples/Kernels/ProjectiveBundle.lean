@@ -3,15 +3,17 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.RankFromBasis
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.DualNumbers
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Kernels.Equivalence
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.ProjectiveBundleZeroKernel
-import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.GermwiseCriterion
-import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.Transport
+module
+
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.RankFromBasis
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.DualNumbers
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Kernels.Equivalence
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.ProjectiveBundleZeroKernel
+public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.GermwiseCriterion
+public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.Transport
 
 /-!
 # The identity functor of a projective bundle over a singular base
@@ -49,7 +51,7 @@ relatively perfect over both factors, `Φ_K^sg` is the identity functor of `D_sg
   Lemma 2.25.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open AlgebraicGeometry (yonedaSpace)

@@ -3,11 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.BaseSpace.Defs
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Smooth
-import Preliminaries.Topology.Specialization.Lifting
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Defs
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.RelativelyPerfect.IdentityMorphism
+module
+
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.BaseSpace.Defs
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Smooth
+public import Preliminaries.Topology.Specialization.Lifting
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Defs
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.RelativelyPerfect.IdentityMorphism
 
 /-!
 # Non-vacuity for
@@ -53,7 +55,7 @@ An elliptic fibration with *nonempty* base is in
 * [GL26] Proposition 11.4, Lemma 11.1, Theorem 1.7.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

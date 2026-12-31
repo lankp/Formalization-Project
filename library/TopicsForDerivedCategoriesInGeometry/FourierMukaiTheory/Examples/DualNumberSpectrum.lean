@@ -54,6 +54,8 @@ def dualNumberPoint (k : Type u) [Field k] :
     rw [← Spec.map_comp, ← Spec.map_id]
     rfl)
 
+/-- The morphism of schemes of the closed point of `Spec k[ε]` is the spectrum of `k[ε] ⟶ k`, `ε ↦
+0`. -/
 @[simp]
 theorem dualNumberPoint_left (k : Type u) [Field k] : (dualNumberPoint k).left =
     Spec.map (CommRingCat.ofHom (TrivSqZeroExt.fstHom k k k).toRingHom) := rfl

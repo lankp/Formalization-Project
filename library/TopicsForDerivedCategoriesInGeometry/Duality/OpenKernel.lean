@@ -159,6 +159,16 @@ theorem hom_shift_eq_zero_of_distTriang_unit {P E C : D B S hS X} (hP : IsZero (
   have h0 : h = 0 := ((pullPushAdj v).homEquiv _ _).symm.injective (hz.eq_of_src _ _)
   rw [hh, h0, zero_comp]
 
+/-- If all morphisms from the shifts of `K` to `E` in `D_qc(X)` are zero, so are those in `D(X)`. -/
+private lemma eq_zero_of_forall_shift_hom_eq_zero {X : AlgebraicSpaces B S hS}
+    {K E : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2}
+    (hE : ∀ (n : ℤ) (g : K⟦n⟧ ⟶ E), g = 0) (n : ℤ)
+    (g : (K.obj : D B S hS X)⟦n⟧ ⟶ (E.obj : D B S hS X)) : g = 0 := by
+  let e : ((K⟦n⟧).obj : D B S hS X) ≅ (K.obj : D B S hS X)⟦n⟧ :=
+    ((ObjectProperty.ι _).commShiftIso n).app K
+  have h : e.hom ≫ g = 0 := congrArg (fun f ↦ f.hom) (hE n (ObjectProperty.homMk (e.hom ≫ g)))
+  exact (cancel_epi e.hom).1 (h.trans comp_zero.symm)
+
 include hXqc hXqs in
 /-- **The kernel of `Lv^* : D_qc(X) ⥤ D_qc(V)` is detected by one compact object killed by
 `Lv^*`**: the perfect generator `K` of `D_{qc,T}(X)`, `T = |X| ∖ |V|` (Stacks 0AEC, 09M8); an
@@ -179,12 +189,7 @@ theorem exists_isCompactObject_isZero_pull_forall_isIso_unit :
   intro E hE
   let P' : D B S hS X := P
   let Eo : D B S hS X := E.obj
-  have hE' : ∀ (n : ℤ) (g : P'⟦n⟧ ⟶ Eo), g = 0 := by
-    intro n g
-    let e : ((K⟦n⟧).obj : D B S hS X) ≅ P'⟦n⟧ := ((ObjectProperty.ι _).commShiftIso n).app K
-    let g' : K⟦n⟧ ⟶ E := ObjectProperty.homMk (e.hom ≫ g)
-    have h2 : e.hom ≫ g = 0 := congrArg (fun f ↦ f.hom) (hE n g')
-    exact (cancel_epi e.hom).1 (h2.trans comp_zero.symm)
+  have hE' : ∀ (n : ℤ) (g : P'⟦n⟧ ⟶ Eo), g = 0 := eq_zero_of_forall_shift_hom_eq_zero hE
   obtain ⟨C, a, b, hT, hCT⟩ := exists_triangle_unit v hv Eo
   have hEqc : AlgebraicSpace.Dqc X ((push v).obj ((pull v).obj E.obj)) :=
     AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS v hvqc
@@ -222,6 +227,13 @@ theorem exists_kill_open {c E : Space.QuasicoherentDerivedCategory.{u, u} B S hS
   exact exists_kill_of_locallySmall (openAdj v hv hvqc) (fun _ : PUnit.{u + 1} ↦ K)
     (fun _ ↦ hKc) (fun _ ↦ hLK) (fun E hE ↦ hloc E fun n g ↦ hE PUnit.unit n g) hc α hE
 
+/-- The property of being an object of a family with one member `M` is that of being `M`. -/
+private lemma ofObj_punit_eq_singleton {C : Type*} [Category* C] (M : C) :
+    ObjectProperty.ofObj (fun _ : PUnit.{u + 1} ↦ M) = ObjectProperty.singleton M := by
+  ext E
+  rw [ObjectProperty.ofObj_iff, ObjectProperty.singleton_iff]
+  exact ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨PUnit.unit, h⟩⟩
+
 include hv hvqc hXqc hXqs in
 /-- **Thomason's lift** ([Stacks, Tag 08EK]): if `v : V ⟶ X` is a quasi-compact open immersion and
 `P ∈ D_qc(X)` has compact restriction to `V`, there are a compact `G ∈ D_qc(X)` and a map
@@ -245,13 +257,9 @@ theorem exists_isCompactObject_hom_biprod_shift
   have : L.Additive := adj.left_adjoint_additive
   have : PreservesBinaryBiproducts L := preservesBinaryBiproducts_of_preservesBiproducts L
   obtain ⟨M, hMc, hMgen⟩ :=
-    exists_isCompactObject_isWeakTriangulatedGenerator_of_qcqs B S hS X hXqc
-      hXqs
+    exists_isCompactObject_isWeakTriangulatedGenerator_of_qcqs B S hS X hXqc hXqs
   have hM : (ObjectProperty.ofObj (fun _ : PUnit.{u + 1} ↦ M)).IsWeakTriangulatedGenerator := by
-    convert hMgen using 1
-    ext E
-    rw [ObjectProperty.ofObj_iff, ObjectProperty.singleton_iff]
-    exact ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨PUnit.unit, h⟩⟩
+    rwa [ofObj_punit_eq_singleton]
   obtain ⟨c, hc, ⟨ec⟩⟩ := exists_isCompactObject_iso_biprod_shift_of_locallySmall adj
     (fun _ : PUnit.{u + 1} ↦ K) (fun _ ↦ hKc) (fun _ ↦ hLK)
     (fun E hE ↦ hloc E fun n g ↦ hE PUnit.unit n g) (fun _ : PUnit.{u + 1} ↦ M) (fun _ ↦ hMc)

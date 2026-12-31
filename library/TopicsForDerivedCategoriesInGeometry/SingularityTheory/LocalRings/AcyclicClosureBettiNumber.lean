@@ -72,8 +72,8 @@ theorem ncard_weight_eq_le_card_monomials [∀ i, Finite (G.indices i)]
       · simp only [f]
         rw [Finsupp.embDomain_of_notMem_range _ _ _ h]
         exact Nat.zero_le _
-    · rw [weight, Finsupp.sum_embDomain, Finsupp.sum_fintype _ _ (by simp), ← hν]
-      rfl
+    · rw [weight, Finsupp.sum_embDomain, Finsupp.sum_fintype _ _ (by simp)]
+      exact hν
   rw [← Nat.card_coe_set_eq]
   refine Nat.card_le_card_of_injective (fun ν ↦ (⟨f ν.1, hf ν.1 ν.2⟩ : G.Monomials n)) ?_
   intro ν ν' h

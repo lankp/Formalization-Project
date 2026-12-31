@@ -53,10 +53,9 @@ namespace DCAG.CompleteIntersection
 
 variable (k A : Type u) [CommRing k] [CommRing A] [Algebra k A]
 
-set_option quotPrecheck false in
 /-- The second inclusion `A → A ⊗[k] A`. -/
 local notation "ι₂" =>
-  (Algebra.TensorProduct.includeRight (R := k) (A := A) (B := A)).toRingHom
+  AlgHom.toRingHom (Algebra.TensorProduct.includeRight (R := k) (A := A) (B := A))
 
 /-- The exchange of the two factors of `A ⊗[k] A` turns the multiplication by `a` on the left factor
 into the multiplication by `1 ⊗ a`. -/

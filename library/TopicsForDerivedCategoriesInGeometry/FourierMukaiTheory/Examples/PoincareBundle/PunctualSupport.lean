@@ -204,9 +204,8 @@ theorem maximalIdeal_le_annihilator_stalk_of_pullback (M : X.Modules)
   have h1 := congrArg pe h0
   rw [map_smul, map_zero, pe.apply_symm_apply] at h1
   refine Eq.trans ?_ h1
-  rw [TensorProduct.tmul_smul, algebra_compatible_smul
-    ((Spec (X.presheaf.stalk e)).presheaf.stalk cp) a]
-  rfl
+  rw [TensorProduct.tmul_smul]
+  exact algebra_compatible_smul ((Spec (X.presheaf.stalk e)).presheaf.stalk cp) a _
 
 /-- The stalks of a zero module vanish. -/
 theorem subsingleton_stalk_of_isZero {Y : Scheme.{u}} {N : Y.Modules} (h : IsZero N) (y : Y) :

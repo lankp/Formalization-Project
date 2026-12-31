@@ -3,20 +3,22 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
-import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
-import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
-import Preliminaries.MoreOnAlgebra.BaseChange
-import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
-import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
-import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
-import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
-import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
-import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
+module
+
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
 
 /-!
 # The common hypotheses on a kernel: the zero kernel over an affine base
@@ -41,6 +43,8 @@ faithful, and an equivalence, on every full subcategory.
 
 * [GL26] Theorem 1.7, Setup 2.20.
 -/
+
+public section
 
 universe u
 

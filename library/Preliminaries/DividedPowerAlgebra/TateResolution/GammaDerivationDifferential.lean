@@ -120,8 +120,8 @@ theorem gammaDerivationDifferential_leftSMulLinear_comp (n : ℤ) (ϑ : A →ₗ
   ext a
   simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.comp_apply,
     gammaDerivationDifferential_apply, map_sub, map_smul]
-  rw [leftSMulLinear_apply, d_leftSMul U hb, hs, smul_sub, mul_smul, add_sub_assoc]
-  rfl
+  rw [leftSMulLinear_apply, d_leftSMul U hb, hs, smul_sub, mul_smul]
+  exact add_sub_assoc _ _ _
 
 end Differential
 

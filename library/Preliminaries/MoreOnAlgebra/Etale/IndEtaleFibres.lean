@@ -41,9 +41,6 @@ primes `q₁, …, q_r` of `B`, exactly the primes of `B` lying over `p`, such t
 
 @[expose] public section
 
--- The algebra structures on the fibres and their colimits agree after unfolding.
-set_option backward.isDefEq.respectTransparency false
-
 open TensorProduct
 
 universe u v w x y
@@ -113,12 +110,12 @@ theorem Ring.DirectLimit.exists_ringEquiv {B : Type*} [CommRing B] [Algebra A B]
     (fun i ↦ (g i : G i →+* B)) (fun i j h x ↦ hcocone i j h x) with hLift
   have hLsurj : Function.Surjective Lift := fun b ↦ by
     obtain ⟨i, x, hx⟩ := hsurj b
-    exact ⟨Ring.DirectLimit.of G _ i x, by rw [hLift, Ring.DirectLimit.lift_of]; exact hx⟩
+    exact ⟨Ring.DirectLimit.of G _ i x, (Ring.DirectLimit.lift_of ..).trans hx⟩
   have hLinj : Function.Injective Lift := by
     rw [injective_iff_map_eq_zero]
     intro z hz
     obtain ⟨i, x, rfl⟩ := Ring.DirectLimit.exists_of z
-    rw [hLift, Ring.DirectLimit.lift_of] at hz
+    replace hz := (Ring.DirectLimit.lift_of ..).symm.trans hz
     obtain ⟨j, h, hfj⟩ := hinj i x 0 (by rw [map_zero]; exact hz)
     rw [map_zero] at hfj
     rw [← Ring.DirectLimit.of_f (f := fun i j h ↦ ((f i j h : G i →+* G j) : G i → G j)) h]
@@ -126,8 +123,8 @@ theorem Ring.DirectLimit.exists_ringEquiv {B : Type*} [CommRing B] [Algebra A B]
     rw [hfj, map_zero]
   refine ⟨(RingEquiv.ofBijective Lift ⟨hLinj, hLsurj⟩).symm, fun i w ↦ ?_⟩
   rw [RingEquiv.symm_apply_eq]
-  change g i w = Lift (Ring.DirectLimit.of G _ i w)
-  simp [hLift, Ring.DirectLimit.lift_of]
+  exact (Ring.DirectLimit.lift_of (f := fun i j h ↦ ((f i j h : G i →+* G j) : G i → G j)) B
+    (fun i ↦ (g i : G i →+* B)) (fun i j h x ↦ hcocone i j h x) i w).symm
 
 /-- The algebra maps `K → K ⊗[A] G i` assemble into a ring map `K → colimᵢ (K ⊗[A] G i)`. -/
 theorem Ring.DirectLimit.exists_ringHom_baseChange_left :
@@ -225,8 +222,7 @@ theorem Ring.DirectLimit.lift_baseChange_injective {B : Type*} [CommRing B] [Alg
   refine Function.LeftInverse.injective (g := Ψ) fun z ↦ ?_
   induction z using Ring.DirectLimit.induction_on with
   | _ i x =>
-    rw [Ring.DirectLimit.lift_of]
-    exact hΨ i x
+    exact (congrArg Ψ (Ring.DirectLimit.lift_of ..)).trans (hΨ i x)
 
 end BaseChange
 
@@ -278,8 +274,11 @@ theorem Algebra.IsFilteredColimitEtale.baseChange {A : Type u} {B : Type v} (K :
       Algebra.TensorProduct.directedSystem_baseChange K f hds
     have hofeq : Ring.DirectLimit.of (fun i ↦ K ⊗[A] G i) (fun i j h ↦ (F i j h : _ → _)) i₀ x₁ =
         Ring.DirectLimit.of (fun i ↦ K ⊗[A] G i) (fun i j h ↦ (F i j h : _ → _)) i₀ x₂ :=
+      let G' : (i : ι) → (K ⊗[A] G i →+* K ⊗[A] B) := fun i ↦
+        (Algebra.TensorProduct.map (AlgHom.id K K) (g i) : K ⊗[A] G i →+* K ⊗[A] B)
       Ring.DirectLimit.lift_baseChange_injective K f g hcocone e he
-        (by rw [Ring.DirectLimit.lift_of, Ring.DirectLimit.lift_of]; exact hx)
+        (((Ring.DirectLimit.lift_of (K ⊗[A] B) G' _ i₀ x₁).trans hx).trans
+          (Ring.DirectLimit.lift_of (K ⊗[A] B) G' _ i₀ x₂).symm)
     obtain ⟨j, hj, hfj⟩ := Ring.DirectLimit.of.zero_exact (f' := F)
       (show Ring.DirectLimit.of (fun i ↦ K ⊗[A] G i) (fun i j h ↦ (F i j h : _ → _)) i₀
         (x₁ - x₂) = 0 by rw [map_sub, hofeq, sub_self])
@@ -434,8 +433,8 @@ private theorem Ideal.algebraMap_residueField_mem_range {A : Type u} {B : Type v
     (fun _ _ ↦ mul_comm _ _)
   refine ⟨Algebra.TensorProduct.includeRight b, ?_⟩
   change Φ_A ((1 : p.ResidueField) ⊗ₜ[A] b) = _
-  rw [Algebra.TensorProduct.lift_tmul]
-  simp [φ2, IsScalarTower.toAlgHom_apply]
+  exact (Algebra.TensorProduct.lift_tmul ..).trans
+    ((congrArg (· * φ2 b) (map_one φ1)).trans (one_mul _))
 
 /-- The map from the fibre is a map of algebras over the residue field. -/
 private theorem Ideal.fiber_residue_algebraMap_comp {A : Type u} {B : Type v} [CommRing A]

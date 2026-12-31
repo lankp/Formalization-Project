@@ -120,8 +120,6 @@ structure SplitFilteredFreeResolution {R : Type u} [Ring R] [Small.{v} R]
   telescope_distinguished : Triangle.mk (DerivedCategory.Q.map alpha)
     (DerivedCategory.Q.map (beta ≫ f)) delta ∈ distinguishedTriangles
 
--- Contractible triangles and their rotations agree only after unfolding.
-set_option backward.isDefEq.respectTransparency false in
 private theorem property_of_iso
     {C : Type*} [Category* C] [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
     [∀ n : ℤ, (CategoryTheory.shiftFunctor C n).Additive] [Pretriangulated C]
@@ -136,7 +134,9 @@ private theorem property_of_iso
   have hΔ : Δ ∈ distinguishedTriangles :=
     isomorphic_distinguished _ (contractible_distinguished X) _
       (Triangle.isoMk Δ (contractibleTriangle X) (Iso.refl _) e.symm (Iso.refl _)
-        (by simp [Δ]) (by simp [Δ]) (by simp [Δ]))
+        (e.hom_inv_id.trans (Category.comp_id _).symm)
+        (Limits.zero_comp.trans Limits.comp_zero.symm)
+        (Limits.zero_comp.trans Limits.comp_zero.symm))
   exact (htri Δ hΔ).2 hX hzero
 
 private theorem property_coproduct_of_small
@@ -253,9 +253,6 @@ end Telescope
 namespace Resolution
 
 open CochainComplex CochainComplex.HomComplex HomologicalComplex
-
--- The terms of the attached cells and mapping cones agree only after unfolding.
-set_option backward.isDefEq.respectTransparency false
 
 variable {R : Type u} [Ring R] [Small.{v} R]
 
@@ -380,6 +377,12 @@ private noncomputable def attachmentMap {F M : CochainComplex (ModuleCat.{v} R) 
     (f : F ⟶ M) : attachmentCells f ⟶ F :=
   Sigma.desc fun z : Attachment f ↦ fromCell (z.n + 1) z.x z.cycle
 
+/-- The attaching map on the cell of `z`. -/
+private lemma ι_attachmentMap {F M : CochainComplex (ModuleCat.{v} R) ℤ} (f : F ⟶ M)
+    (z : Attachment f) :
+    Sigma.ι (fun z : Attachment f ↦ cell (R := R) (z.n + 1)) z ≫ attachmentMap f =
+      fromCell (z.n + 1) z.x z.cycle := Sigma.ι_comp_desc _ _
+
 /-- The nullhomotopy of the attaching map followed by `f`, given by the elements `y`. -/
 private noncomputable def attachmentNullhomotopy {F M : CochainComplex (ModuleCat.{v} R) ℤ}
     (f : F ⟶ M) : Cochain (attachmentCells f) M (-1) :=
@@ -390,9 +393,10 @@ private lemma attachmentNullhomotopy_δ {F M : CochainComplex (ModuleCat.{v} R) 
     δ (-1) 0 (attachmentNullhomotopy f) = Cochain.ofHom (attachmentMap f ≫ f) := by
   apply cochain_ext (fun z : Attachment f ↦ cell (R := R) (z.n + 1))
   intro z
-  rw [← δ_ofHom_comp, attachmentNullhomotopy, cochainDesc_ι]
-  rw [← Cochain.ofHom_comp, attachmentMap, Sigma.ι_comp_desc_assoc,
-    Cochain.ofHom_comp, fromCell_cochain, ← Cochain.fromSingleMk_postcomp,
+  refine (δ_ofHom_comp _ _ _).symm.trans ((congrArg (δ (-1) 0) (cochainDesc_ι _ _ z)).trans ?_)
+  refine Eq.trans ?_ ((congrArg Cochain.ofHom ((Category.assoc _ _ _).symm.trans
+    (ι_attachmentMap f z =≫ f))).symm.trans (Cochain.ofHom_comp _ _))
+  rw [Cochain.ofHom_comp, fromCell_cochain, ← Cochain.fromSingleMk_postcomp,
     Cochain.δ_fromSingleMk _ _ _ (z.n + 1) (add_zero _)]
   simp [z.boundary]
 
@@ -411,7 +415,7 @@ private noncomputable def nextInclusion {F M : CochainComplex (ModuleCat.{v} R) 
 
 @[local simp] private lemma nextInclusion_nextMap
     {F M : CochainComplex (ModuleCat.{v} R) ℤ} (f : F ⟶ M) :
-    nextInclusion f ≫ nextMap f = f := by simp [nextInclusion, nextMap]
+    nextInclusion f ≫ nextMap f = f := mappingCone.inr_desc _ _ _ _
 
 private theorem moduleCat_exactColimits_nat (R : Type u) [Ring R] :
     HasExactColimitsOfShape ℕ (ModuleCat.{v} R) := by
@@ -501,18 +505,23 @@ private lemma nextInclusion_kills {F M : CochainComplex (ModuleCat.{v} R) ℤ}
   let z : Attachment f := ⟨m, x, y, hx, hy⟩
   let g : cell (R := R) (m + 1) ⟶ attachmentCells f :=
     Sigma.ι (fun z : Attachment f ↦ cell (R := R) (z.n + 1)) z
-  have hg : g ≫ attachmentMap f = fromCell (m + 1) x hx := by
-    simp [g, attachmentMap, z]
+  have hg : g ≫ attachmentMap f = fromCell (m + 1) x hx := ι_attachmentMap f z
   let a := g.f (m + 1) (cellGenerator (m + 1))
   have ha : (attachmentCells f).d (m + 1) (m + 1 + 1) a = 0 := cell_generator_d_eq_zero g
   refine ⟨(mappingCone.inl (attachmentMap f)).v (m + 1) m (by lia) a, ?_⟩
   have h := mappingCone.inl_v_d (attachmentMap f) (m + 1) m (m + 1 + 1)
     (by lia) (by lia)
-  have h' := congrArg (fun k : (attachmentCells f).X (m + 1) ⟶ (next f).X (m + 1) ↦ k a) h
+  have h' : (mappingCone (attachmentMap f)).d m (m + 1)
+        ((mappingCone.inl (attachmentMap f)).v (m + 1) m (by lia) a) =
+      (mappingCone.inr (attachmentMap f)).f (m + 1) ((attachmentMap f).f (m + 1) a) -
+        (mappingCone.inl (attachmentMap f)).v (m + 1 + 1) (m + 1) (by lia)
+          ((attachmentCells f).d (m + 1) (m + 1 + 1) a) :=
+    congrArg (fun k : (attachmentCells f).X (m + 1) ⟶ (next f).X (m + 1) ↦ k a) h
   have hax : (attachmentMap f).f (m + 1) a = x := by
     have e := congrArg (fun k : cell (m + 1) ⟶ F ↦ k.f (m + 1) (cellGenerator (m + 1))) hg
     simpa [a] using e
-  simpa [next, nextInclusion, ModuleCat.comp_apply, ha, hax] using h'
+  rw [hax, ha, map_zero, sub_zero] at h'
+  exact h'
 
 private theorem nextInclusion_kills_homologyKernel
     {F M : CochainComplex (ModuleCat.{v} R) ℤ} (f : F ⟶ M) (n : ℤ)
@@ -532,8 +541,8 @@ private theorem exists_homologyMap_bottomMap_eq {M : CochainComplex (ModuleCat.{
   let j : Cycles M := ⟨n, M.iCycles n z, hzcycle⟩
   let g : cell (R := R) n ⟶ bottom M :=
     Sigma.ι (fun z : Cycles M ↦ cell (R := R) z.1) j
-  have hg : g ≫ bottomMap M = fromCell n (M.iCycles n z) hzcycle := by
-    simp [g, bottomMap, j]
+  have hg : g ≫ bottomMap M = fromCell n (M.iCycles n z) hzcycle :=
+    Sigma.ι_comp_desc _ _
   let a := g.f n (cellGenerator n)
   have ha : (bottom M).d n (n + 1) a = 0 := cell_generator_d_eq_zero g
   let c : (bottom M).cycles n :=
@@ -583,17 +592,17 @@ private noncomputable def diagram (M : CochainComplex (ModuleCat.{v} R) ℤ) :
     ℕ ⥤ CochainComplex (ModuleCat.{v} R) ℤ :=
   Functor.ofSequence (stageInclusion M) ⋙ Over.forget M
 
+private lemma diagram_map_succ (M : CochainComplex (ModuleCat.{v} R) ℤ) (p : ℕ) :
+    (diagram M).map (homOfLE (Nat.le_succ p)) = nextInclusion (stages M p).hom :=
+  congrArg (Over.forget M).map (Functor.ofSequence_map_homOfLE_succ (stageInclusion M) p)
+
 /-- The complex `M` as a cocone over the sequence of the stages. -/
 private noncomputable def augmentationCocone (M : CochainComplex (ModuleCat.{v} R) ℤ) :
     Cocone (diagram M) where
   pt := M
-  ι := NatTrans.ofSequence (fun p ↦ (stages M p).hom) (by
-    intro p
-    simp [diagram, stageInclusion, stages])
-
-private lemma diagram_map_succ (M : CochainComplex (ModuleCat.{v} R) ℤ) (p : ℕ) :
-    (diagram M).map (homOfLE (Nat.le_succ p)) = nextInclusion (stages M p).hom := by
-  simp [diagram, stageInclusion]
+  ι := NatTrans.ofSequence (fun p ↦ (stages M p).hom) fun p ↦
+    (diagram_map_succ M p =≫ _).trans
+      ((nextInclusion_nextMap _).trans (Category.comp_id _).symm)
 
 private theorem augmentation_quasiIso (M : CochainComplex (ModuleCat.{v} R) ℤ) :
     QuasiIso (colimit.desc (diagram M) (augmentationCocone M)) := by
@@ -714,9 +723,10 @@ private theorem exists_distinguished_of_quasiIso
   refine ⟨δ, isomorphic_distinguished _ (DerivedCategory.triangleOfSES_distinguished hS) _ ?_⟩
   refine Triangle.isoMk _ _ (Iso.refl _) (Iso.refl _) (asIso (DerivedCategory.Q.map f)).symm
     ?_ ?_ ?_
-  · simp
-  · simp [DerivedCategory.triangleOfSES, Functor.map_comp]
-  · simp [δ, DerivedCategory.triangleOfSES]
+  · exact (Category.comp_id _).trans (Category.id_comp _).symm
+  · refine ((DerivedCategory.Q.map_comp S.g f =≫ _).trans (Category.assoc _ _ _)).trans ?_
+    exact (_ ≫= IsIso.hom_inv_id _).trans ((Category.comp_id _).trans (Category.id_comp _).symm)
+  · exact (_ ≫= (CategoryTheory.shiftFunctor _ (1 : ℤ)).map_id _).trans (Category.comp_id _)
 
 /-- A stage, the next one, and the shifted complex of attached cells. -/
 private noncomputable abbrev stageSequence (M : CochainComplex (ModuleCat.{v} R) ℤ) (p : ℕ) :
@@ -725,12 +735,19 @@ private noncomputable abbrev stageSequence (M : CochainComplex (ModuleCat.{v} R)
     (mappingCone.triangleRotateShortComplex (attachmentMap (stages M p).hom)).g
     (diagram_map_comp_eq_zero p)
 
+private theorem shortExact_mk_of_eq {C : Type*} [Category* C] [HasZeroMorphisms C] {X Y Z : C}
+    {f f' : X ⟶ Y} (h : f = f') {g : Y ⟶ Z} (w : f ≫ g = 0) (w' : f' ≫ g = 0)
+    (hS : (ShortComplex.mk f' g w').ShortExact) : (ShortComplex.mk f g w).ShortExact := by
+  subst h
+  exact hS
+
 private theorem stageSequence_shortExact (M : CochainComplex (ModuleCat.{v} R) ℤ) (p : ℕ) :
     (stageSequence M p).ShortExact := by
-  refine HomologicalComplex.shortExact_of_degreewise_shortExact _ fun n ↦ ?_
-  convert (mappingCone.triangleRotateShortComplexSplitting (attachmentMap (stages M p).hom)
-    n).shortExact using 1
-  simp [stageSequence, diagram_map_succ, nextInclusion, CategoryTheory.ShortComplex.map]
+  have h : (mappingCone.triangleRotateShortComplex (attachmentMap (stages M p).hom)).ShortExact :=
+    HomologicalComplex.shortExact_of_degreewise_shortExact _ fun n ↦
+      (mappingCone.triangleRotateShortComplexSplitting (attachmentMap (stages M p).hom)
+        n).shortExact
+  exact shortExact_mk_of_eq (diagram_map_succ M p) _ _ h
 
 /-- The telescope of the stages and `M` form a distinguished triangle. -/
 private theorem exists_telescope_distinguished (M : CochainComplex (ModuleCat.{v} R) ℤ) :

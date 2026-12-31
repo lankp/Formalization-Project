@@ -49,7 +49,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 variable (k : Type u) [Field k]
 
 -- the ring `k[t] / (t²)`
-set_option quotPrecheck false in
 local notation "R₂" => k[X] ⧸ Ideal.span {(Polynomial.X : k[X]) ^ 2}
 
 /-- The polynomial `X ^ 2` is a nonzerodivisor of `k[X]`, for a field `k`. -/

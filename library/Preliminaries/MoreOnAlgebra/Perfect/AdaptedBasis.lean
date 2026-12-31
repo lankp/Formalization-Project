@@ -158,6 +158,28 @@ private lemma exists_fin_linearIndependent {k V M : Type*} [Field k] [AddCommGro
 
 variable {k : Type u} [Field k]
 
+/-- A family whose image under `f` is a basis of the image of `f` has as many elements as the rank
+of `f`. -/
+private lemma eq_finrank_range_of_linearIndependent {V W M : Type*} [AddCommGroup V] [Module k V]
+    [AddCommGroup W] [Module k W] (f : V →ₗ[k] W) {ι : M → V}
+    (hι : Submodule.span k (Set.range ι) = ⊤) {m : ℕ} {β : Fin m → M}
+    (hβ : LinearIndependent k ((f ∘ ι) ∘ β)) (hs : Submodule.span k (Set.range ((f ∘ ι) ∘ β)) =
+      Submodule.span k (Set.range (f ∘ ι))) : m = Module.finrank k f.range := by
+  have := finrank_span_eq_card hβ
+  rw [hs, Set.range_comp, Fintype.card_fin] at this
+  rw [← this, LinearMap.range_eq_map, ← hι, Submodule.map_span]
+
+/-- A family that spans `V` modulo the span of `v` spans `V` together with `v`. -/
+private lemma span_range_sumElim_eq_top {V M κ κ' : Type*} [AddCommGroup V] [Module k V] {ι : M → V}
+    (hι : Submodule.span k (Set.range ι) = ⊤) (v : κ → V) (η : κ' → M)
+    (h : Submodule.span k (Set.range (((Submodule.span k (Set.range v)).mkQ ∘ ι) ∘ η)) =
+      Submodule.span k (Set.range ((Submodule.span k (Set.range v)).mkQ ∘ ι))) :
+    Submodule.span k (Set.range (Sum.elim v (ι ∘ η))) = ⊤ := by
+  rw [Set.Sum.elim_range, Submodule.span_union, ← Submodule.map_mkQ_eq_top, Submodule.map_span,
+    ← Set.range_comp, ← Function.comp_assoc]
+  refine h.trans ?_
+  rw [Set.range_comp, ← Submodule.map_span, hι, Submodule.map_top, Submodule.range_mkQ]
+
 /-- The dimension of a term of a complex of finite-dimensional vector spaces is that of the homology
 plus the ranks of the two differentials. -/
 theorem finrank_homology_add_finrank_range (C : CochainComplex (ModuleCat.{v} k) ℤ)
@@ -170,15 +192,48 @@ theorem finrank_homology_add_finrank_range (C : CochainComplex (ModuleCat.{v} k)
       Module.finrank k (LinearMap.ker T.g.hom ⧸ LinearMap.range T.moduleCatToCycles) :=
     (ShortComplex.homologyMapIso (C.isoSc' i j l (by simp [← hij]) (by simp [hjl])) ≪≫
       T.moduleCatHomologyIso).toLinearEquiv.finrank_eq
-  have h₂ : (T.moduleCatToCycles.range).map (LinearMap.ker T.g.hom).subtype = T.f.hom.range := by
-    rw [← LinearMap.range_comp]
-    rfl
+  have h₂ : (T.moduleCatToCycles.range).map (LinearMap.ker T.g.hom).subtype = T.f.hom.range :=
+    (LinearMap.range_comp _ _).symm
   have h₃ := (T.moduleCatToCycles.range).finrank_quotient_add_finrank
   have h₄ := T.g.hom.finrank_range_add_finrank_ker
   have h₅ := Submodule.finrank_map_subtype_eq (LinearMap.ker T.g.hom) T.moduleCatToCycles.range
   rw [h₂] at h₅
   change _ + Module.finrank k T.f.hom.range + Module.finrank k T.g.hom.range = Module.finrank k T.X₂
   lia
+
+/-- If the families `βᵢ` give bases of the images of the differentials, then `d βᵢ` and `βᵢ₊₁` are
+completed to a basis of the term of degree `i + 1` by as many elements as its homology has
+dimensions. -/
+private theorem exists_adapted_family (V : CochainComplex (ModuleCat.{v} k) ℤ)
+    [∀ i, Module.Finite k (V.X i)] {M : ℤ → Type w} (ι : ∀ i, M i → V.X i)
+    (hι : ∀ i, Submodule.span k (Set.range (ι i)) = ⊤) {m : ℤ → ℕ} {β : ∀ i, Fin (m i) → M i}
+    (hβ : ∀ i, LinearIndependent k ((V.d i (i + 1) ∘ ι i) ∘ β i))
+    (hsβ : ∀ i, Submodule.span k (Set.range ((V.d i (i + 1) ∘ ι i) ∘ β i)) =
+      Submodule.span k (Set.range (V.d i (i + 1) ∘ ι i))) (i : ℤ) :
+    ∃ η : Fin (Module.finrank k (V.homology (i + 1))) → M (i + 1),
+      Function.Bijective (Finsupp.linearCombination k (Sum.elim (Sum.elim
+        (V.d i (i + 1) ∘ ι i ∘ β i) (ι (i + 1) ∘ β (i + 1))) (ι (i + 1) ∘ η))) := by
+  set j := i + 1
+  have hker (a : Fin (m i)) : (V.d i j (ι i (β i a))) ∈ LinearMap.ker (V.d j (j + 1)).hom :=
+    ConcreteCategory.congr_hom (V.d_comp_d i j (j + 1)) (ι i (β i a))
+  have h₀ : LinearIndependent k (Sum.elim (V.d i j ∘ ι i ∘ β i) (ι j ∘ β j)) :=
+    LinearIndependent.sumElim_of_quotient (M' := LinearMap.ker (V.d j (j + 1)).hom)
+      (f := fun a ↦ ⟨_, hker a⟩) (.of_comp (Submodule.subtype _) (hβ i)) _
+      (.of_comp ((LinearMap.ker (V.d j (j + 1)).hom).liftQ (V.d j (j + 1)).hom le_rfl) (hβ j))
+  let N := Submodule.span k (Set.range (Sum.elim (V.d i j ∘ ι i ∘ β i) (ι j ∘ β j)))
+  obtain ⟨n, η, hη, hsη⟩ := exists_fin_linearIndependent (k := k) (N.mkQ ∘ ι j)
+  have h₁ := LinearIndependent.sumElim_of_quotient (M' := N)
+    (f := fun a ↦ ⟨_, Submodule.subset_span ⟨a, rfl⟩⟩) (.of_comp N.subtype h₀) _ hη
+  have h₂ := span_range_sumElim_eq_top (hι j) _ η hsη
+  obtain rfl : n = Module.finrank k (V.homology j) := by
+    have e := Module.finrank_eq_card_basis (Module.Basis.mk h₁ h₂.ge)
+    simp only [Fintype.card_sum, Fintype.card_fin] at e
+    have a₁ : m i = Module.finrank k (V.d i j).hom.range :=
+      eq_finrank_range_of_linearIndependent _ (hι i) (hβ i) (hsβ i)
+    have a₂ := eq_finrank_range_of_linearIndependent (V.d j (j + 1)).hom (hι j) (hβ j) (hsβ j)
+    have a₃ := finrank_homology_add_finrank_range V i j (j + 1) rfl rfl
+    lia
+  exact ⟨η, (bijective_linearCombination_iff _).2 ⟨h₁, h₂⟩⟩
 
 /-- The terms of a complex of finite-dimensional vector spaces have bases adapted to the
 differentials, whose elements are images under given maps with spanning images. -/
@@ -198,46 +253,8 @@ theorem exists_adapted_families (V : CochainComplex (ModuleCat.{v} k) ℤ)
     refine ⟨m, β, η, fun i j hij ↦ ?_⟩
     obtain rfl : i = j - 1 := by lia
     exact hη j
-  have h (i : ℤ) := exists_fin_linearIndependent (k := k) (V.d i (i + 1) ∘ ι i)
-  choose m β hβ hsβ using h
-  refine ⟨m, β, ?_⟩
-  rintro i j hij
-  have hβj := hβ j
-  have hker (a : Fin (m i)) : (V.d i j (ι i (β i a))) ∈ LinearMap.ker (V.d j (j + 1)).hom :=
-    ConcreteCategory.congr_hom (V.d_comp_d i j (j + 1)) (ι i (β i a))
-  subst hij
-  set j := i + 1
-  have h₀ : LinearIndependent k (Sum.elim (V.d i j ∘ ι i ∘ β i) (ι j ∘ β j)) :=
-    LinearIndependent.sumElim_of_quotient (M' := LinearMap.ker (V.d j (j + 1)).hom)
-      (f := fun a ↦ ⟨_, hker a⟩) (.of_comp (Submodule.subtype _) (hβ i)) _
-      (.of_comp ((LinearMap.ker (V.d j (j + 1)).hom).liftQ (V.d j (j + 1)).hom le_rfl) hβj)
-  let N := Submodule.span k (Set.range (Sum.elim (V.d i j ∘ ι i ∘ β i) (ι j ∘ β j)))
-  obtain ⟨n, η, hη, hsη⟩ := exists_fin_linearIndependent (k := k) (N.mkQ ∘ ι j)
-  have h₁ := LinearIndependent.sumElim_of_quotient (M' := N)
-    (f := fun a ↦ ⟨_, Submodule.subset_span ⟨a, rfl⟩⟩) (.of_comp N.subtype h₀) _ hη
-  have h₂ : Submodule.span k (Set.range (Sum.elim (Sum.elim (V.d i j ∘ ι i ∘ β i) (ι j ∘ β j))
-      (ι j ∘ η))) = ⊤ := by
-    rw [Set.Sum.elim_range, Submodule.span_union, ← Submodule.map_mkQ_eq_top, Submodule.map_span,
-      ← Set.range_comp, ← Function.comp_assoc]
-    refine hsη.trans ?_
-    rw [Set.range_comp, ← Submodule.map_span, hι, Submodule.map_top, Submodule.range_mkQ]
-  have hn : n = Module.finrank k (V.homology j) := by
-    have e₁ := Module.finrank_eq_card_basis (Module.Basis.mk h₁ h₂.ge)
-    have e₂ (l : ℤ) : m l = Module.finrank k (V.d l (l + 1)).hom.range := by
-      have := finrank_span_eq_card (hβ l)
-      rw [hsβ, Set.range_comp, Fintype.card_fin] at this
-      rw [← this, LinearMap.range_eq_map, ← hι l, Submodule.map_span]
-    have e₃ := finrank_homology_add_finrank_range V i j (j + 1) rfl rfl
-    simp only [Fintype.card_sum, Fintype.card_fin] at e₁
-    have a₁ := e₂ i
-    have a₂ := e₂ j
-    change n = Module.finrank k (V.homology j)
-    change m i = Module.finrank k (V.d i j).hom.range at a₁
-    lia
-  subst hn
-  refine ⟨η, ?_⟩
-  rw [Function.Bijective, ← LinearMap.range_eq_top, Finsupp.range_linearCombination]
-  exact ⟨h₁, h₂⟩
+  choose m β hβ hsβ using fun i ↦ exists_fin_linearIndependent (k := k) (V.d i (i + 1) ∘ ι i)
+  exact ⟨m, β, fun i j hij ↦ hij ▸ exists_adapted_family V ι hι hβ hsβ i⟩
 
 end Field
 

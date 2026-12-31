@@ -575,12 +575,9 @@ private theorem under_map_eq_maximalIdeal {R S T : Type*} [CommRing R] [CommRing
     ← Ideal.over_def q p]
 
 private theorem bijective_algebraMap_pi_quotient_pow_zero {R S T : Type*} [CommRing R]
-    [CommRing S] [CommRing T] [Algebra R S] [Algebra S T] [Algebra R T]
-    (p : Ideal R) [p.IsPrime]
-    (Rp : Type*) [CommRing Rp] [Algebra R Rp] [IsLocalRing Rp]
-    [Algebra Rp T]
-    (Sq : p.primesOver S → Type*) [∀ q, CommRing (Sq q)] [∀ q, Algebra S (Sq q)]
-    [∀ q, Algebra T (Sq q)] :
+    [CommRing S] [CommRing T] [Algebra R S]
+    (p : Ideal R) (Rp : Type*) [CommRing Rp] [IsLocalRing Rp] [Algebra Rp T]
+    (Sq : p.primesOver S → Type*) [∀ q, CommRing (Sq q)] [∀ q, Algebra T (Sq q)] :
     Function.Bijective ⇑(algebraMap (T ⧸ Ideal.map (algebraMap Rp T) (maximalIdeal Rp ^ 0))
       ((q : ↑(p.primesOver S)) → Sq q ⧸ Ideal.map (algebraMap T (Sq q))
       (Ideal.map (algebraMap Rp T) (maximalIdeal Rp ^ 0)))) := by
@@ -595,9 +592,8 @@ private theorem bijective_algebraMap_pi_quotient_pow_zero {R S T : Type*} [CommR
   exact ⟨fun x y _ ↦ Subsingleton.elim x y, fun y ↦ ⟨0, Subsingleton.elim _ _⟩⟩
 
 private theorem isMaximal_map_quotientMk_map {R S T : Type*} [CommRing R]
-    [CommRing S] [CommRing T] [Algebra R S] [Algebra S T] [Algebra R T]
-    (p : Ideal R) [p.IsPrime]
-    (Rp : Type*) [CommRing Rp] [Algebra R Rp] [IsLocalRing Rp]
+    [CommRing S] [CommRing T] [Algebra R S] [Algebra S T]
+    (p : Ideal R) (Rp : Type*) [CommRing Rp] [IsLocalRing Rp]
     [Algebra Rp T] (n : ℕ)
     [hart : IsArtinianRing (T ⧸ Ideal.map (algebraMap Rp T) (maximalIdeal Rp ^ n))]
     [hprime : ∀ (q : ↑(p.primesOver S)), (Ideal.map (algebraMap S T) ↑q).IsPrime]
@@ -620,8 +616,7 @@ private theorem bijective_algebraMap_pi_quotient_pow_of_ne_zero {R S T : Type*} 
     (p : Ideal R) [p.IsPrime] [IsLocalization (Algebra.algebraMapSubmonoid S p.primeCompl) T]
     (Rp : Type*) [CommRing Rp] [Algebra R Rp] [IsLocalization.AtPrime Rp p] [IsLocalRing Rp]
     [Algebra Rp T] [IsScalarTower R Rp T]
-    (Sq : p.primesOver S → Type*) [∀ q, CommRing (Sq q)] [∀ q, Algebra S (Sq q)]
-    [∀ q, Algebra T (Sq q)]
+    (Sq : p.primesOver S → Type*) [∀ q, CommRing (Sq q)] [∀ q, Algebra T (Sq q)]
     (n : ℕ) (hn : n ≠ 0) [hart : IsArtinianRing
     (T ⧸ Ideal.map (algebraMap Rp T) (maximalIdeal Rp ^ n))]
     [hprime : ∀ (q : ↑(p.primesOver S)), (Ideal.map (algebraMap S T) ↑q).IsPrime]
@@ -823,7 +818,7 @@ private theorem isLocalHom_algebraMap_localization
     {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     (p : Ideal R) [p.IsPrime] (Rp : Type*) [CommRing Rp] [Algebra R Rp]
     [IsLocalization.AtPrime Rp p] [IsLocalRing Rp] (Sq : p.primesOver S → Type*)
-    [∀ q, CommRing (Sq q)] [∀ q, Algebra S (Sq q)]
+    [∀ q, CommRing (Sq q)]
     [∀ q, IsLocalRing (Sq q)] [∀ q, Algebra (S ⊗[R] Rp) (Sq q)]
     [htower : IsScalarTower R Rp (S ⊗[R] Rp)]
     [hprime : ∀ (q : ↑(p.primesOver S)), (Ideal.map (algebraMap S (S ⊗[R] Rp)) ↑q).IsPrime]
@@ -841,10 +836,9 @@ private theorem isLocalHom_algebraMap_localization
 
 private theorem finite_quotient_map_maximalIdeal
     {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
-    (p : Ideal R) [p.IsPrime] (Rp : Type*) [CommRing Rp] [Algebra R Rp]
+    (p : Ideal R) (Rp : Type*) [CommRing Rp] [Algebra R Rp]
     [IsLocalRing Rp] (Sq : p.primesOver S → Type*)
-    [∀ q, CommRing (Sq q)] [∀ q, Algebra S (Sq q)]
-    [∀ q, Algebra (S ⊗[R] Rp) (Sq q)]
+    [∀ q, CommRing (Sq q)] [∀ q, Algebra (S ⊗[R] Rp) (Sq q)]
     [algRpSq : (q : ↑(p.primesOver S)) → Algebra Rp (Sq q)]
     [htowerRp : ∀ (q : ↑(p.primesOver S)), IsScalarTower Rp (S ⊗[R] Rp) (Sq q)]
     [hfinquot : Module.Finite Rp
@@ -866,7 +860,7 @@ private theorem finite_quotient_map_maximalIdeal
 
 private theorem nonempty_algEquiv_pi_adicCompletion {R S : Type*}
     [CommRing R] [CommRing S] [Algebra R S] (p : Ideal R)
-    [p.IsPrime] (Rp : Type*) [CommRing Rp] [Algebra R Rp]
+    (Rp : Type*) [CommRing Rp] [Algebra R Rp]
     [IsLocalRing Rp] (Sq : p.primesOver S → Type*) [∀ q, CommRing (Sq q)] [∀ q, Algebra S (Sq q)]
     [∀ q, IsLocalization.AtPrime (Sq q) q.1] [∀ q, IsLocalRing (Sq q)]
     [∀ q, Algebra (S ⊗[R] Rp) (Sq q)] [∀ q, IsScalarTower S (S ⊗[R] Rp) (Sq q)]

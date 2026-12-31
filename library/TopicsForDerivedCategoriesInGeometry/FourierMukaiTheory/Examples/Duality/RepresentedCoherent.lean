@@ -3,20 +3,22 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.QcqsCompactGeneration
-import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.Coherence
-import TopicsForDerivedCategoriesInGeometry.Duality.Projective
-import TopicsForDerivedCategoriesInGeometry.Duality.RepresentedCoherent
-import TopicsForDerivedCategoriesInGeometry.Duality.ShriekCoherent
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.AlgebraicSpace.Coherence
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Duality.BaseChange
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Duality.Compactification
+module
+
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.QcqsCompactGeneration
+public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.Coherence
+public import TopicsForDerivedCategoriesInGeometry.Duality.Projective
+public import TopicsForDerivedCategoriesInGeometry.Duality.RepresentedCoherent
+public import TopicsForDerivedCategoriesInGeometry.Duality.ShriekCoherent
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.AlgebraicSpace.Coherence
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Duality.BaseChange
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Duality.Compactification
 
 /-!
 # Non-vacuity of `RepresentedCoherent.lean`, `Projective.lean` and `ShriekCoherent.lean`
@@ -45,7 +47,7 @@ Over an affine Noetherian base `S`:
 * [GL26] Lemma 5.15.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

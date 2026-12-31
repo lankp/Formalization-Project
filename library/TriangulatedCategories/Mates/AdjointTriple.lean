@@ -90,7 +90,6 @@ theorem push_comp_id_inv {X Y : S} (f : X ⟶ Y) :
 
 end PullPushData
 
-set_option linter.checkUnivs false in
 /-- **Remark 7.23 (2), (3)** (`rem:abstract_nonsense_for_base_change2`,
 `rem:abstract_nonsense_for_base_change3`): an **adjoint triple of pseudofunctors**
 `(^*, _*, ^×)` on `S`: an adjoint pair `(^*, _*)` (`PullPushData`, Remark 7.23 (1)), a
@@ -235,6 +234,29 @@ theorem cross_comp_id_inv {X Y : S} (f : X ⟶ Y) :
   conv_rhs => rw [T.cross_comp_id f]
   simp [← whiskerRight_comp_assoc]
 
+/-- Conjugate natural transformations are conjugate in the opposite categories. -/
+private lemma conjugateEquiv_op_eq_op {C D : Type*} [Category* C] [Category* D] {L₁ L₂ : C ⥤ D}
+    {R₁ R₂ : D ⥤ C} (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) {α : L₂ ⟶ L₁} {β : R₁ ⟶ R₂}
+    (h : conjugateEquiv adj₁ adj₂ α = β) :
+    conjugateEquiv adj₁.op adj₂.op (NatTrans.op β) = NatTrans.op α :=
+  h ▸ conjugateEquiv_op _ _ _
+
+/-- The same for the conjugate with respect to a composite of adjunctions. -/
+private lemma conjugateEquiv_comp_op_eq_op {C D E : Type*} [Category* C] [Category* D] [Category* E]
+    {L₁ : C ⥤ D} {R₁ : D ⥤ C} {L₂ : D ⥤ E} {R₂ : E ⥤ D} {L : C ⥤ E} {R : E ⥤ C} (adj₁ : L₁ ⊣ R₁)
+    (adj₂ : L₂ ⊣ R₂) (adj : L ⊣ R) {α : L ⟶ L₁ ⋙ L₂} {β : R₂ ⋙ R₁ ⟶ R}
+    (h : conjugateEquiv (adj₁.comp adj₂) adj α = β) :
+    conjugateEquiv (adj₂.op.comp adj₁.op) adj.op (NatTrans.op β) = NatTrans.op α := by
+  rw [← Adjunction.comp_op]
+  exact conjugateEquiv_op_eq_op _ _ h
+
+/-- The same for the conjugate with respect to the identity adjunction. -/
+private lemma conjugateEquiv_id_op_eq_op {C : Type*} [Category* C] {L R : C ⥤ C} (adj : L ⊣ R)
+    {α : L ⟶ 𝟭 C} {β : 𝟭 C ⟶ R} (h : conjugateEquiv Adjunction.id adj α = β) :
+    conjugateEquiv Adjunction.id adj.op (NatTrans.op β) = NatTrans.op α := by
+  rw [← Adjunction.id_op]
+  exact conjugateEquiv_op_eq_op _ _ h
+
 /-- **Remark 7.23 (4)** (`rem:abstract_nonsense_for_base_change4`), the duality principle: the dual
 adjoint triple `(^⋆, _⋆, ^+)` of `(^*, _*, ^×)`, with `X^⋆ = X_⋆ = X^+ = (X^×)ᵒᵖ`,
 `f^⋆ = (f^×)ᵒᵖ`, `f_⋆ = (f_*)ᵒᵖ`, `f^+ = (f^*)ᵒᵖ`, the adjunctions `f^⋆ ⊣ f_⋆` and `f_⋆ ⊣ f^+` the
@@ -266,44 +288,20 @@ def dual : AdjointTriple.{v, u, v₁, u₁} S where
   pullComp f g := (NatIso.op (T.crossComp f g)).symm
   pushId X := (NatIso.op (T.pushId X)).symm
   pushComp f g := (NatIso.op (T.pushComp f g)).symm
-  pull_assoc a b c := by
-    ext X
-    simpa using congr_app (T.cross_assoc_inv a b c) X.unop
-  pull_id_comp f := by
-    ext X
-    simpa using congr_app (T.cross_id_comp_inv f) X.unop
-  pull_comp_id f := by
-    ext X
-    simpa using congr_app (T.cross_comp_id_inv f) X.unop
-  push_assoc a b c := by
-    ext X
-    simpa using congr_app (T.push_assoc_inv a b c) X.unop
-  push_id_comp f := by
-    ext X
-    simpa using congr_app (T.push_id_comp_inv f) X.unop
-  push_comp_id f := by
-    ext X
-    simpa using congr_app (T.push_comp_id_inv f) X.unop
-  conj_comp f g := by
-    change conjugateEquiv _ _ (NatTrans.op (T.crossComp f g).inv) = NatTrans.op (T.pushComp f g).hom
-    rw [← Adjunction.comp_op, ← T.conjCross_comp f g]
-    exact conjugateEquiv_op _ _ _
-  conj_id X := by
-    change conjugateEquiv _ _ (NatTrans.op (T.crossId X).inv) = NatTrans.op (T.pushId X).hom
-    rw [← Adjunction.id_op, ← T.conjCross_id X]
-    exact conjugateEquiv_op _ _ _
+  pull_assoc a b c := by ext X; simpa using congr_app (T.cross_assoc_inv a b c) X.unop
+  pull_id_comp f := by ext X; simpa using congr_app (T.cross_id_comp_inv f) X.unop
+  pull_comp_id f := by ext X; simpa using congr_app (T.cross_comp_id_inv f) X.unop
+  push_assoc a b c := by ext X; simpa using congr_app (T.push_assoc_inv a b c) X.unop
+  push_id_comp f := by ext X; simpa using congr_app (T.push_id_comp_inv f) X.unop
+  push_comp_id f := by ext X; simpa using congr_app (T.push_comp_id_inv f) X.unop
+  conj_comp f g := by exact (conjugateEquiv_comp_op_eq_op _ _ _ (T.conjCross_comp f g) :)
+  conj_id X := by exact (conjugateEquiv_id_op_eq_op _ (T.conjCross_id X) :)
   cross f := (T.pull f).op
   adjCross f := (T.adj f).op
   crossId X := (NatIso.op (T.pullId X)).symm
   crossComp f g := (NatIso.op (T.pullComp f g)).symm
-  conjCross_comp f g := by
-    change conjugateEquiv _ _ (NatTrans.op (T.pushComp f g).inv) = NatTrans.op (T.pullComp f g).hom
-    rw [← Adjunction.comp_op, ← T.conj_comp f g]
-    exact conjugateEquiv_op _ _ _
-  conjCross_id X := by
-    change conjugateEquiv _ _ (NatTrans.op (T.pushId X).inv) = NatTrans.op (T.pullId X).hom
-    rw [← Adjunction.id_op, ← T.conj_id X]
-    exact conjugateEquiv_op _ _ _
+  conjCross_comp f g := by exact (conjugateEquiv_comp_op_eq_op _ _ _ (T.conj_comp f g) :)
+  conjCross_id X := by exact (conjugateEquiv_id_op_eq_op _ (T.conj_id X) :)
 
 variable {X' X Z' Z : S} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
 

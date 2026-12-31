@@ -48,7 +48,7 @@ theorem isTriangulated_tensorQcBi_flip_obj (X : AlgebraicSpaces B S hS)
   CategoryTheory.Pretriangulated.K0.liftBifunctor_isTriangulatedLeft (QcohDerived B S hS X)
     (smallEtaleDerivedTensor B S hS X)
     (fun K L hK hL ↦ qcohDerived_smallEtaleDerivedTensor X K L hK hL)
-    (smallEtaleDerivedTensorProduct B S hS X).commShift_left
+    (smallEtaleDerivedTensorProduct B S hS X).commShiftLeft
     (smallEtaleDerivedTensorProduct B S hS X).exact_left G
 
 /-- `- ⊗^L G : D_qc(X) ⥤ D_qc(X)` respects coproducts: it does on `D(𝒪_X)`, and `D_qc(X)` is

@@ -33,10 +33,6 @@ K-flat complexes is K-flat ([stacks 0795]).
 
 @[expose] public section
 
--- Needed for the graded-object defeq `(L ⊗ K).X n = tensorObj L.X K.X n`, on which the
--- `ι_tensorObjDesc` / `tensorObj_ext` rewrites and the cofan-level `rw`s below rely.
-set_option backward.isDefEq.respectTransparency false
-
 open CategoryTheory MonoidalCategory Limits
 
 universe u
@@ -99,13 +95,12 @@ noncomputable def tensorObjCofanIsColimit (X Y : GradedObject ℤ (ModuleCat.{u}
     [X.HasTensor Y] (n : ℤ) : Limits.IsColimit (tensorObjCofan X Y n) :=
   Limits.Cofan.IsColimit.mk _
     (fun s ↦ GradedObject.Monoidal.tensorObjDesc (fun i₁ i₂ hi ↦ s.inj ⟨(i₁, i₂), hi⟩))
-    (fun _ ⟨⟨_, _⟩, _⟩ ↦ by rw [tensorObjCofan_inj, GradedObject.Monoidal.ι_tensorObjDesc])
+    (fun _ ⟨⟨_, _⟩, _⟩ ↦ GradedObject.Monoidal.ι_tensorObjDesc _ _ _ _)
     (fun s m hm ↦ by
       apply GradedObject.Monoidal.tensorObj_ext
       intro i₁ i₂ hi
-      rw [GradedObject.Monoidal.ι_tensorObjDesc]
-      have := hm ⟨(i₁, i₂), hi⟩
-      rwa [tensorObjCofan_inj] at this)
+      exact (hm ⟨(i₁, i₂), hi⟩).trans
+        (GradedObject.Monoidal.ι_tensorObjDesc (fun i₁ i₂ hi ↦ s.inj ⟨(i₁, i₂), hi⟩) i₁ i₂ hi).symm)
 
 /-- The summandwise components `Lᵖ ◁ φᵠ` of `L ◁ φ` on the coproduct `⊕_{p+q=n}`. -/
 abbrev whiskerFamily {X Y : CochainComplex (ModuleCat.{u} R) ℤ} (φ : X ⟶ Y) (n : ℤ) :
@@ -281,10 +276,9 @@ theorem whiskerLeft_zero_cochainComplex (X Y : CochainComplex (ModuleCat.{u} R) 
   intro n
   apply Limits.Cofan.IsColimit.hom_ext (tensorObjCofanIsColimit L.X X.X n)
   rintro ⟨⟨p, q⟩, hpq⟩
-  rw [HomologicalComplex.zero_f, Limits.comp_zero,
-    inj_comp_whiskerLeft L (0 : X ⟶ Y) n ⟨(p, q), hpq⟩,
-    show whiskerFamily L (0 : X ⟶ Y) n ⟨(p, q), hpq⟩ = 0 from by simp [whiskerFamily],
-    Limits.zero_comp]
+  have h₀ : whiskerFamily L (0 : X ⟶ Y) n ⟨(p, q), hpq⟩ = 0 := by simp [whiskerFamily]
+  exact ((inj_comp_whiskerLeft L (0 : X ⟶ Y) n ⟨(p, q), hpq⟩).trans
+    ((congrArg (· ≫ _) h₀).trans Limits.zero_comp)).trans Limits.comp_zero.symm
 
 /-- The functor `L ⊗ -` preserves zero morphisms. -/
 instance (priority := 10000) tensorLeftPreservesZeroMorphisms :
@@ -314,9 +308,12 @@ theorem tensor_exact_at (hse : S.ShortExact) (n : ℤ) :
   have hfg : (L ◁ S.f).f n ≫ (L ◁ S.g).f n = 0 := by
     apply Limits.Cofan.IsColimit.hom_ext (tensorObjCofanIsColimit L.X S.X₁.X n)
     rintro ⟨⟨p, q⟩, hpq⟩
-    rw [Limits.comp_zero, ← Category.assoc, inj_comp_whiskerLeft L S.f n, Category.assoc,
-      inj_comp_whiskerLeft L S.g n, ← Category.assoc, summand_comp_zero L S p q,
-      Limits.zero_comp]
+    refine Eq.trans ?_ Limits.comp_zero.symm
+    refine ((Category.assoc _ _ _).symm.trans
+      (inj_comp_whiskerLeft L S.f n ⟨(p, q), hpq⟩ =≫ _)).trans ((Category.assoc _ _ _).trans ?_)
+    refine (_ ≫= inj_comp_whiskerLeft L S.g n ⟨(p, q), hpq⟩).trans ?_
+    exact (Category.assoc _ _ _).symm.trans
+      ((summand_comp_zero L S p q =≫ _).trans Limits.zero_comp)
   exact cofanMap_exact (tensorObjCofan L.X S.X₁.X n) (tensorObjCofan L.X S.X₂.X n)
     (tensorObjCofan L.X S.X₃.X n) (tensorObjCofanIsColimit L.X S.X₁.X n)
     (tensorObjCofanIsColimit L.X S.X₂.X n) (tensorObjCofanIsColimit L.X S.X₃.X n)

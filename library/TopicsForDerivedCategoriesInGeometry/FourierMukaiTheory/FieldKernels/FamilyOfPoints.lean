@@ -366,6 +366,8 @@ def pullbackPushforwardGraphIso {g : Z ⟶ Y} (w : g ≫ b = a) {g' : U ⟶ Y} (
     (isPullback_toShHom_of_isOpenImmersion _ _ _ _ (isPullback_graph a b j w w' h))).app K
 
 omit [IsAlgClosed k] [LocallyOfFiniteType a] [IsOpenImmersion j] in
+/-- The image of the base change $j' \colon U \times_k Y \to Z \times_k Y$ is the preimage of the
+image of $j \colon U \to Z$ under the first projection. -/
 theorem range_baseChangeInclusion :
     Set.range (baseChangeInclusion a b j) = pullback.fst a b ⁻¹' Set.range j := by
   have h := isPullback_baseChangeInclusion a b j
@@ -426,6 +428,16 @@ theorem exists_iso_pushforward_graph_of_isOpenImmersion [QuasiCompact a] [IsProp
 
 end Reduction
 
+/-- On the open set where the locally constant function `s` has the value `n`, the shift of `L₀` by
+`s` is `L[n]`, for the restriction `L` of `L₀`. -/
+private noncomputable def levelSetShiftIso {Z : Scheme.{u}} (s : LocallyConstant Z ℤ)
+    (i : Set.range s) {L₀ : Z.Modules} {L : (Scheme.Modules.levelSet s i).toScheme.Modules}
+    (e : Scheme.Modules.restrict L₀ (Scheme.Modules.levelSet s i).ι ≅ L) :
+    (dpull (Scheme.Modules.levelSet s i).ι).obj (Scheme.Modules.locallyConstantShift L₀ s) ≅
+      ((DerivedCategory.singleFunctor _ 0).obj L)⟦i.1⟧ :=
+  (Scheme.Modules.nonempty_derivedPullback_locallyConstantShift_iso L₀ s i).some ≪≫
+    (shiftFunctor _ i.1).mapIso ((DerivedCategory.singleFunctor _ 0).mapIso e)
+
 /-- **Lemma 3.6** (`lem:family`).
 
 Source statement: "Assume that for every closed point $z$ of $Z$ there exist a closed point $y_z$
@@ -467,10 +479,8 @@ theorem exists_iso_pushforward_graph [QuasiCompact a] [IsProper b]
   choose g w L hL hg e using key
   obtain ⟨g₀, hg₀⟩ := Scheme.exists_forall_comp_eq_of_disjoint (fun i ↦ (U i).ι) hU hd g
   obtain ⟨L₀, hL₀⟩ := Scheme.Modules.exists_forall_nonempty_restrict_iso (fun i ↦ (U i).ι) hd L
-  have w₀ : g₀ ≫ b = a := by
-    refine Scheme.hom_ext_of_forall _ _ fun x ↦ ?_
-    obtain ⟨i, hi⟩ := hU x
-    exact ⟨U i, by simpa using hi, by rw [← Category.assoc, hg₀, w]⟩
+  have w₀ : g₀ ≫ b = a := Scheme.hom_ext_of_forall _ _ fun x ↦
+    (hU x).elim fun i hi ↦ ⟨U i, by simpa using hi, by rw [← Category.assoc, hg₀, w]⟩
   refine ⟨g₀, w₀, L₀, s, ?_, fun z ↦ ⟨?_, hs z⟩, ?_⟩
   · refine DCAG.Modules.isInvertible_of_isInvertible_restrict_of_iSup_eq_top L₀ U
       (top_le_iff.1 fun x _ ↦ TopologicalSpace.Opens.mem_iSup.2 (by simpa using hU x)) fun i ↦ ?_
@@ -484,11 +494,7 @@ theorem exists_iso_pushforward_graph [QuasiCompact a] [IsProper b]
       (fun i ↦ baseChangeInclusion a b (U i).ι) (fun x ↦ ?_) (fun i i' hi ↦ ?_) fun i ↦ ?_
     · simpa only [range_baseChangeInclusion, Set.mem_preimage] using hU (pullback.fst a b x)
     · simpa only [range_baseChangeInclusion] using (hd i i' hi).preimage _
-    · let l : (dpull (U i).ι).obj (Scheme.Modules.locallyConstantShift L₀ s) ≅
-          ((DerivedCategory.singleFunctor _ 0).obj (L i))⟦i.1⟧ :=
-        (Scheme.Modules.nonempty_derivedPullback_locallyConstantShift_iso L₀ s i).some ≪≫
-          (shiftFunctor _ i.1).mapIso ((DerivedCategory.singleFunctor _ 0).mapIso (hL₀ i).some)
-      exact ⟨(e i).some ≪≫ (dpush _).mapIso l.symm ≪≫
+    · exact ⟨(e i).some ≪≫ (dpush _).mapIso (levelSetShiftIso s i (hL₀ i).some).symm ≪≫
         (pullbackPushforwardGraphIso a b (U i).ι w₀ (w i) (hg₀ i) _).symm⟩
 
 end DCAG.FieldKernels

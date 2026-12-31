@@ -130,14 +130,14 @@ theorem comp_specMap_eq_iff {K B : Type u} [CommRing K] [CommRing B] (s : K →+
   have : CommRingCat.ofHom (((Scheme.ΓSpecIso (.of B)).inv ≫ k.appTop).hom.comp s) =
       (Scheme.ΓSpecIso (.of K)).inv ≫ (k ≫ Spec.map (CommRingCat.ofHom s)).appTop := by
     rw [Scheme.Hom.comp_appTop, ← Scheme.ΓSpecIso_inv_naturality_assoc]
-    rfl
+    exact CommRingCat.ofHom_comp _ _
   constructor
   · rintro rfl
     exact congrArg CommRingCat.Hom.hom this
   · intro hh
     refine ext_of_isAffine ?_
-    rw [← cancel_epi (Scheme.ΓSpecIso (.of K)).inv, ← this, hh]
-    rfl
+    rw [← cancel_epi (Scheme.ΓSpecIso (.of K)).inv]
+    exact this.symm.trans (congrArg CommRingCat.ofHom hh)
 
 include w hv in
 /-- **The affine charts of the projective bundle of the cokernel.** If `B` is the universal solution

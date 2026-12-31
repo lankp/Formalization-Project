@@ -10,6 +10,7 @@ module
 public import Mathlib.Algebra.Category.Grp.Adjunctions
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Basic
+public import Preliminaries.ModulesOnSites.TensorPresheaf
 public import Preliminaries.SitesAndSheaves.AbelianSheafificationExistence
 import Preliminaries.ModulesOnSites.GrothendieckAbelianSmall
 import Preliminaries.Tags.EgaSgaAttribute
@@ -20,11 +21,6 @@ import Preliminaries.Tags.EgaSgaAttribute
 Let `C` be a category with a Grothendieck topology and `R` a sheaf of rings on it. The universes of
 `C`, of `R` and of the modules are independent, up to the bound that the universe of the modules
 contains the others.
-
-## Main definitions
-
-* `DCAG.SheafOfModules.tensorPresheaf`: the presheaf of modules `R ⊗_ℤ F` of an abelian presheaf
-  `F`.
 
 ## Main results
 
@@ -41,64 +37,6 @@ contains the others.
 open CategoryTheory CategoryTheory.Limits Opposite TensorProduct
 
 namespace DCAG.SheafOfModules
-
-section ExtendScalars
-
-universe w v u r
-
-variable {D : Type w} [Category.{v} D] (R : Dᵒᵖ ⥤ RingCat.{r})
-
-/-- The restriction map of the presheaf `R ⊗_ℤ F`. -/
-noncomputable def tensorPresheafRestrict (F : Dᵒᵖ ⥤ Ab.{max r u}) {X Y : Dᵒᵖ} (f : X ⟶ Y) :
-    (R.obj X ⊗[ℤ] F.obj X) →ₛₗ[(R.map f).hom] (R.obj Y ⊗[ℤ] F.obj Y) where
-  toFun := TensorProduct.map (R.map f).hom.toAddMonoidHom.toIntLinearMap
-    (F.map f).hom.toIntLinearMap
-  map_add' := map_add _
-  map_smul' a x := by
-    induction x using TensorProduct.inductionOn with
-    | add x y hx hy => simp only [smul_add, map_add, hx, hy]
-    | tmul b x => simp [TensorProduct.smul_tmul', smul_eq_mul]
-
-/-- The restriction map of `R ⊗_ℤ F` sends `a ⊗ x` to the tensor product of the restrictions. -/
-lemma tensorPresheafRestrict_tmul (F : Dᵒᵖ ⥤ Ab.{max r u}) {X Y : Dᵒᵖ} (f : X ⟶ Y)
-    (a : R.obj X) (x : F.obj X) :
-    tensorPresheafRestrict R F f (a ⊗ₜ[ℤ] x) = R.map f a ⊗ₜ[ℤ] F.map f x :=
-  TensorProduct.map_tmul _ _ _ _
-
-/-- The presheaf of modules `R ⊗_ℤ F` of an abelian presheaf `F`. -/
-noncomputable def tensorPresheaf (F : Dᵒᵖ ⥤ Ab.{max r u}) : PresheafOfModules.{max r u} R where
-  obj X := ModuleCat.of (R.obj X) (R.obj X ⊗[ℤ] F.obj X)
-  map f := (ModuleCat.semilinearMapAddEquiv (R.map f).hom _ _) (tensorPresheafRestrict R F f)
-  map_id X := by
-    refine ModuleCat.hom_ext (AlgebraTensorModule.ext fun a x => ?_)
-    change tensorPresheafRestrict R F (𝟙 X) (a ⊗ₜ[ℤ] x) = a ⊗ₜ[ℤ] x
-    simp [tensorPresheafRestrict_tmul]
-  map_comp f g := by
-    refine ModuleCat.hom_ext (AlgebraTensorModule.ext fun a x => ?_)
-    change tensorPresheafRestrict R F (f ≫ g) (a ⊗ₜ[ℤ] x) =
-      tensorPresheafRestrict R F g (tensorPresheafRestrict R F f (a ⊗ₜ[ℤ] x))
-    simp [tensorPresheafRestrict_tmul]
-
-/-- The restriction maps of the underlying abelian presheaf are those of the presheaf of modules. -/
-private lemma presheaf_map_apply {M : PresheafOfModules.{max r u} R} {X Y : Dᵒᵖ} (g : X ⟶ Y)
-    (y : M.presheaf.obj X) : M.presheaf.map g y = M.map g y := rfl
-
-/-- The `R`-linear map `R ⊗_ℤ F ⟶ M` of an additive map `F ⟶ M`. -/
-noncomputable def tensorPresheafLift {F : Dᵒᵖ ⥤ Ab.{max r u}}
-    {M : PresheafOfModules.{max r u} R} (f : F ⟶ M.presheaf) : tensorPresheaf R F ⟶ M where
-  app X := ModuleCat.ofHom
-    (X := (tensorPresheaf R F).obj X) (Y := M.obj X)
-    (AlgebraTensorModule.lift
-      (LinearMap.toSpanSingleton (R.obj X) (F.obj X →ₗ[ℤ] M.obj X)
-        (f.app X).hom.toIntLinearMap))
-  naturality {X Y} g := by
-    refine ModuleCat.hom_ext (AlgebraTensorModule.ext fun a x => ?_)
-    change R.map g a • f.app Y (F.map g x) = M.map g (a • (show M.obj X from f.app X x))
-    rw [PresheafOfModules.map_smul]
-    congr 1
-    exact (NatTrans.naturality_apply f g x).trans (presheaf_map_apply R g _)
-
-end ExtendScalars
 
 section FreeRepresentable
 
@@ -166,11 +104,11 @@ variable (Rp : Cᵒᵖ ⥤ RingCat.{r})
 modules on `U` to `M`. -/
 lemma exists_tensorPresheafLift_eval (U : C) (M : PresheafOfModules.{max u v r t} Rp)
     (m : M.obj (op U)) :
-    ∃ a : tensorPresheaf.{u, v, max u v t, r} Rp (freeRepresentable.{u, v, max r t} U) ⟶ M,
+    ∃ a : PresheafOfModules.tensorPresheaf.{max u v t} Rp (freeRepresentable.{u, v, max r t} U) ⟶ M,
       a.app (op U) ((1 : Rp.obj (op U)) ⊗ₜ[ℤ]
         (FreeAbelianGroup.of (ULift.up (𝟙 U)) :
           (freeRepresentable.{u, v, max r t} U).obj (op U))) = m := by
-  refine ⟨tensorPresheafLift.{u, v, max u v t, r} Rp
+  refine ⟨PresheafOfModules.tensorPresheafLift.{max u v t} Rp
     (freeRepresentableToPresheaf.{u, v, max r t} U M.presheaf m), ?_⟩
   change (1 : Rp.obj (op U)) •
     (freeRepresentableToPresheaf.{u, v, max r t} U M.presheaf m).app (op U)

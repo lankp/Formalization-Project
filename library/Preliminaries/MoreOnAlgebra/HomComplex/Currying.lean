@@ -41,8 +41,6 @@ So `Hom^•(L, -)` is right adjoint to `- ⊗ L`.
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 open CategoryTheory MonoidalCategory CochainComplex CochainComplex.HomComplex HomologicalComplex
   TensorProduct DCAG.HomComplex.TensorHomMap
 
@@ -180,7 +178,7 @@ private lemma curryCochain_comm (n m : ℤ) (h : (ComplexShape.up ℤ).Rel n m) 
       (n + 1).negOnePow •
         (((α.v (r + 1) (r + (n + 1)) (by lia)).hom
           ((K.d r (r + 1)).hom x)).v s p (by lia)).hom y
-  rw [delta_v_apply _ _ (by lia) _ _ _ (p - 1) _ rfl]
+  refine Eq.trans ?_ (congrArg (· + _) (delta_v_apply _ _ (by lia) _ _ _ (p - 1) _ rfl _)).symm
   simp only [Units.smul_def, smul_add, smul_smul, Int.negOnePow_add, Units.val_mul]
   simp only [mul_comm, mul_left_comm]
   abel
@@ -324,13 +322,13 @@ noncomputable def homMap {A B A' B' : CochainComplex (ModuleCat.{u} R) ℤ}
     change δ 0 1 ((f.f 0).hom (Cochain.ofHom g)) = 0
     change δ 0 1 ((f.f 0).hom (Cochain.ofHom g)) =
       (f.f 1).hom (δ 0 1 (Cochain.ofHom g)) at h
-    simpa only [δ_ofHom, map_zero] using h))
+    exact h.trans ((congrArg (f.f 1).hom (δ_ofHom _)).trans (map_zero _))))
 
 /-- The cochain of `homMap f g` is the image under `f` of the cochain of `g`. -/
 lemma ofHom_homMap {A B A' B' : CochainComplex (ModuleCat.{u} R) ℤ}
     (f : HomComplexR R A B ⟶ HomComplexR R A' B') (g : A ⟶ B) :
-    Cochain.ofHom (homMap f g) = (f.f 0).hom (Cochain.ofHom g) := by
-  simp only [homMap, Cocycle.cochain_ofHom_homOf_eq_coe, Cocycle.mk_coe]
+    Cochain.ofHom (homMap f g) = (f.f 0).hom (Cochain.ofHom g) :=
+  Cocycle.cochain_ofHom_homOf_eq_coe _
 
 /-- An isomorphism of Hom complexes induces a bijection on morphisms of complexes. -/
 noncomputable def homEquiv {A B A' B' : CochainComplex (ModuleCat.{u} R) ℤ}

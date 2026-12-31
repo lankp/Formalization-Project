@@ -166,6 +166,17 @@ theorem exists_isToricVariety_of_forall_iso
 
 end Extension
 
+/-- A proper scheme over a field is Noetherian, separated, of finite presentation, quasi-compact and
+quasi-separated, as an object over it. -/
+private lemma isNoetherian_and_isSeparated_overMk {k : Type u} [Field k] {Y : Scheme.{u}}
+    (f : Y ⟶ Spec (.of k)) [IsProper f] :
+    IsNoetherian (Over.mk f).left ∧ IsSeparated (Over.mk f).hom ∧
+      LocallyOfFinitePresentation (Over.mk f).hom ∧ QuasiCompact (Over.mk f).hom ∧
+        QuasiSeparated (Over.mk f).hom :=
+  ⟨Scheme.isNoetherian_of_locallyOfFiniteType_of_quasiCompact k f,
+    inferInstanceAs (IsSeparated f), inferInstanceAs (LocallyOfFinitePresentation f),
+    inferInstanceAs (QuasiCompact f), inferInstanceAs (QuasiSeparated f)⟩
+
 /-- **Theorem 5.20 (2) and (3)** (`thm:arithmetic-toric-precise`).
 
 Source statement: "There exist dense open subschemes $U_1 \subseteq Y_1$ and $U_2 \subseteq Y_2$, an
@@ -251,9 +262,8 @@ theorem exists_iso_of_isArithmeticToric (hE : IsPartnerKernel f₁ f₂ E)
   obtain ⟨-, -, -, -, -, hd₁, hd₂, -⟩ := key T₀ i₀
   refine ⟨dense_of_dense_preimage K (Z := Over.mk f₁) hd₁,
     dense_of_dense_preimage K (Z := Over.mk f₂) hd₂, φ, L, hL, m, he, ⟨φ', hb, ?_⟩, ?_⟩
-  · intro T' _ _ _ i _
-    obtain ⟨a, j, h₁, h₂, hj, -, -, hm⟩ := key T' i
-    exact ⟨a, j, h₁, h₂, hj, hm⟩
+  · exact fun T' _ _ _ i _ ↦
+      let ⟨a, j, h₁, h₂, hj, _, _, hm⟩ := key T' i; ⟨a, j, h₁, h₂, hj, hm⟩
   · intro T _ hT _ hTY
     let : GrpObj ((fieldExtension K).obj T) := (fieldExtension K).grpObjObj
     have : IsSplitTorus K ((fieldExtension K).obj T) := hT.isSplitTorus
@@ -263,13 +273,10 @@ theorem exists_iso_of_isArithmeticToric (hE : IsPartnerKernel f₁ f₂ E)
     have : Nonempty (overOpen (Z := Over.mk f₁) hE.pointLocusFst).left :=
       ⟨⟨_, (Classical.choice hne).2⟩⟩
     have := nonempty_tensorObj_left T (overOpen (Z := Over.mk f₁) hE.pointLocusFst)
-    have := Scheme.isNoetherian_of_locallyOfFiniteType_of_quasiCompact k f₂
-    have : IsNoetherian (Over.mk f₂).left := inferInstanceAs (IsNoetherian Y₂)
+    obtain ⟨_, _, hf, hc, hs'⟩ := isNoetherian_and_isSeparated_overMk f₂
     obtain ⟨_, _⟩ := IsTorus.locallyOfFiniteType_and_quasiCompact K T
-    have : IsSeparated (Over.mk f₂).hom := inferInstanceAs (IsSeparated f₂)
     obtain ⟨b, h₁', h₂', hb', hm'⟩ := exists_modObj_of_isBaseChangeOf hb h₁ h₂ hm
-    exact ⟨b, h₁', h₂', ⟨inferInstanceAs (LocallyOfFinitePresentation f₂),
-      inferInstanceAs (QuasiCompact f₂), inferInstanceAs (QuasiSeparated f₂), j, hb' ▸ hj⟩, hm'⟩
+    exact ⟨b, h₁', h₂', ⟨hf, hc, hs', j, hb' ▸ hj⟩, hm'⟩
 
 /-- **Theorem 5.20 (1), last claim** (`thm:arithmetic-toric-precise`).
 

@@ -70,24 +70,6 @@ structure LocalGenerators (M : SheafOfModules.{v} R) (x : X) where
 
 attribute [instance] LocalGenerators.fintypeGen
 
-section GeneratingSections
-
-variable (M : SheafOfModules.{v} R) {U : Opens X} (σ : (M.over U).GeneratingSections)
-
-/-- Generating sections of the restriction of `M` to `U`, as sections of `M` over `U`. -/
-noncomputable def genGens (k : σ.I) : ToType (M.val.obj (op U)) :=
-  (σ.s k).eval (op (Over.mk (𝟙 U)))
-
-/-- The morphism from the free module of generating sections is that of `genGens`. -/
-lemma genGens_π : σ.π = freeToOver M (genGens M σ) :=
-  freeHomEquiv_symm_eq_freeToOver M _
-
-/-- The morphism from the free module that `genGens` gives is an epimorphism. -/
-lemma epi_freeToOver_genGens : Epi (freeToOver M (genGens M σ)) := by
-  rw [← genGens_π]; exact σ.epi
-
-end GeneratingSections
-
 /-- A module of finite type has finitely many generators near every point. -/
 theorem nonempty_localGenerators (M : SheafOfModules.{v} R) [M.IsFiniteType] (x : X) :
     Nonempty (LocalGenerators M x) := by

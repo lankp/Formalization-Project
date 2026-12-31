@@ -123,6 +123,39 @@ attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+/-- For a proper morphism `f'` to a scheme `T' ≅ Spec R'` and a chart `b : W ⟶ Y'`, a point of `W`
+over a closed point of `Y'` lies over the closed point of `Spec R'`. -/
+private theorem map_eq_closedPoint_of_isClosedPt_ptsMap {T' W : BigFppfOver B S hS}
+    (e' : (BigFppfOver.toScheme B S hS).obj T' ≅ Spec (.of R')) {Y' : AlgebraicSpaces B S hS}
+    {f' : Y' ⟶ yonedaSpace B S hS T'} (hf' : IsProperHom f') {b : yonedaSpace B S hS W ⟶ Y'}
+    {q : W ⟶ T'} (hbf : b ≫ f' = representedSpaceMap B S hS q) {z : Pts (yonedaSpace B S hS W)}
+    (hy : IsClosedPt (ptsMap b z)) :
+    ((BigFppfOver.toScheme B S hS).map q ≫ e'.hom) (pointsToScheme B S hS W z) =
+      closedPoint R' := by
+  have h₁ : IsClosedPt (ptsMap f' (ptsMap b z)) := by
+    simpa [IsClosedPt] using BaseChange.isClosedMap_ptsMap_of_isProperHom f' hf' _ hy
+  have h₃ : ptsMap f' (ptsMap b z) = ptsMap (representedSpaceMap B S hS q) z :=
+    (congrFun (pointsMap_comp B S hS _ b.hom f'.hom) z).symm.trans
+      (congrArg (fun k ↦ ptsMap k z) hbf)
+  exact ((congrArg e'.hom
+    (pointsToScheme_pointsMap_yoneda B S hS q z)).symm.trans
+    (congrArg (fun t ↦ e'.hom (pointsToScheme B S hS T' t)) h₃.symm)).trans
+      (pointsToScheme_eq_closedPoint_of_isClosedPt e' h₁)
+
+/-- The local ring of a chart `V` of a regular Noetherian algebraic space `Y` is regular at the
+image of a point under a morphism of schemes `p : W ⟶ V`. -/
+private theorem isRegularLocalRing_stalk_pointsToScheme {V W : BigFppfOver B S hS}
+    {Y : AlgebraicSpaces B S hS} (hYN : IsNoetherianSpace Y) (hY : IsRegularSpace Y)
+    {a : yonedaSpace B S hS V ⟶ Y} (ha : IsEtale B S hS a.hom) (p : W ⟶ V)
+    (z : Pts (yonedaSpace B S hS W)) :
+    IsRegularLocalRing (((BigFppfOver.toScheme B S hS).obj V).presheaf.stalk
+      ((BigFppfOver.toScheme B S hS).map p (pointsToScheme B S hS W z))) := by
+  have h₁ := (ptsMap_mem_regularLocus_iff a ha
+    (ptsMap (representedSpaceMap B S hS p) z)).1
+      ((isRegularSpace_iff_forall_isRegularAt hYN.2.2).1 hY _)
+  have h₂ := (mem_regularLocus_yonedaSpace_iff V _).1 h₁
+  exact (pointsToScheme_pointsMap_yoneda B S hS p z) ▸ h₂
+
 /-- **Lemma 2.19** (`lem:regular-completion`): let `(R, 𝔪, k) → (R', 𝔪', k')` be a flat local
 homomorphism of Noetherian local rings such that `𝔪R' = 𝔪'` and `k'/k` is separable algebraic, and
 `f : Y ⟶ Spec R` a proper morphism from a regular algebraic space.  Then `Y' = Y ×_R Spec R'` is
@@ -168,23 +201,10 @@ theorem isRegularSpace_and_isNoetherianSpace_of_isPullback [IsNoetherianRing R]
     ((IsPullback.of_hasPullback c i).map F).paste_vert (IsPullback.of_vert_isIso ⟨hi⟩)
   let w := pointsToScheme B S hS W z
   -- the closed point `y` lies over the closed point of `Spec R'`
-  have hw : (F.map (pullback.snd c i) ≫ e'.hom) w = closedPoint R' := by
-    have h₁ : IsClosedPt (ptsMap f' (ptsMap b z)) := by
-      simpa [IsClosedPt] using BaseChange.isClosedMap_ptsMap_of_isProperHom f' hf' _ hy
-    have h₃ : ptsMap f' (ptsMap b z) = ptsMap (representedSpaceMap B S hS (pullback.snd c i)) z :=
-      (congrFun (pointsMap_comp B S hS _ b.hom f'.hom) z).symm.trans
-        (congrArg (fun k ↦ ptsMap k z) hbf)
-    exact ((congrArg e'.hom
-      (pointsToScheme_pointsMap_yoneda B S hS (pullback.snd c i) z)).symm.trans
-      (congrArg (fun t ↦ e'.hom (pointsToScheme B S hS T' t)) h₃.symm)).trans
-        (pointsToScheme_eq_closedPoint_of_isClosedPt e' h₁)
+  have hw := map_eq_closedPoint_of_isClosedPt_ptsMap e' hf' hbf hy
   -- `Y` is regular at the image of `y`
-  have hx : IsRegularLocalRing ((F.obj V).presheaf.stalk (F.map (pullback.fst c i) w)) := by
-    have h₁ := (ptsMap_mem_regularLocus_iff a ha
-      (ptsMap (representedSpaceMap B S hS (pullback.fst c i)) z)).1
-        ((isRegularSpace_iff_forall_isRegularAt hYN.2.2).1 hY _)
-    have h₂ := (mem_regularLocus_yonedaSpace_iff V _).1 h₁
-    exact (pointsToScheme_pointsMap_yoneda B S hS (pullback.fst c i) z) ▸ h₂
+  have hx : IsRegularLocalRing ((F.obj V).presheaf.stalk (F.map (pullback.fst c i) w)) :=
+    isRegularLocalRing_stalk_pointsToScheme hYN hY ha (pullback.fst c i) z
   exact (ptsMap_mem_regularLocus_iff b hb z).2 ((mem_regularLocus_yonedaSpace_iff W z).2
     (isRegularLocalRing_stalk_of_isPullback_spec sqW h w hw hx))
 

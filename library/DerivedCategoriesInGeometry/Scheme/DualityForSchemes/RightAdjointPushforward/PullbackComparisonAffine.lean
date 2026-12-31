@@ -19,7 +19,6 @@ public import Preliminaries.CohomologyOnSites.KFlat.ChosenResolution
 public import Preliminaries.DerivedCategories.HomotopyColimitCoprojections
 public import Preliminaries.DifferentialGradedAlgebra.Module.BimoduleTensorBimoduleCoproduct
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
-public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorEssentiallySmall
 public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
 public import Preliminaries.ModulesOnSites.Presheaf.InternalHomSections
 public import Preliminaries.ModulesOnSites.Sites.OverMapComp
@@ -89,7 +88,7 @@ def quasiCoherentDerivedTensorStructureSheafShiftIso (Z : Scheme.{u})
     ((quasiCoherentDerivedTensor Z).obj M).obj
         ((DerivedPushforward.derivedStructureSheaf Z)⟦n⟧) ≅ M⟦n⟧ :=
   letI hcs : ((derivedTensor Z).obj M.obj).CommShift ℤ :=
-    (DCAG.Cohomology.TorAmplitude.derTensor Z.toRingedSpace).commShift_right M.obj
+    (DCAG.Cohomology.TorAmplitude.derTensor Z.toRingedSpace).commShiftRight M.obj
   ObjectProperty.isoMk _
     (((derivedTensor Z).obj M.obj).mapIso
         (((ObjectProperty.ι _).commShiftIso n).app

@@ -83,7 +83,8 @@ noncomputable def restrictToChartIsoPushforward (G : Modules.{u, u} B S hS X hX)
       (SheafOfModules.pushforward.{u} (chartRestrictionSheafHom B S hS hX U)).obj G :=
   (PresheafOfModules.sheafification (𝟙 (chartScheme U).ringCatSheaf.obj)).mapIso
       ((PresheafOfModules.pushforward (chartRestrictionSheafHom B S hS hX U).hom).mapIso
-        ((SheafOfModules.forget _).mapIso (SheafOfModules.uliftForPresentationSelfIso G))) ≪≫
+        ((SheafOfModules.forget _).mapIso
+          (SheafOfModules.uliftForPresentationSelfIso.{u + 1, u, u, u, u} G))) ≪≫
     SheafOfModules.sheafifyCounitIso _
       ((SheafOfModules.pushforward.{u} (chartRestrictionSheafHom B S hS hX U)).obj G)
 

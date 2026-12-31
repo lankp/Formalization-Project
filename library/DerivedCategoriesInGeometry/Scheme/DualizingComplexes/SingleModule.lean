@@ -62,8 +62,8 @@ theorem bijective_algebraMap_moduleEnd (hω : IsDualizingComplex
   have hF (r : R) : End.of (F.map (ModuleCat.ofHom (algebraMap R (Module.End R ω) r))) =
       (algebraMap R (End (F.obj (ModuleCat.of R ω))) r : End _) := by
     have h : ModuleCat.ofHom (algebraMap R (Module.End R ω) r) = r • 𝟙 (ModuleCat.of R ω) := rfl
-    rw [h, F.map_smul, F.map_id]
-    rfl
+    rw [h, F.map_smul]
+    exact congrArg (fun x ↦ End.of (r • x)) (F.map_id _)
   refine ⟨fun r s h ↦ hω.bijective_algebraMap_end.1 ?_, fun φ ↦ ?_⟩
   · rw [← hF, ← hF, h]
   · obtain ⟨r, hr⟩ := hω.bijective_algebraMap_end.2 (End.of (F.map (ModuleCat.ofHom φ)))

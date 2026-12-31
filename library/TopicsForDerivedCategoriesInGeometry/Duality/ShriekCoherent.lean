@@ -183,17 +183,15 @@ theorem exists_compactification_dplusCoh_upperShriek_upperShriek {Y' : Algebraic
       DCAG.AlgebraicSpace.DplusCoh (chartSpace B S hS Y' Ut)
         ((upperShriek ct hY'N.1 hY'N.2.1).obj ((upperShriek cB hUN.1 hUN.2.1).obj F)).obj := by
   let tV := chartToSpace B S hS Y' Ut
-  have hét : IsEtale B S hS tV.hom := isEtale_chartToSpace B S hS Y' Ut
   -- `f' ∘ t` is represented by a morphism of the site
   let g : Ut.1.left ⟶ TU := yoneda.preimage (tV ≫ f').hom
   have hg : representedSpaceMap B S hS g = tV ≫ f' :=
     ObjectProperty.hom_ext _ (yoneda.map_preimage _)
-  have hgsep : IsSeparated B S hS (tV ≫ f').hom := by
-    rw [← hg]
-    exact (isSeparated_yoneda_map_iff B S hS g).2 inferInstance
+  have hgsep : IsSeparated B S hS (tV ≫ f').hom :=
+    hg ▸ (isSeparated_yoneda_map_iff B S hS g).2 inferInstance
   have htsep : IsSeparated B S hS tV.hom := isSeparated_of_comp B S hS tV.hom f'.hom hgsep
   have htft : IsFiniteType B S hS tV.hom :=
-    ⟨isLocallyOfFiniteType_of_isEtale' B S hS _ hét,
+    ⟨isLocallyOfFiniteType_of_isEtale' B S hS _ (isEtale_chartToSpace B S hS Y' Ut),
       isQuasiCompact_of_isQuasiCompactSpace B S hS Y'.2 hY'N.2.1 hVN.1 tV.hom⟩
   have : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map g) := by
     have h := isLocallyOfFiniteType_comp' B S hS tV.hom f'.hom Y'.2 (representedSpace TU).2
@@ -347,8 +345,7 @@ theorem dplusCoh_upperShriek_obj_of_isAffine {Y' : AlgebraicSpaces B S hS}
   have sq := isPullback_selfFibreSquare B S hS t
   have hV'N := isNoetherian_of_isPullback_of_isEtale sq hét hVN hY'N hVN
   -- `V'` is a scheme `W`, because `t` is quasi-affine and `V` is affine; `g₂ : W ⟶ V` is `t₂`
-  obtain ⟨W, w, g₂, hw, hg₂, _, _, _⟩ :=
-    exists_representedSpace_iso_selfFibre Ut htaff htqa hV'N.1
+  obtain ⟨W, w, g₂, hw, hg₂, _, _, _⟩ := exists_representedSpace_iso_selfFibre Ut htaff htqa hV'N.1
   have hwét : IsEtale B S hS w.hom := isEtale_of_isIso B S hS w.hom
   have hWN := isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (representedSpace W).2
     (selfFibreSquare B S hS t).2 w.hom (isLocallyOfFiniteType_of_isEtale' B S hS _ hwét) hV'N.2.2
@@ -360,10 +357,9 @@ theorem dplusCoh_upperShriek_obj_of_isAffine {Y' : AlgebraicSpaces B S hS}
   have hqsurj : IsSurjective B S hS (w ≫ selfFibreSnd B S hS t ≫ t).hom :=
     isSurjective_comp B S hS (isSurjective_of_isIso B S hS w.hom)
       (isSurjective_comp B S hS (isSurjective_of_isPullback B S hS sq htsurj) htsurj)
-  exact dplusCoh_of_pull_chart Y'
-    ⟨CostructuredArrow.mk (w ≫ selfFibreSnd B S hS t ≫ t).hom,
-      presheaf_etale_of_isEtale B S hS hqét⟩
-    hqsurj hY'N.2.2 G.property (Reflexivity.dplusCoh_of_iso ((ObjectProperty.ι _).mapIso e)
+  exact dplusCoh_of_pull_chart Y' ⟨CostructuredArrow.mk (w ≫ selfFibreSnd B S hS t ≫ t).hom,
+    presheaf_etale_of_isEtale B S hS hqét⟩ hqsurj hY'N.2.2 G.property
+    (Reflexivity.dplusCoh_of_iso ((ObjectProperty.ι _).mapIso e)
       (dplusCoh_pull_of_isFlat w (isFlat_of_isEtale B S hS hwét) hWN
         (dplusCoh_pull_of_isFlat (selfFibreFst B S hS t)
           (isFlat_of_isEtale B S hS (isEtale_selfFibreFst B S hS t hét)) hV'N.2.2 hct)))

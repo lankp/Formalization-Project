@@ -87,7 +87,7 @@ private theorem exists_ge_etale_surjective_quotient_of_map_eq [IsDirectedOrder �
     [DirectedSystem G fun i j h ↦ f i j h] (hφ : ∀ i j (h : i ≤ j) (x : G i), φ j (f i j h x) =
     φ i x) (hsurj : ∀ a : A, ∃ (i : ι) (x : G i), φ i x = a)
     (hzero : ∀ (i : ι) (x : G i), φ i x = 0 → ∃ (j : ι) (h : i ≤ j), f i j h x = 0) (D : Type w')
-    [CommRing D] [Algebra A D] [Algebra.Etale A D]
+    [CommRing D] [Algebra A D]
     (hD : Function.Surjective (PrimeSpectrum.comap (algebraMap A D))) (i₀ : ι) [Nonempty ι] (n : ℕ)
     (g : Fin n → MvPolynomial (Fin n) A)
     (hgunit : IsUnit ((Ideal.Quotient.mk (Ideal.span (Set.range g))) (detJacobian g)))

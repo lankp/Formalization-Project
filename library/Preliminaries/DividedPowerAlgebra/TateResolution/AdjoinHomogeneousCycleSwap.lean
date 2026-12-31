@@ -340,8 +340,8 @@ noncomputable def swapDivExt (h : Odd z.degree) (h' : Even z'.degree) :
     refine h1.trans (forall_and.trans (Iff.trans ?_ (OddVariableExtension.mem_grade_coefficients_iff
       (C.adjoinDiv z h).algebra.grade (z'.degree + 1) n w).symm))
     refine and_congr Iff.rfl (Iff.trans ?_ mem_ite_evenGrade_iff.symm)
-    simp only [add_comm (z'.degree + 1)]
-    rfl
+    exact forall_congr' fun i ↦ iff_of_eq (congrArg (fun m ↦ (C.divCoeff h h' w).2.coeff i ∈
+      if m ≤ n then C.algebra.grade (n - m) else ⊥) (add_comm _ _))
   map_differential w := by
     refine C.ext_extCoeff fun i ↦ (C.extCoeff_swapDivExtAddEquiv h h' _ i).trans
       ((C.divCoeff_differential h h' w i).trans

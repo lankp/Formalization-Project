@@ -315,6 +315,56 @@ private theorem small_of_exact {R : Type*} [Ring R] {N E M : Type*} [AddCommGrou
     obtain ⟨n, hn⟩ := (hab (z - surjInv hb (b z))).1 (by rw [map_sub, surjInv_eq hb, sub_self])
     exact ⟨(n, b z), by simp [hn]⟩
 
+/-- If `N → E' → M` is exact after base change to `S` and `M` is `r`-power torsion with
+`M → S ⊗[R] M` surjective, then the cokernel of `S ⊗[R] N → E'` is `r`-power torsion. -/
+private theorem exists_pow_smul_mem_range_of_exact {R S N M E' : Type*} [CommRing R] [CommRing S]
+    [Algebra R S] [AddCommGroup N] [Module R N] [AddCommGroup M] [Module R M] [AddCommGroup E']
+    [Module R E'] [Module S E'] [IsScalarTower R S E'] (i : S ⊗[R] N →ₗ[S] E')
+    (p : E' →ₗ[S] S ⊗[R] M) (hip : Exact i p) (hη : Surjective (TensorProduct.mk R S M 1)) {r : R}
+    (hM : ∀ m : M, ∃ n : ℕ, r ^ n • m = 0) (z : E') :
+    ∃ n : ℕ, r ^ n • z ∈ LinearMap.range (i.restrictScalars R) := by
+  obtain ⟨m, hm⟩ := hη (p z)
+  refine (hM m).imp fun n hn ↦ (hip _).1 ?_
+  rw [← algebraMap_smul S, map_smul, ← hm, algebraMap_smul, ← map_smul, hn, map_zero]
+
+section GlueingSubmodule
+
+variable {R S N N' P : Type*} [CommRing R] [CommRing S] [Algebra R S] [AddCommGroup N] [Module R N]
+  [AddCommGroup N'] [Module R N'] [AddCommGroup P] [Module R P] {t : ℕ} (f : Fin t → R)
+  (φ : N →ₗ[R] N') (c : P →ₗ[R] S ⊗[R] N')
+
+/-- The pairs `(x, z)` in `P × N'` with equal images in `S ⊗[R] N'` and `z` torsion modulo the image
+of `N`. -/
+private def glueingSubmodule : Submodule R (P × N') :=
+  LinearMap.eqLocus (c ∘ₗ .fst R _ _) (TensorProduct.mk R S _ 1 ∘ₗ .snd R _ _) ⊓
+    (Ideal.primaryComponent _ (Ideal.span (Set.range f))).comap
+      ((LinearMap.range φ).mkQ ∘ₗ .snd R _ _)
+
+private theorem mem_glueingSubmodule_iff (x : P) (z : N') :
+    (x, z) ∈ glueingSubmodule f φ c ↔
+      c x = 1 ⊗ₜ z ∧ ∀ j, ∃ n : ℕ, f j ^ n • z ∈ LinearMap.range φ :=
+  and_congr Iff.rfl <| (mem_primaryComponent_span_range_iff f).trans <|
+    forall_congr' fun _ ↦ exists_congr fun _ ↦ Submodule.Quotient.mk_eq_zero _
+
+variable {f c}
+
+/-- If `S ⊗[R] N → P` has torsion cokernel and `c` extends the base change of `φ` to `P`, then every
+element of `P` is the first component of such a pair modulo the image of `S ⊗[R] N`. -/
+private theorem exists_mem_glueingSubmodule_of_forall_range [Module.Flat R S]
+    (hq : Bijective (Ideal.quotientMap ((Ideal.span (Set.range f)).map (algebraMap R S))
+      (algebraMap R S) Ideal.le_comap_map))
+    {i : S ⊗[R] N →ₗ[R] P} (hr : ∀ z j, ∃ n : ℕ, f j ^ n • z ∈ LinearMap.range i)
+    (hc : ∀ y, c (i y) = φ.lTensor S y) (x : P) :
+    ∃ y z, (x - i y, z) ∈ glueingSubmodule f φ c := by
+  have hx j : ∃ n : ℕ, f j ^ n • c x ∈ LinearMap.range (φ.lTensor S) := by
+    obtain ⟨n, y, hy⟩ := hr x j
+    exact ⟨n, y, by rw [← hc, hy, map_smul]⟩
+  obtain ⟨z, y, hz', hz⟩ := exists_eq_one_tmul_add_lTensor hq φ hx
+  exact ⟨y, z, (mem_glueingSubmodule_iff f φ c _ _).2
+    ⟨by rw [map_sub, hc, hz, add_sub_cancel_right], hz'⟩⟩
+
+end GlueingSubmodule
+
 /-- Theorem `exists_shortExactSequence_lift_of_flat_baseChange`, with the extension in the universe
 where the proof finds it: the pairs `(x, z)` in `E' × ∏ i, N_{fᵢ}` with equal images in
 `S ⊗[R] ∏ i, N_{fᵢ}` and `z` torsion modulo `N`. -/
@@ -340,21 +390,11 @@ private theorem exists_shortExactSequence_lift
   let φ : N →ₗ[R] ∀ j, LocalizedModule (Submonoid.powers (f j)) N :=
     LinearMap.pi fun j ↦ LocalizedModule.mkLinearMap (Submonoid.powers (f j)) N
   have hφ m (h : φ m = 0) j : ∃ n : ℕ, f j ^ n • m = 0 :=
-    exists_pow_smul_eq_zero_of_isLocalizedModule
-      (LocalizedModule.mkLinearMap (Submonoid.powers (f j)) N) (congrFun h j)
-  have hr (z : E') j : ∃ n : ℕ, f j ^ n • z ∈ LinearMap.range (i.restrictScalars R) := by
-    obtain ⟨m, hm⟩ := η.surjective (p z)
-    refine (hM m j).imp fun n hn ↦ (hexact _).1 ?_
-    rw [← algebraMap_smul S, map_smul, ← hm, algebraMap_smul, ← map_smul, hn, map_zero]
+    exists_pow_smul_eq_zero_of_isLocalizedModule (LocalizedModule.mkLinearMap _ N) (congrFun h j)
+  have hr (z : E') j := exists_pow_smul_mem_range_of_exact i p hexact η.surjective (hM · j) z
   obtain ⟨c, hc⟩ := exists_extend_localization (i.restrictScalars R) hi hr
-  let E : Submodule R (E' × ∀ j, LocalizedModule (Submonoid.powers (f j)) N) :=
-    LinearMap.eqLocus (c ∘ₗ .fst R _ _) (TensorProduct.mk R S _ 1 ∘ₗ .snd R _ _) ⊓
-      (Ideal.primaryComponent _ (Ideal.span (Set.range f))).comap
-        ((LinearMap.range φ).mkQ ∘ₗ .snd R _ _)
-  have hE (x : E') (z) :
-      (x, z) ∈ E ↔ c x = 1 ⊗ₜ z ∧ ∀ j, ∃ n : ℕ, f j ^ n • z ∈ LinearMap.range φ :=
-    and_congr Iff.rfl <| (mem_primaryComponent_span_range_iff f).trans <|
-      forall_congr' fun j ↦ exists_congr fun n ↦ Submodule.Quotient.mk_eq_zero _
+  let E := glueingSubmodule f φ c
+  have hE (x : E') (z) := mem_glueingSubmodule_iff f φ c x z
   let a : N →ₗ[R] E := LinearMap.codRestrict E
     ((i.restrictScalars R ∘ₗ TensorProduct.mk R S N 1).prod φ)
     fun n ↦ (hE _ _).2 ⟨(hc _).trans (LinearMap.lTensor_tmul _ _ _ _), fun j ↦ ⟨0, n, by simp⟩⟩
@@ -363,24 +403,16 @@ private theorem exists_shortExactSequence_lift
     eq_zero_of_one_tmul_eq_zero (S := S) hq (hφ n (congrArg (·.1.2) hn)) <|
       hi ((congrArg (·.1.1) hn).trans (map_zero i).symm)
   have hab : Exact a b := by
-    rintro ⟨⟨x, z⟩, hz⟩
-    refine (η.symm.map_eq_zero_iff.trans (hexact x)).trans ⟨?_, ?_⟩
-    · rintro ⟨y, rfl⟩
-      obtain ⟨n, hn, hy⟩ := exists_of_lTensor_eq_one_tmul hq φ hφ ((hE _ _).1 hz).2
-        ((hc y).symm.trans ((hE _ _).1 hz).1)
-      exact ⟨n, Subtype.ext (Prod.ext (congrArg i hy) hn)⟩
-    · rintro ⟨n, hn⟩
-      exact ⟨1 ⊗ₜ n, congrArg (·.1.1) hn⟩
-  have hb : Surjective b := by
-    intro m
+    refine fun ⟨⟨x, z⟩, hz⟩ ↦ (η.symm.map_eq_zero_iff.trans (hexact x)).trans
+      ⟨fun ⟨y, hy⟩ ↦ ?_, fun ⟨n, hn⟩ ↦ ⟨1 ⊗ₜ n, congrArg (·.1.1) hn⟩⟩
+    subst hy
+    obtain ⟨n, hn, hy⟩ := exists_of_lTensor_eq_one_tmul hq φ hφ ((hE _ _).1 hz).2
+      ((hc y).symm.trans ((hE _ _).1 hz).1)
+    exact ⟨n, Subtype.ext (Prod.ext (congrArg i hy) hn)⟩
+  have hb : Surjective b := fun m ↦ by
     obtain ⟨x, hx⟩ := hp (η m)
-    have hx' j : ∃ n : ℕ, f j ^ n • c x ∈ LinearMap.range (φ.lTensor S) := by
-      obtain ⟨n, y, hy⟩ := hr x j
-      exact ⟨n, y, by rw [← hc, hy, map_smul]⟩
-    obtain ⟨z, y, hz', hz⟩ := exists_eq_one_tmul_add_lTensor hq φ hx'
-    have hy : c (i y) = φ.lTensor S y := hc y
-    refine ⟨⟨(x - i y, z), (hE _ _).2 ⟨by rw [map_sub, hy, hz, add_sub_cancel_right], hz'⟩⟩, ?_⟩
-    refine η.symm_apply_eq.2 (?_ : p (x - i y) = η m)
+    obtain ⟨y, z, hyz⟩ := exists_mem_glueingSubmodule_of_forall_range φ hq hr hc x
+    refine ⟨⟨(x - i y, z), hyz⟩, η.symm_apply_eq.2 (?_ : p (x - i y) = η m)⟩
     rw [map_sub, hx, hexact.apply_apply_eq_zero, sub_zero]
   exact ⟨E, inferInstance, inferInstance, a, b, .fst R _ _ ∘ₗ E.subtype, ha, hab, hb, rfl,
     LinearMap.ext fun z ↦ η.apply_symm_apply _⟩

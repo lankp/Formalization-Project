@@ -336,6 +336,8 @@ TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.Hom.F	-
 TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.Hom.of	-
 TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.Hom.ξ	-
 TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.HomSquare	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.Hom₂.whiskerLeft	-
+TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.Hom₂.whiskerRight	-
 TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.Hom₂.τ	-
 TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.IsTransAdjunction	-
 TriangulatedCategories.Defs	def	DCAG.CategoricalPreliminaries.Trans.IsTransnatural	-

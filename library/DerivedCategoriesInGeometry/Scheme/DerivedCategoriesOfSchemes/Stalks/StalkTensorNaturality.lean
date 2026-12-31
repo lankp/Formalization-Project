@@ -195,8 +195,7 @@ private theorem generalIso_eq
           ((stalkOfTensorD R x).map (kFlatModelIso R E).hom).app _ ≫
             ((stalkOfTensorD R x).obj E).map (kFlatModelIso R F).hom := by
   change _ = _ ≫ _ ≫ _ ≫ (stalkD R x).map _ ≫ (stalkD R x).map _
-  rw [← Functor.map_comp]
-  rfl
+  exact congrArg (_ ≫ _ ≫ _ ≫ ·) (Functor.map_comp (stalkD R x) _ _)
 
 /-- The isomorphism between the two bifunctors is natural. -/
 private theorem generalIso_naturality
@@ -281,16 +280,7 @@ theorem derivedStalkTensorIso_hom_naturality {E E' F F' : DerivedCategory W.Modu
     (((DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct W.sheaf).tensor.map
           f).app F ≫ ((DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct
             W.sheaf).tensor.obj E').map g)).symm
-  have s₂ : CommSq (DCAG.SheafOfModules.DerivedTensorStalk.derivedStalkTensorIso
-      W.sheaf z E F).inv (S'.map
-    (((DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct W.sheaf).tensor.map
-          f).app F ≫ ((DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct
-            W.sheaf).tensor.obj E').map g))
-    ((((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct _).tensor.map (S'.map f)).app _ ≫
-      ((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct _).tensor.obj _).map (S'.map g)))
-    (DCAG.SheafOfModules.DerivedTensorStalk.derivedStalkTensorIso
-      W.sheaf z E' F').inv :=
-    DCAG.SheafOfModules.DerivedTensorStalk.commSq_generalIso_inv W.sheaf z f g
+  have s₂ := DCAG.SheafOfModules.DerivedTensorStalk.commSq_generalIso_inv W.sheaf z f g
   have s₃ := commSq_app_app β.inv (S'.map f) (S'.map g)
   have s₄ := commSq_app_app
     (CochainComplex.KFlatBifunctor.restrictScalarsDerivedTensorIso e.symm).hom (S'.map f) (S'.map g)

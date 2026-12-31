@@ -62,9 +62,9 @@ theorem HasDenominator.ringEquiv_comp {φ : R →+* V} {n : ℕ} (h : φ.HasDeno
     (e : V ≃+* V') : ((e : V →+* V').comp φ).HasDenominator n := by
   obtain ⟨T, b, hT, hb, hn⟩ := h
   have hc : (Subring.closure (Set.range φ ∪ T)).map (e : V →+* V') =
-      Subring.closure (Set.range ((e : V →+* V').comp φ) ∪ e '' T) := by
-    rw [map_closure, Set.image_union, ← Set.range_comp]
-    rfl
+      Subring.closure (Set.range ((e : V →+* V').comp φ) ∪ e '' T) :=
+    (map_closure _ _).trans (congrArg _ ((Set.image_union _ _ _).trans
+      (congrArg (· ∪ _) (Set.range_comp _ _).symm)))
   refine ⟨e '' T, b, fun z ↦ ?_, ?_, by simpa [e.addVal_apply] using hn⟩
   · obtain ⟨p, hp, q, hq, hu, h⟩ := hT (e.symm z)
     rw [← hc]

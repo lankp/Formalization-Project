@@ -60,8 +60,9 @@ theorem ptsMap_representedSpaceMap_mem_regularLocus_iff {T T' : BigFppfOver B S 
       (pointsEquivScheme B S hS V).symm v ∈ regularLocus (yonedaSpace B S hS V) ↔
         IsRegularLocalRing (((BigFppfOver.toScheme B S hS).obj V).presheaf.stalk v) := by
     refine (mem_regularLocus_yonedaSpace_iff V _).trans ?_
-    rw [schemePointsHomeomorph_apply, pointsToScheme_pointsEquivScheme_symm]
-    rfl
+    exact iff_of_eq (congrArg
+      (fun y ↦ IsRegularLocalRing (((BigFppfOver.toScheme B S hS).obj V).presheaf.stalk y))
+      ((schemePointsHomeomorph_apply ..).trans (pointsToScheme_pointsEquivScheme_symm ..)))
   rw [h, hT, hT]
   have := isIso_stalkMap_of_flat_of_isPreimmersion ((BigFppfOver.toScheme B S hS).map i) x
   let e := (asIso (((BigFppfOver.toScheme B S hS).map i).stalkMap x)).commRingCatIsoToRingEquiv

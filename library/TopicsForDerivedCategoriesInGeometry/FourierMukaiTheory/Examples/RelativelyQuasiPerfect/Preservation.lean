@@ -3,21 +3,23 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import TopicsForDerivedCategoriesInGeometry.Duality.NonVacuity
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.AlgebraicSpace.InternalHom
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Duality.Compactification
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.RelativelyQuasiPerfect.IdentityMorphism
-import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
-import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.DualRelativelyPerfect
-import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Preservation
-import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Shriek
-import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.SmallCoproducts
-import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Zero
+module
+
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import TopicsForDerivedCategoriesInGeometry.Duality.NonVacuity
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.AlgebraicSpace.InternalHom
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Duality.Compactification
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.RelativelyQuasiPerfect.IdentityMorphism
+public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
+public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.DualRelativelyPerfect
+public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Preservation
+public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Shriek
+public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.SmallCoproducts
+public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Zero
 
 /-!
 # Non-vacuity of GL26 Proposition 5.6 and Lemmas 5.10, 5.11, 5.13, 5.14 over algebraic spaces
@@ -56,7 +58,7 @@ The hypotheses of `isQuasiPerfect_snd_iff_perf_transformOver_obj`
 * [Stacks Project](https://stacks.math.columbia.edu), Tags 09IY, 0CR4, 0E55.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open ZeroObject

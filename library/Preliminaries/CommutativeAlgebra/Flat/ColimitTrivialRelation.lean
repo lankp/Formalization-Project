@@ -230,7 +230,7 @@ theorem _root_.TensorProduct.exists_sum_tmul_of_span_eq {R M : Type*} [CommRing 
 syzygies of the generators of `I` vanish in `I' ⊗_{R'} M'`. -/
 theorem sum_tmul_eq_zero_of_mem_ker_rTensor'
     {R R' S S' M M' : Type*} [CommRing R] [CommRing R'] [CommRing S] [CommRing S']
-    [Algebra R S] [Algebra R' S'] [Algebra S S']
+    [Algebra R' S'] [Algebra S S']
     [AddCommGroup M] [Module R M] [Module S M]
     [AddCommGroup M'] [Module R' M'] [Module S M'] [Module S' M']
     [IsScalarTower R' S' M'] [IsScalarTower S S' M']
@@ -273,8 +273,8 @@ theorem sum_tmul_eq_zero_of_mem_ker_rTensor'
 /-- The `Tor₁` comparison map kills the kernel once the syzygies trivialize. -/
 theorem sum_tmul_eq_zero_of_mem_ker_rTensor
     {R R' S S' M M' : Type*} [CommRing R] [CommRing R'] [CommRing S] [CommRing S']
-    [Algebra R R'] [Algebra R S] [Algebra R' S'] [Algebra S S']
-    [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
+    [Algebra R' S'] [Algebra S S']
+    [AddCommGroup M] [Module R M] [Module S M]
     [AddCommGroup M'] [Module R' M'] [Module S M'] [Module S' M']
     [IsScalarTower R' S' M'] [IsScalarTower S S' M']
     {I : Ideal R} {I' : Ideal R'} {n : ℕ} (a : Fin n → I)

@@ -126,7 +126,7 @@ private def isColimitStageDerivedHomFunctor
     (stageUnderFunctor F A₀) (stageUnderCocone c A₀) eP eF
   exact isColimitDerivedHomFunctorOfRepresentatives.{uI, uJ, max uR uA, uM}
     (stageUnderFunctor F A₀) (stageUnderCocone c A₀)
-    (isColimitForgetStageUnderCocone hc A₀) P F' a b d inferInstance
+    (isColimitForgetStageUnderCocone hc A₀) P F' a b d inferInstance inferInstance
 
 end StageHomColimit
 
@@ -229,6 +229,15 @@ private def derivedExtensionScalarsPseudofunctor :
       refine .trans ?_ (derivedExtensionScalarsComp_inv_id f.hom X)
       exact congrArg (_ ≫ ·) (Category.comp_id _))
 
+/-- A pseudofunctor to categories takes the 2-morphism of an equality to that of the equality of the
+images. -/
+private lemma map₂_eqToHom_toNatTrans_app {B : Type*} [Bicategory B] (F : Pseudofunctor B Cat)
+    {a b : B} {f g : a ⟶ b} (h : f = g) (X : F.obj a) :
+    (F.map₂ (eqToHom h)).toNatTrans.app X =
+      (eqToHom (congrArg (fun k ↦ (F.map k).toFunctor) h)).app X := by
+  subst h
+  simp
+
 /-- The unit isomorphism of the pseudofunctor on a diagram of rings. -/
 private lemma derivedDiagram_mapId_inv
     {Index : Type uI} [Category.{uJ} Index] (diagram : Index ⥤ CommRingCat.{u})
@@ -243,11 +252,8 @@ private lemma derivedDiagram_mapId_inv
         (diagram.toPseudofunctor.mapId ⟨stage⟩).inv).toNatTrans.app object = _
   congr 1
   dsimp [Functor.toPseudofunctor, pseudofunctorOfIsLocallyDiscrete]
-  rw [PrelaxFunctor.map₂_eqToHom, Cat.Hom₂.eqToHom_toNatTrans]
-  rfl
+  exact map₂_eqToHom_toNatTrans_app _ _ _
 
-set_option backward.isDefEq.respectTransparency false in
--- objects given by composed functors are compared with their values
 /-- The composition isomorphism of the pseudofunctor on a diagram of rings. -/
 private lemma derivedDiagram_mapComp_inv
     {Index : Type uI} [Category.{uJ} Index] (diagram : Index ⥤ CommRingCat.{u})
@@ -265,8 +271,8 @@ private lemma derivedDiagram_mapComp_inv
         (diagram.toPseudofunctor.mapComp first.toLoc second.toLoc).inv).toNatTrans.app object = _
   congr 1
   dsimp [Functor.toPseudofunctor, pseudofunctorOfIsLocallyDiscrete, Quiver.Hom.toLoc]
-  rw [PrelaxFunctor.map₂_eqToHom, Cat.Hom₂.eqToHom_toNatTrans]
-  rfl
+  exact map₂_eqToHom_toNatTrans_app _
+    (congrArg Quiver.Hom.toLoc (diagram.map_comp first second).symm) _
 
 end DerivedExtensionPseudofunctor
 
@@ -274,8 +280,6 @@ section RelativePerfectionBaseChange
 
 universe uS uB
 
-set_option backward.isDefEq.respectTransparency false in
--- objects given by composed functors are compared with their values
 /-- The extension of scalars of `M` along `A → B` is `B ⊗ M`. -/
 private def extendScalarsAlgebraMapEquiv {A : Type uA} {B : Type uB}
     [CommRing A] [CommRing B] [Algebra A B] (M : ModuleCat.{uM} A) :
@@ -289,8 +293,12 @@ private def extendScalarsAlgebraMapEquiv {A : Type uA} {B : Type uB}
       intro b x
       change e (b • x) = b • e x
       induction x using TensorProduct.inductionOn with
-      | tmul c m => rw [ModuleCat.ExtendScalars.smul_tmul]; simp [e, eB, TensorProduct.smul_tmul']
-      | add x y hx hy => simpa only [smul_add, map_add] using congrArg₂ (· + ·) hx hy }
+      | tmul c m => exact (TensorProduct.smul_tmul' b (eB c) m).symm
+      | add x y hx hy =>
+        exact ((congrArg e (smul_add (A := (ModuleCat.extendScalars (algebraMap A B)).obj M)
+          b x y)).trans (map_add e _ _)).trans
+          ((congrArg₂ (· + ·) hx hy).trans
+            ((smul_add b _ _).symm.trans (congrArg (b • ·) (map_add e x y).symm))) }
 
 /-- Extension of scalars preserves finitely presented modules. -/
 private lemma finitePresentation_extendScalars {A : Type uA} {B : Type uB}
@@ -300,8 +308,6 @@ private lemma finitePresentation_extendScalars {A : Type uA} {B : Type uB}
   let := f.toAlgebra
   exact Module.FinitePresentation.of_equiv (extendScalarsAlgebraMapEquiv M).symm
 
-set_option backward.isDefEq.respectTransparency false in
--- objects given by composed functors are compared with their values
 /-- For a pushout square of rings, the extension of scalars along `A → B` of a module that is flat
 over `R` is flat over `S`. -/
 private lemma flat_extendScalars_of_isPushout {R : Type uR} {A : Type uA} {S : Type uS} {B : Type
@@ -324,7 +330,7 @@ private lemma flat_extendScalars_of_isPushout {R : Type uR} {A : Type uA} {S : T
       map_smul' := by
         intro s x
         change e ((algebraMap S B s) • x) = s • e x
-        simp only [map_smul, IsScalarTower.algebraMap_smul] }
+        exact (map_smul e _ x).trans (IsScalarTower.algebraMap_smul B s (e x)) }
   exact Module.Flat.of_linearEquiv
     (e'.trans (Algebra.IsPushout.cancelBaseChange R S A B M))
 

@@ -3,17 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Preliminaries.MoreOnAlgebra.KFlat.LargeUniverse
-import Preliminaries.DifferentialGradedAlgebra.Module.BimoduleComposition
-import Preliminaries.DifferentialGradedAlgebra.Module.DerivedCategoryProducts
-import Preliminaries.DifferentialGradedAlgebra.Module.DerivedTensorLeftPropertyP
-import Preliminaries.MoreOnAlgebra.KFlat.QuasiIso
-import Preliminaries.DifferentialGradedAlgebra.SemiFreeComplex
-import Preliminaries.DividedPowerAlgebra.TateResolution.AdjoinHomogeneousCycleEquiv
-import Preliminaries.DividedPowerAlgebra.TateResolution.CoefficientChange
-import Preliminaries.DividedPowerAlgebra.TateResolution.DerivationExtension
-import Preliminaries.DividedPowerAlgebra.TateResolution.GradeHomologySequence
-import Preliminaries.DividedPowerAlgebra.TateResolution.MinimalAlgebraResolution
+module
+
+public import Preliminaries.MoreOnAlgebra.KFlat.LargeUniverse
+public import Preliminaries.DifferentialGradedAlgebra.Module.BimoduleComposition
+public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedCategoryProducts
+public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedTensorLeftPropertyP
+public import Preliminaries.MoreOnAlgebra.KFlat.QuasiIso
+public import Preliminaries.DifferentialGradedAlgebra.SemiFreeComplex
+public import Preliminaries.DividedPowerAlgebra.TateResolution.AdjoinHomogeneousCycleEquiv
+public import Preliminaries.DividedPowerAlgebra.TateResolution.CoefficientChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.DerivationExtension
+public import Preliminaries.DividedPowerAlgebra.TateResolution.GradeHomologySequence
+public import Preliminaries.DividedPowerAlgebra.TateResolution.MinimalAlgebraResolution
 
 /-!
 # Examples of the structures on graded families of submodules
@@ -38,6 +40,8 @@ chain maps, the quasi-isomorphisms and the derivations used for Tate resolutions
 
 * [Avr98] L. L. Avramov, *Infinite free resolutions*, Section 6.1.
 -/
+
+public section
 
 open DifferentialGraded DividedPowers DividedPowers.TateResolution
 

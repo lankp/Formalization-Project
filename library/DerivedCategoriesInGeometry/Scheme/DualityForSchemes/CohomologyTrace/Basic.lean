@@ -125,8 +125,7 @@ theorem bijective_pushforward_map_comp_cohomologyTrace (E : quasiCoherentDerived
   have hB : Function.Bijective fun ψ : S ⟶ (properShriek g).obj E ↦
       (homologyFunctor W.Modules m).map ((adj.homEquiv _ _).symm ψ).hom :=
     hb2.comp ((InducedCategory.homEquiv.bijective).comp (adj.homEquiv _ _).symm.bijective)
-  have hS' : IsIso ((cohomologyPushforwardMap g m).app S.obj) :=
-    isIso_cohomologyPushforwardMap_app_of_isAffineHom g S.obj S.property m
+  have := isIso_cohomologyPushforwardMap_app_of_isAffineHom g S.obj S.property m
   let e := asIso ((cohomologyPushforwardMap g m).app S.obj) ≪≫
     (Scheme.Modules.pushforward g).mapIso a
   refine ((bijective_iso_comp e).of_comp_iff' _).1 ((hA.of_comp_iff _).1 ?_)

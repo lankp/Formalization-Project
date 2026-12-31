@@ -61,7 +61,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {Y : Algebra
 def homUnitSheafHomEquiv (K E : D B S hS Y) (n : ℤ) :
     ((structureDerived Y)⟦n⟧ ⟶ sheafHomObj K E) ≃ (K⟦n⟧ ⟶ E) :=
   letI : ((tensor Y).flip.obj K).CommShift ℤ :=
-    (smallEtaleDerivedTensorProduct B S hS Y).commShift_left K
+    (smallEtaleDerivedTensorProduct B S hS Y).commShiftLeft K
   ((tensorSheafHomAdj K).homEquiv _ _).symm.trans
     ((((tensor Y).flip.obj K).commShiftIso n).app (structureDerived Y) ≪≫
       (shiftFunctor _ n).mapIso (leftUnitIso K) |>.homCongr (Iso.refl E))
@@ -111,7 +111,7 @@ theorem isCompactGeneratorQc_dual (hYqc : IsQuasiCompactSpace B S hS Y.1)
       fun F hF h ↦ hP.isZero F hF fun n g ↦ ?_⟩
   let O := (ObjectProperty.singleton (structureDerived Y)).shiftClosure ℤ
   let _ : ((tensor Y).obj F).CommShift ℤ :=
-    (smallEtaleDerivedTensorProduct B S hS Y).commShift_right F
+    (smallEtaleDerivedTensorProduct B S hS Y).commShiftRight F
   have : ((tensor Y).obj F).IsTriangulated :=
     (smallEtaleDerivedTensorProduct B S hS Y).exact_right F
   have : O.rightOrthogonal.IsStableUnderRetracts :=

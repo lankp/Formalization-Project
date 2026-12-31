@@ -53,15 +53,6 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
 universe m s t
 
-/-- The universe lift of the sections of a sheaf of modules by an amount contained in their universe
-is isomorphic to the sheaf. -/
-noncomputable def uliftForPresentationSelfIso' (M : SheafOfModules.{max t m} R) :
-    uliftForPresentation.{u, v, r, max t m, t} M ≅ M :=
-  (SheafOfModules.fullyFaithfulForget R).preimageIso
-    (PresheafOfModules.isoMk
-      (fun X ↦ (ULift.moduleEquiv (R := R.obj.obj X) (M := M.val.obj X)).toModuleIso)
-      (by intro X Y f; ext x; rfl))
-
 /-- Two successive universe lifts of the sections of a sheaf of modules are one universe lift. -/
 noncomputable def uliftForPresentationCompIso (M : SheafOfModules.{m} R) :
     uliftForPresentation.{u, v, r, max s m, t} (uliftForPresentation.{u, v, r, m, s} M) ≅
@@ -93,10 +84,10 @@ theorem HasGlobalPresentation.of_uliftForPresentation {M : SheafOfModules.{m} R}
     M.HasGlobalPresentation := by
   obtain ⟨I, K, P, Q, ι, κ, ⟨hP⟩, ⟨hQ⟩, a, b, hab, ⟨hb⟩⟩ := h
   exact hasGlobalPresentation_of_isos
-    ((uliftForPresentationSelfIso'.{u, v, r, m, max u v r m}
+    ((uliftForPresentationSelfIso.{u, v, r, m, max u v r m}
       (uliftForPresentation.{u, v, r, r, max u v m} (unit R))).symm ≪≫
         uliftForPresentationCompIso.{u, v, r, r, max u v m, max u v r m} (unit R))
-    (uliftForPresentationSelfIso'.{u, v, r, m, max u v r} _) hP hQ hab hb
+    (uliftForPresentationSelfIso.{u, v, r, m, max u v r} _) hP hQ hab hb
 
 /-- A sheaf of modules is quasi-coherent if the universe lift of its sections is. -/
 theorem IsQuasicoherentOnSite.of_uliftForPresentation {M : SheafOfModules.{m} R}
@@ -253,8 +244,8 @@ theorem hasGlobalPresentation_sheafRingULiftDown
   let β : D.obj (SheafOfModules.uliftForPresentation.{u, v, max u v r z, max u v r z,
         max u v r z} M) ≅
       SheafOfModules.uliftForPresentation.{u, v, r, max u v r z, max u v r} (D.obj M) :=
-    SheafOfModules.uliftForPresentationSelfIso (D.obj M) ≪≫
-      (SheafOfModules.uliftForPresentationSelfIso'.{u, v, r, z, max u v r} (D.obj M)).symm
+    SheafOfModules.uliftForPresentationSelfIso.{u, v, r, max u v r z, max u v r z} (D.obj M) ≪≫
+      (SheafOfModules.uliftForPresentationSelfIso.{u, v, r, z, max u v r} (D.obj M)).symm
   exact SheafOfModules.hasGlobalPresentation_of_isos α.symm β
     (isColimitCofanMkObjOfIsColimit D _ ι hP) (isColimitCofanMkObjOfIsColimit D _ κ hQ)
     (by rw [← Functor.map_comp, hab, Functor.map_zero]) (isColimitCoforkMapOfIsColimit' D hab hb)
@@ -295,8 +286,9 @@ theorem hasGlobalPresentation_sheafRingULiftUp
   let β : U.obj (SheafOfModules.uliftForPresentation.{u, v, r, max u v r z, max u v r} N) ≅
       SheafOfModules.uliftForPresentation.{u, v, max u v r z, max u v r z, max u v r z}
         (U.obj N) :=
-    SheafOfModules.uliftForPresentationSelfIso'.{u, v, max u v r z, z, max u v r} (U.obj N) ≪≫
-      (SheafOfModules.uliftForPresentationSelfIso (U.obj N)).symm
+    SheafOfModules.uliftForPresentationSelfIso.{u, v, max u v r z, z, max u v r} (U.obj N) ≪≫
+      (SheafOfModules.uliftForPresentationSelfIso.{u, v, max u v r z, max u v r z, max u v r z}
+        (U.obj N)).symm
   exact SheafOfModules.hasGlobalPresentation_of_isos (U.mapIso α) β
     (isColimitCofanMkObjOfIsColimit U _ ι hP) (isColimitCofanMkObjOfIsColimit U _ κ hQ)
     (by rw [← Functor.map_comp, hab, Functor.map_zero]) (isColimitCoforkMapOfIsColimit' U hab hb)

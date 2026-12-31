@@ -221,13 +221,12 @@ theorem exists_isClosedPt_forall_mem_supp_transformOver (P : Pts Y₁ → D B S 
   refine ⟨x, hx, not_not.1 fun hyx ↦ hf ?_⟩
   have hPc := Perfectness.perf_le_dbCoh hY₁.1 _ (hP x hx)
   have hT := hperf _ (hP x hx)
-  have hD := perf_dual hT
   have hsub : Subsingleton ((transformOver f₁ f₂ E).obj (P x) ⟶ G⟦i⟧) := by
     refine (homShiftEquivDualTensor hT G i).subsingleton_congr.2 ?_
     have hz : IsZero (tensorObj (dual ((transformOver f₁ f₂ E).obj (P x))) G) := by
       refine Openness.isZero_of_supp_eq_empty ?_
       rw [(supp_tensorObj_and_supAt_tensorObj hY₂.2.2
-        (dminusCoh_of_dbCoh hY₂ (Perfectness.perf_le_dbCoh hY₂.1 _ hD))
+        (dminusCoh_of_dbCoh hY₂ (Perfectness.perf_le_dbCoh hY₂.1 _ (perf_dual hT)))
         (dminusCoh_of_dbCoh hY₂ hG)).2.1, supp_dual hY₂ hT, ← Set.disjoint_iff_inter_eq_empty]
       exact (Set.disjoint_singleton_right.2 hyx).mono_right hGy
     exact ⟨fun a b ↦ ((shiftFunctor (D B S hS Y₂) i).map_isZero hz).eq_of_tgt a b⟩

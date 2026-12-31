@@ -18,7 +18,6 @@ public import Preliminaries.CohomologyOnSites.TensorComplex.Restriction
 public import Preliminaries.DerivedCategories.DerivedCategory.LeftDerivedOfExactFunctor
 public import Preliminaries.DerivedCategories.DerivedCategory.TriangleApproximation
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
-public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorEssentiallySmall
 public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
 public import Preliminaries.ModulesOnSites.Localization.FlatRestrictionFreeModuleUniverse
 

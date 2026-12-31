@@ -112,7 +112,8 @@ def tensorQcRightQcHomAdj₂ : tensorQcRightFunctor X ⊣₂ qcHomFunctor QX whe
     refine (unit_conjugateEquiv (tensorQcRightQcHomAdj adjX E) (tensorQcRightQcHomAdj adjX E')
       ((tensorQcRightFunctor X).map φ) F).symm.trans ?_
     rw [conjugateEquiv_tensorQcRightQcHomAdj]
-    rfl
+    exact (NatTrans.comp_app (tensorQcRightQcHomAdj adjX E).unit (Functor.whiskerLeft
+      ((tensorQcRightFunctor X).obj E) ((qcHomFunctor QX).map φ.op)) F).symm
 
 end QcHomFunctor
 

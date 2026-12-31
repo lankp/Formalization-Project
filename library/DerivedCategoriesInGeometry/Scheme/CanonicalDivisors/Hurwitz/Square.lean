@@ -151,7 +151,6 @@ theorem exists_divisor_eq_principalCycle_add {ω : quasiCoherentDerivedCategory 
   obtain ⟨e, he, hs⟩ := RationalSection.exists_eq_smul hV
     (s'.properShriek hL hhL (isDualizingComplex_properShriek g ω hω)) (s''.map χ')
   refine ⟨e, he, ?_⟩
-  rw [← s''.divisor_map hY hV χ', hs, RationalSection.divisor_smul]
-  rfl
+  rw [← s''.divisor_map hY hV χ', hs, RationalSection.divisor_smul, canonicalDivisor]
 
 end AlgebraicGeometry

@@ -52,9 +52,6 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C]
   [∀ (K₁ K₂ : CochainComplex C ℤ),
       HomologicalComplex.HasMapBifunctor K₁ K₂ (curriedTensor C) (ComplexShape.up ℤ)]
 
--- The degree-zero term of `N[0]` is compared with `N`, which agree after unfolding.
-set_option backward.isDefEq.respectTransparency false
-
 /-- In degree `i`, the total tensor complex `N[0] ⊗ D` is the single summand `N ⊗ D^i`. -/
 noncomputable def singleTensorTermIso (N : C) (D : CochainComplex C ℤ) (i : ℤ) :
     ((CochainComplex.tleftCochain ((single C (ComplexShape.up ℤ) 0).obj N)).obj D).X i ≅
@@ -86,10 +83,9 @@ lemma singleTensorTermIso_inv (N : C) (D : CochainComplex C ℤ) (i : ℤ) :
     (singleTensorTermIso N D i).inv =
       ιMapBifunctor ((single C (ComplexShape.up ℤ) 0).obj N) D
         (curriedTensor C) (ComplexShape.up ℤ) 0 i i (by simp) := by
-  simp only [singleTensorTermIso, Iso.trans_inv, Iso.symm_inv, tensorIso_inv,
-    Iso.refl_inv, tensorHom_id]
-  change (𝟙 N ▷ D.X i) ≫ _ = _
-  simp
+  refine Eq.trans (congrArg (· ≫ _) ?_) (Category.id_comp _)
+  have h : (singleObjXSelf (ComplexShape.up ℤ) 0 N).inv = 𝟙 N := rfl
+  exact (congrArg (· ⊗ₘ 𝟙 (D.X i)) h).trans (id_tensorHom_id _ _)
 
 /-- Tensoring on the left with `N[0]` is tensoring degreewise with `N`. -/
 noncomputable def singleTensorIso (N : C) (D : CochainComplex C ℤ) :
@@ -99,7 +95,8 @@ noncomputable def singleTensorIso (N : C) (D : CochainComplex C ℤ) :
   change i + 1 = j at hij
   apply (cancel_epi (singleTensorTermIso N D i).inv).1
   simp only [Iso.inv_hom_id_assoc]
-  rw [singleTensorTermIso_inv, ← Category.assoc]
+  rw [singleTensorTermIso_inv]
+  refine Eq.trans ?_ (Category.assoc _ _ _)
   let K : CochainComplex C ℤ := (single C (ComplexShape.up ℤ) 0).obj N
   let F := curriedTensor C
   change (tensorLeft N).map (D.d i j) =
@@ -113,9 +110,9 @@ noncomputable def singleTensorIso (N : C) (D : CochainComplex C ℤ) :
   simp only [K, single_obj_d, Functor.map_zero, Limits.zero_app,
     Limits.zero_comp, smul_zero, zero_add]
   rw [show (ComplexShape.up ℤ).ε₂ (ComplexShape.up ℤ) (ComplexShape.up ℤ) (0, i) = 1 from rfl,
-    one_smul, Category.assoc, ← singleTensorTermIso_inv,
-    Iso.inv_hom_id, Category.comp_id]
-  rfl
+    one_smul]
+  exact ((Category.assoc _ _ _).trans (_ ≫= (singleTensorTermIso_inv N D j ▸
+    (singleTensorTermIso N D j).inv_hom_id))).trans (Category.comp_id _) |>.symm
 
 omit [MonoidalPreadditive C] [HasBinaryBiproducts C] in
 /-- `singleTensorIso` is natural in the varying complex. -/

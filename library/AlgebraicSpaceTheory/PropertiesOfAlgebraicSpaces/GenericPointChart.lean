@@ -57,6 +57,15 @@ namespace DCAG.AlgebraicSpace
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {W : AlgebraicSpaces B S hS}
   {η : Pts W} {T : BigFppfOver B S hS} {j : yonedaSpace B S hS T ⟶ W}
 
+/-- A generic point of the whole space is the generic point of an irreducible component. -/
+private theorem _root_.IsGenericPoint.mem_genericPoints {X : Type*} [TopologicalSpace X] {x : X}
+    (hx : IsGenericPoint x Set.univ) : x ∈ genericPoints X := by
+  have : IrreducibleSpace X := (irreducibleSpace_def _).2
+    (show IsIrreducible Set.univ from hx.def ▸ isIrreducible_singleton.closure)
+  change closure {x} ∈ irreducibleComponents X
+  rw [hx.def, irreducibleComponents_eq_singleton]
+  exact Set.mem_singleton _
+
 /-- **Lemma 3.6 (1)** (`lem:triangulated-integral-affine`), the affine neighbourhoods: every open
 set `U` of points of an integral Noetherian algebraic space `W` which contains the generic point `η`
 contains the points of an open subspace of `W` which is an affine scheme and contains `η`.
@@ -69,14 +78,8 @@ theorem exists_isAffine_isOpenImmersion_mem_range (hW : IsNoetherianSpace W)
     ∃ (T : BigFppfOver B S hS) (j : yonedaSpace B S hS T ⟶ W),
       IsAffine ((BigFppfOver.toScheme B S hS).obj T) ∧ IsOpenImmersion B S hS j.hom ∧
         η ∈ Set.range (ptsMap j) ∧ Set.range (ptsMap j) ⊆ U := by
-  have hgen : η ∈ genericPoints (Pts W) := by
-    have : IrreducibleSpace (Pts W) := (irreducibleSpace_def _).2
-      (show IsIrreducible Set.univ from hη.def ▸ isIrreducible_singleton.closure)
-    change closure {η} ∈ irreducibleComponents (Pts W)
-    rw [hη.def, irreducibleComponents_eq_singleton]
-    exact Set.mem_singleton _
   obtain ⟨G, hG, _, ⟨y, hy⟩⟩ := exists_isRepresentable_isOpenSubspace_mem_range_of_mem_genericPoints
-    B S hS W.1 W.2 hW.2.1 η hgen
+    B S hS W.1 W.2 hW.2.1 η hη.mem_genericPoints
   let e := G.toFunctor.reprW
   have hβ : IsOpenImmersion B S hS (e.hom ≫ G.ι) :=
     isOpenImmersion_comp B S hS _ _ (isOpenImmersion_of_isIso B S hS e.hom) hG.2

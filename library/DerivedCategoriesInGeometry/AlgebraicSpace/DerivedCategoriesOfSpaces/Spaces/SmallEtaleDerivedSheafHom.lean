@@ -28,7 +28,6 @@ public import Preliminaries.DerivedCategories.DistinguishedOfIso
 public import Preliminaries.DerivedCategories.HomotopyColimitCoprojections
 public import Preliminaries.DerivedCategories.InternalHomComplex
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
-public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorEssentiallySmall
 public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
 
 /-!

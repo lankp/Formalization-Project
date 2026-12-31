@@ -133,6 +133,23 @@ theorem map_product {X X' B B' : DerivedCat A} (f : X ⟶ X') (g : B ⟶ B') (i 
         ((homologyFunctor (ModuleCat.{u} A) j).map g b) :=
   congr($(cohomologyTensorProduct_naturality f g i j) (x ⊗ₜ[A] b)).symm
 
+/-- Every class in the cohomology of `X ⊗ᴸ A` is the product of one of `X` with the class of `1`. -/
+private theorem surjective_product_unitClass (X : DerivedCat A) (n : ℤ) :
+    Function.Surjective ((product X ((singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A))
+      n 0).flip (unitClass A)) := fun y ↦ by
+  let S := (singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)
+  let p := (product X S n 0).flip (unitClass A)
+  obtain ⟨t, rfl⟩ := surjective_cohomologyTensorProduct_single_of_flat X (ModuleCat.of A A) n y
+  induction t using TensorProduct.inductionOn with
+  | tmul x a =>
+    obtain ⟨c, rfl⟩ := exists_smul_unitClass_eq a
+    exact ⟨c • x, congrArg (cohomologyTensorProduct X S n 0).map (smul_tmul c x (unitClass A))⟩
+  | add s t hs ht =>
+    obtain ⟨x, hx⟩ := hs
+    obtain ⟨y, hy⟩ := ht
+    exact ⟨x + y, (map_add p x y).trans ((congrArg₂ (· + ·) hx hy).trans
+      (map_add (cohomologyTensorProduct X S n 0).map.hom s t).symm)⟩
+
 /-- **The product with a free generator is bijective**: if `b` is a free generator of `B`, then
 `e ↦ e · b` is a bijection from `Hⁿ(X)` to `Hⁿ(X ⊗ᴸ B)`, for `Hⁿ(X)` Noetherian. -/
 theorem bijective_product_of_isFreeGenerator (X : DerivedCat A) (n : ℤ)
@@ -142,17 +159,7 @@ theorem bijective_product_of_isFreeGenerator (X : DerivedCat A) (n : ℤ)
   obtain ⟨e, rfl⟩ := hb
   let S := (singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)
   let p := (product X S n 0).flip (unitClass A)
-  have hp : Function.Surjective p := fun y ↦ by
-    obtain ⟨t, rfl⟩ := surjective_cohomologyTensorProduct_single_of_flat X (ModuleCat.of A A) n y
-    induction t using TensorProduct.inductionOn with
-    | tmul x a =>
-      obtain ⟨c, rfl⟩ := exists_smul_unitClass_eq a
-      exact ⟨c • x, congrArg (cohomologyTensorProduct X S n 0).map (smul_tmul c x (unitClass A))⟩
-    | add s t hs ht =>
-      obtain ⟨x, hx⟩ := hs
-      obtain ⟨y, hy⟩ := ht
-      exact ⟨x + y, (map_add p x y).trans ((congrArg₂ (· + ·) hx hy).trans
-        (map_add (cohomologyTensorProduct X S n 0).map.hom s t).symm)⟩
+  have hp : Function.Surjective p := surjective_product_unitClass X n
   let c : (homologyFunctor (ModuleCat.{u} A) (n + 0)).obj
       (((canonicalDerivedTensorProductFunctor A).obj X).obj S) ≅
       (homologyFunctor (ModuleCat.{u} A) n).obj X :=
@@ -204,8 +211,20 @@ theorem extendClass_naturality {X Y : DerivedCat R} (g : X ⟶ Y) (i : ℤ)
   rw [map_extendClass]
   have h := (totalDerivedExtensionScalarsAdjunction f).homEquiv_naturality_left g (𝟙 _)
   rw [Category.comp_id, Adjunction.homEquiv_id] at h
-  rw [h, Functor.map_comp]
-  rfl
+  rw [h]
+  exact congrArg (((ModuleCat.restrictScalars.{u, u, u} f).mapDerivedCategoryHomologyFunctorIso
+    i).hom.app _) (ConcreteCategory.congr_hom ((homologyFunctor _ i).map_comp _ _) x)
+
+/-- Morphisms out of `R[0] ⊗ᴸ_R A` are determined by the image of `1 ⊗ 1`. -/
+private theorem hom_ext_extendClass_unitClass {Z : DerivedCat A}
+    {g g' : (totalDerivedExtensionScalars.{u, u, u} f).functor.obj
+      ((singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R)) ⟶ Z}
+    (h : (homologyFunctor (ModuleCat.{u} A) 0).map g (extendClass f _ 0 (unitClass R)) =
+      (homologyFunctor (ModuleCat.{u} A) 0).map g' (extendClass f _ 0 (unitClass R))) : g = g' := by
+  rw [map_extendClass, map_extendClass] at h
+  exact ((totalDerivedExtensionScalarsAdjunction f).homEquiv _ _).injective (hom_ext_unitClass
+    (((ConcreteCategory.isIso_iff_bijective (((ModuleCat.restrictScalars.{u, u, u}
+      f).mapDerivedCategoryHomologyFunctorIso 0).hom.app Z)).mp inferInstance).1 h))
 
 /-- **Derived extension of scalars preserves free generators**: if `b` is a free generator of `B`
 over `R`, then `b ⊗ 1` is one of `B ⊗ᴸ_R A` over `A`. -/
@@ -218,15 +237,6 @@ theorem IsFreeGenerator.extendClass {B : DerivedCat R}
   let SR := (singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R)
   let SA := (singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)
   let σ := (ModuleCat.restrictScalars.{u, u, u} f).mapDerivedCategoryHomologyFunctorIso 0
-  -- morphisms out of `D (R[0])` are determined by the image of `1 ⊗ 1`
-  have hext {Z : DerivedCat A} {g g' : D.obj SR ⟶ Z}
-      (h : (homologyFunctor (ModuleCat.{u} A) 0).map g
-          (TorProducts.extendClass f SR 0 (unitClass R)) =
-        (homologyFunctor (ModuleCat.{u} A) 0).map g'
-          (TorProducts.extendClass f SR 0 (unitClass R))) : g = g' := by
-    rw [map_extendClass, map_extendClass] at h
-    exact (adj.homEquiv _ _).injective (hom_ext_unitClass
-      (((ConcreteCategory.isIso_iff_bijective (σ.hom.app Z)).mp inferInstance).1 h))
   obtain ⟨h, hh⟩ := exists_hom_map_unitClass_eq (TorProducts.extendClass f SR 0 (unitClass R))
   obtain ⟨g₀, hg₀⟩ := exists_hom_map_unitClass_eq
     (B := (ModuleCat.restrictScalars.{u, u, u} f).mapDerivedCategory.obj SA)
@@ -242,7 +252,7 @@ theorem IsFreeGenerator.extendClass {B : DerivedCat R}
     hom_ext_unitClass (by
       rw [Functor.map_comp, CategoryTheory.Functor.map_id]
       exact (congrArg _ hh).trans hg),
-    hext (by
+    hom_ext_extendClass_unitClass f (by
       rw [Functor.map_comp, CategoryTheory.Functor.map_id]
       exact (congrArg _ hg).trans hh)⟩
   have hE : IsFreeGenerator (TorProducts.extendClass f SR 0 (unitClass R)) := ⟨E, hh⟩

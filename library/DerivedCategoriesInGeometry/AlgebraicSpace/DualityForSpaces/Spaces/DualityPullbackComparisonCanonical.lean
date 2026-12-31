@@ -114,7 +114,7 @@ instance quasicoherentDerivedTensorFlipObjCommShift (X : AlgebraicSpaces B S hS)
     ((quasicoherentDerivedTensor B S hS X).flip.obj T).CommShift ℤ :=
   liftBifunctorCommShiftLeft (QcohDerived B S hS X) (smallEtaleDerivedTensor B S hS X)
     (fun K L hK hL => qcohDerived_smallEtaleDerivedTensor X K L hK hL)
-    (smallEtaleDerivedTensorProduct B S hS X).commShift_left T
+    (smallEtaleDerivedTensorProduct B S hS X).commShiftLeft T
 
 /-- The natural transformation `- ⊗ T ⟶ - ⊗ T'` of a morphism `T ⟶ T'` commutes with the shift. -/
 instance quasicoherentDerivedTensor_flip_map_commShift (X : AlgebraicSpaces B S hS)
@@ -122,7 +122,7 @@ instance quasicoherentDerivedTensor_flip_map_commShift (X : AlgebraicSpaces B S 
     NatTrans.CommShift ((quasicoherentDerivedTensor B S hS X).flip.map g) ℤ :=
   liftBifunctor_flip_map_commShift (QcohDerived B S hS X) (smallEtaleDerivedTensor B S hS X)
     (fun K L hK hL => qcohDerived_smallEtaleDerivedTensor X K L hK hL)
-    (smallEtaleDerivedTensorProduct B S hS X).commShift_left
+    (smallEtaleDerivedTensorProduct B S hS X).commShiftLeft
     (fun g => (smallEtaleDerivedTensorProduct B S hS X).commShift₂.commShift_flip_map g) g
 
 /-- The inclusion of `D_QCoh(𝒪_Y)` followed by `Lf^*` commutes with the shift. -/
@@ -221,7 +221,7 @@ def quasicoherentDerivedTensorRightUnitor (X : AlgebraicSpaces B S hS) :
 private def commShiftSmallEtaleDerivedTensorFlipObj (X : AlgebraicSpaces B S hS)
     (T : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
     ((smallEtaleDerivedTensor B S hS X).flip.obj T).CommShift ℤ :=
-  (smallEtaleDerivedTensorProduct B S hS X).commShift_left T
+  (smallEtaleDerivedTensorProduct B S hS X).commShiftLeft T
 
 section
 

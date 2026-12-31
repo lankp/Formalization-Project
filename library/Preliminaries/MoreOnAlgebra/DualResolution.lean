@@ -206,8 +206,8 @@ theorem nonempty_quotient_range_equiv_quotient_maximalIdeal
     (I.mkQ_surjective.comp hε.2) (mul_right_injective₀ h0) hj I.mkQ_surjective
   obtain ⟨e'⟩ := nonempty_quotient_range_dualMap_mulLeft_equiv hϖ
   refine ⟨(Submodule.Quotient.equiv _ _ (evalEquiv R M₁) ?_).trans (e.trans e')⟩
-  rw [← range_comp, ← range_comp_of_range_eq_top d.dualMap.dualMap (evalEquiv R M₀).range]
-  rfl
+  exact (range_comp _ _).symm.trans
+    (range_comp_of_range_eq_top d.dualMap.dualMap (evalEquiv R M₀).range)
 
 end Local
 end LinearMap

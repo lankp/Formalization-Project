@@ -3,22 +3,24 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.NumericalIntersection
-import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierBaseChange
-import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ProperClosedSubsetUnion
-import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.FibreEulerCharacteristicLocallyConstant
-import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Morphisms.Support.ZeroDimensionalTestModules
-import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Curves.GenusZeroPositiveDegree.ProjectiveLineCharacterization
-import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.Ext
-import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCohomology.Basic
-import SchemeTheory.AlgebraicCurves.ComplementaryCurve.BaseChangeDegree
-import SchemeTheory.AlgebraicCurves.PlaneCubic.Elliptic
-import SchemeTheory.AlgebraicCurves.PlaneCubic.Genus
-import SchemeTheory.AlgebraicCurves.PlaneCubic.Smooth
-import SchemeTheory.AlgebraicCurves.PlaneCurveSmooth
-import SchemeTheory.ConstructionsOfSchemes.PicardScheme.CurvePicard.JacobianDimension
-import SchemeTheory.GroupoidSchemes.AbelianVariety.CubeRelation
-import SchemeTheory.MorphismsOfSchemes.SectionRatioNoAmple.Pullback
+module
+
+public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.NumericalIntersection
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierBaseChange
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ProperClosedSubsetUnion
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.FibreEulerCharacteristicLocallyConstant
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Morphisms.Support.ZeroDimensionalTestModules
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Curves.GenusZeroPositiveDegree.ProjectiveLineCharacterization
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.Ext
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCohomology.Basic
+public import SchemeTheory.AlgebraicCurves.ComplementaryCurve.BaseChangeDegree
+public import SchemeTheory.AlgebraicCurves.PlaneCubic.Elliptic
+public import SchemeTheory.AlgebraicCurves.PlaneCubic.Genus
+public import SchemeTheory.AlgebraicCurves.PlaneCubic.Smooth
+public import SchemeTheory.AlgebraicCurves.PlaneCurveSmooth
+public import SchemeTheory.ConstructionsOfSchemes.PicardScheme.CurvePicard.JacobianDimension
+public import SchemeTheory.GroupoidSchemes.AbelianVariety.CubeRelation
+public import SchemeTheory.MorphismsOfSchemes.SectionRatioNoAmple.Pullback
 
 /-!
 # Abelian varieties of dimension one exist
@@ -39,7 +41,7 @@ a smooth plane cubic. So the hypotheses of [Lan26k, Example 5.3] are satisfiable
 elliptic curve, Jacobian, abelian variety
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory AlgebraicGeometry
 

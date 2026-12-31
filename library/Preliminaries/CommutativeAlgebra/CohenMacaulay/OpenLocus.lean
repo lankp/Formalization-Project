@@ -448,6 +448,52 @@ private theorem flat_localization_iff_flat_quotient [Module.Flat R T]
     (essentiallyOfFinitePresentation_localRingHom p r')
     (essentiallyOfFinitePresentation_localRingHom p r)).2
 
+/-- Let `R[t_1, …, t_d] → T` be a quasi-finite map of `R`-algebras with `T` of finite presentation.
+For a prime `𝔯` of `T` over `𝔭`, the ring `T_𝔯/𝔭T_𝔯` is flat over `κ(𝔭)[t_1, …, t_d]` if and only if
+it is Cohen–Macaulay and `dim_𝔯(T/R) = d`. -/
+private theorem flat_quotient_iff_isMaximalCohenMacaulay_and_relativeDimensionAt_eq
+    [Algebra.FinitePresentation R T] [Algebra.QuasiFinite (MvPolynomial σ R) T] (r : Ideal T)
+    [r.IsPrime] {IM : Ideal (Localization.AtPrime r)}
+    (hIM : IM = (r.under R).map (algebraMap R (Localization.AtPrime r))) :
+    letI : Algebra (MvPolynomial σ (r.under R).ResidueField) (Localization.AtPrime r ⧸ IM) :=
+      ((fiberToQuotient (r.under R) r IM hIM).toRingHom.comp (MvPolynomial.aeval fun i ↦
+        (1 ⊗ₜ algebraMap (MvPolynomial σ R) T (.X i) : (r.under R).Fiber T)).toRingHom).toAlgebra
+    Module.Flat (MvPolynomial σ (r.under R).ResidueField) (Localization.AtPrime r ⧸ IM) ↔
+      Module.IsMaximalCohenMacaulay
+          (Localization.AtPrime (r.map (Ideal.Quotient.mk ((r.under R).map (algebraMap R T)))))
+          (Localization.AtPrime (r.map (Ideal.Quotient.mk ((r.under R).map (algebraMap R T))))) ∧
+        Algebra.relativeDimensionAt R r = Nat.card σ := by
+  subst hIM
+  obtain ⟨PT, hPT, hPTr⟩ := Ideal.Fiber.exists_comap_includeRight_eq r (r.under R) rfl
+  let : Algebra ((r.under R).Fiber T) (Localization.AtPrime r ⧸
+      (r.under R).map (algebraMap R (Localization.AtPrime r))) :=
+    (fiberToQuotient (r.under R) r _ rfl).toRingHom.toAlgebra
+  have := isLocalization_fiberToQuotient (r.under R) r _ rfl PT hPTr
+  have : IsLocalRing (Localization.AtPrime r ⧸
+      (r.under R).map (algebraMap R (Localization.AtPrime r))) :=
+    IsLocalization.AtPrime.isLocalRing _ PT
+  let : Algebra (MvPolynomial σ (r.under R).ResidueField) ((r.under R).Fiber T) :=
+    (MvPolynomial.aeval fun i ↦ 1 ⊗ₜ algebraMap (MvPolynomial σ R) T (.X i)).toRingHom.toAlgebra
+  have : IsScalarTower (r.under R).ResidueField (MvPolynomial σ (r.under R).ResidueField)
+      ((r.under R).Fiber T) :=
+    .of_algebraMap_eq fun c ↦ (AlgHom.commutes (MvPolynomial.aeval _) c).symm
+  let : Algebra (MvPolynomial σ (r.under R).ResidueField) (Localization.AtPrime r ⧸
+      (r.under R).map (algebraMap R (Localization.AtPrime r))) :=
+    ((fiberToQuotient (r.under R) r _ rfl).toRingHom.comp (MvPolynomial.aeval fun i ↦
+      (1 ⊗ₜ algebraMap (MvPolynomial σ R) T (.X i) : (r.under R).Fiber T)).toRingHom).toAlgebra
+  have : IsScalarTower (MvPolynomial σ (r.under R).ResidueField) ((r.under R).Fiber T)
+      (Localization.AtPrime r ⧸ (r.under R).map (algebraMap R (Localization.AtPrime r))) :=
+    .of_algebraMap_eq' rfl
+  have : Algebra.QuasiFinite (MvPolynomial σ (r.under R).ResidueField) ((r.under R).Fiber T) :=
+    quasiFinite_aeval_fiber (r.under R)
+  rw [← Module.isMaximalCohenMacaulay_self_iff_of_ringEquiv
+      (fiberRingEquiv R r (Localization.AtPrime r)),
+    Algebra.relativeDimensionAt_eq_topologicalKrullDimAt r (r.under R) rfl PT hPTr,
+    ← Algebra.relativeDimensionAt_eq_topologicalKrullDimAt_of_field (r.under R).ResidueField PT]
+  exact Module.Flat.atPrime_iff_isMaximalCohenMacaulay_and_relativeDimensionAt_eq
+    (k := (r.under R).ResidueField) (S := (r.under R).Fiber T) (σ := σ) PT
+    (Localization.AtPrime r ⧸ (r.under R).map (algebraMap R (Localization.AtPrime r)))
+
 /-- Let `R → T` be flat of finite presentation and let `R[t_1, …, t_d] → T` be a quasi-finite map of
 `R`-algebras. For a prime `𝔯` of `T`, the local ring `T_𝔯` is flat over `R[t_1, …, t_d]` if and only
 if the fibre ring `T_𝔯/𝔭T_𝔯` is Cohen–Macaulay and `dim_𝔯(T/R) = d`. -/
@@ -466,22 +512,9 @@ theorem flat_localization_iff [Module.Flat R T] [Algebra.FinitePresentation R T]
   let : Algebra (Localization.AtPrime r') (Localization.AtPrime r) := algebraOfLiesOver r' r
   set IB := p.map (algebraMap R (Localization.AtPrime r')) with hIB
   set IM := p.map (algebraMap R (Localization.AtPrime r)) with hIM
-  obtain ⟨PT, hPT, hPTr⟩ := Ideal.Fiber.exists_comap_includeRight_eq r p rfl
-  let : Algebra (p.Fiber T) (Localization.AtPrime r ⧸ IM) :=
-    (fiberToQuotient p r IM hIM).toRingHom.toAlgebra
-  have : IsLocalization.AtPrime (Localization.AtPrime r ⧸ IM) PT :=
-    isLocalization_fiberToQuotient p r IM hIM PT hPTr
-  have : IsLocalRing (Localization.AtPrime r ⧸ IM) := IsLocalization.AtPrime.isLocalRing _ PT
-  let : Algebra (MvPolynomial σ p.ResidueField) (p.Fiber T) :=
-    (MvPolynomial.aeval fun i ↦ 1 ⊗ₜ algebraMap (MvPolynomial σ R) T (.X i)).toRingHom.toAlgebra
-  have : IsScalarTower p.ResidueField (MvPolynomial σ p.ResidueField) (p.Fiber T) :=
-    .of_algebraMap_eq fun c ↦ (AlgHom.commutes (MvPolynomial.aeval _) c).symm
   let : Algebra (MvPolynomial σ p.ResidueField) (Localization.AtPrime r ⧸ IM) :=
-    ((algebraMap (p.Fiber T) _).comp (algebraMap (MvPolynomial σ p.ResidueField) _)).toAlgebra
-  have : IsScalarTower (MvPolynomial σ p.ResidueField) (p.Fiber T)
-      (Localization.AtPrime r ⧸ IM) := .of_algebraMap_eq' rfl
-  have : Algebra.QuasiFinite (MvPolynomial σ p.ResidueField) (p.Fiber T) :=
-    quasiFinite_aeval_fiber p
+    ((fiberToQuotient p r IM hIM).toRingHom.comp (MvPolynomial.aeval fun i ↦
+      (1 ⊗ₜ algebraMap (MvPolynomial σ R) T (.X i) : p.Fiber T)).toRingHom).toAlgebra
   let : Algebra (MvPolynomial σ p.ResidueField) (Localization.AtPrime r' ⧸ IB) :=
     (MvPolynomial.eval₂Hom (residueFieldToQuotient p r' IB hIB).toRingHom fun i ↦
       Ideal.Quotient.mk IB (algebraMap (MvPolynomial σ R) _ (.X i))).toAlgebra
@@ -496,13 +529,8 @@ theorem flat_localization_iff [Module.Flat R T] [Algebra.FinitePresentation R T]
     .of_algebraMap_eq' (fiberToQuotient_comp_aeval p r' r hIB hIM hle)
   have : IsScalarTower (Localization.AtPrime r') (Localization.AtPrime r' ⧸ IB)
       (Localization.AtPrime r ⧸ IM) := .of_algebraMap_eq' rfl
-  rw [← Module.isMaximalCohenMacaulay_self_iff_of_ringEquiv
-      (fiberRingEquiv R r (Localization.AtPrime r)),
-    Algebra.relativeDimensionAt_eq_topologicalKrullDimAt r p rfl PT hPTr,
-    ← Algebra.relativeDimensionAt_eq_topologicalKrullDimAt_of_field p.ResidueField PT,
-    ← Module.Flat.atPrime_iff_isMaximalCohenMacaulay_and_relativeDimensionAt_eq
-      (k := p.ResidueField) (S := p.Fiber T) (σ := σ) PT (Localization.AtPrime r ⧸ IM),
-    ← Module.flat_iff_of_isLocalization (Localization.AtPrime r') r'.primeCompl,
+  refine Iff.trans ?_ (flat_quotient_iff_isMaximalCohenMacaulay_and_relativeDimensionAt_eq r hIM)
+  rw [← Module.flat_iff_of_isLocalization (Localization.AtPrime r') r'.primeCompl,
     ← Module.flat_iff_of_isLocalization (Localization.AtPrime r' ⧸ IB) S]
   exact flat_localization_iff_flat_quotient p r' r hIB hIM
 

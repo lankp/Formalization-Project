@@ -59,6 +59,7 @@ theorem isFreeGenerator_pullbackStalkClass {M : Y.Modules}
   ((isFreeGenerator_single e).extendClass (p.stalkMap v).hom).map_iso
     (p.derivedPullbackSingleStalkIso v M).symm
 
+/-- On `a ⊗ m` the map `tensorStalkProduct` is the product of `a` and `m`. -/
 @[simp]
 theorem tensorStalkProduct_tmul (E : DerivedCategory W.Modules) (M : Y.Modules) (n : ℤ)
     (a : (ModuleCat.restrictScalars (p.stalkMap v).hom).obj

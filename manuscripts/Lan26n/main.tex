@@ -249,6 +249,7 @@ Since we work over an arbitrary field, we consider arithmetic toric varieties.
 
 Recall that an \textit{arithmetic toric variety} over a field $k$ is a finitely presented $k$-scheme whose base change to an algebraic closure of $k$ is a toric variety.
 See \Cref{sec:prelim-toric} for the relation to the definitions of \cite{Elizondo/LimaFilho/Sottile/Teitler:2014} and \cite{Duncan:2016}.
+Derived categories of arithmetic toric varieties are studied in \cite{Ballard/Duncan/McFaddin:2019}.
 
 \begin{theorem}
 	\label{thm:main}
@@ -293,7 +294,9 @@ From here, the proof of \Cref{thm:main} has three ingredients.
 By \Cref{prop:torus}, $T \subseteq U_1$.
 As in the proofs of \cite[Theorem 2.3]{Kawamata:2002} and \cite[Theorem 5]{Kawamata:2013}, we compare the dualizing sheaves of $Y_1$ and $Y_2$ along the support of $E$.
 See \Cref{lem:duality}.
-This rests on the uniqueness of kernels in \Cref{prop:uniqueness} for proper $k$-schemes (see \cite[Theorem 2.2]{Orlov:1997} for smooth projective varieties over $k$).
+This rests on \Cref{prop:uniqueness}: the kernel of a Fourier--Mukai equivalence between proper $k$-schemes is unique up to isomorphism.
+See \cite[Theorem 2.2]{Orlov:1997} for smooth projective varieties; also \cite[Theorem 5.3]{Canonaco/Stellari:2013} and \cite[Corollary 9.13]{Lunts/Orlov:2010} for a related statement on perfect complexes on projective schemes.
+For general integral transforms, uniqueness fails \cite[Theorem 1.1]{Canonaco/Stellari:2012}.
 
 Consider a fiber of the support of $E$ over a closed point of $Y_2$ which meets $T$.
 By \Cref{cor:gorenstein,lem:degree}, it lies in the Gorenstein locus of $Y_1$, and the dualizing sheaf of $Y_1$ has degree zero on every curve in it.
@@ -932,6 +935,7 @@ We say that $Z_1$ and $Z_2$ are \textbf{Fourier--Mukai partners given by} $E$ if
 \end{proof}
 
 \begin{proposition}
+	[cf.\ {\cite[Proposition 4.2]{Ruiperez/Martin/SanchodeSalas:2009}} for projective morphisms]
 	\label{prop:kernel-duality}
 	In \Cref{setup:kernel}, $E^\ell$ and $E^r$ are isomorphic in $D^b_{\operatorname{coh}}(Y_1 \times_k Y_2)$.
 \end{proposition}

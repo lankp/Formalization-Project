@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.AdjointTriple
+module
+
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.AdjointTriple
 
 /-!
 # The adjoint triple on `D_qc` of quasi-compact separated schemes
@@ -24,7 +26,7 @@ schemes: the case of [GL26, Remark 7.23 (3)] (`rem:abstract_nonsense_for_base_ch
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry
 

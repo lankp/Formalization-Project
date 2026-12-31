@@ -57,21 +57,8 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- The quasi-isomorphisms of complexes of `O_D`-modules up to homotopy. -/
-abbrev targetQuasiIso (Y : RingedTopos.{v', u', w'})
-    [Y.J.HasSheafCompose (forget RingCat.{w'})]
-    [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
-    [Y.J.HasSheafCompose (forget AddCommGrpCat.{w'})] [HasSheafify Y.J AddCommGrpCat.{w'}]
-    [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}] :
-    MorphismProperty
-      (HomotopyCategory (SheafOfModules.{w'} (Tensor.ringSheaf Y.O)) (ComplexShape.up ℤ)) :=
-  HomotopyCategory.quasiIso (SheafOfModules.{w'} (Tensor.ringSheaf Y.O))
-    (ComplexShape.up ℤ)
-
-/-- The quasi-isomorphisms of complexes of `O_C`-modules up to homotopy. -/
-abbrev sourceQuasiIso (X : RingedTopos.{v, u, w}) [X.J.HasSheafCompose (forget RingCat.{w})]
-    [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
-    [X.J.HasSheafCompose (forget AddCommGrpCat.{w})] [HasSheafify X.J AddCommGrpCat.{w}]
+/-- The quasi-isomorphisms of complexes of modules on a ringed topos up to homotopy. -/
+abbrev moduleQuasiIso (X : RingedTopos.{v, u, w}) [HasSheafify X.J AddCommGrpCat.{w}]
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] :
     MorphismProperty
       (HomotopyCategory (SheafOfModules.{w} (Tensor.ringSheaf X.O)) (ComplexShape.up ℤ)) :=
@@ -114,12 +101,12 @@ structure LeftDerivedPullback (f : RingedToposHom X Y) where
   exists_resolution (M : HomotopyCategory (SheafOfModules.{w'} (Tensor.ringSheaf Y.O))
       (ComplexShape.up ℤ)) :
     ∃ (N : HomotopyCategory (SheafOfModules.{w'} (Tensor.ringSheaf Y.O))
-      (ComplexShape.up ℤ)) (_ : resolving N) (s : N ⟶ M), targetQuasiIso Y s
+      (ComplexShape.up ℤ)) (_ : resolving N) (s : N ⟶ M), moduleQuasiIso Y s
   /-- Degreewise pullback takes a quasi-isomorphism between complexes in the resolving class to
   a quasi-isomorphism. -/
   isIso_map {M N : HomotopyCategory (SheafOfModules.{w'} (Tensor.ringSheaf Y.O))
       (ComplexShape.up ℤ)} (s : M ⟶ N) :
-    targetQuasiIso Y s → resolving M → resolving N → IsIso ((pullbackOnHomotopy f).map s)
+    moduleQuasiIso Y s → resolving M → resolving N → IsIso ((pullbackOnHomotopy f).map s)
   /-- The total left derived pullback `Lf^*`. -/
   functor : DerivedCategory (SheafOfModules.{w'} (Tensor.ringSheaf Y.O)) ⥤
     DerivedCategory (SheafOfModules.{w} (Tensor.ringSheaf X.O))
@@ -137,26 +124,26 @@ variable {f : RingedToposHom X Y}
 def ofResolving (f : RingedToposHom X Y)
     (P : ObjectProperty
       (HomotopyCategory (SheafOfModules.{w'} (Tensor.ringSheaf Y.O)) (ComplexShape.up ℤ)))
-    (hP : ∀ M, ∃ (N : _) (_ : P N) (s : N ⟶ M), targetQuasiIso Y s)
-    (hF : ∀ {M N} (s : M ⟶ N), targetQuasiIso Y s → P M → P N →
+    (hP : ∀ M, ∃ (N : _) (_ : P N) (s : N ⟶ M), moduleQuasiIso Y s)
+    (hF : ∀ {M N} (s : M ⟶ N), moduleQuasiIso Y s → P M → P N →
       IsIso ((pullbackOnHomotopy f).map s)) :
     LeftDerivedPullback f :=
-  letI : (pullbackOnHomotopy f).HasPointwiseLeftDerivedFunctor (targetQuasiIso Y) :=
+  letI : (pullbackOnHomotopy f).HasPointwiseLeftDerivedFunctor (moduleQuasiIso Y) :=
     LeftDerivedByResolutions.hasPointwiseLeftDerivedFunctor_of_resolutions _ P hP _
       (fun s hs hM hN ↦ hF s hs hM hN)
   { resolving := P
     exists_resolution := hP
     isIso_map := fun s hs hM hN ↦ hF s hs hM hN
-    functor := (pullbackOnHomotopy f).totalLeftDerived DerivedCategory.Qh (targetQuasiIso Y)
+    functor := (pullbackOnHomotopy f).totalLeftDerived DerivedCategory.Qh (moduleQuasiIso Y)
     comparison :=
-      (pullbackOnHomotopy f).totalLeftDerivedCounit DerivedCategory.Qh (targetQuasiIso Y)
+      (pullbackOnHomotopy f).totalLeftDerivedCounit DerivedCategory.Qh (moduleQuasiIso Y)
     isIso_comparison := fun M hM ↦
       LeftDerivedByResolutions.isIso_app_of_resolutions _ P hP _
         (fun s hs hM' hN' ↦ hF s hs hM' hN') DerivedCategory.Qh _ _ M hM }
 
 /-- `Lf^*` is the left derived functor of `f^*`. -/
 theorem isLeftDerivedFunctor (d : LeftDerivedPullback f) :
-    d.functor.IsLeftDerivedFunctor d.comparison (targetQuasiIso Y) :=
+    d.functor.IsLeftDerivedFunctor d.comparison (moduleQuasiIso Y) :=
   LeftDerivedByResolutions.isLeftDerivedFunctor_of_isIso_on_resolutions _ d.resolving
     d.exists_resolution _ (fun s hs hM hN ↦ d.isIso_map s hs hM hN) DerivedCategory.Qh
     d.functor d.comparison d.isIso_comparison
@@ -168,7 +155,7 @@ theorem isLeftDerivedFunctor_comp (d : LeftDerivedPullback f) :
     (d.functor ⋙ derivedPushforward (X := X) (Y := Y) f).IsLeftDerivedFunctor
       ((DerivedCategory.Qh.associator d.functor (derivedPushforward (X := X) (Y := Y) f)).inv ≫
         Functor.whiskerRight d.comparison (derivedPushforward (X := X) (Y := Y) f))
-      (targetQuasiIso Y) :=
+      (moduleQuasiIso Y) :=
   letI := d.isLeftDerivedFunctor
   LeftDerivedByResolutions.isLeftDerivedFunctor_postcomp_of_resolutions _ d.resolving
     d.exists_resolution _
@@ -184,10 +171,10 @@ def derivedPullbackPushforwardAdjunction (f : RingedToposHom X Y)
     (d : LeftDerivedPullback f) : d.functor ⊣ derivedPushforward (X := X) (Y := Y) f :=
   letI := d.isLeftDerivedFunctor
   letI := d.isLeftDerivedFunctor_comp
-  UnboundedComplexes.derivedAdjunction (pullbackAdjPushforwardMapHomotopy f) (targetQuasiIso Y)
+  UnboundedComplexes.derivedAdjunction (pullbackAdjPushforwardMapHomotopy f) (moduleQuasiIso Y)
     d.comparison
     ((pushforwardOnHomotopy (X := X) (Y := Y) f).totalRightDerivedUnit DerivedCategory.Qh
-      (sourceQuasiIso X))
+      (moduleQuasiIso X))
 
 /-- The unit of `Lf^* ⊣ Rf_*` is induced by that of `f^* ⊣ f_*`. -/
 theorem derivedPullbackPushforwardAdjunction_unit_fac (f : RingedToposHom X Y)
@@ -198,13 +185,13 @@ theorem derivedPullbackPushforwardAdjunction_unit_fac (f : RingedToposHom X Y)
         (derivedPushforward (X := X) (Y := Y) f).map (d.comparison.app M) =
       DerivedCategory.Qh.map ((pullbackAdjPushforwardMapHomotopy f).unit.app M) ≫
         ((pushforwardOnHomotopy (X := X) (Y := Y) f).totalRightDerivedUnit DerivedCategory.Qh
-          (sourceQuasiIso X)).app ((pullbackMapHomotopy f).obj M) :=
+          (moduleQuasiIso X)).app ((pullbackMapHomotopy f).obj M) :=
   letI := d.isLeftDerivedFunctor
   letI := d.isLeftDerivedFunctor_comp
   UnboundedComplexes.derivedAdjunction_unit_app (pullbackAdjPushforwardMapHomotopy f)
-    (targetQuasiIso Y) d.comparison
+    (moduleQuasiIso Y) d.comparison
     ((pushforwardOnHomotopy (X := X) (Y := Y) f).totalRightDerivedUnit DerivedCategory.Qh
-      (sourceQuasiIso X)) M
+      (moduleQuasiIso X)) M
 
 /-- The counit of `Lf^* ⊣ Rf_*` is induced by that of `f^* ⊣ f_*`. -/
 theorem derivedPullbackPushforwardAdjunction_counit_fac (f : RingedToposHom X Y)
@@ -213,15 +200,15 @@ theorem derivedPullbackPushforwardAdjunction_counit_fac (f : RingedToposHom X Y)
       (ComplexShape.up ℤ)) :
     d.functor.map
         (((pushforwardOnHomotopy (X := X) (Y := Y) f).totalRightDerivedUnit DerivedCategory.Qh
-          (sourceQuasiIso X)).app K) ≫
+          (moduleQuasiIso X)).app K) ≫
         (derivedPullbackPushforwardAdjunction f d).counit.app (DerivedCategory.Qh.obj K) =
       d.comparison.app ((pushforwardMapHomotopy f).obj K) ≫
         DerivedCategory.Qh.map ((pullbackAdjPushforwardMapHomotopy f).counit.app K) :=
   letI := d.isLeftDerivedFunctor
   letI := d.isLeftDerivedFunctor_comp
   UnboundedComplexes.derivedAdjunction_counit_app (pullbackAdjPushforwardMapHomotopy f)
-    (targetQuasiIso Y) d.comparison
+    (moduleQuasiIso Y) d.comparison
     ((pushforwardOnHomotopy (X := X) (Y := Y) f).totalRightDerivedUnit DerivedCategory.Qh
-      (sourceQuasiIso X)) K
+      (moduleQuasiIso X)) K
 
 end DCAG.Cohomology.DerivedPushforward

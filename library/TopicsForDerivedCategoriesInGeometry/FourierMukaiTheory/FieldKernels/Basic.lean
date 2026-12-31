@@ -224,11 +224,15 @@ section BaseChange
 variable {k : Type u} [Field k] (k' : Type u) [Field k'] [Algebra k k'] {Z Y : Scheme.{u}}
 variable (a : Z ⟶ Spec (.of k)) (b : Y ⟶ Spec (.of k))
 
+/-- The projection $(Z \times_k Y) \times_k \operatorname{Spec}(k') \to Z \times_k Y$ is compatible
+with the projections to $Z$. -/
 @[reassoc (attr := simp)]
 theorem productBaseChangeProj_fst :
     productBaseChangeProj k' a b ≫ pullback.fst a b = pullback.fst _ _ ≫ pullback.fst _ _ :=
   pullback.lift_fst _ _ _
 
+/-- The projection $(Z \times_k Y) \times_k \operatorname{Spec}(k') \to Z \times_k Y$ is compatible
+with the projections to $Y$. -/
 @[reassoc (attr := simp)]
 theorem productBaseChangeProj_snd :
     productBaseChangeProj k' a b ≫ pullback.snd a b = pullback.snd _ _ ≫ pullback.fst _ _ :=

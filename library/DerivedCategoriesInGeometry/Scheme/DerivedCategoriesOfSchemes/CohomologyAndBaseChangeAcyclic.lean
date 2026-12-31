@@ -189,7 +189,7 @@ private theorem isBaseChange_pullbackSections_of_exact_sectionsToAlternating [Is
 stays exact after the base change to `B`, then the global sections of the pullback of `F` to the
 base change `X'` of `X` are the base change of those of `F`. -/
 private theorem isBaseChange_pullbackSections_of_exact [IsSeparated f] [F.IsQuasicoherent]
-    {I : Type u} [Finite I] [LinearOrder I] {U : I → X.Opens}
+    {I : Type u} [Finite I] {U : I → X.Opens}
     (hU : (⊤ : X.Opens) = ⨆ i, U i)
     (hUaff : ∀ i, IsAffineOpen (U i)) {B : Type u} [CommRing B] (φ : A →+* B)
     {X' : Scheme.{u}} {f' : X' ⟶ Spec (.of B)} {g' : X' ⟶ X}

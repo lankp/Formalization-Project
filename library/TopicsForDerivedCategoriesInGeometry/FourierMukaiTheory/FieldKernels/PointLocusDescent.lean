@@ -205,6 +205,19 @@ theorem exists_graph_of_baseChange [IsAlgClosed K]
   rw [fieldExtension_hom_ext_iff, fieldExtension_map_left_comp_proj]
   exact (congrArg (· ≫ pullback.fst f₂ _) hg.symm).trans (pullback.lift_fst _ _ _)
 
+/-- If `g ∘ p` is a surjection onto the preimage of `s` under `q`, followed by `q`, and `p` and `q`
+are surjective, then the range of `g` is `s`. -/
+private lemma range_eq_of_comp_eq {A A' C C' : Type*} {g : A → C} {p : A' → A} {q : C' → C}
+    {s : Set C} (hp : Function.Surjective p) (hq : Function.Surjective q) {e : A' → q ⁻¹' s}
+    (he : Function.Surjective e) (h : ∀ x, g (p x) = q (e x).1) : Set.range g = s := by
+  refine subset_antisymm ?_ fun z hz ↦ ?_
+  · rintro _ ⟨x, rfl⟩
+    obtain ⟨x, rfl⟩ := hp x
+    exact (h x).symm ▸ (e x).2
+  · obtain ⟨z, rfl⟩ := hq z
+    obtain ⟨x, hx⟩ := he ⟨z, hz⟩
+    exact ⟨_, (h x).trans (congrArg _ (congrArg Subtype.val hx))⟩
+
 /-- **The isomorphism $U_1 \cong U_2$ over $k$.** Let $K$ be an algebraically closed extension field
 of $k$ over which $U_1$ is nonempty and connected. There are an isomorphism
 $\phi \colon U_1 \to U_2$ over $k$, an invertible sheaf $\mathcal{L}$ on $U_1$ and an integer $m$
@@ -246,14 +259,9 @@ theorem exists_iso_pointLocus_of_baseChange [IsAlgClosed K]
     have : IsIso (u₁ ≪≫ φ').hom.left :=
       inferInstanceAs (IsIso ((Over.forget _).map (u₁ ≪≫ φ').hom))
     rw [Scheme.Opens.range_ι]
-    refine subset_antisymm ?_ fun z hz ↦ ?_
-    · rintro _ ⟨x, rfl⟩
-      obtain ⟨x', rfl⟩ := (fieldExtensionProj K
-        (overOpen (Z := Over.mk f₁) hE.pointLocusFst)).surjective x
-      exact (h' x').symm ▸ ((u₁ ≪≫ φ').hom.left x').2
-    · obtain ⟨z', rfl⟩ := (fieldExtensionProj K (Over.mk f₂)).surjective z
-      obtain ⟨x', hx'⟩ := ((u₁ ≪≫ φ').hom.left).surjective ⟨z', hz⟩
-      exact ⟨_, (h' x').trans (congrArg _ (congrArg Subtype.val hx'))⟩
+    exact range_eq_of_comp_eq (fieldExtensionProj K
+      (overOpen (Z := Over.mk f₁) hE.pointLocusFst)).surjective
+        (fieldExtensionProj K (Over.mk f₂)).surjective ((u₁ ≪≫ φ').hom.left).surjective h'
   let φ : overOpen (Z := Over.mk f₁) hE.pointLocusFst ⟶
       overOpen (Z := Over.mk f₂) hE.pointLocusSnd :=
     Over.homMk (IsOpenImmersion.lift _ g hr.subset)

@@ -233,6 +233,14 @@ theorem jacobsonSpace_pts (hX : IsDecentSpace B S hS X.1)
     exact fun x ↦ ⟨x, congrFun (pointsMap_id B S hS _) x⟩
   · exact inferInstanceAs (JacobsonSpace (Spec (.of k)))
 
+/-- The generic point of an irreducible component lies in no other irreducible component. -/
+private theorem _root_.IsGenericPoint.notMem_sUnion_irreducibleComponents_diff {X : Type*}
+    [TopologicalSpace X] {Z : Set X} {η : X} (hη : IsGenericPoint η Z)
+    (hZ : Z ∈ irreducibleComponents X) : η ∉ ⋃₀ (irreducibleComponents X \ {Z}) := by
+  rintro ⟨Z', ⟨hZ', hne⟩, hηZ'⟩
+  exact hne ((hZ.eq_of_subset hZ'.1 (hη.def ▸ closure_minimal
+    (Set.singleton_subset_iff.2 hηZ') (isClosed_of_mem_irreducibleComponents Z' hZ'))).symm)
+
 /-- **Lemma 2.4** (`lem:dimension_charts`), (3).
 
 Source statement: "Let $X$ be an algebraic space finitely presented over a field $k$. Suppose
@@ -266,11 +274,8 @@ theorem exists_isClosedPt_and_ringKrullDim_stalk_eq (hX : IsDecentSpace B S hS X
   have hV : IsOpen V := hW.inter (Set.Finite.isClosed_sUnion
     (NoetherianSpace.finite_irreducibleComponents.sdiff) fun Z' hZ' ↦
       isClosed_of_mem_irreducibleComponents Z' hZ'.1).isOpen_compl
-  have hVη : η ∈ V := by
-    refine ⟨(hη.mem_open_set_iff hW).2 hWZ, ?_⟩
-    rintro ⟨Z', ⟨hZ', hne⟩, hηZ'⟩
-    exact hne ((hZ.eq_of_subset hZ'.1 (hη.def ▸ closure_minimal
-      (Set.singleton_subset_iff.2 hηZ') (isClosed_of_mem_irreducibleComponents Z' hZ'))).symm)
+  have hVη : η ∈ V :=
+    ⟨(hη.mem_open_set_iff hW).2 hWZ, hη.notMem_sUnion_irreducibleComponents_diff hZ⟩
   have huniq {u} (hu : u ∈ V) (Z') (hZ' : Z' ∈ irreducibleComponents _) (h : u ∈ Z') : Z' = Z :=
     by_contra fun hne ↦ hu.2 ⟨Z', ⟨hZ', hne⟩, h⟩
   have := jacobsonSpace_pts hX hf

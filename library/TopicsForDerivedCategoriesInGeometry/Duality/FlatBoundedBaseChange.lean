@@ -282,8 +282,7 @@ every `E ∈ D^+_qc(Z)`. -/
 @[paper GL26 "lem:neeman188" "second part, (2)"]
 theorem isIso_upperTimesBaseChange_app_of_isFlat (sq : IsPullback u f g v) (hg : IsQcqsHom g)
     (hgp : IsProper B S hS g.hom) (hXN : IsNoetherian B S hS X.1)
-    (hZN : IsNoetherian B S hS Z.1) (hYN :
-      IsNoetherian B S hS Y.1)
+    (hZN : IsNoetherian B S hS Z.1) (hYN : IsNoetherian B S hS Y.1)
     (hvf : IsFlat B S hS v.hom) (E : (AlgebraicSpace.Dqc Z).FullSubcategory)
     (hE : DplusQc Z E.obj) :
     IsIso ((upperTimesBaseChange sq hg hYN.1 hYN.2.1 hvf).app E) := by
@@ -293,14 +292,12 @@ theorem isIso_upperTimesBaseChange_app_of_isFlat (sq : IsPullback u f g v) (hg :
     hsaff
   let s := chartToSpace B S hS Z V
   have hsét : IsEtale B S hS s.hom := isEtale_chartToSpace B S hS Z V
-  have hsf : IsFlat B S hS s.hom := isFlat_of_isEtale B S hS hsét
   -- `Y₁ = Y ×_Z Z'`, with `s₁ : Y₁ ⟶ Y` étale quasi-affine and `v₁ : Y₁ ⟶ Z'` flat
   have sqY := IsPullback.of_hasPullback v s
   have hsqY := AlgebraicSpaces.isPullback_hom B S hS sqY
   let s₁ := pullback.fst v s
   let v₁ := pullback.snd v s
   have hs₁ét : IsEtale B S hS s₁.hom := isEtale_of_isPullback B S hS _ _ _ _ sqY.flip hsét
-  have hs₁f : IsFlat B S hS s₁.hom := isFlat_of_isEtale B S hS hs₁ét
   have hs₁qa : AlgebraicSpace.IsQuasiAffineHom s₁ :=
     AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback hsqY.flip hsqa
   have hv₁f : IsFlat B S hS v₁.hom :=
@@ -310,8 +307,8 @@ theorem isIso_upperTimesBaseChange_app_of_isFlat (sq : IsPullback u f g v) (hg :
   have sqt := IsPullback.of_hasPullback f s₁
   have big : IsPullback (pullback.fst f s₁ ≫ u) (pullback.snd f s₁) g (v₁ ≫ s) :=
     sqY.w ▸ sqt.paste_horiz sq
-  have hs₁vf : IsFlat B S hS (s₁ ≫ v).hom :=
-    isFlat_comp B S hS (pullback v s).2 Y.2 Z.2 s₁.hom v.hom hs₁f hvf
+  have hs₁vf := isFlat_comp B S hS (pullback v s).2 Y.2 Z.2 s₁.hom v.hom
+      (isFlat_of_isEtale B S hS hs₁ét) hvf
   have hsv₁f : IsFlat B S hS (v₁ ≫ s).hom := sqY.w ▸ hs₁vf
   exact isIso_upperTimesBaseChange_app_of_isEtale_of_comp sq sqt hg hvf hs₁vf hgp hYN hY₁N
     hs₁ét hs₁qa (isSurjective_of_isPullback B S hS sqY.flip hssurj) E hE

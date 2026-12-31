@@ -138,7 +138,7 @@ theorem isIso_projectionFormulaMap_triangle
         ∀ n : ℤ, IsIso (DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap f E
           (T.obj₁⟦n⟧))) :=
   isIso_app_shifts_triangle (projectionFormulaSource f E) (projectionFormulaTarget f E)
-    ((canonicalDerivedTensorProduct Y.sheaf).commShift_right _)
+    ((canonicalDerivedTensorProduct Y.sheaf).commShiftRight _)
     (projectionFormulaTargetCommShift f E)
     ((canonicalDerivedTensorProduct Y.sheaf).exact_right _)
     (projectionFormulaTarget_isTriangulated f E)

@@ -184,9 +184,8 @@ theorem exists_hom_singleFunctor_ne_zero (hX : IsNoetherianSpace X) {F : D B S h
     ∃ (x : Representative X) (_ : IsClosedImmersion B S hS x.hom.hom) (b : ℤ)
       (f : F ⟶ singleModule ((modulePushforward B S hS x.hom).obj (structureModule x.space)) b),
         f ≠ 0 := by
-  have hm : DerivedCategory.TStructure.t.minus F := by
-    obtain ⟨n, hn⟩ := hF.1.1.2
-    exact ⟨n, (DerivedCategory.isLE_iff F n).2 fun i hi ↦ hn i hi⟩
+  have hm : DerivedCategory.TStructure.t.minus F :=
+    Exists.imp (fun n hn ↦ (DerivedCategory.isLE_iff F n).2 fun i hi ↦ hn i hi) hF.1.1.2
   let H : Space.Modules.{u, u} B S hS X.1 X.2 := (DerivedCategory.homologyFunctor
     (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) F.sup).obj F
   have hH : ¬IsZero H := DerivedCategory.not_isZero_homology_sup h0 hm

@@ -84,8 +84,6 @@ section ModelComparison
 
 variable {S : Type u} [CommRing S]
 
-set_option backward.isDefEq.respectTransparency false
-
 /-- The morphism `A ⊗ P ⟶ M` that belongs to `f : A ⟶ Hom^•(P, M)`.  An abbreviation, so that the
 naturality of the adjunction applies. -/
 noncomputable abbrev uncurryComplex
@@ -171,8 +169,8 @@ private theorem homEquiv_projective_model
     (DerivedCategory.Q.obj P) (DerivedCategory.Q.obj I))
     (D.homEquiv_symm_map_eq A P I hP (h ≫ j))
   rw [AddEquiv.apply_symm_apply] at he
-  simpa only [DerivedHomData.homIso, DerivedHomData.tensorIso,
-    Functor.map_comp, Category.assoc] using he.symm
+  exact he.symm.trans (((D.tensorIso A P hP).hom ≫= DerivedCategory.Q.map_comp h j).trans
+    (Category.assoc _ _ _).symm)
 
 /-- Let `P` be bounded above with projective terms, so that `RHom(P, M) = Hom^•(P, M)`.  The derived
 transpose of `f : A ⟶ Hom^•(P, M)` is `DCAG.Perfect.uncurryComplex f`. -/
@@ -252,8 +250,6 @@ private theorem rightUnitor_inv_f_apply (P : CochainComplex (ModuleCat S) ℤ)
   rfl
 
 end ModelComparison
-
-set_option backward.isDefEq.respectTransparency.types false
 
 omit [HasDerivedCategory.{w} (ModuleCat.{max u v} (ULift.{v} R))] in
 private theorem unitToEndComplex_apply
@@ -353,7 +349,7 @@ private theorem uncurryComplex_bidualityComplex
     intro ψ
     change (uncurryComplex (bidualityComplex P)).f 0
       ((ιTensorObj P _ p (-p) 0 _).hom (x ⊗ₜ[ULift.{v} R] ψ)) = _
-    rw [uncurryComplex_apply, bidualityComplex_apply]
+    refine ((uncurryComplex_apply _ _ _ _ _ _ _).trans (bidualityComplex_apply P p x ψ)).trans ?_
     change _ = (uncurryComplex (𝟙 _)).f 0
       ((Model.complexSwap (ULift.{v} R) P _).hom.f 0
         ((ιTensorObj P _ p (-p) 0 _).hom (x ⊗ₜ[ULift.{v} R] ψ)))
@@ -388,7 +384,7 @@ private theorem bidualityComplex_isIso
     have hh : (fun x : P.X n ↦ eE (((bidualityComplex P).f n).hom x)) =
         fun x ↦ n.negOnePow • e x := by
       refine funext fun x ↦ LinearMap.ext fun ψ ↦ ?_
-      rw [heE, bidualityComplex_apply]
+      refine ((heE _ _).trans (congrArg _ (bidualityComplex_apply P n x ψ))).trans ?_
       simp only [Units.smul_def, map_zsmul]
       change (n.negOnePow : ℤ) •
         (singleObjXSelf (ComplexShape.up ℤ) 0 (ModuleCat.of S S)).hom.hom

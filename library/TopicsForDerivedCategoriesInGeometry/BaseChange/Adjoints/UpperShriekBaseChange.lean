@@ -343,19 +343,18 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper {X Y
   have hf'fp : IsFinitePresentation B S hS f'.hom :=
     (isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sq hfp
   have hY'N := isNoetherianSpace_of_isProperHom f' hX'N hf'p
-  -- an affine étale presentation `s : U ⟶ X`, and `V = X' ×_X U` with `s₂ : V ⟶ X'`, `a : V ⟶ U`
+  -- an affine étale presentation `s : U ⟶ X`, and `V = X' ×_X U` with `s₂ : V ⟶ X'`
   obtain ⟨U, hssurj, hsaff, -, hUN, -⟩ := exists_noetherian_chart X hXN
   let s := chartToSpace B S hS X U
   have hsét : IsEtale B S hS s.hom := isEtale_chartToSpace B S hS X U
   have sqV := IsPullback.of_hasPullback g s
   let s₂ := pullback.fst g s
-  let a := pullback.snd g s
   have hVN := isNoetherian_of_isPullback_of_isEtale sqV.flip hsét hUN hXN hX'N
   have hs₂f := isFlat_of_isEtale B S hS (isEtale_of_isPullback B S hS _ _ _ _ sqV.flip hsét)
-  -- the rectangle over `s₂ ≫ g = a ≫ s`, for its decompositions through `X'` and through `U`
+  -- the rectangle over `V ⟶ X' ⟶ X`, for its decompositions through `X'` and through `U`
   have sqV' := IsPullback.of_hasPullback f' s₂
-  have big : IsPullback (pullback.fst f' s₂ ≫ g') (pullback.snd f' s₂) f (a ≫ s) :=
-    sqV.w ▸ sqV'.paste_horiz sq
+  have big : IsPullback (pullback.fst f' s₂ ≫ g') (pullback.snd f' s₂) f
+      (pullback.snd g s ≫ s) := sqV.w ▸ sqV'.paste_horiz sq
   exact isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_paste_horiz sq sqV' hYN.1
     hYN.2.1 hXN.2.1 hY'N.1 hY'N.2.1 hX'N.1 hX'N.2.1 hVN.1 hVN.2.1 _
     (torIndependent_of_isFlat_left f' s₂ hf'fl) (isFlatHom_of_isPullback sqV'.flip hs₂f)

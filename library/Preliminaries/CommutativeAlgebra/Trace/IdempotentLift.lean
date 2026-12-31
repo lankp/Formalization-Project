@@ -108,8 +108,7 @@ theorem exists_trace_notMem_maximalIdeal (n : Ideal C) [n.IsPrime]
     exact h
   · rw [← Ideal.Quotient.eq_zero_iff_mem, ← Algebra.trace_quotient_mk]
     refine Algebra.trace_eq_zero_of_isNilpotent (mem_nilradical.1 ?_)
-    rw [nilradical_eq_sInf, Ideal.mem_sInf]
-    intro q hq
+    refine nilradical_eq_sInf (C ⧸ I) ▸ Ideal.mem_sInf.2 fun {q} hq ↦ ?_
     by_cases h : (⟨q, hq⟩ : PrimeSpectrum (C ⧸ I)) = ⟨_, hp⟩
     · obtain rfl : q = _ := congrArg PrimeSpectrum.asIdeal h
       rw [hmem]

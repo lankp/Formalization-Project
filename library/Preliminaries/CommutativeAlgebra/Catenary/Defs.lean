@@ -66,7 +66,6 @@ def IsCatenaryRing (R : Type*) [CommRing R] : Prop :=
 
 /-! ### Transfer of catenarity along order isomorphisms and duality -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- `IsCatenaryOrder` transfers across an order isomorphism: if `P ≃o Q` and `P` is catenary,
 then so is `Q`. -/
 theorem isCatenaryOrder_of_orderIso {P Q : Type*} [PartialOrder P] [PartialOrder Q]
@@ -77,9 +76,9 @@ theorem isCatenaryOrder_of_orderIso {P Q : Type*} [PartialOrder P] [PartialOrder
   · obtain ⟨n, hn⟩ := hb
     refine ⟨n, fun q hqhead hqlast ↦ ?_⟩
     have := hn (q.map e.symm (fun {a b} h ↦ e.symm.lt_iff_lt.mpr h)) ?_ ?_
-    · simpa using this
-    · simp [LTSeries.head_map, hqhead]
-    · simp [LTSeries.last_map, hqlast]
+    · exact this
+    · exact (LTSeries.head_map q _ _).trans (congrArg e.symm hqhead)
+    · exact (LTSeries.last_map q _ _).trans (congrArg e.symm hqlast)
   · intro p q hphead hplast hqhead hqlast
     let f : SetRel.Hom {(a, b) : Q × Q | a ⋖ b} {(a, b) : P × P | a ⋖ b} :=
       { toFun := fun w ↦ e.symm w

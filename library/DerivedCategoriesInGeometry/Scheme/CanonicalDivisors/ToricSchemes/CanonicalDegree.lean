@@ -78,8 +78,7 @@ theorem mem_range_of_mem_basicOpen_character (hσ : IsRationalCone σ) {u : M}
     exact fun h ↦ hx (hv ▸ h)
   obtain ⟨y, hy⟩ := h2
   refine ⟨y, (PrimeSpectrum.comap_injective_of_surjective e.toRingHom e.surjective) ?_⟩
-  rw [← hy]
-  rfl
+  exact hy
 
 variable {Z : Scheme.{u}} [IsIntegral Z] (f : Z ⟶ Spec (.of k))
   {i : Spec (.of (AddMonoidAlgebra k M)) ⟶ Z} [IsOpenImmersion i] (hσ : IsRationalCone σ)
@@ -229,11 +228,8 @@ private theorem exists_cosection_canonicalForms_splitTorus :
   · obtain ⟨W, hzW, hW⟩ := (h0 z).2 hz
     have : Nonempty W := ⟨⟨z, hzW⟩⟩
     let a : Γ(Z.left, W) := Λ.app W (Scheme.genericSubsheafSection _ hW)
-    have ha : a = 1 := by
-      refine Z.left.germToFunctionField_injective W (smul_left_injective _ hβ ?_)
-      change Z.left.germToFunctionField W a • β = Z.left.germToFunctionField W 1 • β
-      rw [map_one, one_smul]
-      exact hΛ W β hW
+    have ha : a = 1 := Z.left.germToFunctionField_injective W (smul_left_injective _ hβ
+      ((hΛ W β hW).trans (((congrArg (· • β) (map_one _)).trans (one_smul _ β)).symm)))
     refine ⟨W, Scheme.genericSubsheafSection _ hW, ?_⟩
     change z ∈ Z.left.basicOpen a
     rw [ha]
@@ -281,7 +277,8 @@ omit [IsAlgClosed k] in
 /-- A proper curve in a toric variety is not contained in the torus. -/
 theorem exists_notMem_opensRange_of_isCurve {C : Scheme.{u}} (g : C ⟶ Z.left) [IsClosedImmersion g]
     [IsProper Z.hom] [IsCurve k (g ≫ Z.hom)] : ∃ x, g x ∉ i.left.opensRange := by
-  by_contra! hC
+  by_contra hC
+  push Not at hC
   obtain ⟨M, _, _, _, e, _⟩ := IsSplitTorus.exists_iso (k := k) (T := T)
   have : IsAffine (splitTorus k M).left :=
     inferInstanceAs (IsAffine (Spec (.of (AddMonoidAlgebra k M))))

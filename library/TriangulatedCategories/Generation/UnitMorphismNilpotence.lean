@@ -361,8 +361,8 @@ theorem map_subtype_tensorHom_unitAction_comp {I : Ideal R} (hI : I.FG) (J : Ide
       ModuleCat.ofHom (I * J).mkQ = 0 := by
     ext y
     have hf : ((f ≫ ModuleCat.ofHom I.subtype).hom (y : R)) = y * (f.hom 1 : R) := by
-      rw [← smul_eq_mul, ← Submodule.coe_smul, ← map_smul, smul_eq_mul, mul_one]
-      rfl
+      rw [← smul_eq_mul, ← Submodule.coe_smul, ← map_smul]
+      exact congrArg (fun r ↦ ((f.hom r : I) : R)) (mul_one (y : R)).symm
     refine (Submodule.Quotient.mk_eq_zero _).2 ?_
     change (f ≫ ModuleCat.ofHom I.subtype).hom (y : R) ∈ I * J
     rw [hf, mul_comm (y : R)]

@@ -139,11 +139,13 @@ theorem nonempty_adjunction_of_transport {C D C' D' : Type*} [Category* C] [Cate
 
 variable {T₁ T₂ P : BigFppfOver B S hS} (f : T₁ ⟶ P) (g : T₂ ⟶ P)
 
+/-- The inverse of `schemeSpaceFibreProductIso` is compatible with the first projections. -/
 theorem schemeSpaceFibreProductIso_inv_fst :
     (schemeSpaceFibreProductIso f g).symm.hom ≫ schemeSpaceMap (fibreProductFst f g) =
       pullback.fst _ _ :=
   (Iso.inv_comp_eq _).2 (IsPullback.isoPullback_hom_fst _).symm
 
+/-- The inverse of `schemeSpaceFibreProductIso` is compatible with the second projections. -/
 theorem schemeSpaceFibreProductIso_inv_snd :
     (schemeSpaceFibreProductIso f g).symm.hom ≫ schemeSpaceMap (fibreProductSnd f g) =
       pullback.snd _ _ :=
@@ -187,8 +189,7 @@ theorem nonempty_adjunction_relativeDual_snd_site
   let k : K.obj ≅ schemeKernel f g E := pullAssociatedIso e.hom hEq
   have hK := (DbCoh _).prop_of_iso k.symm ((dbCoh_schemeKernel_iff f g E hEq).2 hE)
   have hKrel := isRelativelyPerfect_of_iso k.symm
-    ((isRelativelyPerfect_pull_schemeAssociated_iff (fibreProductSnd f g) e
-      hr₂ hEq).2 hrel)
+    ((isRelativelyPerfect_pull_schemeAssociated_iff (fibreProductSnd f g) e hr₂ hEq).2 hrel)
   have hp := isQcqsHom_of_qcqs (pullback.snd (schemeSpaceMap f) (schemeSpaceMap g))
     hW.1 hW.2.1 hY.2.1
   let adjZ := coheratorAdj _ hW.1 hW.2.1
@@ -199,11 +200,9 @@ theorem nonempty_adjunction_relativeDual_snd_site
   obtain ⟨h, hD⟩ := exists_adjunction_rightAdjointKernel _ _ hP hf hg K hK.2 hKrel hp adjZ
   let j := (Dqc _).ι.mapIso i.symm ≪≫ pullAssociatedIso e.hom hd
   refine ⟨(dbCoh_schemeKernel_iff f g _ hd).1 ((DbCoh _).prop_of_iso j hD), fun hr ↦ ?_⟩
-  obtain ⟨a⟩ := h _ _ (associatedSpanQcIso (fibreProductFst f g) (fibreProductSnd f g) e.hom
-    hr₁ hr₂ hEq k)
-    (associatedSpanQcIso (fibreProductSnd f g) (fibreProductFst f g) e.hom
-    hr₂ hr₁ hr j)
-  exact nonempty_adjunction_of_transport _ _ a
+  exact (h _ _ (associatedSpanQcIso (fibreProductFst f g) (fibreProductSnd f g) e.hom hr₁ hr₂ hEq k)
+    (associatedSpanQcIso (fibreProductSnd f g) (fibreProductFst f g) e.hom hr₂ hr₁ hr j)).elim
+      (nonempty_adjunction_of_transport _ _)
 
 omit [AlgebraicGeometry.IsNoetherian ((toScheme B S hS).obj T₂)] in
 include hN h₁ h₂ in
@@ -234,8 +233,7 @@ theorem nonempty_adjunction_relativeDual_fst_site
   let k : K.obj ≅ schemeKernel f g E := pullAssociatedIso e.hom hEq
   have hK := (DbCoh _).prop_of_iso k.symm ((dbCoh_schemeKernel_iff f g E hEq).2 hE)
   have hKrel := isRelativelyPerfect_of_iso k.symm
-    ((isRelativelyPerfect_pull_schemeAssociated_iff (fibreProductFst f g) e
-      hr₁ hEq).2 hrel)
+    ((isRelativelyPerfect_pull_schemeAssociated_iff (fibreProductFst f g) e hr₁ hEq).2 hrel)
   have hp := isQcqsHom_of_qcqs (pullback.fst (schemeSpaceMap f) (schemeSpaceMap g))
     hW.1 hW.2.1 hY.2.1
   let adjZ := coheratorAdj _ hW.1 hW.2.1
@@ -246,11 +244,9 @@ theorem nonempty_adjunction_relativeDual_fst_site
   obtain ⟨h, hD⟩ := exists_adjunction_leftAdjointKernel _ _ hP hf hg K hK.2 hKrel hp adjZ
   let j := (Dqc _).ι.mapIso i.symm ≪≫ pullAssociatedIso e.hom hd
   refine ⟨(dbCoh_schemeKernel_iff f g _ hd).1 ((DbCoh _).prop_of_iso j hD), fun hr ↦ ?_⟩
-  obtain ⟨a⟩ := h _ _ (associatedSpanQcIso (fibreProductSnd f g) (fibreProductFst f g) e.hom
-    hr₂ hr₁ hr j)
-    (associatedSpanQcIso (fibreProductFst f g) (fibreProductSnd f g) e.hom
-    hr₁ hr₂ hEq k)
-  exact nonempty_adjunction_of_transport _ _ a
+  exact (h _ _ (associatedSpanQcIso (fibreProductSnd f g) (fibreProductFst f g) e.hom hr₂ hr₁ hr j)
+    (associatedSpanQcIso (fibreProductFst f g) (fibreProductSnd f g) e.hom hr₁ hr₂ hEq k)).elim
+      (nonempty_adjunction_of_transport _ _)
 
 include hN h₁ h₂ hE in
 /-- `isRelativelyPerfectOver_of_isEquivalenceOn` for schemes of a big fppf site. -/

@@ -96,6 +96,55 @@ def toPseudofunctor (P : PullPushData.{v, u, v₁, u₁} S) :
       ext : 2
       simp [Cat.Hom₂.eqToHom_toNatTrans, reassoc_of% P.pull_id_comp f.unop])
 
+/-- The associativity of a pseudofunctor to `Adj Cat`, on the right adjoints. -/
+private lemma mapComp_assoc_inv_τr (F : LocallyDiscrete Sᵒᵖ ⥤ᵖ Adj Cat.{v₁, u₁}) {W X Y Z : S}
+    (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z) :
+    (Cat.Hom.toNatIso (Adj.rIso (F.mapComp c.op.toLoc (a ≫ b).op.toLoc))).hom ≫
+        Functor.whiskerRight (Cat.Hom.toNatIso (Adj.rIso (F.mapComp b.op.toLoc a.op.toLoc))).hom
+          (F.map c.op.toLoc).r.toFunctor ≫
+        ((F.map a.op.toLoc).r.toFunctor.associator (F.map b.op.toLoc).r.toFunctor
+          (F.map c.op.toLoc).r.toFunctor).hom =
+      eqToHom (congrArg (fun h ↦ (F.map (Quiver.Hom.op h).toLoc).r.toFunctor)
+        (Category.assoc a b c)) ≫
+        (Cat.Hom.toNatIso (Adj.rIso (F.mapComp (b ≫ c).op.toLoc a.op.toLoc))).hom ≫
+        Functor.whiskerLeft (F.map a.op.toLoc).r.toFunctor
+          (Cat.Hom.toNatIso (Adj.rIso (F.mapComp c.op.toLoc b.op.toLoc))).hom := by
+  have h := F.mapComp_assoc_right_inv c.op.toLoc b.op.toLoc a.op.toLoc
+  rw [F.toPrelaxFunctor.map₂_associator_hom_eq_eqToHom] at h
+  simpa [Cat.Hom₂.eqToHom_toNatTrans] using congr(($h).τr.toNatTrans ≫
+    ((F.map a.op.toLoc).r.toFunctor.associator (F.map b.op.toLoc).r.toFunctor
+      (F.map c.op.toLoc).r.toFunctor).hom)
+
+/-- The left unit law of a pseudofunctor to `Adj Cat`, on the right adjoints. -/
+private lemma mapComp_id_inv_τr (F : LocallyDiscrete Sᵒᵖ ⥤ᵖ Adj Cat.{v₁, u₁}) {X Y : S}
+    (f : X ⟶ Y) :
+    (Cat.Hom.toNatIso (Adj.rIso (F.mapComp f.op.toLoc (𝟙 X).op.toLoc))).hom ≫
+        Functor.whiskerRight (Cat.Hom.toNatIso (Adj.rIso (F.mapId ⟨op X⟩))).hom
+          (F.map f.op.toLoc).r.toFunctor =
+      eqToHom (congrArg (fun h ↦ (F.map (Quiver.Hom.op h).toLoc).r.toFunctor)
+        (Category.id_comp f)) ≫
+        (Functor.leftUnitor (F.map f.op.toLoc).r.toFunctor).inv := by
+  have h : F.map f.op.toLoc ◁ (F.mapId _).inv ≫ (F.mapComp f.op.toLoc (𝟙 _)).inv =
+      (ρ_ (F.map f.op.toLoc)).hom ≫ F.map₂ (ρ_ f.op.toLoc).inv := by
+    simp [F.mapComp_id_right_inv]
+  rw [F.toPrelaxFunctor.map₂_rightUnitor_inv_eq_eqToHom] at h
+  simpa [Cat.Hom₂.eqToHom_toNatTrans] using congr(($h).τr.toNatTrans)
+
+/-- The right unit law of a pseudofunctor to `Adj Cat`, on the right adjoints. -/
+private lemma mapId_comp_inv_τr (F : LocallyDiscrete Sᵒᵖ ⥤ᵖ Adj Cat.{v₁, u₁}) {X Y : S}
+    (f : X ⟶ Y) :
+    (Cat.Hom.toNatIso (Adj.rIso (F.mapComp (𝟙 Y).op.toLoc f.op.toLoc))).hom ≫
+        Functor.whiskerLeft (F.map f.op.toLoc).r.toFunctor
+          (Cat.Hom.toNatIso (Adj.rIso (F.mapId ⟨op Y⟩))).hom =
+      eqToHom (congrArg (fun h ↦ (F.map (Quiver.Hom.op h).toLoc).r.toFunctor)
+        (Category.comp_id f)) ≫
+        (Functor.rightUnitor (F.map f.op.toLoc).r.toFunctor).inv := by
+  have h : (F.mapId _).inv ▷ F.map f.op.toLoc ≫ (F.mapComp (𝟙 _) f.op.toLoc).inv =
+      (λ_ (F.map f.op.toLoc)).hom ≫ F.map₂ (λ_ f.op.toLoc).inv := by
+    simp [F.mapComp_id_left_inv]
+  rw [F.toPrelaxFunctor.map₂_leftUnitor_inv_eq_eqToHom] at h
+  simpa [Cat.Hom₂.eqToHom_toNatTrans] using congr(($h).τr.toNatTrans)
+
 /-- The adjoint pair of pseudofunctors `(^*, _*)` on `S` of a pseudofunctor
 `F : LocallyDiscrete Sᵒᵖ ⥤ᵖ Adj Cat`: the category of an object `X` is the category underlying
 `F.obj X`, the functors `f^*` and `f_*` are the left and the right adjoint of `F.map f`, the
@@ -124,24 +173,9 @@ def ofPseudofunctor (F : LocallyDiscrete Sᵒᵖ ⥤ᵖ Adj Cat.{v₁, u₁}) :
     have h := F.mapComp_id_left_eq_eqToHom f.op.toLoc
     rw [← Category.assoc, ← Iso.eq_comp_inv] at h
     simpa [Cat.Hom₂.eqToHom_toNatTrans] using congr(($h).τl.toNatTrans)
-  push_assoc a b c := by
-    have h := F.mapComp_assoc_right_inv c.op.toLoc b.op.toLoc a.op.toLoc
-    rw [F.toPrelaxFunctor.map₂_associator_hom_eq_eqToHom] at h
-    simpa [Cat.Hom₂.eqToHom_toNatTrans] using congr(($h).τr.toNatTrans ≫
-      ((F.map a.op.toLoc).r.toFunctor.associator (F.map b.op.toLoc).r.toFunctor
-        (F.map c.op.toLoc).r.toFunctor).hom)
-  push_id_comp f := by
-    have h : F.map f.op.toLoc ◁ (F.mapId _).inv ≫ (F.mapComp f.op.toLoc (𝟙 _)).inv =
-        (ρ_ (F.map f.op.toLoc)).hom ≫ F.map₂ (ρ_ f.op.toLoc).inv := by
-      simp [F.mapComp_id_right_inv]
-    rw [F.toPrelaxFunctor.map₂_rightUnitor_inv_eq_eqToHom] at h
-    simpa [Cat.Hom₂.eqToHom_toNatTrans] using congr(($h).τr.toNatTrans)
-  push_comp_id f := by
-    have h : (F.mapId _).inv ▷ F.map f.op.toLoc ≫ (F.mapComp (𝟙 _) f.op.toLoc).inv =
-        (λ_ (F.map f.op.toLoc)).hom ≫ F.map₂ (λ_ f.op.toLoc).inv := by
-      simp [F.mapComp_id_left_inv]
-    rw [F.toPrelaxFunctor.map₂_leftUnitor_inv_eq_eqToHom] at h
-    simpa [Cat.Hom₂.eqToHom_toNatTrans] using congr(($h).τr.toNatTrans)
+  push_assoc a b c := by exact mapComp_assoc_inv_τr F a b c
+  push_id_comp f := by exact mapComp_id_inv_τr F f
+  push_comp_id f := by exact mapId_comp_inv_τr F f
   conj_comp f g := by
     rw [← Adjunction.ofCat_comp]
     exact (Bicategory.toNatTrans_conjugateEquiv ..).symm.trans

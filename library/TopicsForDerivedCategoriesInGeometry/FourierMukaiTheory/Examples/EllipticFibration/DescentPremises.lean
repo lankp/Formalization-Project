@@ -71,7 +71,7 @@ theorem isRelativelyPerfect_shift {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) {
       f (E⟦n⟧) := by
   refine RelativelyPerfect.isRelativelyPerfect_iff.2 ⟨(Dqc Y).le_shift n _ hE.dqc,
     fun A hA ↦ ?_⟩
-  let := (smallEtaleDerivedTensorProduct B S hS Y).commShift_left ((pull f).obj A)
+  let := (smallEtaleDerivedTensorProduct B S hS Y).commShiftLeft ((pull f).obj A)
   exact Perfectness.dbqc_of_iso
     ((((tensor Y).flip.obj ((pull f).obj A)).commShiftIso n).app E).symm
     (BaseChange.dbqc_shift (hE.dbqc_tensorObj_pull hA) n)

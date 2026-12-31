@@ -80,9 +80,8 @@ omit [IsDomain R] in
 /-- The renaming of variables along an injective map preserves prime polynomials. -/
 theorem prime_rename_of_injective {τ : Type*} {f : σ → τ} (hf : Function.Injective f)
     {p : MvPolynomial σ R} (hp : Prime p) : Prime (rename f p) := by
-  have h : rename f p = rename ((↑) : Set.range f → τ) (rename (Equiv.ofInjective f hf) p) := by
-    rw [rename_rename]
-    rfl
+  have h : rename f p = rename ((↑) : Set.range f → τ) (rename (Equiv.ofInjective f hf) p) :=
+    (rename_rename (Equiv.ofInjective f hf) ((↑) : Set.range f → τ) p).symm
   rw [h, prime_rename_iff]
   exact (MulEquiv.prime_iff (renameEquiv R (Equiv.ofInjective f hf))).2 hp
 
@@ -98,6 +97,8 @@ variable (k) in
 /-- The determinant $x_0^3 + x_1^3 + x_1 x_2^2$. -/
 noncomputable abbrev cubic : MvPolynomial (Fin 3) k := X 0 ^ 3 + X 1 ^ 3 + X 1 * X 2 ^ 2
 
+/-- If `n` is not zero in `k` and `n * f` lies in an ideal of the polynomial ring, then so does `f`.
+-/
 theorem mem_of_natCast_mul_mem {n m : ℕ} (hn : (n : k) ≠ 0) {p : Ideal (MvPolynomial (Fin m) k)}
     {f : MvPolynomial (Fin m) k} (h : (n : MvPolynomial (Fin m) k) * f ∈ p) : f ∈ p := by
   have h1 := Ideal.mul_mem_left p (C (n : k)⁻¹) h
@@ -125,10 +126,12 @@ theorem X_mem_of_pderiv_cubic_mem (h₂ : (2 : k) ≠ 0) (h₃ : (3 : k) ≠ 0)
   fin_cases i
   exacts [h0, h.1, h.2]
 
+/-- The cubic is homogeneous of degree `3`. -/
 theorem isHomogeneous_cubic : (cubic k).IsHomogeneous 3 :=
   (((isHomogeneous_X_pow _ _).add (isHomogeneous_X_pow _ _))).add
     ((isHomogeneous_X _ _).mul (isHomogeneous_X_pow _ _))
 
+/-- The cubic is not zero. -/
 theorem cubic_ne_zero : cubic k ≠ 0 := fun h ↦ by
   simpa using congrArg (eval ![(1 : k), 0, 0]) h
 
@@ -157,14 +160,14 @@ the two factors, which form a closed subset of positive dimension. -/
 theorem prime_cubic (h₂ : (2 : k) ≠ 0) (h₃ : (3 : k) ≠ 0) : Prime (cubic k) := by
   refine Irreducible.prime ⟨fun h ↦ ?_, fun g h hgh ↦ ?_⟩
   · simpa using h.map (constantCoeff (R := k) (σ := Fin 3))
-  by_contra! hu
+  by_contra hu
   have hh := isHomogeneous_cubic (k := k)
   have h0 := cubic_ne_zero (k := k)
   rw [hgh] at hh h0
   have hg0 := (mul_comm g h ▸ hh).constantCoeff_eq_zero_of_mul (mul_comm g h ▸ h0)
-    (totalDegree_ne_zero (left_ne_zero_of_mul h0) hu.1)
+    (totalDegree_ne_zero (left_ne_zero_of_mul h0) (not_or.mp hu).1)
   have hh0 := hh.constantCoeff_eq_zero_of_mul h0
-    (totalDegree_ne_zero (right_ne_zero_of_mul h0) hu.2)
+    (totalDegree_ne_zero (right_ne_zero_of_mul h0) (not_or.mp hu).2)
   let m : Ideal (MvPolynomial (Fin 3) k) := RingHom.ker (constantCoeff (R := k) (σ := Fin 3))
   have hm : m.IsMaximal :=
     RingHom.ker_isMaximal_of_surjective _ fun c ↦ ⟨C c, constantCoeff_C _ c⟩
@@ -193,18 +196,22 @@ variable (k) in
 noncomputable abbrev cubicChart (j : Fin 3) : MvPolynomial (Fin 3) k :=
   dehomCoeff k j.castSucc (rename Fin.castSucc (cubic k))
 
+/-- On the chart $x_0 = 1$, in the two other coordinates $u, v$, the equation is $1 + u^3 + u v^2$.
+-/
 theorem cubicChart_zero : cubicChart k 0 = 1 + X 0 ^ 3 + X 0 * X 1 ^ 2 := by
   simp only [cubicChart, map_add, map_mul, map_pow, rename_X]
   rw [show Fin.castSucc (1 : Fin 3) = Fin.succAbove (Fin.castSucc 0) 0 from rfl,
     show Fin.castSucc (2 : Fin 3) = Fin.succAbove (Fin.castSucc 0) 1 from rfl]
   simp only [dehomCoeff_X_self, dehomCoeff_X_succAbove, one_pow]
 
+/-- On the chart $x_1 = 1$, in the two other coordinates $u, v$, the equation is $u^3 + 1 + v^2$. -/
 theorem cubicChart_one : cubicChart k 1 = X 0 ^ 3 + 1 + X 1 ^ 2 := by
   simp only [cubicChart, map_add, map_mul, map_pow, rename_X]
   rw [show Fin.castSucc (0 : Fin 3) = Fin.succAbove (Fin.castSucc 1) 0 from rfl,
     show Fin.castSucc (2 : Fin 3) = Fin.succAbove (Fin.castSucc 1) 1 from rfl]
   simp only [dehomCoeff_X_self, dehomCoeff_X_succAbove, one_pow, one_mul]
 
+/-- On the chart $x_2 = 1$, in the two other coordinates $u, v$, the equation is $u^3 + v^3 + v$. -/
 theorem cubicChart_two : cubicChart k 2 = X 0 ^ 3 + X 1 ^ 3 + X 1 := by
   simp only [cubicChart, map_add, map_mul, map_pow, rename_X]
   rw [show Fin.castSucc (0 : Fin 3) = Fin.succAbove (Fin.castSucc 2) 0 from rfl,
@@ -230,23 +237,11 @@ theorem ringKrullDim_cubicChart (h₂ : (2 : k) ≠ 0) (h₃ : (3 : k) ≠ 0) (j
   exact DCAG.MvPolynomial.ringKrullDim_quotient_span_singleton k (Fin 3) (n := 2) (by simp) _
     h.ne_zero h.not_isUnit
 
-/-- **The surface is regular on the chart $x_j = 1$**, by the Jacobian criterion. -/
-theorem isRegularLocalRing_cubicChart (h₂ : (2 : k) ≠ 0) (h₃ : (3 : k) ≠ 0) (j : Fin 3)
-    (q : Ideal (MvPolynomial (Fin 3) k ⧸ Ideal.span {cubicChart k j})) [q.IsPrime] :
-    IsRegularLocalRing (Localization.AtPrime q) := by
-  by_contra hq
-  have h (a : Fin 3) : pderiv a (cubicChart k j) ∈ q.comap (Ideal.Quotient.mk _) := by
-    by_contra h
-    exact hq (isRegularLocalRing_localization_of_pderiv_notMem _ a q h)
-  have h0 : cubicChart k j ∈ q.comap (Ideal.Quotient.mk _) := by
-    rw [Ideal.mem_comap, Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.mem_span_singleton_self _)]
-    exact zero_mem _
-  have hp : (q.comap (Ideal.Quotient.mk _)).IsPrime := inferInstance
-  generalize q.comap (Ideal.Quotient.mk (Ideal.span {cubicChart k j})) = p at *
-  refine hp.ne_top ((Ideal.eq_top_iff_one p).2 ?_)
-  have h1 := h 0
-  have h2 := h 1
-  clear hq h
+/-- The equation of the surface on the chart $x_j = 1$ and two of its partial derivatives have no
+common zero. -/
+private theorem one_mem_of_pderiv_mem (h₂ : (2 : k) ≠ 0) (h₃ : (3 : k) ≠ 0) (j : Fin 3)
+    {p : Ideal (MvPolynomial (Fin 3) k)} [hp : p.IsPrime] (h0 : cubicChart k j ∈ p)
+    (h1 : pderiv 0 (cubicChart k j) ∈ p) (h2 : pderiv 1 (cubicChart k j) ∈ p) : 1 ∈ p := by
   fin_cases j <;> simp only [Fin.reduceFinMk, Fin.zero_eta, cubicChart_zero, cubicChart_one,
     cubicChart_two] at h0 h1 h2
   · have h := mem_and_mem_of_mem h₂ h₃ (p := p) (f := X 0) (g := X 1)
@@ -269,5 +264,20 @@ theorem isRegularLocalRing_cubicChart (h₂ : (2 : k) ≠ 0) (h₃ : (3 : k) ≠
       (p.mul_mem_left (X 1) h4)
     convert h3 using 1
     ring
+
+/-- **The surface is regular on the chart $x_j = 1$**, by the Jacobian criterion. -/
+theorem isRegularLocalRing_cubicChart (h₂ : (2 : k) ≠ 0) (h₃ : (3 : k) ≠ 0) (j : Fin 3)
+    (q : Ideal (MvPolynomial (Fin 3) k ⧸ Ideal.span {cubicChart k j})) [q.IsPrime] :
+    IsRegularLocalRing (Localization.AtPrime q) := by
+  by_contra hq
+  have h (a : Fin 3) : pderiv a (cubicChart k j) ∈ q.comap (Ideal.Quotient.mk _) := by
+    by_contra h
+    exact hq (isRegularLocalRing_localization_of_pderiv_notMem _ a q h)
+  have h0 : cubicChart k j ∈ q.comap (Ideal.Quotient.mk _) := by
+    rw [Ideal.mem_comap, Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.mem_span_singleton_self _)]
+    exact zero_mem _
+  have hp : (q.comap (Ideal.Quotient.mk _)).IsPrime := inferInstance
+  generalize q.comap (Ideal.Quotient.mk (Ideal.span {cubicChart k j})) = p at *
+  exact hp.ne_top ((Ideal.eq_top_iff_one p).2 (one_mem_of_pderiv_mem h₂ h₃ j h0 (h 0) (h 1)))
 
 end DCAG.DeterminantalPartners

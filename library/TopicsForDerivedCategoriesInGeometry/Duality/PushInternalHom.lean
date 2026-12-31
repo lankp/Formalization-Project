@@ -176,7 +176,7 @@ theorem isIso_of_isIso_push_sheafHom_pull_map
     refine isZero_of_isZero_push_sheafHomObj_pull sq hg hYqc hYqs P hP hPc G fun C hC ↦ ?_
     let adj := smallEtaleDerivedTensorSheafHomAdjunction B S hS W ((pull u).obj C.obj)
     let : ((smallEtaleDerivedTensor B S hS W).flip.obj ((pull u).obj C.obj)).CommShift ℤ :=
-      (smallEtaleDerivedTensorProduct B S hS W).commShift_left _
+      (smallEtaleDerivedTensorProduct B S hS W).commShiftLeft _
     have : ((smallEtaleDerivedTensor B S hS W).flip.obj ((pull u).obj C.obj)).IsTriangulated :=
       (smallEtaleDerivedTensorProduct B S hS W).exact_left _
     let := adj.rightAdjointCommShift ℤ

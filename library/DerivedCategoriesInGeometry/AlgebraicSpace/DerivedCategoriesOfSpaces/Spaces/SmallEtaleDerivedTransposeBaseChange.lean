@@ -47,7 +47,7 @@ transposed square, `Lf^*Rg_*𝒪_{Y'} ⟶ Rg'_*L(f')^*𝒪_{Y'}`, is invertible 
 
 open CategoryTheory CategoryTheory.Limits
 open DCAG.Cohomology.DerivedPushforward (derivedPushforward pushforwardOnHomotopy
-  sourceQuasiIso)
+  moduleQuasiIso)
 
 namespace DCAG.CategoryTheory.BaseChange
 
@@ -145,7 +145,7 @@ theorem derivedModulePushforwardUnit_eq_totalRightDerivedUnit :
     (pushforwardOnHomotopy (X := smallEtaleRingedTopos B S hS Y')
       (Y := smallEtaleRingedTopos B S hS Y)
       (smallEtaleRingedToposHom B S hS g)).totalRightDerivedUnit
-        DerivedCategory.Qh (sourceQuasiIso (smallEtaleRingedTopos B S hS Y')) := rfl
+        DerivedCategory.Qh (moduleQuasiIso (smallEtaleRingedTopos B S hS Y')) := rfl
 
 /-- The unit of the total right derived direct image along an affine morphism is invertible at
 the degree-`0` complex of a quasi-coherent module. -/
@@ -154,7 +154,7 @@ private theorem isIso_totalRightDerivedUnit_app_single (hg : IsAffineHom B S hS 
     IsIso (((pushforwardOnHomotopy (X := smallEtaleRingedTopos B S hS Y')
       (Y := smallEtaleRingedTopos B S hS Y)
       (smallEtaleRingedToposHom B S hS g)).totalRightDerivedUnit
-        DerivedCategory.Qh (sourceQuasiIso (smallEtaleRingedTopos B S hS Y'))).app
+        DerivedCategory.Qh (moduleQuasiIso (smallEtaleRingedTopos B S hS Y'))).app
           ((HomotopyCategory.singleFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) 0).obj M)) := by
   have h := isIso_derivedModulePushforwardUnit_app_single_of_isAffineHom B S hS g hg M hM
   rw [derivedModulePushforwardUnit_eq_totalRightDerivedUnit] at h
@@ -167,7 +167,7 @@ theorem isIso_totalRightDerivedUnit_app_structureHomotopy (hg : IsAffineHom B S 
     IsIso (((pushforwardOnHomotopy (X := smallEtaleRingedTopos B S hS Y')
       (Y := smallEtaleRingedTopos B S hS Y)
       (smallEtaleRingedToposHom B S hS g)).totalRightDerivedUnit
-        DerivedCategory.Qh (sourceQuasiIso (smallEtaleRingedTopos B S hS Y'))).app
+        DerivedCategory.Qh (moduleQuasiIso (smallEtaleRingedTopos B S hS Y'))).app
           (structureHomotopy B S hS Y')) := by
   exact isIso_totalRightDerivedUnit_app_single B S hS g hg _
     (SheafOfModules.isQuasicoherentOnSite_unit _)
@@ -179,7 +179,7 @@ private theorem isIso_totalRightDerivedUnit_app_pullback_structureHomotopy
     IsIso (((pushforwardOnHomotopy (X := smallEtaleRingedTopos B S hS X')
       (Y := smallEtaleRingedTopos B S hS X)
       (smallEtaleRingedToposHom B S hS g')).totalRightDerivedUnit
-        DerivedCategory.Qh (sourceQuasiIso (smallEtaleRingedTopos B S hS X'))).app
+        DerivedCategory.Qh (moduleQuasiIso (smallEtaleRingedTopos B S hS X'))).app
           ((smallEtalePullbackMapHomotopy B S hS f').obj (structureHomotopy B S hS Y'))) := by
   let O' : Modules.{u, u} B S hS Y'.1 Y'.2 :=
     SheafOfModules.unit (ringedToposStructureRingSheaf B S hS Y')

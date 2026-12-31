@@ -177,7 +177,8 @@ theorem isConnected_derivedSupp {E : DerivedCategory X.Modules}
   refine ⟨Set.nonempty_iff_ne_empty.2 fun h ↦ hE0 ((isZero_iff_derivedSupp_eq_empty E).2 h), ?_⟩
   rw [isPreconnected_iff_subset_of_disjoint_closed]
   intro S T hS hT hST hdisj
-  by_contra! hne
+  by_contra hne
+  push Not at hne
   have hcl := isClosed_derivedSupp hE
   obtain ⟨x, hx, hxS⟩ := Set.not_subset.1 hne.1
   obtain ⟨y, hy, hyT⟩ := Set.not_subset.1 hne.2

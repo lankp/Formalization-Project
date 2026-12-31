@@ -148,7 +148,6 @@ ambient one. -/
     (E : (R.prop Z.obj).FullSubcategory) :
     ((R.pullComp f g).inv.app E).hom = (P.pullComp f.hom g.hom).inv.app E.obj := rfl
 
-set_option linter.checkUnivs false in
 /-- **The restricted pullback pseudofunctor with adjunctions** on `W.FullSubcategory`, with values
 the full subcategories `prop X` of `P.obj X`.  An abbreviation, so that its functors and adjunctions
 are those of the restriction `R` as they stand. -/

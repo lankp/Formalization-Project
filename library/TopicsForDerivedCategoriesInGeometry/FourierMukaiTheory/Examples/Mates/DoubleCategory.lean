@@ -3,10 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Preliminaries.Categories.Adjunction.Mates
-import TriangulatedCategories.Mates.AdjointTripleExtension
-import TriangulatedCategories.Mates.Double
-import TriangulatedCategories.TwoCategory.Translation
+module
+
+public import Preliminaries.Categories.Adjunction.Mates
+public import TriangulatedCategories.Mates.AdjointTripleExtension
+public import TriangulatedCategories.Mates.Double
+public import TriangulatedCategories.TwoCategory.Translation
 
 /-!
 # Examples of the structures of the theory of mates
@@ -31,6 +33,8 @@ adjoint triple, and the categories with translation carry the 2-cells of a 2-cat
 
 * [GL26] Lemma 7.8, Remark 7.23 and Lemma B.2.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Functor
 open DCAG.CategoricalPreliminaries DCAG.CategoricalPreliminaries.Trans

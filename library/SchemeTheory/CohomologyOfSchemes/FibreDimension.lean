@@ -78,7 +78,8 @@ theorem exists_isCoherent_not_isZero_rightDerived (k : Type u) [Field k] {X : Sc
     (p : X ⟶ Spec (.of k)) [IsProper p] {e : ℕ} (he : topologicalKrullDim X = e) :
     ∃ G : X.Modules, G.IsCoherent ∧ ¬ IsZero (((moduleGlobalSections X).rightDerived e).obj G) := by
   have : IsNoetherian X := isNoetherian_of_locallyOfFiniteType p
-  by_contra! h
+  by_contra h
+  push Not at h
   have : Nonempty X := by
     by_contra hX
     rw [(topologicalKrullDim_eq_bot_iff_isEmpty X).2 (not_nonempty_iff.1 hX)] at he

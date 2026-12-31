@@ -199,8 +199,8 @@ theorem exists_pointStalk_map_eq [IsLocallyNoetherian X] (hx : IsClosed ({x} : S
   · refine ModuleCat.hom_ext (LinearMap.ext fun r ↦ ?_)
     obtain ⟨U, hyU, a, rfl⟩ := exists_pointGerm_eq y _ r
     refine (pointStalk_map_ofGlobalSection_pointGerm M t U y hyU a).trans ?_
-    rw [ht' y hy, smul_zero]
-    rfl
+    rw [ht' y hy]
+    exact smul_zero _
   · refine (pointStalk_map_ofGlobalSection_pointGerm M t ⊤ x trivial 1).trans ?_
     rw [map_one, one_smul, ht]
 

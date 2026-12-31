@@ -189,6 +189,7 @@ def transformHom {K : D B S hS (pullback g₁ g₂)} (hK : preservesDbCoh g₁ g
     dbCohTriang Y₁ ⟶ dbCohTriang Y₂ :=
   Triang.homOf (transformDb hK)
 
+/-- The functor of the 1-morphism `transformHom hK` is `Φ_K` on `D^b_coh`. -/
 theorem transformHom_F {K : D B S hS (pullback g₁ g₂)} (hK : preservesDbCoh g₁ g₂ K) :
     (transformHom hK).F = transformDb hK :=
   rfl
@@ -198,6 +199,7 @@ def transformHom₂ {K L : D B S hS (pullback g₁ g₂)} (hK : preservesDbCoh g
     (hL : preservesDbCoh g₁ g₂ L) (w : K ⟶ L) : transformHom hK ⟶ transformHom hL :=
   Triang.hom₂Of (transformDbMap hK hL w)
 
+/-- The transformation of the 2-morphism `transformHom₂` is `Φ_w` on `D^b_coh`. -/
 theorem transformHom₂_τ {K L : D B S hS (pullback g₁ g₂)} (hK : preservesDbCoh g₁ g₂ K)
     (hL : preservesDbCoh g₁ g₂ L) (w : K ⟶ L) :
     (transformHom₂ hK hL w).τ = transformDbMap hK hL w :=
@@ -209,9 +211,13 @@ variable {f : Y ⟶ Z} (hf : IsProperHom f)
 def transformHomDiagIso : transformHom (preservesDbCoh_diagKernel f hf) ≅ 𝟙 (dbCohTriang Y) :=
   Triang.isoOf (F' := 𝟭 (DbCoh Y).FullSubcategory) (diagDbIso hf)
 
+/-- The transformation of `transformHomDiagIso` is the isomorphism `Φ_{RΔ_*𝒪_Y} ≅ 𝟭` on
+`D^b_coh(Y)`. -/
 theorem transformHomDiagIso_hom_τ : (transformHomDiagIso hf).hom.τ = (diagDbIso hf).hom :=
   rfl
 
+/-- The transformation of the inverse of `transformHomDiagIso` is the inverse of `Φ_{RΔ_*𝒪_Y} ≅ 𝟭`
+on `D^b_coh(Y)`. -/
 theorem transformHomDiagIso_inv_τ : (transformHomDiagIso hf).inv.τ = (diagDbIso hf).inv :=
   rfl
 
@@ -224,10 +230,13 @@ def transformHomCompositeIso (n m : ℤ) (hnm : n + m = 0) :
   Triang.isoOf (F' := transformDb (preservesDbCoh_diagSum hf n) ⋙
     transformDb (preservesDbCoh_diagSum hf m)) (diagCompositeIso hf n m hnm)
 
+/-- The transformation of `transformHomCompositeIso` is `diagCompositeIso`. -/
 theorem transformHomCompositeIso_hom_τ (n m : ℤ) (hnm : n + m = 0) :
     (transformHomCompositeIso hf n m hnm).hom.τ = (diagCompositeIso hf n m hnm).hom :=
   rfl
 
+/-- The transformation of the inverse of `transformHomCompositeIso` is the inverse of
+`diagCompositeIso`. -/
 theorem transformHomCompositeIso_inv_τ (n m : ℤ) (hnm : n + m = 0) :
     (transformHomCompositeIso hf n m hnm).inv.τ = (diagCompositeIso hf n m hnm).inv :=
   rfl
@@ -252,9 +261,12 @@ def transformHomAut : transformHom (preservesDbCoh_diagSum hf (-1)) ≅
     instIsTriangulatedTransformDb (preservesDbCoh_diagSum hf (-1))
   (Triang.isoOf (diagSumAut hf ζ) :)
 
+/-- The transformation of `transformHomAut` is the automorphism `diagSumAut` with matrix `(1, ζ; 0,
+1)`. -/
 theorem transformHomAut_hom_τ : (transformHomAut hf ζ).hom.τ = (diagSumAut hf ζ).hom :=
   rfl
 
+/-- The transformation of the inverse of `transformHomAut` is the inverse of `diagSumAut`. -/
 theorem transformHomAut_inv_τ : (transformHomAut hf ζ).inv.τ = (diagSumAut hf ζ).inv :=
   rfl
 

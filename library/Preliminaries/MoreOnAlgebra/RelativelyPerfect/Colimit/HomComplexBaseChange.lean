@@ -64,8 +64,6 @@ private lemma extendScalarsComp_inv_app_one_tmul
     (ConcreteCategory.congr_hom
       ((ModuleCat.extendScalarsComp.{u, max u w} f g).hom_inv_id_app M) _)
 
-set_option backward.isDefEq.respectTransparency false in
--- objects given by composed functors are compared with their values
 /-- The isomorphism for a composition of extensions of scalars on `1 ⊗ (b ⊗ m)`. -/
 private lemma extendScalarsComp_inv_app_one_tmul_tmul
     {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
@@ -74,17 +72,18 @@ private lemma extendScalarsComp_inv_app_one_tmul_tmul
       ((1 : C) ⊗ₜ[B, g] (b ⊗ₜ[A, f] m)) = (g b) ⊗ₜ[A, g.comp f] m := by
   let := f.toAlgebra
   let := g.toAlgebra
-  have hb : b ⊗ₜ[A] m = b • ((1 : B) ⊗ₜ[A] m) := by
-    rw [ModuleCat.ExtendScalars.smul_tmul f, mul_one]
-  have ht : (1 : C) ⊗ₜ[B] (b ⊗ₜ[A] m) =
-      g b • ((1 : C) ⊗ₜ[B] ((1 : B) ⊗ₜ[A] m)) := by
-    rw [hb, TensorProduct.tmul_smul]
-    change (g b * 1) ⊗ₜ[B, g] ((1 : B) ⊗ₜ[A, f] m) =
-      g b • ((1 : C) ⊗ₜ[B, g] ((1 : B) ⊗ₜ[A, f] m))
-    rfl
-  rw [ht, map_smul]
-  rw [extendScalarsComp_inv_app_one_tmul]
-  rw [ModuleCat.ExtendScalars.smul_tmul (g.comp f), mul_one]
+  have hb : b ⊗ₜ[A, f] m = b • ((1 : B) ⊗ₜ[A, f] m) :=
+    ((ModuleCat.ExtendScalars.smul_tmul f b 1 m).trans
+      (congrArg (· ⊗ₜ[A, f] m) (mul_one b))).symm
+  have ht : (1 : C) ⊗ₜ[B, g] (b ⊗ₜ[A, f] m) =
+      g b • ((1 : C) ⊗ₜ[B, g] ((1 : B) ⊗ₜ[A, f] m)) :=
+    (congrArg (fun y : (ModuleCat.extendScalars.{u, u, max u w} f).obj M ↦
+      (1 : C) ⊗ₜ[B, g] y) hb).trans (TensorProduct.tmul_smul b (1 : C) _)
+  refine (congrArg ((ModuleCat.extendScalarsComp.{u, max u w} f g).inv.app M) ht).trans ?_
+  refine (map_smul ((ModuleCat.extendScalarsComp.{u, max u w} f g).inv.app M).hom (g b) _).trans ?_
+  refine (congrArg (g b • ·) (extendScalarsComp_inv_app_one_tmul f g M m)).trans ?_
+  exact (ModuleCat.ExtendScalars.smul_tmul (g.comp f) (g b) 1 m).trans
+    (congrArg (· ⊗ₜ[A, g.comp f] m) (mul_one (g b)))
 
 /-- The components of a cochain composed with morphisms of complexes on both sides. -/
 private lemma homComplexPrePostcomp_v {R : Type u} [CommRing R]
@@ -100,8 +99,44 @@ private lemma homComplexPrePostcomp_v {R : Type u} [CommRing R]
     Cochain.zero_cochain_comp_v,
     Cochain.ofHom_v, Category.assoc]
 
-set_option backward.isDefEq.respectTransparency false in
--- objects given by composed functors are compared with their values
+/-- The base change of cochains along `f` and then along `g` is that along `g ∘ f`, on elements. -/
+private lemma homCochainBaseChange_comp_apply
+    {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
+    (f : A →+* B) (g : B →+* C)
+    (P F : CochainComplex (ModuleCat.{max u w} A) ℤ) (n p q : ℤ) (hpq : p + n = q)
+    (z : Cochain P F n) (x : P.X p) :
+    let Ef := (ModuleCat.extendScalars.{u, u, max u w} f).mapHomologicalComplex (.up ℤ)
+    (ModuleCat.extendScalarsComp.{u, max u w} f g).inv.app (F.X q)
+      (((homCochainBaseChange g (Ef.obj P) (Ef.obj F) n)
+        ((1 : C) ⊗ₜ[B, g] (homCochainBaseChange f P F n ((1 : B) ⊗ₜ[A, f] z)))).v p q hpq
+          ((ModuleCat.extendScalarsComp.{u, max u w} f g).hom.app (P.X p)
+            ((1 : C) ⊗ₜ[A, g.comp f] x))) =
+      ((homCochainBaseChange (g.comp f) P F n)
+        ((ModuleCat.extendScalarsComp.{u, max u w} f g).inv.app
+          ((HomComplexR A P F).X n)
+          ((1 : C) ⊗ₜ[B, g] ((1 : B) ⊗ₜ[A, f] z)))).v p q hpq
+            ((1 : C) ⊗ₜ[A, g.comp f] x) := by
+  intro Ef
+  refine (congrArg (fun y ↦ (ModuleCat.extendScalarsComp.{u, max u w} f g).inv.app (F.X q)
+    (((homCochainBaseChange g (Ef.obj P) (Ef.obj F) n) ((1 : C) ⊗ₜ[B, g]
+      (homCochainBaseChange f P F n ((1 : B) ⊗ₜ[A, f] z)))).v p q hpq y))
+        (ModuleCat.extendScalarsComp_hom_app_one_tmul f g (P.X p) x)).trans ?_
+  refine Eq.trans ?_ (congrArg (fun y : (ModuleCat.extendScalars.{u, u, max u w} (g.comp f)).obj
+    ((HomComplexR A P F).X n) ↦ ((homCochainBaseChange (g.comp f) P F n) y).v p q hpq
+      ((1 : C) ⊗ₜ[A, g.comp f] x)) (extendScalarsComp_inv_app_one_tmul f g
+        ((HomComplexR A P F).X n) z)).symm
+  have h₁ := homCochainBaseChange_tmul g (Ef.obj P) (Ef.obj F) n p q hpq
+    (1 : C) (1 : C) (homCochainBaseChange f P F n ((1 : B) ⊗ₜ[A, f] z))
+      ((1 : B) ⊗ₜ[A, f] x)
+  have h₂ := (homCochainBaseChange_tmul f P F n p q hpq (1 : B) (1 : B) z x).trans
+    (congrArg (· ⊗ₜ[A, f] (z.v p q hpq).hom x) (one_mul (1 : B)))
+  have h₃ := (homCochainBaseChange_tmul (g.comp f) P F n p q hpq (1 : C) (1 : C) z x).trans
+    (congrArg (· ⊗ₜ[A, g.comp f] (z.v p q hpq).hom x) (one_mul (1 : C)))
+  refine (congrArg ((ModuleCat.extendScalarsComp.{u, max u w} f g).inv.app (F.X q))
+    (h₁.trans (congrArg₂ (fun (c : C) (y : (Ef.obj F).X q) ↦ c ⊗ₜ[B, g] y)
+      (one_mul 1) h₂))).trans ?_
+  exact (extendScalarsComp_inv_app_one_tmul f g (F.X q) ((z.v p q hpq).hom x)).trans h₃.symm
+
 /-- The base change of Hom complexes along `f` and then along `g` is that along `g ∘ f`. -/
 private lemma homComplexBaseChange_comp
     {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
@@ -120,52 +155,12 @@ private lemma homComplexBaseChange_comp
         (e.inv.app F) =
         e.inv.app (HomComplexR A P F) ≫ homComplexBaseChange (g.comp f) P F := by
   dsimp only
-  apply HomologicalComplex.hom_ext
-  intro n
-  apply ((ModuleCat.extendRestrictScalarsAdj.{max u w} g).homEquiv _ _).injective
-  apply ModuleCat.ExtendScalars.hom_ext
-  intro z
-  let Ef := (ModuleCat.extendScalars.{u, u, max u w} f).mapHomologicalComplex (.up ℤ)
-  let Eg := (ModuleCat.extendScalars.{u, u, max u w} g).mapHomologicalComplex (.up ℤ)
-  let Efg := (ModuleCat.extendScalars.{u, u, max u w} (g.comp f)).mapHomologicalComplex (.up ℤ)
-  let e : Efg ≅ Ef ⋙ Eg :=
-    NatIso.mapHomologicalComplex (ModuleCat.extendScalarsComp.{u, max u w} f g) (.up ℤ)
-  change ((TensorHomMap.precomp C (Efg.obj P) (Eg.obj (Ef.obj P)) (Eg.obj (Ef.obj
-    F))
-      (e.hom.app P) ≫
-    TensorHomMap.postcomp C (Efg.obj P) (Eg.obj (Ef.obj F)) (Efg.obj F) (e.inv.app
-      F)).f n
-      (homCochainBaseChange g (Ef.obj P) (Ef.obj F) n
-        ((1 : C) ⊗ₜ[B, g] homCochainBaseChange f P F n ((1 : B) ⊗ₜ[A, f] z)))) =
-    homCochainBaseChange (g.comp f) P F n
-      ((ModuleCat.extendScalarsComp.{u, max u w} f g).inv.app
-        ((HomComplexR A P F).X n)
-        ((1 : C) ⊗ₜ[B, g] ((1 : B) ⊗ₜ[A, f] z)))
-  apply Cochain.ext
-  intro p q hpq
-  rw [homComplexPrePostcomp_v]
-  apply ModuleCat.ExtendScalars.hom_ext
-  intro x
-  change (ModuleCat.extendScalarsComp.{u, max u w} f g).inv.app (F.X q)
-    (((homCochainBaseChange g (Ef.obj P) (Ef.obj F) n)
-      ((1 : C) ⊗ₜ[B, g] (homCochainBaseChange f P F n ((1 : B) ⊗ₜ[A, f] z)))).v p q hpq
-        ((ModuleCat.extendScalarsComp.{u, max u w} f g).hom.app (P.X p)
-          ((1 : C) ⊗ₜ[A, g.comp f] x))) =
-    ((homCochainBaseChange (g.comp f) P F n)
-      ((ModuleCat.extendScalarsComp.{u, max u w} f g).inv.app
-        ((HomComplexR A P F).X n)
-        ((1 : C) ⊗ₜ[B, g] ((1 : B) ⊗ₜ[A, f] z)))).v p q hpq
-          ((1 : C) ⊗ₜ[A, g.comp f] x)
-  rw [ModuleCat.extendScalarsComp_hom_app_one_tmul f g (P.X p) x,
-    extendScalarsComp_inv_app_one_tmul f g]
-  have h₁ := homCochainBaseChange_tmul g (Ef.obj P) (Ef.obj F) n p q hpq
-    (1 : C) (1 : C) (homCochainBaseChange f P F n ((1 : B) ⊗ₜ[A, f] z))
-      ((1 : B) ⊗ₜ[A, f] x)
-  have h₂ := homCochainBaseChange_tmul f P F n p q hpq (1 : B) (1 : B) z x
-  have h₃ := homCochainBaseChange_tmul (g.comp f) P F n p q hpq (1 : C) (1 : C) z x
-  rw [h₁, h₂, h₃]
-  simp only [one_mul]
-  exact extendScalarsComp_inv_app_one_tmul f g (F.X q) ((z.v p q hpq).hom x)
+  refine HomologicalComplex.hom_ext _ _ fun n ↦
+    ((ModuleCat.extendRestrictScalarsAdj.{max u w} g).homEquiv _ _).injective
+      (ModuleCat.ExtendScalars.hom_ext fun z ↦ Cochain.ext _ _ fun p q hpq ↦ ?_)
+  refine (homComplexPrePostcomp_v _ _ n _ p q hpq).trans
+    (ModuleCat.ExtendScalars.hom_ext fun x ↦ ?_)
+  exact homCochainBaseChange_comp_apply f g P F n p q hpq z x
 
 /-- The base change map of the Hom complex is an isomorphism for a complex `P` of finite free
 modules and a bounded complex `F`. -/
@@ -252,8 +247,6 @@ private lemma extensionScalarsUnitComplex_naturality {A : Type u} {B : Type w}
   ext i x
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
--- objects given by composed functors are compared with their values
 /-- The base change map of the Hom complex extends the map of Hom complexes of the extension of
 scalars. -/
 private lemma extensionScalarsUnitComplex_homComplexBaseChange {A : Type u} {B : Type w}
@@ -268,11 +261,14 @@ private lemma extensionScalarsUnitComplex_homComplexBaseChange {A : Type u} {B :
   let := f.toAlgebra
   change LinearMap.liftBaseChange B (homCochainExtendScalars f P F n)
     ((1 : B) ⊗ₜ[A] z) = _
-  rw [LinearMap.liftBaseChange_tmul, one_smul]
-  rfl
+  exact (LinearMap.liftBaseChange_tmul ..).trans (one_smul _ _)
 
-set_option backward.isDefEq.respectTransparency false in
--- objects given by composed functors are compared with their values
+private lemma comp_comp_map_comp_map {D E : Type*} [Category* D] [Category* E] (G : D ⥤ E)
+    {X Y : E} {P Q R S : D} {a : X ⟶ Y} {u : X ⟶ G.obj P} {v : Y ⟶ G.obj Q} {h : P ⟶ Q}
+    {k : Q ⟶ R} {l : R ⟶ S} {m : P ⟶ S} (hn : a ≫ v = u ≫ G.map h) (hc : h ≫ k ≫ l = m) :
+    a ≫ (v ≫ G.map k) ≫ G.map l = u ≫ G.map m := by
+  rw [← hc, Category.assoc, reassoc_of% hn, G.map_comp, G.map_comp]
+
 /-- `homComplexBaseChange_comp` for complexes of abelian groups. -/
 private lemma homComplexBaseChange_naturality_underlying
     {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
@@ -297,14 +293,8 @@ private lemma homComplexBaseChange_naturality_underlying
           homComplexBaseChange (g.comp f) P F) := by
   dsimp only
   rw [← extensionScalarsUnitComplex_homComplexBaseChange]
-  rw [← Category.assoc, ← Category.assoc,
-    extensionScalarsUnitComplex_naturality g (homComplexBaseChange f P F)]
-  simp only [Category.assoc, ← Functor.map_comp]
-  exact congrArg
-    (fun t ↦ extensionScalarsUnitComplex g
-      (((ModuleCat.extendScalars.{u, u, max u v} f).mapHomologicalComplex (.up ℤ)).obj
-        (HomComplexR A P F)) ≫
-      ((forget₂ (ModuleCat.{max u v} C) Ab).mapHomologicalComplex (.up ℤ)).map t)
+  exact comp_comp_map_comp_map ((forget₂ (ModuleCat.{max u v} C) Ab).mapHomologicalComplex (.up ℤ))
+    (extensionScalarsUnitComplex_naturality g (homComplexBaseChange f P F))
     (homComplexBaseChange_comp f g P F)
 
 universe s
@@ -325,8 +315,10 @@ private def homologyForgetMap
     HomologicalComplex.homologyMap ψ i ≫
       ((F.sc i).mapHomologyIso (forget₂ (ModuleCat.{v} S) Ab)).hom
 
-set_option backward.isDefEq.respectTransparency false in
--- objects given by composed functors are compared with their values
+private lemma inv_comp_comp_comp_hom {D : Type*} [Category* D] {X Y Z X' Y' Z' : D} (e₁ : X' ≅ X)
+    (e₂ : Y' ≅ Y) (e₃ : Z' ≅ Z) (x : X' ⟶ Y') (y : Y' ⟶ Z') :
+    e₁.inv ≫ (x ≫ y) ≫ e₃.hom = (e₁.inv ≫ x ≫ e₂.hom) ≫ e₂.inv ≫ y ≫ e₃.hom := by simp
+
 /-- `homologyForgetMap` is functorial. -/
 private lemma homologyForgetMap_comp
     {R : Type u} {S : Type w} {T : Type s} [Ring R] [Ring S] [Ring T]
@@ -340,10 +332,9 @@ private lemma homologyForgetMap_comp
       ((forget₂ (ModuleCat.{v} T) Ab).mapHomologicalComplex shape).obj G)
     (i : ι) :
     homologyForgetMap (ψ ≫ χ) i = homologyForgetMap ψ i ≫ homologyForgetMap χ i := by
-  simp [homologyForgetMap, HomologicalComplex.homologyMap_comp, Category.assoc]
+  refine (_ ≫= (HomologicalComplex.homologyMap_comp ψ χ i =≫ _)).trans ?_
+  exact inv_comp_comp_comp_hom _ _ _ _ _
 
-set_option backward.isDefEq.respectTransparency false in
--- objects given by composed functors are compared with their values
 /-- `homologyForgetMap` of a morphism of complexes of modules is its map in homology. -/
 private lemma homologyForgetMap_map
     {R : Type u} [Ring R] {ι : Type t} {shape : ComplexShape ι}
@@ -360,8 +351,8 @@ private lemma homologyForgetMap_map
     ((E.sc i).mapHomologyIso (forget₂ (ModuleCat.{v} R) Ab)).inv ≫
       HomologicalComplex.homologyMap
         (((forget₂ (ModuleCat.{v} R) Ab).mapHomologicalComplex shape).map φ) i at h
-  rw [← Category.assoc, ← h]
-  simp
+  exact ((Category.assoc _ _ _).symm.trans (h.symm =≫ _)).trans
+    ((Category.assoc _ _ _).trans ((_ ≫= Iso.inv_hom_id _).trans (Category.comp_id _)))
 
 /-- `homologyForgetMap` of a commutative square. -/
 private lemma homologyForgetMap_naturality
@@ -384,8 +375,6 @@ private lemma homologyForgetMap_naturality
   have hh := congrArg (fun η ↦ homologyForgetMap (E := E) (F := F') η i) h
   simpa only [homologyForgetMap_comp, homologyForgetMap_map] using hh
 
-set_option backward.isDefEq.respectTransparency false in
--- objects given by composed functors are compared with their values
 /-- `homologyForgetMap` of an isomorphism is an isomorphism. -/
 private lemma isIso_homologyForgetMap
     {R : Type u} {S : Type w} [Ring R] [Ring S]
@@ -395,8 +384,8 @@ private lemma isIso_homologyForgetMap
     (ψ : ((forget₂ (ModuleCat.{v} R) Ab).mapHomologicalComplex shape).obj E ⟶
       ((forget₂ (ModuleCat.{v} S) Ab).mapHomologicalComplex shape).obj F)
     [IsIso ψ] (i : ι) : IsIso (homologyForgetMap ψ i) := by
-  unfold homologyForgetMap
-  infer_instance
+  have : IsIso (HomologicalComplex.homologyMap ψ i) := inferInstance
+  exact IsIso.comp_isIso' (Iso.isIso_inv _) (IsIso.comp_isIso' this (Iso.isIso_hom _))
 
 /-- The map in homology on the class of a cycle. -/
 private lemma homologyMap_cyclesMk {R : Type u} [Ring R]
@@ -440,9 +429,8 @@ private lemma homologyClass_eq_iff {R : Type u} [Ring R]
     S.homologyπ (S.cyclesMk x hx) = S.homologyπ (S.cyclesMk y hy) ↔
       ∃ z : S.X₁, S.f z = x - y := by
   rw [← ((ModuleCat.mono_iff_injective S.homologyι).mp inferInstance).eq_iff,
-    homologyι_homologyClass, homologyι_homologyClass,
-    S.moduleCat_pOpcycles_eq_iff]
-  rfl
+    homologyι_homologyClass, homologyι_homologyClass]
+  exact S.moduleCat_pOpcycles_eq_iff _ _
 
 /-- A morphism of short complexes maps cycles to cycles. -/
 private lemma shortComplex_map_cycle {R : Type u} [Ring R]
@@ -629,8 +617,6 @@ private def homComplexRHomologyEquivDerivedHom {A : Type u} [CommRing A]
           DerivedCategory.Q.mapIso ((shiftFunctorZero (CochainComplex (ModuleCat.{v} A) ℤ) ℤ).app
             F))
 
-set_option backward.isDefEq.respectTransparency false in
--- objects given by composed functors are compared with their values
 /-- `homComplexRHomologyAddEquiv` on the class of a cocycle. -/
 private lemma homComplexRHomologyAddEquiv_cyclesMk {A : Type u} [CommRing A]
     (P F : CochainComplex (ModuleCat.{v} A) ℤ) (n : ℤ)
@@ -640,13 +626,10 @@ private lemma homComplexRHomologyAddEquiv_cyclesMk {A : Type u} [CommRing A]
         (((HomComplexR A P F).sc n).cyclesMk z.val
           (Cocycle.δ_eq_zero z _))) =
       CohomologyClass.mk z := by
-  let S := (HomComplexR A P F).sc n
-  simp only [homComplexRHomologyAddEquiv, homComplexRForgetIso,
-    Functor.mapIso_refl]
-  change CochainComplex.HomComplex.homologyAddEquiv P F n
-    ((S.mapHomologyIso (forget₂ (ModuleCat.{v} A) Ab)).inv
-      (S.homologyπ (S.cyclesMk z.val _))) = _
-  rw [mapHomologyIso_cyclesMk]
+  refine (congrArg (CochainComplex.HomComplex.homologyAddEquiv P F n)
+    ((ConcreteCategory.congr_hom (CategoryTheory.Functor.map_id
+      (HomologicalComplex.homologyFunctor AddCommGrpCat (.up ℤ) n) _) _).trans
+        (mapHomologyIso_cyclesMk _ _ _))).trans ?_
   exact homologyIso_cyclesMk _ (CochainComplex.HomComplex.leftHomologyData P F n)
     z z.val _ rfl
 

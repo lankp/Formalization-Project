@@ -41,6 +41,7 @@ variable {B ι : Type*} [CommRing B] (a : ι → B) (w : ℕ)
 
 /-! ### The universal property -/
 
+/-- The root $t_i$ satisfies $t_i^w=a_i$. -/
 @[simp]
 theorem root_pow (i : ι) : root a w i ^ w = algebraMap B _ (a i) := by
   rw [← sub_eq_zero]
@@ -60,11 +61,13 @@ def lift {S : Type*} [CommRing S] [Algebra B S] (s : ι → S)
       simp [RingHom.mem_ker, hs]
     exact h hx
 
+/-- `lift s` sends $t_i$ to $s_i$. -/
 @[simp]
 theorem lift_root {S : Type*} [CommRing S] [Algebra B S] (s : ι → S)
     (hs : ∀ i, s i ^ w = algebraMap B S (a i)) (i : ι) : lift s hs (root a w i) = s i :=
   MvPolynomial.aeval_X s i
 
+/-- An algebra homomorphism from $B[t_i]/(t_i^w - a_i)$ is determined by the images of the $t_i$. -/
 @[ext]
 theorem algHom_ext {S : Type*} [CommRing S] [Algebra B S] {f g : KummerAlgebra a w →ₐ[B] S}
     (h : ∀ i, f (root a w i) = g (root a w i)) : f = g :=
@@ -187,6 +190,7 @@ variable (P : ι → Prop)
 def ofSubtype : KummerAlgebra (fun j : {i // P i} ↦ a j) w →ₐ[B] KummerAlgebra a w :=
   lift (fun j ↦ root a w j) fun j ↦ root_pow a w j
 
+/-- `ofSubtype` sends $t_j$ to $t_j$. -/
 @[simp]
 theorem ofSubtype_root (j : {i // P i}) :
     ofSubtype a w P (root _ w j) = root a w j :=
@@ -258,6 +262,7 @@ def baseChangeEquiv :
 def map : KummerAlgebra a w →ₐ[B] KummerAlgebra (fun i ↦ algebraMap B A (a i)) w :=
   lift (root _ w) fun i ↦ by rw [root_pow, ← IsScalarTower.algebraMap_apply]
 
+/-- `map` sends $t_i$ to $t_i$. -/
 @[simp]
 theorem map_root (i : ι) : map a w A (root a w i) = root _ w i :=
   lift_root _ _ i

@@ -3,8 +3,10 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import Preliminaries.Topology.Specialization.Lifting
-import SchemeTheory.Divisors.CartierDivisorSheaf
+module
+
+public import Preliminaries.Topology.Specialization.Lifting
+public import SchemeTheory.Divisors.CartierDivisorSheaf
 
 /-!
 # Example: the module of the trivial Cartier divisor
@@ -16,6 +18,8 @@ example of an embedding with divisor `D`.
 
 * `DCAG.Examples.isDivisorEmbedding_ι_zero`: the inclusion for the trivial divisor.
 -/
+
+public section
 
 universe u
 

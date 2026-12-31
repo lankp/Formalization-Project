@@ -384,8 +384,7 @@ theorem smul_closedFibre_eq_zero (t : Over.mk (dualNumberHom k) ⟶ A)
       ((Scheme.Modules.pullback g).obj (DCAG.Groupoids.poincareSheaf A)) :=
     DCAG.Groupoids.isInvertible_pullbackOver
       (lift (fst (Over.mk (dualNumberHom k)) A ≫ t) (snd (Over.mk (dualNumberHom k)) A)) _ this
-  have hfield := isField_globalSections A
-  exact smul_eq_zero_of_not_trivial i _ e hfield htriv _
+  exact smul_eq_zero_of_not_trivial i _ e (isField_globalSections A) htriv _
     (fun U f hf => mul_eq_zero_of_isPullback_dualNumber hsq z hz U f hf) s
 
 omit [AlgebraicGeometry.IsAbelianVariety k A] in
@@ -410,8 +409,8 @@ theorem ne_one_of_tangentVector (e : A.left)
       A.left.residue e ≫ ψ ≫ CommRingCat.ofHom (algebraMap k k[ε]) := by
     refine Spec.map_injective ((cancel_mono (A.left.fromSpecStalk e)).1 ?_)
     have h4 : t.left = dualNumberHom k ≫ (η[A]).left := by
-      rw [ht, Hom.one_def, Over.comp_left, Over.toUnit_left]
-      rfl
+      rw [ht, Hom.one_def, Over.comp_left]
+      exact congrArg (· ≫ (η[A]).left) (Over.toUnit_left ..)
     rw [htq] at h4
     change Spec.map (CommRingCat.ofHom q) ≫ Spec.map mkI ≫ A.left.fromSpecStalk e =
       dualNumberHom k ≫ (η[A]).left at h4
@@ -462,9 +461,7 @@ theorem exists_tangentVector (I : Ideal (A.left.presheaf.stalk (unitPoint A)))
       TrivSqZeroExt.fst (α.symm (Ideal.Quotient.mk I a)) = 0 := fun a ha =>
     (hα2 _).1 (by rw [α.apply_symm_apply]; exact Ideal.mem_map_of_mem _ ha)
   have hsymm : ∀ c : k, α.symm (Ideal.Quotient.mk I (φ c)) = algebraMap k (DualNumber k) c :=
-    fun c => by
-      rw [α.symm_apply_eq]
-      exact (hα1 c).symm
+    fun c ↦ α.symm_apply_eq.2 (hα1 c).symm
   let q : CommRingCat.of (A.left.presheaf.stalk (unitPoint A) ⧸ I) ⟶ .of k[ε] :=
     CommRingCat.ofHom α.symm.toRingHom
   let mkI : A.left.presheaf.stalk (unitPoint A) ⟶

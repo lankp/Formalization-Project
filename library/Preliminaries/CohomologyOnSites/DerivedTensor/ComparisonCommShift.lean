@@ -395,7 +395,7 @@ theorem unitNatIso_commShift_ofExact :
 /-- **The unit law `K ⊗^L 𝒪 ≅ K` of the canonical derived tensor product commutes with the
 shift.** -/
 theorem unitNatIso_commShift :
-    letI := (canonicalDerivedTensorProduct.{c, u, d} X).commShift_left
+    letI := (canonicalDerivedTensorProduct.{c, u, d} X).commShiftLeft
     NatTrans.CommShift (canonicalDerivedTensorProduct.{c, u, d} X).unitComplexNatIso.hom ℤ := by
   generalize hT : canonicalDerivedTensorProduct.{c, u, d} X = T
   rw [canonicalDerivedTensorProduct_def] at hT

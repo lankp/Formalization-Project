@@ -45,6 +45,20 @@ private theorem app_eq_zero_of_iso (θ : 𝟭 (DerivedCategory A) ⟶ 𝟭 _) {X
   (cancel_mono e.hom).1 ((θ.naturality e.hom).symm.trans
     ((congrArg (e.hom ≫ ·) h).trans (comp_zero.trans zero_comp.symm)))
 
+/-- For `K` with cohomology in degrees at most `b`, a transformation that vanishes on `H^b(K)[-b]`
+vanishes on `τ_{≥ b} K`. -/
+private theorem app_truncGE_eq_zero (θ : 𝟭 (DerivedCategory A) ⟶ 𝟭 _) (b : ℤ)
+    (K : DerivedCategory A) [K.IsLE b]
+    (h : θ.app ((singleFunctor A b).obj ((homologyFunctor A b).obj K)) = 0) :
+    θ.app ((TStructure.t.truncGE b).obj K) = 0 := by
+  have : ((TStructure.t.truncGE b).obj K).IsGE b :=
+    inferInstanceAs (TStructure.t.IsGE _ b)
+  have : ((TStructure.t.truncGE b).obj K).IsLE b :=
+    inferInstanceAs (TStructure.t.IsLE _ b)
+  obtain ⟨e⟩ := nonempty_iso_singleFunctor_homologyFunctor ((TStructure.t.truncGE b).obj K) b
+  exact app_eq_zero_of_iso θ (e ≪≫ (singleFunctor A b).mapIso
+    ((truncGECompHomologyFunctorIso b b le_rfl).app K).symm) h
+
 /-- Let `θ` be an endomorphism of the identity functor of `D(𝒜)` and let `K` be an object whose
 cohomology is concentrated in the `m` degrees `a, …, a + m - 1`.  If `θ` vanishes on every
 cohomology object `H^i(K)[-i]`, then `θ ^ m` vanishes on `K`. -/
@@ -63,15 +77,7 @@ theorem pow_app_eq_zero_of_app_homology_eq_zero (θ : 𝟭 (DerivedCategory A) �
     have hT := TStructure.t.triangleLTGE_distinguished b K
     let u := (TStructure.t.truncLTι b).app K
     let v := (TStructure.t.truncGEπ b).app K
-    -- `θ` vanishes on `τ_{≥ b} K = H^b(K)[-b]`
-    have hv : θ.app ((TStructure.t.truncGE b).obj K) = 0 := by
-      have : ((TStructure.t.truncGE b).obj K).IsGE b :=
-        inferInstanceAs (TStructure.t.IsGE _ b)
-      have : ((TStructure.t.truncGE b).obj K).IsLE b :=
-        inferInstanceAs (TStructure.t.IsLE _ b)
-      obtain ⟨e⟩ := nonempty_iso_singleFunctor_homologyFunctor ((TStructure.t.truncGE b).obj K) b
-      exact app_eq_zero_of_iso θ (e ≪≫ (singleFunctor A b).mapIso
-        ((truncGECompHomologyFunctorIso b b le_rfl).app K).symm) (h b)
+    have hv := app_truncGE_eq_zero θ b K (h b)
     obtain ⟨w, hw⟩ : ∃ w : K ⟶ (TStructure.t.truncLT b).obj K, θ.app K = w ≫ u :=
       Triangle.coyoneda_exact₂ _ hT (θ.app K) ((θ.naturality v).symm.trans
         ((congrArg (v ≫ ·) hv).trans comp_zero))

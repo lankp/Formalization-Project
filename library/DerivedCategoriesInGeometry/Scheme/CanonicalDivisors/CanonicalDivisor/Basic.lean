@@ -130,7 +130,7 @@ theorem canonicalDivisor_eq_of_iso (h : Y ⟶ W) [IsProper h] (hh : IsBirational
       exact key _ d
     · subst he
       rw [← hu', ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Functor.map_comp]
-      rfl
+      exact (ConcreteCategory.comp_apply _ _ _).symm
   rw [canonicalDivisor, ← h1, s'.divisor_map hG]
 
 omit [IsNormal W] [IsNormal Y] in

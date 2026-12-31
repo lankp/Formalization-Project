@@ -48,6 +48,28 @@ attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+/-- For a surjective morphism `a : U ⟶ X` and its base change `W ⟶ T`, assumed étale, the regular
+locus of `T` is open if that of `W` is: the latter maps onto it ([Lan26g, Remark 3.5]). -/
+private theorem isOpen_regularLocus_of_isPullback {X : AlgebraicSpaces B S hS}
+    {U W T : BigFppfOver B S hS} {p₁ : W ⟶ U} {p₂ : W ⟶ T} {a : yoneda.obj U ⟶ X.1}
+    {f : AlgebraicGeometry.yonedaSpace B S hS T ⟶ X}
+    (sq : IsPullback (yoneda.map p₁) (yoneda.map p₂) a f.hom) (hsurj : IsSurjective B S hS a)
+    (hp₂ : (MorphismProperty.presheaf (MorphismProperty.inverseImage
+      (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) (yoneda.map p₂))
+    (hW : IsOpen (regularLocus (AlgebraicGeometry.yonedaSpace B S hS W))) :
+    IsOpen (regularLocus (AlgebraicGeometry.yonedaSpace B S hS T)) := by
+  let s : AlgebraicGeometry.yonedaSpace B S hS W ⟶ AlgebraicGeometry.yonedaSpace B S hS T :=
+    ObjectProperty.homMk (yoneda.map p₂)
+  have hs : IsEtale B S hS s.hom := isEtale_of_presheaf_etale B S hS hp₂
+  let a' : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X := ObjectProperty.homMk a
+  let q₁ : AlgebraicGeometry.yonedaSpace B S hS W ⟶ AlgebraicGeometry.yonedaSpace B S hS U :=
+    ObjectProperty.homMk (yoneda.map p₁)
+  have sq' : IsPullback q₁ s a' f := IsPullback.of_map_of_faithful (ObjectProperty.ι _) sq
+  have hs' : IsSurjective B S hS s.hom := isSurjective_of_isPullback B S hS sq' hsurj
+  rw [← image_ptsMap_regularLocus s hs hs']
+  exact isOpenMap_pointsMap_of_isEtale B S hS s.hom (AlgebraicGeometry.yonedaSpace B S hS W).2
+    (AlgebraicGeometry.yonedaSpace B S hS T).2 hs _ hW
+
 /-- **Remark 3.13** (`rmk:quasi-excellet_is_j-2`), second claim: a quasi-compact
 quasi-separated quasi-excellent algebraic space is J-2.
 
@@ -82,19 +104,8 @@ theorem IsQuasiExcellentSpace.isJ2 {X : AlgebraicSpaces B S hS}
   have hW : IsOpen (regularLocus (AlgebraicGeometry.yonedaSpace B S hS W)) :=
     (isOpen_regularLocus_yonedaSpace_iff_scheme W).2
       (hU.isJ2.isOpen_regularLocus ((BigFppfOver.toScheme B S hS).map p₁))
-  -- its regular locus is open, and maps onto the regular locus of `T` ([Lan26g, Remark 3.5])
-  let s : AlgebraicGeometry.yonedaSpace B S hS W ⟶ AlgebraicGeometry.yonedaSpace B S hS T :=
-    ObjectProperty.homMk (yoneda.map p₂)
-  have hs : IsEtale B S hS s.hom := isEtale_of_presheaf_etale B S hS hp₂
-  let a' : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X := ObjectProperty.homMk a
-  let q₁ : AlgebraicGeometry.yonedaSpace B S hS W ⟶ AlgebraicGeometry.yonedaSpace B S hS U :=
-    ObjectProperty.homMk (yoneda.map p₁)
-  have sq' : IsPullback q₁ s a' f := IsPullback.of_map_of_faithful (ObjectProperty.ι _) sq
-  have hs' : IsSurjective B S hS s.hom := isSurjective_of_isPullback B S hS sq'
-    (isSurjective_of_presheafSurjective B S hS a hsurj)
-  rw [← image_ptsMap_regularLocus s hs hs']
-  exact isOpenMap_pointsMap_of_isEtale B S hS s.hom (AlgebraicGeometry.yonedaSpace B S hS W).2
-    (AlgebraicGeometry.yonedaSpace B S hS T).2 hs _ hW
+  exact isOpen_regularLocus_of_isPullback sq (isSurjective_of_presheafSurjective B S hS a hsurj)
+    hp₂ hW
 
 /-- An algebraic space locally of finite presentation over a J-2 algebraic space is J-2. -/
 theorem isJ2_of_isLocallyOfFinitePresentationHom {X Y : AlgebraicSpaces B S hS} (h : IsJ2 X)

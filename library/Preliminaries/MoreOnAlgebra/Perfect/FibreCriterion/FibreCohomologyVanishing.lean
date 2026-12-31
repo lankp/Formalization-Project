@@ -48,10 +48,6 @@ open scoped TensorProduct
 
 attribute [local instance] HasDerivedCategory.standard
 
--- The comparisons of truncations and base changes below read instances through
--- `mapHomologicalComplex` and `opcycles`.
-set_option backward.isDefEq.respectTransparency false
-
 namespace DCAG.Perfect
 
 universe u v
@@ -417,8 +413,10 @@ private lemma nonempty_truncGE_Q_obj_iso {C : Type u} [Category.{v} C] [Abelian 
     Nonempty ((DerivedCategory.TStructure.t.truncGE n).obj (DerivedCategory.Q.obj P) ≅
       DerivedCategory.Q.obj (P.truncGE n)) := by
   let h := P.shortComplexTruncLE_shortExact (n - 1)
+  have : IsIso (DerivedCategory.Q.map (P.shortComplexTruncLEX₃ToTruncGE (n - 1) n (by lia))) :=
+    (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 inferInstance
   let e₃ : (DerivedCategory.triangleOfSES h).obj₃ ≅ DerivedCategory.Q.obj (P.truncGE n) :=
-    asIso (DerivedCategory.Q.map (P.shortComplexTruncLEX₃ToTruncGE (n - 1) n (by lia)))
+    (asIso (DerivedCategory.Q.map (P.shortComplexTruncLEX₃ToTruncGE (n - 1) n _)) :)
   obtain ⟨e, -⟩ := DerivedCategory.TStructure.t.triangle_iso_exists
     (DerivedCategory.TStructure.t.triangleLTGE_distinguished n (DerivedCategory.Q.obj P))
     (DerivedCategory.triangleOfSES_distinguished h) (Iso.refl _) (n - 1) n
@@ -506,10 +504,10 @@ private lemma exists_distinguished_triangle_truncLE_truncGE
   · exact (Category.comp_id _).trans
       (DerivedCategory.TStructure.t.natTransTruncLEOfLE_ι_app _ _ _ _).symm
   · exact (Category.comp_id _).trans (Category.id_comp _).symm
-  · dsimp
-    rw [Category.assoc, ← Functor.map_comp, φ.inv_hom_id, CategoryTheory.Functor.map_id,
-      Category.comp_id, Category.id_comp]
-    rfl
+  · have h : (shiftFunctor _ (1 : ℤ)).map φ.inv ≫ (shiftFunctor _ (1 : ℤ)).map φ.hom = 𝟙 _ :=
+      ((shiftFunctor _ (1 : ℤ)).mapIso φ).inv_hom_id
+    exact ((Category.assoc _ _ _).trans (_ ≫= h)).trans
+      ((Category.comp_id _).trans (Category.id_comp _).symm)
 
 /-- A splitting `X ≅ B ⊞ A` adapted to `ι : B ⟶ X` and `π : X ⟶ A` gives, through the braiding,
 a splitting `X ≅ A ⊞ B` adapted to the same maps, unique if the first one is. -/

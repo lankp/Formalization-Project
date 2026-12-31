@@ -187,7 +187,7 @@ theorem canonicalSection_ker_point_ne_zero [IsEffectiveCartierDivisor b.left.ker
       ((congrArg (AlgebraicGeometry.zeroScheme A.left (invertibleSheaf' b.left.ker)) h).trans hbot)
   refine support_ker_point_ne_univ A hA b ?_
   rw [hD, Scheme.IdealSheafData.support_bot]
-  rfl
+  exact TopologicalSpace.Closeds.coe_top
 
 include hA in
 /-- The sheaf `𝒪(-b)` of a rational point `b` has degree minus one. -/
@@ -516,8 +516,7 @@ theorem eq_one_of_comap_ker_eq_bot {B : Over (Spec (.of k))} (t : B ⟶ A)
     rw [← hfac, Category.assoc, Over.w (η[A])] at h1
     exact (Category.comp_id _).symm.trans h1
   ext
-  rw [← hfac, hbase]
-  rfl
+  rw [← hfac, hbase, Hom.one_def, Over.comp_left, Over.toUnit_left]
 
 include hA in
 /-- Let `T` be affine with a rational point and with every function a unit or nilpotent. A morphism

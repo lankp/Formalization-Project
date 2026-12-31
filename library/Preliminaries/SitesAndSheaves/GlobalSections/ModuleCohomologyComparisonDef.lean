@@ -164,8 +164,8 @@ def sectionsComparisonIso (U : C) (n : ℕ) :
   comparisonIso (SheafOfModules.toSheaf.{u} R) ((sheafSections J Ab.{u}).obj (op U)) _
     (evaluationRepresentation J U)
     ((PresheafOfModules.sheafification (𝟙 R.obj)).obj
-      (tensorPresheaf R.obj (yoneda.obj U ⋙ AddCommGrpCat.free)))
-    (tensorSheafHomIso J R (yoneda.obj U ⋙ AddCommGrpCat.free))
+      (PresheafOfModules.tensorPresheaf.{u} R.obj (yoneda.obj U ⋙ AddCommGrpCat.free)))
+    (tensorSheafHomIso.{u} J R (yoneda.obj U ⋙ AddCommGrpCat.free))
     (fun I _ index extension ↦ ext_eq_zero_of_injective_toSheaf J R I U index extension) n
 
 end Site

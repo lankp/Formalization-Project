@@ -200,12 +200,12 @@ theorem exists_isFinite_hom_projectiveLine {p : W ⟶ Spec (.of A)}
   match b with
   | false =>
     change j₁ ≫ h ≫ _ = j₁ ≫ p
-    rw [reassoc_of% w₁, hp₁, projectiveLineXChart_comp_structureMorphism, ← Spec.map_comp]
-    rfl
+    rw [reassoc_of% w₁, hp₁, projectiveLineXChart_comp_structureMorphism]
+    exact (Spec.map_comp _ _).symm
   | true =>
     change j₂ ≫ h ≫ _ = j₂ ≫ p
-    rw [reassoc_of% w₂, hp₂, projectiveLineYChart_comp_structureMorphism, ← Spec.map_comp]
-    rfl
+    rw [reassoc_of% w₂, hp₂, projectiveLineYChart_comp_structureMorphism]
+    exact (Spec.map_comp _ _).symm
 
 end Glueing
 

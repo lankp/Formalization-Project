@@ -54,11 +54,13 @@ noncomputable def rescale (t : Multiplicative M →* k) :
       map_one' := by simp [one_def]
       map_mul' _ _ := by simp [single_mul_single] }
 
+/-- `rescale t` multiplies $a x^m$ by $t(m)$. -/
 @[simp]
 theorem rescale_single (t : Multiplicative M →* k) (m : M) (a : k) :
     rescale t (single m a) = single m (t (.ofAdd m) * a) := by
   simp [rescale, mul_comm]
 
+/-- `rescale t` multiplies the coefficient of $x^m$ by $t(m)$. -/
 @[simp]
 theorem coeff_rescale (t : Multiplicative M →* k) (f : AddMonoidAlgebra k M) (m : M) :
     (rescale t f).coeff m = t (.ofAdd m) * f.coeff m := by
@@ -81,7 +83,8 @@ theorem exists_monoidHom_ne [Infinite k] [Module.Free ℤ M] {u v : M} (h : u �
     ∃ t : Multiplicative M →* k, t (.ofAdd u) ≠ t (.ofAdd v) := by
   let b := Module.Free.chooseBasis ℤ M
   obtain ⟨i, hi⟩ : ∃ i, b.coord i (u - v) ≠ 0 := by
-    by_contra! H
+    by_contra H
+    push Not at H
     exact h (sub_eq_zero.1 (b.forall_coord_eq_zero_iff.1 H))
   set n := (b.coord i (u - v)).natAbs
   have hn : 0 < n := Int.natAbs_pos.2 hi

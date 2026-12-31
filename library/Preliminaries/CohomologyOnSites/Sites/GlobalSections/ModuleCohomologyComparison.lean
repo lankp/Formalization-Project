@@ -30,6 +30,7 @@ public import Mathlib.RingTheory.Flat.Equalizer
 public import Mathlib.RingTheory.Flat.TorsionFree
 public import Preliminaries.HomologicalAlgebra.Abelian.DeltaFunctor.Effaceable
 public import Preliminaries.ModulesOnSites.Sheaf.ToSheafColimits
+public import Preliminaries.ModulesOnSites.TensorPresheaf
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
@@ -46,9 +47,6 @@ scalars `P ↦ R ⊗ P` keeps the injectivity of `P ⟶ Q` if `Q/P` is torsion-f
 
 ## Main definitions
 
-* `ModuleSheafCohomology.tensorPresheaf`: the presheaf of modules `R ⊗ P` for a presheaf of abelian
-  groups `P`.
-* `ModuleSheafCohomology.tensorPresheafHomAddEquiv`: the isomorphism `Hom(R ⊗ P, M) ≃+ Hom(P, M)`.
 * `ModuleSheafCohomology.extDeltaFunctor`: the `δ`-functor `Ext^n(X, F(-))` for an exact functor
   `F`.
 * `ModuleSheafCohomology.rightDerivedCoyonedaSuccIso`: the right derived functors of `Hom(X, -)` in
@@ -77,7 +75,7 @@ open CategoryTheory Opposite Limits
 
 namespace ModuleSheafCohomology
 
-open CategoryTheory.Abelian
+open CategoryTheory.Abelian PresheafOfModules
 
 section TensorProduct
 
@@ -174,153 +172,6 @@ lemma exists_isTorsionFree_epi (F : Sheaf K Ab.{u}) :
     isTorsionFree_sheafify_free K (F.obj ⋙ forget Ab.{u}), inferInstance⟩
 
 end TorsionFreeSheaves
-
-section TensorPresheaf
-
-universe w v u
-
-open TensorProduct
-
-variable {D : Type w} [Category.{v} D] (R : Dᵒᵖ ⥤ RingCat.{u})
-
-/-- The restriction map of `R ⊗ F` along `f`, as a semilinear map. -/
-def tensorPresheafRestrict (F : Dᵒᵖ ⥤ Ab.{u}) {X Y : Dᵒᵖ} (f : X ⟶ Y) :
-    (R.obj X ⊗[ℤ] F.obj X) →ₛₗ[(R.map f).hom] (R.obj Y ⊗[ℤ] F.obj Y) where
-  toFun := TensorProduct.map (R.map f).hom.toAddMonoidHom.toIntLinearMap
-    (F.map f).hom.toIntLinearMap
-  map_add' := map_add _
-  map_smul' r x := by
-    induction x using TensorProduct.inductionOn with
-    | add x y hx hy => simp only [smul_add, map_add, hx, hy]
-    | tmul a x => simp [TensorProduct.smul_tmul', smul_eq_mul]
-
-/-- The map `tensorPresheafRestrict` on elementary tensors. -/
-lemma tensorPresheafRestrict_tmul (F : Dᵒᵖ ⥤ Ab.{u})
-    {X Y : Dᵒᵖ} (f : X ⟶ Y) (r : R.obj X) (x : F.obj X) :
-    tensorPresheafRestrict R F f (r ⊗ₜ[ℤ] x) = R.map f r ⊗ₜ[ℤ] F.map f x :=
-  TensorProduct.map_tmul _ _ _ _
-
-/-- The presheaf of modules `R ⊗ F` for a presheaf of abelian groups `F`. -/
-def tensorPresheaf (F : Dᵒᵖ ⥤ Ab.{u}) : PresheafOfModules.{u} R where
-  obj X := ModuleCat.of (R.obj X) (R.obj X ⊗[ℤ] F.obj X)
-  map f := (ModuleCat.semilinearMapAddEquiv (R.map f).hom _ _)
-    (tensorPresheafRestrict R F f)
-  map_id X := by
-    apply ModuleCat.hom_ext
-    apply TensorProduct.AlgebraTensorModule.ext
-    intro a x
-    change tensorPresheafRestrict R F (𝟙 X) (a ⊗ₜ[ℤ] x) = a ⊗ₜ[ℤ] x
-    simp [tensorPresheafRestrict_tmul]
-  map_comp f g := by
-    apply ModuleCat.hom_ext
-    apply TensorProduct.AlgebraTensorModule.ext
-    intro a x
-    change tensorPresheafRestrict R F (f ≫ g) (a ⊗ₜ[ℤ] x) =
-      tensorPresheafRestrict R F g (tensorPresheafRestrict R F f (a ⊗ₜ[ℤ] x))
-    simp [tensorPresheafRestrict_tmul]
-
-/-- The restriction map of `R ⊗ F` on elementary tensors. -/
-lemma tensorPresheaf_map_tmul (F : Dᵒᵖ ⥤ Ab.{u})
-    {X Y : Dᵒᵖ} (f : X ⟶ Y) (r : R.obj X) (x : F.obj X) :
-    (tensorPresheaf R F).map f (r ⊗ₜ[ℤ] x) = R.map f r ⊗ₜ[ℤ] F.map f x :=
-  TensorProduct.map_tmul _ _ _ _
-
-/-- The morphism `R ⊗ F ⟶ R ⊗ G` that a morphism `F ⟶ G` induces. -/
-def tensorPresheafMap {F G : Dᵒᵖ ⥤ Ab.{u}} (f : F ⟶ G) :
-    tensorPresheaf R F ⟶ tensorPresheaf R G where
-  app X := ModuleCat.ofHom (AlgebraTensorModule.map (LinearMap.id : R.obj X →ₗ[R.obj X] R.obj X)
-    (f.app X).hom.toIntLinearMap)
-  naturality {X Y} g := by
-    apply ModuleCat.hom_ext
-    apply TensorProduct.AlgebraTensorModule.ext
-    intro r x
-    change R.map g r ⊗ₜ[ℤ] f.app Y (F.map g x) =
-      R.map g r ⊗ₜ[ℤ] G.map g (f.app X x)
-    rw [NatTrans.naturality_apply]
-
-/-- The morphism `R ⊗ F ⟶ M` of presheaves of modules that a morphism `F ⟶ M` of presheaves of
-abelian groups induces. -/
-def tensorPresheafLift {F : Dᵒᵖ ⥤ Ab.{u}} {M : PresheafOfModules.{u} R}
-    (f : F ⟶ M.presheaf) : tensorPresheaf R F ⟶ M where
-  app X := ModuleCat.ofHom
-    (X := (tensorPresheaf R F).obj X) (Y := M.obj X)
-    (AlgebraTensorModule.lift
-      (LinearMap.toSpanSingleton (R.obj X) (F.obj X →ₗ[ℤ] M.obj X)
-        (f.app X).hom.toIntLinearMap))
-  naturality {X Y} g := by
-    apply ModuleCat.hom_ext
-    apply TensorProduct.AlgebraTensorModule.ext
-    intro r x
-    exact (congrArg (R.map g r • ·) (NatTrans.naturality_apply f g x)).trans
-      (M.map_smul g r (f.app X x : M.obj X)).symm
-
-/-- The morphism `tensorPresheafLift` on elementary tensors. -/
-lemma tensorPresheafLift_app_tmul {F : Dᵒᵖ ⥤ Ab.{u}}
-    {M : PresheafOfModules.{u} R} (f : F ⟶ M.presheaf)
-    (X : Dᵒᵖ) (r : R.obj X) (x : F.obj X) :
-    (tensorPresheafLift R f).app X (r ⊗ₜ[ℤ] x) = r • f.app X x := rfl
-
-/-- The morphism `F ⟶ R ⊗ F` given by `x ↦ 1 ⊗ x`. -/
-def tensorPresheafUnit (F : Dᵒᵖ ⥤ Ab.{u}) :
-    F ⟶ (tensorPresheaf R F).presheaf where
-  app X := AddCommGrpCat.ofHom ((TensorProduct.mk ℤ (R.obj X) (F.obj X) 1).toAddMonoidHom)
-  naturality {X Y} f := by
-    ext x
-    change 1 ⊗ₜ[ℤ] F.map f x = (tensorPresheaf R F).map f (1 ⊗ₜ[ℤ] x)
-    rw [tensorPresheaf_map_tmul, map_one]
-
-/-- The composition of `F ⟶ R ⊗ F` with the morphism that `f : F ⟶ M` induces is `f`. -/
-lemma tensorPresheafUnit_comp_lift {F : Dᵒᵖ ⥤ Ab.{u}}
-    {M : PresheafOfModules.{u} R} (f : F ⟶ M.presheaf) :
-    tensorPresheafUnit R F ≫ (PresheafOfModules.toPresheaf R).map
-      (tensorPresheafLift R f) = f := by
-  ext X x
-  change (tensorPresheafLift R f).app X (1 ⊗ₜ[ℤ] x) = f.app X x
-  rw [tensorPresheafLift_app_tmul, one_smul]
-
-/-- The morphism `F ⟶ R ⊗ F` is natural in `F`. -/
-lemma tensorPresheafUnit_naturality {F G : Dᵒᵖ ⥤ Ab.{u}} (f : F ⟶ G) :
-    f ≫ tensorPresheafUnit R G = tensorPresheafUnit R F ≫
-      (PresheafOfModules.toPresheaf R).map (tensorPresheafMap R f) := by
-  ext X x
-  rfl
-
-/-- The isomorphism between the morphisms `R ⊗ F ⟶ M` of presheaves of modules and the morphisms
-`F ⟶ M` of presheaves of abelian groups. -/
-def tensorPresheafHomAddEquiv (F : Dᵒᵖ ⥤ Ab.{u})
-    (M : PresheafOfModules.{u} R) :
-    (tensorPresheaf R F ⟶ M) ≃+ (F ⟶ M.presheaf) where
-  toFun f := tensorPresheafUnit R F ≫ (PresheafOfModules.toPresheaf R).map f
-  invFun := tensorPresheafLift R
-  left_inv f := by
-    ext1 X
-    apply ModuleCat.hom_ext
-    apply TensorProduct.AlgebraTensorModule.ext
-    intro r x
-    exact ((f.app X).hom.map_smul r (1 ⊗ₜ[ℤ] x)).symm.trans
-      (congrArg (fun a ↦ (f.app X).hom (a ⊗ₜ[ℤ] x)) (mul_one r))
-  right_inv := tensorPresheafUnit_comp_lift R
-  map_add' f g := by
-    ext X x
-    rfl
-
-/-- The isomorphism `tensorPresheafHomAddEquiv` is natural in the presheaf of abelian groups. -/
-lemma tensorPresheafHomAddEquiv_map_comp {F G : Dᵒᵖ ⥤ Ab.{u}} (p : F ⟶ G)
-    {M : PresheafOfModules.{u} R} (h : tensorPresheaf R G ⟶ M) :
-    tensorPresheafHomAddEquiv R F M (tensorPresheafMap R p ≫ h) =
-      p ≫ tensorPresheafHomAddEquiv R G M h := by
-  ext X x
-  rfl
-
-/-- Morphisms of presheaves of modules from `R ⊗ F` to `M` are morphisms of presheaves of abelian
-groups from `F` to `M`, naturally in `M`. -/
-def tensorPresheafCoyonedaIso (F : Dᵒᵖ ⥤ Ab.{u}) :
-    preadditiveCoyoneda.obj (op (tensorPresheaf R F)) ≅
-      PresheafOfModules.toPresheaf R ⋙ preadditiveCoyoneda.obj (op F) :=
-  NatIso.ofComponents (fun M ↦ (tensorPresheafHomAddEquiv R F M).toAddCommGrpIso)
-    (fun _ ↦ by ext; rfl)
-
-end TensorPresheaf
 
 section ExtComparison
 
@@ -692,32 +543,32 @@ theorem nonempty_extFunctorObj_iso_rightDerived
 
 section InjectiveModules
 
-universe w v' u₁
+universe m r w v' u₁
 
 variable {C : Type u₁} [Category.{v'} C] (J : GrothendieckTopology C)
 
 /-- The presheaf of modules underlying an injective sheaf of modules is injective. -/
 theorem injective_forget_obj
     {D : Type*} [Category D] {K : GrothendieckTopology D}
-    (R : Sheaf K RingCat.{u}) [HasSheafify K Ab.{v}]
+    (R : Sheaf K RingCat.{r}) [HasSheafify K Ab.{v}]
     [K.WEqualsLocallyBijective Ab.{v}]
     (I : SheafOfModules.{v} R) [Injective I] :
     Injective ((SheafOfModules.forget R).obj I) :=
   (PresheafOfModules.sheafificationAdjunction (𝟙 R.obj)).map_injective I inferInstance
 
-variable [HasSheafify J Ab.{v}]
+variable [HasSheafify J Ab.{max r m}]
 
 /-- Let `S` be a short exact sequence of sheaves of abelian groups with torsion-free third term.
 Then the first map of `S` stays injective after the tensor product with a presheaf of rings. -/
 private lemma mono_tensorPresheafMap_of_shortExact
-    (R : Cᵒᵖ ⥤ RingCat.{v}) (S : ShortComplex (Sheaf J Ab.{v}))
+    (R : Cᵒᵖ ⥤ RingCat.{r}) (S : ShortComplex (Sheaf J Ab.{max r m}))
     (hS : S.ShortExact) (hP : ∀ X, Module.IsTorsionFree ℤ (S.X₃.obj.obj X)) :
-    Mono (tensorPresheafMap R S.f.hom) := by
+    Mono (tensorPresheafMap.{m} R S.f.hom) := by
   have := hS.mono_f
   apply PresheafOfModules.mono_of_injective
   intro X
   have := hP X
-  let E := sheafToPresheaf J Ab.{v} ⋙ (evaluation Cᵒᵖ Ab.{v}).obj X
+  let E := sheafToPresheaf J Ab.{max r m} ⋙ (evaluation Cᵒᵖ Ab.{max r m}).obj X
   have hE : (S.map E).Exact :=
     ((Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono E).mp
       inferInstance S hS).1
@@ -726,42 +577,44 @@ private lemma mono_tensorPresheafMap_of_shortExact
     ((AddCommGrpCat.mono_iff_injective _).mp inferInstance)
     ((ShortComplex.ab_exact_iff_function_exact (S.map E)).mp hE) (R.obj X)
 
-variable [J.WEqualsLocallyBijective Ab.{v}]
+variable [J.WEqualsLocallyBijective Ab.{max r m}]
 
 /-- Let `I` be an injective sheaf of modules and `S` a short exact sequence of sheaves of abelian
 groups with torsion-free third term. Then every morphism from the first term of `S` to `I` extends
 to the second term. -/
 lemma exists_extension_of_isTorsionFree
-    (R : Sheaf J RingCat.{v}) (I : SheafOfModules.{v} R) [Injective I]
-    (S : ShortComplex (Sheaf J Ab.{v})) (hS : S.ShortExact)
+    (R : Sheaf J RingCat.{r}) (I : SheafOfModules.{max r m} R) [Injective I]
+    (S : ShortComplex (Sheaf J Ab.{max r m})) (hS : S.ShortExact)
     (hP : ∀ X, Module.IsTorsionFree ℤ (S.X₃.obj.obj X))
     (f : S.X₁ ⟶ (SheafOfModules.toSheaf R).obj I) :
     ∃ g : S.X₂ ⟶ (SheafOfModules.toSheaf R).obj I, S.f ≫ g = f := by
   have : Injective I.val := injective_forget_obj R I
-  have := mono_tensorPresheafMap_of_shortExact J R.obj S hS hP
-  let g := Injective.factorThru (tensorPresheafLift R.obj f.hom) (tensorPresheafMap R.obj S.f.hom)
-  refine ⟨⟨tensorPresheafHomAddEquiv R.obj S.X₂.obj I.val g⟩, Sheaf.hom_ext ?_⟩
-  exact (tensorPresheafHomAddEquiv_map_comp R.obj S.f.hom g).symm.trans
-    ((congrArg (tensorPresheafHomAddEquiv R.obj S.X₁.obj I.val)
-      (Injective.comp_factorThru _ _)).trans (tensorPresheafUnit_comp_lift R.obj f.hom))
+  have := mono_tensorPresheafMap_of_shortExact.{m} J R.obj S hS hP
+  let g := Injective.factorThru (tensorPresheafLift.{m} R.obj f.hom)
+    (tensorPresheafMap.{m} R.obj S.f.hom)
+  refine ⟨⟨tensorPresheafHomAddEquiv.{m} R.obj S.X₂.obj I.val g⟩, Sheaf.hom_ext ?_⟩
+  exact (tensorPresheafHomAddEquiv_map_comp.{m} R.obj S.f.hom g).symm.trans
+    ((congrArg (tensorPresheafHomAddEquiv.{m} R.obj S.X₁.obj I.val)
+      (Injective.comp_factorThru _ _)).trans (tensorPresheafUnit_comp_lift.{m} R.obj f.hom))
 
-variable [HasExt.{w} (Sheaf J Ab.{v})]
+variable [HasExt.{w} (Sheaf J Ab.{max r m})]
 
 /-- Let `I` be an injective sheaf of modules and `X` a torsion-free sheaf of abelian groups. Then
 `Ext^{n + 1}(X, I) = 0` in the category of sheaves of abelian groups. -/
-lemma ext_eq_zero_of_isTorsionFree [EnoughInjectives (Sheaf J Ab.{v})]
-    (R : Sheaf J RingCat.{v}) (I : SheafOfModules.{v} R) [Injective I]
-    (X : Sheaf J Ab.{v}) (hX : ∀ U, Module.IsTorsionFree ℤ (X.obj.obj U))
+lemma ext_eq_zero_of_isTorsionFree [HasInjectiveResolutions (Sheaf J Ab.{max r m})]
+    (R : Sheaf J RingCat.{r}) (I : SheafOfModules.{max r m} R) [Injective I]
+    (X : Sheaf J Ab.{max r m}) (hX : ∀ U, Module.IsTorsionFree ℤ (X.obj.obj U))
     (n : ℕ) (e : Ext.{w} X ((SheafOfModules.toSheaf R).obj I) (n + 1)) : e = 0 :=
-  ext_eq_zero_of_resolving (fun F : Sheaf J Ab.{v} ↦ ∀ U, Module.IsTorsionFree ℤ (F.obj.obj U))
+  ext_eq_zero_of_resolving
+    (fun F : Sheaf J Ab.{max r m} ↦ ∀ U, Module.IsTorsionFree ℤ (F.obj.obj U))
     (fun f _ hG ↦ isTorsionFree_of_mono J f hG) (exists_isTorsionFree_epi J) _
-    (ext_one_eq_zero_of_extension _ _ (exists_extension_of_isTorsionFree J R I)) n X hX e
+    (ext_one_eq_zero_of_extension _ _ (exists_extension_of_isTorsionFree.{m} J R I)) n X hX e
 
 end InjectiveModules
 
 section Corepresentation
 
-universe w
+universe m r w v' u₁
 
 /-- For an adjunction `F ⊣ G` with `F` additive, morphisms from `Y` to `G(Z)` are morphisms from
 `F(Y)` to `Z`, naturally in `Z`. -/
@@ -776,23 +629,43 @@ def coyonedaAdjunctionIso {A : Type*} [Category.{w} A] [Preadditive A]
 `R ⊗ P` to `M` are morphisms of sheaves of abelian groups from the sheaf associated to `P` to `M`,
 naturally in `M`. -/
 @[no_expose]
-def tensorSheafHomIso {C : Type u'} [Category.{u} C] (J : GrothendieckTopology C)
-    [HasSheafify J Ab.{u}] [J.WEqualsLocallyBijective Ab.{u}] (R : Sheaf J RingCat.{u})
-    (P : Cᵒᵖ ⥤ Ab.{u}) :
+def tensorSheafHomIso {C : Type u₁} [Category.{v'} C] (J : GrothendieckTopology C)
+    [HasSheafify J Ab.{max r m}] [J.WEqualsLocallyBijective Ab.{max r m}]
+    (R : Sheaf J RingCat.{r}) (P : Cᵒᵖ ⥤ Ab.{max r m}) :
     preadditiveCoyoneda.obj (op
-      ((PresheafOfModules.sheafification (𝟙 R.obj)).obj (tensorPresheaf R.obj P))) ≅
+      ((PresheafOfModules.sheafification (𝟙 R.obj)).obj (tensorPresheaf.{m} R.obj P))) ≅
     SheafOfModules.toSheaf R ⋙ preadditiveCoyoneda.obj
-      (op ((presheafToSheaf J Ab.{u}).obj P)) :=
+      (op ((presheafToSheaf J Ab.{max r m}).obj P)) :=
   have : (PresheafOfModules.sheafification (𝟙 R.obj)).Additive :=
     (PresheafOfModules.sheafificationAdjunction (𝟙 R.obj)).left_adjoint_additive
-  have : (presheafToSheaf J Ab.{u}).Additive :=
-    (sheafificationAdjunction J Ab.{u}).left_adjoint_additive
+  have : (presheafToSheaf J Ab.{max r m}).Additive :=
+    (sheafificationAdjunction J Ab.{max r m}).left_adjoint_additive
   (coyonedaAdjunctionIso (PresheafOfModules.sheafificationAdjunction (𝟙 R.obj))
-      (tensorPresheaf R.obj P)).symm ≪≫
+      (tensorPresheaf.{m} R.obj P)).symm ≪≫
     Functor.isoWhiskerLeft (SheafOfModules.forget R ⋙
-        PresheafOfModules.restrictScalars (𝟙 R.obj)) (tensorPresheafCoyonedaIso R.obj P) ≪≫
+        PresheafOfModules.restrictScalars (𝟙 R.obj))
+          (tensorPresheafCoyonedaIso.{m} R.obj P) ≪≫
       Functor.isoWhiskerLeft (SheafOfModules.toSheaf R)
-        (coyonedaAdjunctionIso (sheafificationAdjunction J Ab.{u}) P)
+        (coyonedaAdjunctionIso (sheafificationAdjunction J Ab.{max r m}) P)
+
+/-- The constant sheaf on `ℤ` corepresents the global sections of abelian sheaves. -/
+def globalSectionsRepresentation {C : Type u₁} [Category.{v'} C] (J : GrothendieckTopology C)
+    [HasSheafify J Ab.{max u₁ m}] :
+    Sheaf.Γ J Ab.{max u₁ m} ≅ preadditiveCoyoneda.obj
+      (op ((constantSheaf J Ab.{max u₁ m}).obj (AddCommGrpCat.of (ULift.{max u₁ m} ℤ)))) := by
+  refine (NatIso.ofComponents (fun F ↦
+    (((constantSheafΓAdj J Ab.{max u₁ m}).homAddEquiv
+      (AddCommGrpCat.of (ULift.{max u₁ m} ℤ)) F).trans
+      (AddCommGrpCat.uliftZMultiplesAddEquiv _)).toAddCommGrpIso) ?_).symm
+  intro F G map
+  ext element
+  change ((constantSheaf J Ab.{max u₁ m}).obj (AddCommGrpCat.of (ULift.{max u₁ m} ℤ)) ⟶ F)
+    at element
+  change ((constantSheafΓAdj J Ab.{max u₁ m}).homEquiv _ G (element ≫ map)) (ULift.up (1 : ℤ)) =
+    ((Sheaf.Γ J Ab.{max u₁ m}).map map)
+      (((constantSheafΓAdj J Ab.{max u₁ m}).homEquiv _ F element) (ULift.up (1 : ℤ)))
+  exact ConcreteCategory.congr_hom
+    (Adjunction.homEquiv_naturality_right _ element map) (ULift.up (1 : ℤ))
 
 end Corepresentation
 
@@ -829,23 +702,11 @@ private theorem represented_succ_comparison (R : Sheaf J RingCat.{u})
       SheafOfModules.toSheaf R ⋙ G.rightDerived (degree + 1)) := by
   refine ⟨rightDerivedCompIsoOfRepresentable (SheafOfModules.toSheaf R) G
     ((presheafToSheaf J Ab.{u}).obj P)
-    ((PresheafOfModules.sheafification (𝟙 R.obj)).obj (tensorPresheaf R.obj P))
-    ?_ representation (tensorSheafHomIso J R P) degree⟩
+    ((PresheafOfModules.sheafification (𝟙 R.obj)).obj (tensorPresheaf.{u} R.obj P))
+    ?_ representation (tensorSheafHomIso.{u} J R P) degree⟩
   intro injectiveObject instanceInjective index extension
-  exact ext_eq_zero_of_isTorsionFree J R injectiveObject _
+  exact ext_eq_zero_of_isTorsionFree.{u} J R injectiveObject _
     (isTorsionFree_sheafify J P hP) index extension
-
-/-- The constant sheaf `ℤ` represents the global sections of sheaves of abelian groups. -/
-def globalSectionsRepresentation :
-    Sheaf.Γ J Ab.{u} ≅ preadditiveCoyoneda.obj
-      (op ((constantSheaf J Ab.{u}).obj (AddCommGrpCat.of (ULift.{u} ℤ)))) := by
-  refine (NatIso.ofComponents (fun F ↦
-    (((constantSheafΓAdj J Ab.{u}).homAddEquiv (AddCommGrpCat.of (ULift.{u} ℤ)) F).trans
-      (AddCommGrpCat.uliftZMultiplesAddEquiv _)).toAddCommGrpIso) ?_).symm
-  intro F G map
-  ext element
-  exact ConcreteCategory.congr_hom
-    ((constantSheafΓAdj J Ab.{u}).homEquiv_naturality_right element map) (ULift.up (1 : ℤ))
 
 /-- The presheaf `ℤ[Hom(-, U)]` represents the sections over `U` of presheaves of abelian groups. -/
 @[sga "4 Vbis 2.3.1" "partial"]
@@ -875,7 +736,7 @@ theorem ext_eq_zero_of_injective_toSheaf (R : Sheaf J RingCat.{u})
     (e : Ext.{u} ((presheafToSheaf J Ab.{u}).obj (yoneda.obj U ⋙ AddCommGrpCat.free))
       ((SheafOfModules.toSheaf R).obj I) (n + 1)) :
     e = 0 :=
-  ext_eq_zero_of_isTorsionFree J R I _ (isTorsionFree_sheafify_free J (yoneda.obj U)) n e
+  ext_eq_zero_of_isTorsionFree.{u} J R I _ (isTorsionFree_sheafify_free J (yoneda.obj U)) n e
 
 /-- The right derived functors of the global sections, and those of the sections over an object `U`,
 are the same on sheaves of modules and on the underlying sheaves of abelian groups. The isomorphisms
@@ -906,7 +767,7 @@ theorem moduleSheafCohomologyIsoUnderlying (R : Sheaf J RingCat.{u}) :
       ((Functor.const Cᵒᵖ).obj (AddCommGrpCat.of (ULift.{u} ℤ)))
       (fun _ ↦ by
         change Module.IsTorsionFree ℤ (ULift.{u} ℤ)
-        exact Module.Flat.isTorsionFree) (Sheaf.Γ J Ab.{u}) (globalSectionsRepresentation J))
+        exact Module.Flat.isTorsionFree) (Sheaf.Γ J Ab.{u}) (globalSectionsRepresentation.{u} J))
   refine ⟨eSite, heSite, ?_⟩
   intro U
   exact exists_rightDerived_comp_iso_of_succ

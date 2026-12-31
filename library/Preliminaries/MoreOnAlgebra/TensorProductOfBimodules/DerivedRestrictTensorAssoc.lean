@@ -249,13 +249,12 @@ lemma isIso_derivedRestrictTensorComp₁₂Comparison {P : CochainComplex (Modul
     asIso (((derivedRestrictTensorComparison a'' j'').app
       (((bimoduleComp e i₁ i₂).obj P).obj Q)).app M)).isIso_hom
 
-set_option quotPrecheck false in
 /-- The restriction to K-flat complexes of trifunctors on complexes with values in `D(A)`. -/
 local notation "resᶠ" =>
-  ((((Functor.whiskeringLeft₃ (DerivedCategory (ModuleCat A))).obj
-    (kFlatComplexes (curriedTensor (ModuleCat C₁))).ι).obj
-      (kFlatComplexes (curriedTensor (ModuleCat C₂))).ι).obj
-        (kFlatComplexes (curriedTensor (ModuleCat C))).ι)
+  Functor.obj (Functor.obj (Functor.obj (Functor.whiskeringLeft₃ (DerivedCategory (ModuleCat A)))
+    (ObjectProperty.ι (kFlatComplexes (curriedTensor (ModuleCat C₁)))))
+      (ObjectProperty.ι (kFlatComplexes (curriedTensor (ModuleCat C₂)))))
+        (ObjectProperty.ι (kFlatComplexes (curriedTensor (ModuleCat C))))
 
 /-- For `a'` flat, the canonical morphism from `P ⊗ᴸ_B (Q ⊗ᴸ_C M)` to `P ⊗_B (Q ⊗_C M)` is an
 isomorphism of functors on K-flat complexes. -/

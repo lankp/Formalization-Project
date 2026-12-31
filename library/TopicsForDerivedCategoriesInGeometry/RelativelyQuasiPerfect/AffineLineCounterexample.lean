@@ -150,24 +150,19 @@ section AffineLine
 
 variable {k : Type u} [Field k] (hk : B.Contains (Spec (.of k))) (σ : Spec (.of k) ⟶ S)
 
-/-- The structure morphism `𝔸¹_k = Spec k[X] ⟶ Spec k` of schemes.
-An abbreviation: the criteria for morphisms `Spec.map` apply to it. -/
-abbrev affineLineToField : Spec (.of k[X]) ⟶ Spec (.of k) :=
-  Spec.map (CommRingCat.ofHom (C : k →+* k[X]))
-
 include hk in
 /-- The affine line is an object of every site that contains `Spec k`, being of finite type over it
 (AxiomMath's `AlgebraicGeometry.Space.contains_spec_of_locallyOfFiniteType`). -/
 theorem contains_spec_polynomial : B.Contains (Spec (.of k[X])) :=
-  have : LocallyOfFiniteType (affineLineToField (k := k)) :=
+  have : LocallyOfFiniteType (projectiveLineAffineStructureMorphism k) :=
     (HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)).2
       (RingHom.finiteType_algebraMap.2 inferInstance)
-  Space.contains_spec_of_locallyOfFiniteType hk affineLineToField
+  Space.contains_spec_of_locallyOfFiniteType hk (projectiveLineAffineStructureMorphism k)
 
 /-- The affine line `𝔸¹_k = Spec k[X]` over the base, as an object of the big fppf site.
 An abbreviation: the instances on `Spec k[X]` apply to the underlying scheme. -/
 abbrev affineLineObject : BigFppfOver B S hS :=
-  siteObject B S hS (contains_spec_polynomial hk) (affineLineToField ≫ σ)
+  siteObject B S hS (contains_spec_polynomial hk) ((projectiveLineAffineStructureMorphism k) ≫ σ)
 
 /-- The scheme underlying `affineLineObject` is affine. -/
 instance : IsAffine ((BigFppfOver.toScheme B S hS).obj (affineLineObject (hS := hS) hk σ)) :=
@@ -178,10 +173,11 @@ instance : IsAffine ((BigFppfOver.toScheme B S hS).obj (AlgebraicSpace.fieldObje
   inferInstanceAs (IsAffine (Spec (.of k)))
 
 /-- The structure morphism `𝔸¹_k ⟶ Spec k`, as a morphism of the big fppf site.
-An abbreviation: its underlying morphism of schemes is `affineLineToField` by definition. -/
+An abbreviation: its underlying morphism of schemes is `projectiveLineAffineStructureMorphism k` by
+definition. -/
 abbrev affineLineObjectHom : affineLineObject (hS := hS) hk σ ⟶ AlgebraicSpace.fieldObject hS hk
     σ :=
-  BigFppfOver.homMk B S hS hk σ affineLineToField rfl
+  BigFppfOver.homMk B S hS hk σ (projectiveLineAffineStructureMorphism k) rfl
 
 /-- The affine line `𝔸¹_k` over a field `k`, as an algebraic space.
 An abbreviation: the statements on representable spaces apply to it. -/

@@ -3,21 +3,23 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-import Preliminaries.Topology.Specialization.Lifting
-import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.NonVacuity
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.BaseChange.BoundedCoherent
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.ConeSupport
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Deformation
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.FourierMukaiLocus
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.OpenLoci
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.PartnerSurjectivity
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Partners
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.RepresentativeIndependence
+module
+
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+public import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.NonVacuity
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.BaseChange.BoundedCoherent
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.ConeSupport
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Deformation
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.FourierMukaiLocus
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.OpenLoci
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.PartnerSurjectivity
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Partners
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.RepresentativeIndependence
 
 /-!
 # Non-vacuity of the statements of `FourierMukai/Openness/` (GL26 §12)
@@ -91,7 +93,7 @@ Every hypothesis-carrying notion of `FourierMukai/Openness/` is satisfiable.
 * [GL26] Corollary 1.4, Lemma 2.9.
 -/
 
-noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 

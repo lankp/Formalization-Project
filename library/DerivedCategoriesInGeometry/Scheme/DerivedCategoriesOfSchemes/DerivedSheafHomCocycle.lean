@@ -205,8 +205,8 @@ theorem homologySectionsOverRingForgetIso_hom_derivedUnitQ (n : ℤ) :
     ((forget₂ (ModuleCat.{u} A) AddCommGrpCat.{u}).mapDerivedCategoryFactors.app _).symm h₁
     (h₂.trans (Category.assoc _ _ _).symm) rfl h
     ((Category.assoc _ _ _).trans (whisker_eq _ h₄.symm))).trans ?_)
-  simp only [homologySectionsForgetIso, Category.assoc]
-  rfl
+  simp only [Category.assoc]
+  exact (Category.assoc _ _ _).symm
 
 variable (P J : CochainComplex (SheafOfModules.{u} (ringSheaf Y.O)) ℤ)
 
@@ -354,8 +354,8 @@ theorem homologySectionsOverRingDerivedSheafHomAddEquiv_modelIso
   rw [hc'] at hn
   refine Eq.trans (congrArg (homologySectionsOverRingDerivedSheafHomAddEquiv Y hT φ RΓ α hα K L n)
     ?_) hn
-  rw [hinv, Functor.map_comp, Functor.map_comp]
-  rfl
+  rw [hinv, Functor.map_comp, Functor.map_comp, ← Category.assoc]
+  exact ConcreteCategory.comp_apply _ _ _
 
 end AlgebraicGeometry.RingedSite
 

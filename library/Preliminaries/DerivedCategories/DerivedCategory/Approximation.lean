@@ -150,9 +150,7 @@ section Cone
 
 /-- The morphism of the long exact sequences of a homological functor that a morphism of
 distinguished triangles induces. -/
-private noncomputable abbrev mapHomologySequence {D : Type*} [Category* D] [HasZeroObject D]
-    [HasShift D ℤ] [Preadditive D] [∀ n : ℤ, (CategoryTheory.shiftFunctor D n).Additive]
-    [Pretriangulated D]
+private noncomputable abbrev mapHomologySequence {D : Type*} [Category* D] [HasShift D ℤ]
     (H : D ⥤ A) [H.ShiftSequence ℤ] {S T : Triangle D} (φ : S ⟶ T) (n : ℤ) :
     H.homologySequenceComposableArrows₅ S n (n + 1) rfl ⟶
       H.homologySequenceComposableArrows₅ T n (n + 1) rfl :=

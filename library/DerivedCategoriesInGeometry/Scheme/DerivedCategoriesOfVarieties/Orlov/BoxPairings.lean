@@ -177,7 +177,7 @@ theorem derivedBoxMapRight_smul (r : k) (E : DerivedCategory A.left.Modules)
 /-- Tensoring on the right with a fixed object is additive. -/
 theorem derivedTensorFlipAdditive (W : Scheme.{u}) (C : DerivedCategory W.Modules) :
     ((derivedTensorProductFunctor W.toRingedSpace.sheaf).flip.obj C).Additive := by
-  let := (canonicalDerivedTensorProduct W.toRingedSpace.sheaf).commShift_left C
+  let := (canonicalDerivedTensorProduct W.toRingedSpace.sheaf).commShiftLeft C
   have := (canonicalDerivedTensorProduct W.toRingedSpace.sheaf).exact_left C
   infer_instance
 

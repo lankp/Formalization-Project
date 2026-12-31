@@ -116,8 +116,8 @@ lemma linearIndependent_conormalClass (hf : IsWeaklyRegular P.Ring (List.ofFn f)
   have h : Cotangent.mk (∑ i, a i • ⟨f i, apply_mem_ker hker i⟩) = 0 := by
     rw [map_sum, ← hr]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [map_smul, ← ha, algebraMap_smul]
-    rfl
+    rw [map_smul, ← ha]
+    exact (algebraMap_smul R (a i) (conormalClass hker i)).symm
   rw [Cotangent.mk_eq_zero_iff] at h
   have h' : ∑ i, f i * a i ∈ Ideal.span (Set.range f) ^ 2 := by
     rw [← hker]

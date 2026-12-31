@@ -70,7 +70,7 @@ end Formula
 /-- $\mathcal{O}_X[m] \otimes^{\mathbf{L}} G \cong G[m]$. -/
 def shiftUnitTensorIso (X : Scheme.{u}) (G : Std X) (m : ℤ) :
     ((tensor X).obj ((derivedUnitObject X)⟦m⟧)).obj G ≅ G⟦m⟧ :=
-  letI := (DCAG.Cohomology.TorAmplitude.derTensor X.toRingedSpace).commShift_left G
+  letI := (DCAG.Cohomology.TorAmplitude.derTensor X.toRingedSpace).commShiftLeft G
   (((ProjectionFormulaLocallySmall.standardTensorIso X).app _).app G).symm ≪≫
     (((DCAG.Cohomology.TorAmplitude.derTensor X.toRingedSpace).tensor.flip.obj G).commShiftIso
       m).app (derivedUnitObject X) ≪≫
@@ -120,12 +120,12 @@ theorem exists_iso_shift_of_isDualizing_field {L : Type u} [Field L]
 
 include hK in
 /-- If a complex $R$ in $D^b_{\mathrm{coh}}(Y)$ receives only zero morphisms from the shifts of the
-structure sheaf of a closed point $y$, then $y$ does not lie in the support of its dual. -/
-theorem notMem_derivedSupp_dual {R : Std Y} (hR : boundedCoherentDerived Y R) {y : Y}
+structure sheaf of a closed point $y$, then the derived fibre of its dual at $y$ is zero. -/
+private lemma isZero_pull_dual {R : Std Y} (hR : boundedCoherentDerived Y R) {y : Y}
     (hy : IsClosed {y})
     (h : ∀ n : ℤ, Subsingleton ((push (Y.fromSpecResidueField y)).obj
       ((derivedUnitObject (Spec (Y.residueField y)))⟦n⟧) ⟶ R)) :
-    y ∉ Scheme.Modules.derivedSupp (((sheafHom Y).obj (op R)).obj K) := by
+    IsZero ((pull (Y.fromSpecResidueField y)).obj (((sheafHom Y).obj (op R)).obj K)) := by
   let i := Y.fromSpecResidueField y
   have : IsClosedImmersion i := Scheme.isClosedImmersion_fromSpecResidueField hy
   have hp : plusCoh Y R := ⟨hR.1.1, hR.2⟩
@@ -134,30 +134,39 @@ theorem notMem_derivedSupp_dual {R : Std Y} (hR : boundedCoherentDerived Y R) {y
   have hi : IsDualizing ((rightAdjointStd i).obj (dualizingObject hK)) :=
     isDualizing_rightAdjointStd i hK
   obtain ⟨a, ⟨e⟩⟩ := exists_iso_shift_of_isDualizing_field hi
-  have hz : IsZero ((pull i).obj E) := by
-    rw [DerivedCategory.isZero_iff_forall_isZero_homology]
-    intro j
-    have hj := Scheme.Modules.isZero_homology_of_subsingleton_hom_derivedUnitObject_shift Y y
-      ((pull i).obj E)
-      (AlgebraicGeometry.DerivedFibreBetti.isPseudoCoherent_derivedPullback i E hE) (-j) ?_
-    · rwa [neg_neg] at hj
-    have h' := subsingleton_hom_pull_dual i hK hp (F := (derivedUnitObject _)⟦(a + j : ℤ)⟧)
-      (qcoh_of_isCoherent _ (DerivedCategoryB.derivedCategoryB_shift_mem _
-        (@WeakSerre.isWeakSerre_of_isWeakSerreClass _ _ _ _ (isWeakSerreClass_coherentModules _))
-          (a + j)
-          (boundedCoherentDerived_single
-            (DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent _)).2))
-      (h _)
-    let s := shiftFunctorAdd' (Std (Spec (Y.residueField y))) (-j) (a + j) a (by lia)
-    have hf : (shiftFunctor (Std (Spec (Y.residueField y))) (a + j)).Faithful := inferInstance
-    let c := shiftUnitTensorIso (Spec (Y.residueField y)) ((pull i).obj E) (a + j)
-    let d := (s.app (derivedUnitObject (Spec (Y.residueField y)))).symm ≪≫ e.symm
-    have h'' := (c.homCongr d.symm).symm.subsingleton
-    have hi := hf.map_injective (X := (pull i).obj E)
-      (Y := (derivedUnitObject (Spec (Y.residueField y)))⟦-j⟧)
-    have h₃ (f g : (pull i).obj E ⟶ (derivedUnitObject (Spec (Y.residueField y)))⟦-j⟧) : f = g :=
-      hi (h''.elim _ _)
-    exact ⟨h₃⟩
+  refine (DerivedCategory.isZero_iff_forall_isZero_homology _).2 fun j ↦ ?_
+  have hj := Scheme.Modules.isZero_homology_of_subsingleton_hom_derivedUnitObject_shift Y y
+    ((pull i).obj E)
+    (AlgebraicGeometry.DerivedFibreBetti.isPseudoCoherent_derivedPullback i E hE) (-j) ?_
+  · rwa [neg_neg] at hj
+  have h' := subsingleton_hom_pull_dual i hK hp (F := (derivedUnitObject _)⟦(a + j : ℤ)⟧)
+    (qcoh_of_isCoherent _ (DerivedCategoryB.derivedCategoryB_shift_mem _
+      (@WeakSerre.isWeakSerre_of_isWeakSerreClass _ _ _ _ (isWeakSerreClass_coherentModules _))
+        (a + j)
+        (boundedCoherentDerived_single
+          (DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent _)).2))
+    (h _)
+  let s := shiftFunctorAdd' (Std (Spec (Y.residueField y))) (-j) (a + j) a (by lia)
+  have hf : (shiftFunctor (Std (Spec (Y.residueField y))) (a + j)).Faithful := inferInstance
+  let c := shiftUnitTensorIso (Spec (Y.residueField y)) ((pull i).obj E) (a + j)
+  let d := (s.app (derivedUnitObject (Spec (Y.residueField y)))).symm ≪≫ e.symm
+  have h'' := (c.homCongr d.symm).symm.subsingleton
+  have hi := hf.map_injective (X := (pull i).obj E)
+    (Y := (derivedUnitObject (Spec (Y.residueField y)))⟦-j⟧)
+  exact ⟨fun f g ↦ hi (h''.elim _ _)⟩
+
+include hK in
+/-- If a complex $R$ in $D^b_{\mathrm{coh}}(Y)$ receives only zero morphisms from the shifts of the
+structure sheaf of a closed point $y$, then $y$ does not lie in the support of its dual. -/
+theorem notMem_derivedSupp_dual {R : Std Y} (hR : boundedCoherentDerived Y R) {y : Y}
+    (hy : IsClosed {y})
+    (h : ∀ n : ℤ, Subsingleton ((push (Y.fromSpecResidueField y)).obj
+      ((derivedUnitObject (Spec (Y.residueField y)))⟦n⟧) ⟶ R)) :
+    y ∉ Scheme.Modules.derivedSupp (((sheafHom Y).obj (op R)).obj K) := by
+  let i := Y.fromSpecResidueField y
+  have : IsClosedImmersion i := Scheme.isClosedImmersion_fromSpecResidueField hy
+  let E := ((sheafHom Y).obj (op R)).obj K
+  have hz : IsZero ((pull i).obj E) := isZero_pull_dual hK hR hy h
   have := (Scheme.Modules.isZero_derivedPullback_Spec_iff i (E := E) (fun j ↦ ?_)
     (IsLocalRing.closedPoint _)).1 hz
   · exact fun hm ↦ this ((congrArg (· ∈ Scheme.Modules.derivedSupp E)

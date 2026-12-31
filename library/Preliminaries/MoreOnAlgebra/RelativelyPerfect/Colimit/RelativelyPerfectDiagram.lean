@@ -238,7 +238,7 @@ private def isColimitStageTailDerivedHomFunctor
   exact isColimitDerivedHomFunctorOfRepresentatives.{max uI uJ, uJ, max uR uA, uM}
     (stageTailUnderFunctor F A₀ stage) (stageTailUnderCocone c A₀ stage)
     (isColimitForgetStageTailUnderCocone hc A₀ stage)
-    P Q a b d hstage
+    P Q a b d hstage inferInstance
 
 section BaseMorphism
 

@@ -94,7 +94,7 @@ theorem exists_subsingleton_hom_shift_of_dbqc_sheafHomObj
     subsingleton_of_forall_eq 0 (hN _ (WeakApproximability.qcohDerived_shift X hMq m) this)
   -- `Hom(E[-m], G) ≅ Hom(𝒪[-m] ⊗ E, G) ≅ Hom(𝒪[-m], 𝐑ℋom(E, G))`
   let _ : ((tensor X).flip.obj E).CommShift ℤ :=
-    (smallEtaleDerivedTensorProduct B S hS X).commShift_left E
+    (smallEtaleDerivedTensorProduct B S hS X).commShiftLeft E
   let e : tensorObj (O⟦-m⟧) E ≅ E⟦-m⟧ :=
     (((tensor X).flip.obj E).commShiftIso (-m)).app O ≪≫
       (shiftFunctor _ (-m)).mapIso (RelativelyQuasiPerfect.leftUnitIso E)

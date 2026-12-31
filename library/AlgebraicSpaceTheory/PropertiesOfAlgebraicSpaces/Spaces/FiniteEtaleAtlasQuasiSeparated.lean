@@ -12,6 +12,10 @@ public import SchemeTheory.TopologiesOnSchemes.Fppf
 /-!
 # The terminal scheme in a big fppf site
 
+## Main definitions
+
+* `AlgebraicGeometry.Space.integersMap`: the morphism to the terminal scheme, in the site.
+
 ## Main results
 
 * `AlgebraicGeometry.BigFppfSite.contains_terminal`: a big fppf site contains the terminal scheme.
@@ -37,6 +41,10 @@ theorem BigFppfSite.contains_terminal (B : BigFppfSite.{u}) : B.Contains (⊤_ S
   change (⊤_ Scheme.{u}).size < B.cutoff
   rw [htop]
   exact B.aleph0_lt_cutoff
+
+/-- The morphism from `S` to the terminal scheme, in the site. -/
+noncomputable abbrev Space.integersMap (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    B.obj hS ⟶ B.obj B.contains_terminal := ⟨terminal.from S⟩
 
 end AlgebraicGeometry
 

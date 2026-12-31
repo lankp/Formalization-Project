@@ -61,6 +61,14 @@ private theorem ringKrullDim_stalk_eq_one_iff_coheight {X : Scheme.{u}} (x : X) 
   rw [ringKrullDim_stalk_eq_coheight]
   exact_mod_cast Iff.rfl
 
+/-- The composition of two maps which are compatible with scalars is compatible with scalars. -/
+private lemma apply_smul_eq_of_surjective {R R' K M N P : Type*} [SMul R M] [SMul R' N] [SMul K P]
+    {θ : R → K} {s : R' → K} (hs : Function.Surjective s) {ψ : M → N} {γ : N → P}
+    (hψ : ∀ r r' m, θ r = s r' → ψ (r • m) = r' • ψ m) (hγ : ∀ r' n, γ (r' • n) = s r' • γ n)
+    (r : R) (m : M) : γ (ψ (r • m)) = θ r • γ (ψ m) := by
+  obtain ⟨r', hr'⟩ := hs (θ r)
+  rw [hψ r r' m hr'.symm, hγ, hr']
+
 /-- Let `Y` be a normal proper variety of dimension `d` with pseudo-rational singularities over an
 algebraically closed field and `Z` a Cohen–Macaulay equidimensional proper scheme of dimension `d`.
 Let `π : T ⟶ Z` be a finite morphism from a normal variety which is an isomorphism on the local
@@ -113,12 +121,9 @@ private theorem exists_isDiscreteValuationRing_stalk_of_common_modification
   obtain ⟨θ, ρ, hθ, hρ, hw⟩ := exists_ringEquiv_addEquiv_forms k f₁ (π ≫ f₂) g₁ g₂ hg hg₁ hg₂ d h
   obtain ⟨u, hu, hu'⟩ := AddEquiv.exists_forall_eq_smul_of_finrank_eq_one
     (finrank_kaehlerDifferential_functionField k (π ≫ f₂) hT).2.2 θ.surjective (ι.trans ρ)
-    (ψ.trans γ) (fun r m ↦ (congrArg ρ (hι r m)).trans (hρ r _)) fun r m ↦ by
-      obtain ⟨r', hr'⟩ := (ConcreteCategory.bijective_of_isIso
-        (π.stalkMap (genericPoint T))).2 (θ r)
-      refine (congrArg γ (hψ r r' m ((hθ r).symm.trans
-        (congrArg g₂.functionFieldMap hr'.symm)))).trans ((hγ r' _).trans ?_)
-      exact congrArg (· • γ (ψ m)) hr'
+    (ψ.trans γ) (fun r m ↦ (congrArg ρ (hι r m)).trans (hρ r _)) (apply_smul_eq_of_surjective
+      (ConcreteCategory.bijective_of_isIso (π.stalkMap (genericPoint T))).2 (fun r r' m h ↦
+        hψ r r' m ((hθ r).symm.trans (congrArg g₂.functionFieldMap h))) hγ)
   have key := integralForms_eq_span_of_forall_smul_mem (π ≫ f₂) hT
     (fun t ↦ γ '' (dualizingSheaf f₂).stalkImage ((genericPoint_specializes t).map π.continuous))
     (fun t ht ↦ hγ₁ t ((ringKrullDim_stalk_eq_one_iff_coheight t).mpr ht)) u⁻¹
@@ -126,15 +131,11 @@ private theorem exists_isDiscreteValuationRing_stalk_of_common_modification
       obtain ⟨w, χ, _, hwt, hχ, hcan⟩ := hw t ht
       refine Submodule.smul_mem_of_mem_span _ _ ?_
         (hlat t ht w χ hwt hχ γ hγ (Submodule.subset_span hq))
-      rintro _ ⟨m, hm, rfl⟩
-      obtain ⟨n, rfl⟩ := hm
+      rintro _ ⟨_, ⟨n, rfl⟩, rfl⟩
       obtain ⟨U, hU, hmem⟩ := hι' (g₁ w) n
-      change u⁻¹ • γ (ψ _) ∈ _
-      rw [show γ (ψ _) = _ from hu' _, smul_smul, inv_mul_cancel₀ hu, one_smul]
-      exact hcan U _ hU hmem
-  exact hγ₂ z hz hz1 fun z' hz' ↦ key z' <|
-    (ringKrullDim_stalk_eq_one_iff_coheight z').mp <|
-      (ringKrullDim_stalk_eq_one_iff_of_isFinite f₂ π he z').mpr (hz'.symm ▸ hz1)
+      exact (congrArg (· ∈ _) ((inv_smul_eq_iff₀ hu).2 (hu' _))).mpr (hcan U _ hU hmem)
+  exact hγ₂ z hz hz1 fun z' hz' ↦ key z' ((ringKrullDim_stalk_eq_one_iff_coheight z').mp
+    ((ringKrullDim_stalk_eq_one_iff_of_isFinite f₂ π he z').mpr (hz'.symm ▸ hz1)))
 
 end Component
 
@@ -190,8 +191,7 @@ private theorem exists_isDiscreteValuationRing_stalk_of_graph
     (z : Z) (hz : z₀ ⤳ z) (hz1 : ringKrullDim (Z.presheaf.stalk z) = 1) :
     ∃ _ : IsDomain (Z.presheaf.stalk z), IsDiscreteValuationRing (Z.presheaf.stalk z) := by
   obtain ⟨T, π, _, _, _, rfl, hπ, hT⟩ := exists_normalization_closure_singleton k f₂ z₀
-  let ε' : Z.presheaf.stalk (π (genericPoint T)) ⟶ Y.functionField :=
-    CommRingCat.ofHom ε.toRingHom
+  let ε' : Z.presheaf.stalk (π (genericPoint T)) ⟶ Y.functionField := CommRingCat.ofHom ε.toRingHom
   have : IsIso ε' := ε.toCommRingCatIso.isIso_hom
   obtain ⟨_, W, ν, g₂, _, _, _, e, _, _, hb₁, hb₂, hg₂, _, hae, he₁, _, hcomp⟩ :=
     exists_common_normalization k (pullback.fst f₁ f₂ ≫ f₁) (pullback.fst f₁ f₂)

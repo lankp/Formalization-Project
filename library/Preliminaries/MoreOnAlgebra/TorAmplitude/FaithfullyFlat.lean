@@ -14,6 +14,7 @@ public import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy
 public import Mathlib.CategoryTheory.Abelian.Projective.Resolution
 public import Mathlib.CategoryTheory.Adjunction.Additive
 public import Preliminaries.MoreOnAlgebra.Homology.KFlat
+public import Preliminaries.MoreOnAlgebra.KFlat.BaseChange
 public import Preliminaries.MoreOnAlgebra.TensorComplex.BifunctorSingleLeftComplex
 
 /-!
@@ -36,10 +37,6 @@ tor-amplitude in `[a, b]` over `R` (Stacks 0DJF).
 -/
 
 @[expose] public section
-
--- Required by the carrier-level definitional steps of the `restrictScalars`/`extendScalars`
--- component isos below; without it they no longer elaborate in reasonable time.
-set_option backward.isDefEq.respectTransparency false
 
 open CategoryTheory Limits MonoidalCategory
 
@@ -108,7 +105,7 @@ noncomputable def restrictScalarsSelfEquiv (R A : Type u) [CommRing R] [CommRing
     map_add' := fun _ _ ↦ rfl
     map_smul' := fun r b ↦ by
       rw [ModuleCat.restrictScalars.smul_def]
-      simp only [RingHom.id_apply, smul_eq_mul, Algebra.smul_def]; rfl }
+      simp only [RingHom.id_apply, Algebra.smul_def]; rfl }
 
 /-- The `A`-linear equivalence from the carrier of `extendScalars.obj N` (which is
 `TensorProduct R A' N`) to `TensorProduct R A N`, identifying `A'` with `A`. -/
@@ -121,12 +118,11 @@ noncomputable def extendScalarsCarrierEquiv (R A : Type u) [CommRing R] [CommRin
            map_add' := E.map_add', map_smul' := ?_ }
   intro a z
   induction z using TensorProduct.inductionOn with
-  | tmul x n =>
-      change E (a • (x ⊗ₜ[R] n)) = a • E (x ⊗ₜ[R] n)
-      rw [show a • (x ⊗ₜ[R] n : ((ModuleCat.extendScalars (algebraMap R A)).obj N : Type u))
-            = (a • x) ⊗ₜ[R] n from rfl]
-      simp only [E, TensorProduct.congr_tmul, LinearEquiv.refl_apply]; rfl
-  | add x y hx hy => rw [smul_add, map_add, map_add, hx, hy, smul_add]
+  | tmul x n => exact (TensorProduct.smul_tmul' a (restrictScalarsSelfEquiv R A x) n).symm
+  | add x y hx hy =>
+    exact ((congrArg E (smul_add (A := (ModuleCat.extendScalars (algebraMap R A)).obj N)
+      a x y)).trans (map_add E _ _)).trans ((congrArg₂ (· + ·) hx hy).trans
+        ((smul_add a _ _).symm.trans (congrArg (a • ·) (map_add E x y).symm)))
 
 /-- Faithfully-flat reflection (module level). If `A → B` is faithfully flat then for an
 `A`-module `NA`, `NA ⊗_A B = 0 ↔ NA = 0`, phrased as `IsZero` of `extendScalars`. -/
@@ -153,21 +149,17 @@ noncomputable def restrictTensorLeftExtendSummandIso (R A : Type u) [CommRing R]
   letI : IsScalarTower R A ((K.X i) : Type u) :=
     .of_algebraMap_smul fun _ _ ↦ rfl
   letI : IsScalarTower R A (TensorProduct R ((K.X i) : Type u) ((P.X k) : Type u)) := inferInstance
-  letI : IsScalarTower R A
-      ((ModuleCat.restrictScalars (algebraMap R A)).obj
-        (((curriedTensor (ModuleCat.{u} A)).obj (K.X i)).obj
-          (((CochainComplex.extendScalars (algebraMap R A)).obj P).X k)) : Type u) :=
-    .of_algebraMap_smul fun _ _ ↦ rfl
-  have e :
-      ((ModuleCat.restrictScalars (algebraMap R A)).obj
-        (((curriedTensor (ModuleCat.{u} A)).obj (K.X i)).obj
-          (((CochainComplex.extendScalars (algebraMap R A)).obj P).X k)) : Type u)
-        ≃ₗ[R] TensorProduct R ((K.X i) : Type u) ((P.X k) : Type u) :=
-    (LinearEquiv.restrictScalars R
-      ((TensorProduct.congr (LinearEquiv.refl A ((K.X i) : Type u))
-          (extendScalarsCarrierEquiv R A (P.X k))).trans
-        (TensorProduct.AlgebraTensorModule.cancelBaseChange R A A ((K.X i) : Type u) ((P.X k) :
-            Type u))))
+  letI E := (TensorProduct.congr (LinearEquiv.refl A ((K.X i) : Type u))
+      (extendScalarsCarrierEquiv R A (P.X k))).trans
+    (TensorProduct.AlgebraTensorModule.cancelBaseChange R A A ((K.X i) : Type u)
+      ((P.X k) : Type u))
+  letI e : ((ModuleCat.restrictScalars (algebraMap R A)).obj
+      (((curriedTensor (ModuleCat.{u} A)).obj (K.X i)).obj
+        (((CochainComplex.extendScalars (algebraMap R A)).obj P).X k)) : Type u) ≃ₗ[R]
+      TensorProduct R ((K.X i) : Type u) ((P.X k) : Type u) :=
+    { E.toAddEquiv with
+      map_smul' := fun r z ↦ (map_smul E (algebraMap R A r) z).trans
+        (IsScalarTower.algebraMap_smul A r (E z)) }
   exact LinearEquiv.toModuleIso e
 
 /-- The per-summand projection-formula iso sends `k ⊗ₐ (a ⊗ᵣ q)` to `(a • k) ⊗ᵣ q`. -/
@@ -182,13 +174,8 @@ theorem restrictTensorLeftExtendSummandIso_hom_tmul (R A : Type u) [CommRing R]
     (inferInstance : Module R ((ModuleCat.restrictScalars (algebraMap R A)).obj (K.X i) : Type u))
   let : IsScalarTower R A ((K.X i) : Type u) :=
     .of_algebraMap_smul fun _ _ ↦ rfl
-  change (TensorProduct.AlgebraTensorModule.cancelBaseChange R A A ((K.X i) : Type u)
-      ((P.X k) : Type u)) ((TensorProduct.congr (LinearEquiv.refl A ((K.X i) : Type u))
-        (extendScalarsCarrierEquiv R A (P.X k))) (x ⊗ₜ[A] (a ⊗ₜ[R] q))) = (a • x) ⊗ₜ[R] q
-  rw [TensorProduct.congr_tmul, LinearEquiv.refl_apply]
-  change (TensorProduct.AlgebraTensorModule.cancelBaseChange R A A ((K.X i) : Type u)
-      ((P.X k) : Type u)) (x ⊗ₜ[A] (a ⊗ₜ[R] q)) = (a • x) ⊗ₜ[R] q
-  rw [TensorProduct.AlgebraTensorModule.cancelBaseChange_tmul]
+  exact TensorProduct.AlgebraTensorModule.cancelBaseChange_tmul (R := R) (A := A) (B := A)
+    (M := K.X i) (N := P.X k) x q a
 
 /-- Per-degree component iso for the projection formula. In each total degree `j`, the
 restriction of the A-side total tensor complex `K ⊗_A (A ⊗_R P)` is `R`-linearly isomorphic to
@@ -240,7 +227,6 @@ theorem restrictTensorLeftExtendComponentsIso_ι (R A : Type u) [CommRing R] [Co
           (fun x ↦ x.1 + x.2) j)
     (Discrete.natIso (fun x ↦ restrictTensorLeftExtendSummandIso R A K P x.as.1.1 x.as.1.2))
     (Discrete.mk (⟨(i₁, i₂), h⟩ : ((fun x : ℤ × ℤ ↦ x.1 + x.2) ⁻¹' {j})))
-  rw [Discrete.natIso_hom_app] at key
   exact key
 
 /-- Two `R`-linear maps out of the restriction of `K_i ⊗_A (A ⊗_R P_k)` agree once they agree on
@@ -254,15 +240,17 @@ private theorem restrictScalars_tensor_extend_hom_ext (R A : Type u) [CommRing R
     (h : ∀ (x : K.X i)
       (a : (ModuleCat.restrictScalars (algebraMap R A)).obj (ModuleCat.of A A)) (q : P.X k),
       f.hom (x ⊗ₜ[A] (a ⊗ₜ[R] q)) = g.hom (x ⊗ₜ[A] (a ⊗ₜ[R] q))) : f = g := by
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro z
-  induction z using TensorProduct.inductionOn with
-  | add a b ha hb => simp only [map_add, ha, hb]
-  | tmul x y =>
-    induction y using TensorProduct.inductionOn with
-    | add c d hc hd => rw [TensorProduct.tmul_add, map_add, map_add, hc, hd]
-    | tmul a q => exact h x a q
+  let : Module A (TensorProduct R
+      ((ModuleCat.restrictScalars (algebraMap R A)).obj (ModuleCat.of A A)) (P.X k)) :=
+    ((ModuleCat.extendScalars (algebraMap R A)).obj (P.X k)).isModule
+  exact ModuleCat.hom_ext (LinearMap.ext (TensorProduct.apply_eq_of_tmul_tmul h))
+
+private theorem comp_apply_eq_comp_apply {R : Type u} [CommRing R] {X Y Y' Z : ModuleCat.{u} R}
+    {f : X ⟶ Y} {g : Y ⟶ Z} {f' : X ⟶ Y'} {g' : Y' ⟶ Z} {x : X} {y : Y} {y' : Y'} {z : Z}
+    (hf : f.hom x = y) (hg : g.hom y = z) (hf' : f'.hom x = y') (hg' : g'.hom y' = z) :
+    (f ≫ g).hom x = (f' ≫ g').hom x := by
+  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply, hf, hg,
+    hf', hg']
 
 /-- d₁-square (naturality of the summand iso in the `K`-variable). The per-summand
 projection-formula iso `restrictTensorLeftExtendSummandIso` is natural with respect to
@@ -281,19 +269,15 @@ theorem restrictTensorLeftExtendSummandIso_naturality_left (R A : Type u) [CommR
     (inferInstance : Module R ((ModuleCat.restrictScalars (algebraMap R A)).obj (K.X i₁) : Type u))
   let : Module R ((K.X i₁') : Type u) :=
     (inferInstance : Module R ((ModuleCat.restrictScalars (algebraMap R A)).obj (K.X i₁') : Type u))
-  let hst1 : IsScalarTower R A ((K.X i₁) : Type u) :=
-    .of_algebraMap_smul fun _ _ ↦ rfl
-  let hst1' : IsScalarTower R A ((K.X i₁') : Type u) :=
-    .of_algebraMap_smul fun _ _ ↦ rfl
   refine restrictScalars_tensor_extend_hom_ext R A K P _ _ _ _ ?_
   intro x a q
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
   have hA : (ModuleCat.Hom.hom
         ((ModuleCat.restrictScalars (algebraMap R A)).map
           (((curriedTensor (ModuleCat.{u} A)).map (K.d i₁ i₁')).app
             (((CochainComplex.extendScalars (algebraMap R A)).obj P).X i₂))))
         (x ⊗ₜ[A] (a ⊗ₜ[R] q))
-      = ((K.d i₁ i₁').hom x) ⊗ₜ[A] (a ⊗ₜ[R] q) :=
+      = ((K.d i₁ i₁').hom x) ⊗ₜ[A] (show (((CochainComplex.extendScalars
+          (algebraMap R A)).obj P).X i₂ : Type u) from a ⊗ₜ[R] q) :=
     ModuleCat.MonoidalCategory.whiskerRight_apply (K.d i₁ i₁')
       (((CochainComplex.extendScalars (algebraMap R A)).obj P).X i₂) x (a ⊗ₜ[R] q)
   have hR : (ModuleCat.Hom.hom
@@ -304,9 +288,9 @@ theorem restrictTensorLeftExtendSummandIso_naturality_left (R A : Type u) [CommR
         ⊗ₜ[R] q :=
     ModuleCat.MonoidalCategory.whiskerRight_apply
       ((ModuleCat.restrictScalars (algebraMap R A)).map (K.d i₁ i₁')) (P.X i₂) ((@id A a) • x) q
-  rw [restrictTensorLeftExtendSummandIso_hom_tmul, hA]
-  exact hR.trans ((congrArg (· ⊗ₜ[R] q) (map_smul (K.d i₁ i₁').hom (@id A a) x)).trans
-    (restrictTensorLeftExtendSummandIso_hom_tmul R A K P _ _ _ _ _).symm)
+  exact comp_apply_eq_comp_apply (restrictTensorLeftExtendSummandIso_hom_tmul R A K P _ _ _ _ _)
+    (hR.trans (congrArg (· ⊗ₜ[R] q) (map_smul (K.d i₁ i₁').hom (@id A a) x))) hA
+      (restrictTensorLeftExtendSummandIso_hom_tmul R A K P _ _ _ _ _)
 
 /-- d₂-square (naturality of the summand iso in the `P`-variable). The per-summand
 projection-formula iso is natural with respect to the (`R`-linear) `P`-differential `P.d i₂ i₂'`
@@ -323,24 +307,22 @@ theorem restrictTensorLeftExtendSummandIso_naturality_right (R A : Type u) [Comm
         ≫ (restrictTensorLeftExtendSummandIso R A K P i₁ i₂').hom := by
   let : Module R ((K.X i₁) : Type u) :=
     (inferInstance : Module R ((ModuleCat.restrictScalars (algebraMap R A)).obj (K.X i₁) : Type u))
-  let hst1 : IsScalarTower R A ((K.X i₁) : Type u) :=
-    .of_algebraMap_smul fun _ _ ↦ rfl
   refine restrictScalars_tensor_extend_hom_ext R A K P _ _ _ _ ?_
   intro x a q
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
   have hA : (ModuleCat.Hom.hom
         ((ModuleCat.restrictScalars (algebraMap R A)).map
           (((curriedTensor (ModuleCat.{u} A)).obj (K.X i₁)).map
             (((CochainComplex.extendScalars (algebraMap R A)).obj P).d i₂ i₂'))))
         (x ⊗ₜ[A] (a ⊗ₜ[R] q))
-      = x ⊗ₜ[A] (a ⊗ₜ[R] ((P.d i₂ i₂').hom q)) := by
+      = x ⊗ₜ[A] (show (((CochainComplex.extendScalars (algebraMap R A)).obj P).X i₂' : Type u) from
+          a ⊗ₜ[R] ((P.d i₂ i₂').hom q)) := by
     have h1 := ModuleCat.MonoidalCategory.whiskerLeft_apply (K.X i₁)
       (((CochainComplex.extendScalars (algebraMap R A)).obj P).d i₂ i₂') x (a ⊗ₜ[R] q)
     have h2 : (ModuleCat.Hom.hom
           (((CochainComplex.extendScalars (algebraMap R A)).obj P).d i₂ i₂')) (a ⊗ₜ[R] q)
         = a ⊗ₜ[R] ((P.d i₂ i₂').hom q) :=
       ModuleCat.ExtendScalars.map_tmul (algebraMap R A) (P.d i₂ i₂') a q
-    exact h1.trans (by rw [h2])
+    exact h1.trans (congrArg (x ⊗ₜ[A] ·) h2)
   have hR : (ModuleCat.Hom.hom
         (((curriedTensor (ModuleCat.{u} R)).obj
             (((CochainComplex.restrictScalars (algebraMap R A)).obj K).X i₁)).map (P.d i₂ i₂')))
@@ -349,8 +331,8 @@ theorem restrictTensorLeftExtendSummandIso_naturality_right (R A : Type u) [Comm
     ModuleCat.MonoidalCategory.whiskerLeft_apply
       (((CochainComplex.restrictScalars (algebraMap R A)).obj K).X i₁) (P.d i₂ i₂')
       ((@id A a) • x) q
-  rw [restrictTensorLeftExtendSummandIso_hom_tmul, hA]
-  exact hR.trans (restrictTensorLeftExtendSummandIso_hom_tmul R A K P _ _ _ _ _).symm
+  exact comp_apply_eq_comp_apply (restrictTensorLeftExtendSummandIso_hom_tmul R A K P _ _ _ _ _) hR
+    hA (restrictTensorLeftExtendSummandIso_hom_tmul R A K P _ _ _ _ _)
 
 /-- Differential compatibility of the `d₁`-parts, for a functor `F` and summand isos `s` that
 commute with the colimit injections (`hι`) and are natural in the first variable (`hnat`). -/
@@ -604,7 +586,6 @@ theorem extendTensorLeftComponentsIso_ι (A B : Type u) [CommRing A] [CommRing B
     (Discrete.natIso (fun x ↦ (Functor.Monoidal.μIso (ModuleCat.extendScalars (algebraMap A B))
       (K.X x.as.1.1) (Q.X x.as.1.2)).symm))
     (Discrete.mk (⟨(i₁, i₂), h⟩ : ((fun x : ℤ × ℤ ↦ x.1 + x.2) ⁻¹' {j})))
-  rw [Discrete.natIso_hom_app] at key
   exact key
 
 /-- d₁-square: naturality of `μ` in the left (`K`) variable (`μ_natural_left`). -/

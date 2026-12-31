@@ -182,14 +182,8 @@ theorem isIso_pullQc_map_upperTimesBaseChange_app_tensor_of_isEtale (sq : IsPull
   have := (quasicoherentDerivedModuleAdjunction B S hS r hr.qc hr.qs).isTriangulated_leftAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS u hu.qc hu.qs).isTriangulated_leftAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS v hv'.qc hv'.qs).isTriangulated_leftAdjoint
-  have : (quasicoherentDerivedRightAdjoint g hg.srcQc hg.srcQs
-    hg.tgtQs).IsTriangulated :=
-    (quasicoherentDualityAdjunction g hg.srcQc hg.srcQs
-      hg.tgtQs).isTriangulated_rightAdjoint
-  have : (quasicoherentDerivedRightAdjoint f hf.srcQc hf.srcQs
-    hf.tgtQs).IsTriangulated :=
-    (quasicoherentDualityAdjunction f hf.srcQc hf.srcQs
-      hf.tgtQs).isTriangulated_rightAdjoint
+  have := (quasicoherentDualityAdjunction g hg.srcQc hg.srcQs hg.tgtQs).isTriangulated_rightAdjoint
+  have := (quasicoherentDualityAdjunction f hf.srcQc hf.srcQs hf.tgtQs).isTriangulated_rightAdjoint
   have := isTriangulated_tensorQcBi_flip_obj Z F
   let tF := (quasicoherentDerivedTensor B S hS Z).flip.obj F
   let G₁ := (quasicoherentDerivedRightAdjoint g hg.srcQc hg.srcQs hg.tgtQs ⋙
@@ -272,17 +266,13 @@ theorem preservesCoproducts_upperTimes_comp_pullQc_of_isEtale (hg : IsQcqsHom g)
     (h : PreservesColimitsOfShape (Discrete J)
       (pushQc θ hθq.qc hθq.qs ⋙ upperTimes g hg ⋙ pullQc k)) :
     PreservesColimitsOfShape (Discrete J) (upperTimes g hg ⋙ pullQc k) := by
-  have hC (V : AlgebraicSpaces B S hS) : HasColimitsOfShape (Discrete J)
-      (Space.QuasicoherentDerivedCategory.{u, u} B S hS V.1 V.2) :=
+  have hC (V : AlgebraicSpaces B S hS) :=
     hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS V.1 V.2 J
   have := hC Z; have := hC X; have := hC W
   let H := quasicoherentDerivedRightAdjoint g hg.srcQc hg.srcQs hg.tgtQs
   let K := quasicoherentDerivedModulePullback k
-  have : H.IsTriangulated :=
-    (quasicoherentDualityAdjunction g hg.srcQc hg.srcQs
-      hg.tgtQs).isTriangulated_rightAdjoint
-  have : K.IsTriangulated :=
-    (quasicoherentDerivedModuleAdjunction B S hS k hk.qc hk.qs).isTriangulated_leftAdjoint
+  have := (quasicoherentDualityAdjunction g hg.srcQc hg.srcQs hg.tgtQs).isTriangulated_rightAdjoint
+  have := (quasicoherentDerivedModuleAdjunction B S hS k hk.qc hk.qs).isTriangulated_leftAdjoint
   have hK : PreservesColimitsOfShape (Discrete J) K := preservesCoproducts_pullQc k hk.qc hk.qs J
   suffices ∀ F : J → Space.QuasicoherentDerivedCategory.{u, u} B S hS Z.1 Z.2,
       IsIso (K.map (sigmaComparison H F)) from
@@ -303,10 +293,9 @@ theorem preservesCoproducts_upperTimes_comp_pullQc_of_isEtale (hg : IsQcqsHom g)
     @preservesColimit_of_iso_diagram _ _ _ _ _ _ (Discrete.functor fun j ↦ TE.obj (F j)) _ (H ⋙ K)
       (Discrete.natIso fun _ ↦ Iso.refl _)
       (preservesColimit_tensorQcBi_of_isEtale (H ⋙ K) hZqc hθq hθ hθs E F)
-  have : PreservesColimit (Discrete.functor F) (TE ⋙ H ⋙ K) := inferInstance
   exact isIso_sigmaComparison_of_preservesColimit _ F (@preservesColimit_of_natIso _ _ _ _ _ _
     (Discrete.functor F) (TE ⋙ H ⋙ K) (H ⋙ R ⋙ K)
-    (Functor.isoWhiskerRight (chiIsoOfPerf g hg E hE).symm K) this)
+    (Functor.isoWhiskerRight (chiIsoOfPerf g hg E hE).symm K) inferInstance)
 
 end Cover
 

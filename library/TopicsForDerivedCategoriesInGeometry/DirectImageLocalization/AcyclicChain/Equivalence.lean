@@ -113,6 +113,35 @@ private theorem idealSmul_kernelIdealSheaf_eq_bot (hI : IsAcyclicChain f I) {n :
       ((baseIdealSheaf_comp_schemeSpaceMap p c _).symm.trans
         (congrArg (baseIdealSheaf · _) hpc)))).trans h₁
 
+omit [IsLocalRing Γ((toScheme B S hS).obj U, ⊤)] [IsAffine ((toScheme B S hS).obj U)] in
+/-- The square of a morphism `p` over `c` and that of `p'` over `q` compose. -/
+private lemma comp_schemeSpaceMap_comp_eq {Z Z' : AlgebraicSpaces B S hS}
+    {V V' : BigFppfOver B S hS} {c : V ⟶ U} {q : V' ⟶ V}
+    {p : Z ⟶ Affine.space V} {p' : Z' ⟶ Affine.space V'} {j : Z' ⟶ Z}
+    {h : Z ⟶ Y} (hp' : p' ≫ schemeSpaceMap q = j ≫ p) (hp : p ≫ schemeSpaceMap c = h ≫ f) :
+    p' ≫ schemeSpaceMap (q ≫ c) = (j ≫ h) ≫ f :=
+  (congrArg (p' ≫ ·) ((schemeSpaceFunctor B S hS).map_comp _ _)).trans
+    ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ schemeSpaceMap c) hp').trans
+      ((Category.assoc _ _ _).trans ((congrArg (j ≫ ·) hp).trans (Category.assoc _ _ _).symm))))
+
+omit [IsLocalRing Γ((toScheme B S hS).obj U, ⊤)] [IsAffine ((toScheme B S hS).obj U)] in
+/-- The functions which vanish after pullback to `V` and `Z` are those which vanish on `Z`. -/
+private lemma comap_ker_globalFunctionsOfMap {Z : AlgebraicSpaces B S hS} {V : BigFppfOver B S hS}
+    {c : V ⟶ U} {p : Z ⟶ Affine.space V} {g : Z ⟶ Affine.space U} (w : p ≫ schemeSpaceMap c = g) :
+    (RingHom.ker (globalFunctionsOfMap p)).comap ((toScheme B S hS).map c).appTop.hom =
+      RingHom.ker (globalFunctionsOfMap g) := by
+  ext a
+  have he := globalFunctionsOfMap_apply_eq (p := p) (c := c) (g := g) w a
+  exact ⟨fun ha ↦ he.trans ha, fun ha ↦ he.symm.trans ha⟩
+
+/-- A quotient of a local ring by a proper ideal is local. -/
+private lemma isLocalRing_of_surjective_of_ker_le {A A' : Type*} [CommRing A] [CommRing A']
+    [IsLocalRing A] {φ : A →+* A'} (hφ : Function.Surjective φ)
+    (h : RingHom.ker φ ≤ maximalIdeal A) : IsLocalRing A' :=
+  have : Nontrivial A' := (subsingleton_or_nontrivial _).resolve_left fun _ ↦
+    (maximalIdeal.isMaximal A).ne_top (top_le_iff.1 (le_trans (fun _ _ ↦ Subsingleton.elim _ _) h))
+  .of_surjective' _ hφ
+
 /-- Let `h : Z ⟶ Y` be the closed immersion with ideal `Iₙ₊₁`, and let `f ∘ h` factor as a proper
 morphism `p : Z ⟶ Spec R'` followed by the closed immersion `Spec R' ⟶ Spec R` whose ideal is the
 kernel of `R ⟶ Γ(Z, 𝒪_Z)`.  Then `Φ_p` is an equivalence. -/
@@ -127,25 +156,20 @@ private theorem isEquivalence_quotientPushTop_of_isAcyclicChain (hf : IsProperHo
     (hpc : p ≫ schemeSpaceMap c = h ≫ f) : (quotientPushTop p hU' hp).IsEquivalence := by
   induction n generalizing Z U' with
   | zero =>
-    have hm := hk.trans (hI.ker_eq_maximalIdeal hh)
     have : (RingHom.ker ((toScheme B S hS).map c).appTop.hom).IsMaximal :=
-      hm ▸ maximalIdeal.isMaximal _
+      (hk.trans (hI.ker_eq_maximalIdeal hh)) ▸ maximalIdeal.isMaximal _
     exact isEquivalence_quotientPushTop_of_isField hU' p hp
       (hI.isStructureUnitIso hf hu le_rfl hc hh hs hk hp hpc)
       ((RingHom.quotientKerEquivOfSurjective hs).symm.toMulEquiv.isField
         ((Ideal.Quotient.maximal_ideal_iff_isField_quotient _).1 this))
   | succ n ih =>
     have hle := hI.ker_le_maximalIdeal (Nat.le_add_left 1 _) hh
-    have : Nontrivial Γ((toScheme B S hS).obj U', ⊤) := by
-      refine (subsingleton_or_nontrivial _).resolve_left fun h0 ↦
-        (maximalIdeal.isMaximal Γ((toScheme B S hS).obj U, ⊤)).ne_top (top_le_iff.1 ?_)
-      exact le_trans (fun a _ ↦ Subsingleton.elim _ _) (hk.le.trans hle)
-    have : IsLocalRing Γ((toScheme B S hS).obj U', ⊤) := .of_surjective' _ hs
+    have := isLocalRing_of_surjective_of_ker_le hs (hk.le.trans hle)
     obtain ⟨Z', h', hc', hh'⟩ := hI.exists_kernelIdealSheaf_eq (n + 1)
     obtain ⟨j, rfl⟩ := exists_comp_eq_of_kernelIdealSheaf_le B S hS h hc h'
       (hh.le.trans ((hI.antitone (Nat.le_succ _)).trans hh'.ge))
-    have hj : IsClosedImmersion B S hS j.hom := isClosedImmersion_of_comp_of_isSeparated B S hS
-      j.hom h.hom hc' (isSeparated_of_isClosedImmersion B S hS _ hc)
+    have hj := isClosedImmersion_of_comp_of_isSeparated B S hS j.hom h.hom hc'
+      (isSeparated_of_isClosedImmersion B S hS _ hc)
     let J := RingHom.ker (globalFunctionsOfMap (j ≫ p))
     obtain ⟨p', hp', -⟩ := (existsUnique_comp_specQuotientHom_eq (j ≫ p) J le_rfl).1
     obtain ⟨hpr, H⟩ := isEquivalence_quotientPushTop_of_isClosedImmersion hU' p hp
@@ -153,18 +177,13 @@ private theorem isEquivalence_quotientPushTop_of_isAcyclicChain (hf : IsProperHo
       (idealSmul_kernelIdealSheaf_eq_bot hI hc hh hh' hs hpc) p' hp'
     have hU'' := isNoetherianSpace_specQuotient hU' J
     have hpc' : p' ≫ schemeSpaceMap (specQuotientSiteHom B S hS U' J ≫ c) = (j ≫ h) ≫ f :=
-      (congrArg (p' ≫ ·) ((schemeSpaceFunctor B S hS).map_comp _ _)).trans
-        ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ schemeSpaceMap c) hp').trans
-          ((Category.assoc _ _ _).trans ((congrArg (j ≫ ·) hpc).trans
-            (Category.assoc _ _ _).symm))))
+      comp_schemeSpaceMap_comp_eq hp' hpc
     obtain ⟨hs', hk'⟩ := surjective_and_ker_specQuotientSiteHom_comp hs J
     have : IsAffine ((toScheme B S hS).obj (specQuotientOverSite B S hS U' J)) :=
       inferInstanceAs (IsAffine (Spec _))
-    refine H hU'' hpr (ih hc' hh' hs' (hk'.trans ?_) hU'' hpr hpc')
-    ext a
-    have he := globalFunctionsOfMap_apply_eq (p := j ≫ p) (c := c) (g := (j ≫ h) ≫ f)
-      ((Category.assoc _ _ _).trans ((congrArg (j ≫ ·) hpc).trans (Category.assoc _ _ _).symm)) a
-    exact ⟨fun ha ↦ he.trans ha, fun ha ↦ he.symm.trans ha⟩
+    exact H hU'' hpr (ih hc' hh' hs' (hk'.trans (comap_ker_globalFunctionsOfMap
+      ((Category.assoc _ _ _).trans ((congrArg (j ≫ ·) hpc).trans (Category.assoc _ _ _).symm))))
+      hU'' hpr hpc')
 
 /-- Let `h : Z ⟶ Y` be the closed immersion with ideal `Iⱼ`, where `j ≥ 1`, and let `J` be the
 kernel of `R ⟶ Γ(Z, 𝒪_Z)`.  If `p : Z ⟶ Spec (R / J)` is the morphism induced by `f`, then

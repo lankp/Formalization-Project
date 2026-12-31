@@ -45,7 +45,7 @@ K-injective complex `I` with quasi-coherent cohomology, `H^q(ε_* I) = ε_* H^q(
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open DCAG.Cohomology.DerivedPullbackOfToposHom
 open DCAG.Cohomology.DerivedPushforward (pullbackAdjPushforwardMapHomotopy pushforwardMapHomotopy)
-open DCAG.Cohomology.DerivedPushforward (derivedPushforward pushforwardOnHomotopy sourceQuasiIso)
+open DCAG.Cohomology.DerivedPushforward (derivedPushforward pushforwardOnHomotopy moduleQuasiIso)
 
 universe u
 
@@ -256,7 +256,7 @@ theorem isIso_representedZariskiDerivedPushforwardUnit_app_of_isKInjective
       (pushforwardOnHomotopy (X := smallEtaleRingedTopos B S hS (representedSpace U))
         (Y := (representedScheme B S hS U).zariskiRingedTopos)
         (representedZariskiRingedToposHom B S hS U))
-      DerivedCategory.Qh (sourceQuasiIso (smallEtaleRingedTopos B S hS (representedSpace U)))).app
+      DerivedCategory.Qh (moduleQuasiIso (smallEtaleRingedTopos B S hS (representedSpace U)))).app
         ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I)) :=
   DCAG.Cohomology.UnboundedComplexes.isIso_app_of_isKInjective
     (pushforwardOnHomotopy (X := smallEtaleRingedTopos B S hS (representedSpace U))

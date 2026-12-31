@@ -116,6 +116,15 @@ theorem ringSheafMap_squareRingMapRight
     (Φ.map_id ((uX.sheafPushforwardContinuous (Type w) JX JX').obj (Sheaf.ringSheaf O')))).trans
       (Category.comp_id _))).trans (Category.comp_id _)
 
+/-- Two restrictions of scalars after two functors are one after their composition. -/
+theorem comp_restrictScalars_comp_restrictScalars {𝒜 ℬ 𝒞 : Type*} [Category 𝒜] [Category ℬ]
+    [Category 𝒞] {J : GrothendieckTopology 𝒞} {R₁ R₂ R₃ : Sheaf J RingCat.{w}} (F : 𝒜 ⥤ ℬ)
+    (G : ℬ ⥤ SheafOfModules.{w} R₃) (φ : R₂ ⟶ R₃) (ψ : R₁ ⟶ R₂) :
+    F ⋙ ((G ⋙ SheafOfModules.restrictScalars φ) ⋙ SheafOfModules.restrictScalars ψ) =
+      (F ⋙ G) ⋙ SheafOfModules.restrictScalars (ψ ≫ φ) :=
+  (congrArg (F ⋙ G ⋙ ·) (RingedToposModules.restrictScalars_comp _ _)).trans
+    (Functor.assoc _ _ _).symm
+
 /-- The left way around the square, as one transport. -/
 noncomputable def squareLeftIso (σ' : R' ⟶ pullbackRingSheaf JY' Φ' O') :
     (pullbackModuleFunctor JY' Φ' O' ⋙ SheafOfModules.restrictScalars σ') ⋙
@@ -129,22 +138,6 @@ noncomputable def squareLeftIso (σ' : R' ⟶ pullbackRingSheaf JY' Φ' O') :
           ((uY.sheafPushforwardContinuous RingCat.{w} JY JY').map σ')) :=
     (Functor.assoc _ _ _).trans (congrArg (pullbackModuleFunctor JY' Φ' O' ⋙ ·)
       (restrictScalars_comp_restrictionModules JY JY' uY (pullbackRingSheaf JY' Φ' O') σ'))
-  have e₂ : pullbackModuleFunctor JY' Φ' O' ⋙
-        ((pullbackModuleFunctor JY (uY.sheafPushforwardContinuous (Type w) JY JY')
-          (pullbackRingSheaf JY' Φ' O') ⋙ SheafOfModules.restrictScalars
-            (restrictionRingIso JY JY' uY (pullbackRingSheaf JY' Φ' O')).inv) ⋙
-          SheafOfModules.restrictScalars
-            ((uY.sheafPushforwardContinuous RingCat.{w} JY JY').map σ')) =
-      (pullbackModuleFunctor JY' Φ' O' ⋙
-          pullbackModuleFunctor JY (uY.sheafPushforwardContinuous (Type w) JY JY')
-            (pullbackRingSheaf JY' Φ' O')) ⋙
-        SheafOfModules.restrictScalars
-          ((uY.sheafPushforwardContinuous RingCat.{w} JY JY').map σ' ≫
-            (restrictionRingIso JY JY' uY (pullbackRingSheaf JY' Φ' O')).inv) :=
-    (congrArg (pullbackModuleFunctor JY' Φ' O' ⋙ ·)
-      ((Functor.assoc _ _ _).trans (congrArg (pullbackModuleFunctor JY
-            (uY.sheafPushforwardContinuous (Type w) JY JY') (pullbackRingSheaf JY' Φ' O') ⋙ ·)
-        (RingedToposModules.restrictScalars_comp _ _)))).trans (Functor.assoc _ _ _).symm
   have e₃ : (pullbackModuleFunctor JY (Φ' ⋙ uY.sheafPushforwardContinuous (Type w) JY JY') O' ⋙
           SheafOfModules.restrictScalars (pullbackRingSheafCompIso JY JY'
             (uY.sheafPushforwardContinuous (Type w) JY JY') Φ' O').hom) ⋙
@@ -161,7 +154,7 @@ noncomputable def squareLeftIso (σ' : R' ⟶ pullbackRingSheaf JY' Φ' O') :
       (Functor.isoWhiskerRight (restrictionModulesIso JY JY' uY (pullbackRingSheaf JY' Φ' O'))
         (SheafOfModules.restrictScalars
           ((uY.sheafPushforwardContinuous RingCat.{w} JY JY').map σ'))) ≪≫
-    eqToIso e₂ ≪≫
+    eqToIso (comp_restrictScalars_comp_restrictScalars _ _ _ _) ≪≫
     Functor.isoWhiskerRight (pullbackModuleCompIso JY JY'
         (uY.sheafPushforwardContinuous (Type w) JY JY') Φ' O')
       (SheafOfModules.restrictScalars
@@ -187,21 +180,6 @@ noncomputable def squareRightIso
           pullbackModuleFunctor JY Φ
             ((uX.sheafPushforwardContinuous RingCat.{w} JX JX').obj O')) ⋙
           SheafOfModules.restrictScalars σ) := rfl
-  have e₂ : pullbackModuleFunctor JX (uX.sheafPushforwardContinuous (Type w) JX JX') O' ⋙
-        ((pullbackModuleFunctor JY Φ
-            (pullbackRingSheaf JX (uX.sheafPushforwardContinuous (Type w) JX JX') O') ⋙
-          SheafOfModules.restrictScalars
-            (pullbackRingSheafMap JY Φ (restrictionRingIso JX JX' uX O').inv)) ⋙
-          SheafOfModules.restrictScalars σ) =
-      (pullbackModuleFunctor JX (uX.sheafPushforwardContinuous (Type w) JX JX') O' ⋙
-          pullbackModuleFunctor JY Φ
-            (pullbackRingSheaf JX (uX.sheafPushforwardContinuous (Type w) JX JX') O')) ⋙
-        SheafOfModules.restrictScalars
-          (σ ≫ pullbackRingSheafMap JY Φ (restrictionRingIso JX JX' uX O').inv) :=
-    (congrArg (pullbackModuleFunctor JX (uX.sheafPushforwardContinuous (Type w) JX JX') O' ⋙ ·)
-      ((Functor.assoc _ _ _).trans (congrArg (pullbackModuleFunctor JY Φ
-            (pullbackRingSheaf JX (uX.sheafPushforwardContinuous (Type w) JX JX') O') ⋙ ·)
-        (RingedToposModules.restrictScalars_comp _ _)))).trans (Functor.assoc _ _ _).symm
   have e₃ : (pullbackModuleFunctor JY (uX.sheafPushforwardContinuous (Type w) JX JX' ⋙ Φ) O' ⋙
           SheafOfModules.restrictScalars (pullbackRingSheafCompIso JY JX Φ
             (uX.sheafPushforwardContinuous (Type w) JX JX') O').hom) ⋙
@@ -212,13 +190,12 @@ noncomputable def squareRightIso
     (Functor.assoc _ _ _).trans (congrArg (pullbackModuleFunctor JY
       (uX.sheafPushforwardContinuous (Type w) JX JX' ⋙ Φ) O' ⋙ ·)
         (RingedToposModules.restrictScalars_comp _ _))
-  Functor.isoWhiskerRight (restrictionModulesIso JX JX' uX O') _ ≪≫
-    eqToIso e₁ ≪≫
+  Functor.isoWhiskerRight (restrictionModulesIso JX JX' uX O') _ ≪≫ eqToIso e₁ ≪≫
     Functor.isoWhiskerLeft
       (pullbackModuleFunctor JX (uX.sheafPushforwardContinuous (Type w) JX JX') O')
       (Functor.isoWhiskerRight (pullbackModuleFunctorRestrictScalarsIso JY Φ
         (restrictionRingIso JX JX' uX O').inv).symm (SheafOfModules.restrictScalars σ)) ≪≫
-    eqToIso e₂ ≪≫
+    eqToIso (comp_restrictScalars_comp_restrictScalars _ _ _ _) ≪≫
     Functor.isoWhiskerRight (pullbackModuleCompIso JY JX Φ
         (uX.sheafPushforwardContinuous (Type w) JX JX') O')
       (SheafOfModules.restrictScalars

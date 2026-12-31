@@ -78,7 +78,7 @@ theorem compactSpace_of_quasiCompact_toLimitScheme [EssentiallySmall.{u} I] {X :
   QuasiCompact.compactSpace_of_compactSpace f
 
 /-- A scheme quasi-separated over the limit of a limit-Noetherian situation is quasi-separated. -/
-theorem quasiSeparatedSpace_of_quasiSeparated_toLimitScheme [EssentiallySmall.{u} I]
+theorem quasiSeparatedSpace_of_quasiSeparated_toLimitScheme
     {X : Scheme.{u}} (f : X ⟶ D.limitScheme) [QuasiSeparated f] : QuasiSeparatedSpace X :=
   have := D.quasiSeparatedSpace_limitScheme
   AlgebraicGeometry.quasiSeparatedSpace_of_quasiSeparated f

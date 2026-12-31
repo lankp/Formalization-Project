@@ -19,7 +19,6 @@ public import Preliminaries.CohomologyOnSites.TorAmplitude.Basic
 public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
 public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
-public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorEssentiallySmall
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackUnitGenerators
 public import Preliminaries.ModulesOnSites.Sheaf.ZeroLocality
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars

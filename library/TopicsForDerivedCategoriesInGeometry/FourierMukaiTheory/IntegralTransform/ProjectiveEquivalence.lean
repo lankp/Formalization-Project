@@ -163,10 +163,8 @@ theorem exists_kernel_isEquivalenceOn_boundedCoherentDerived
         (DCAG.Duality.derivedQuasiCoherent B.left) (fourierMukai A.hom B.hom E) ∧
       DCAG.CategoricalPreliminaries.IsEquivalenceOn (boundedCoherentDerived A.left)
         (boundedCoherentDerived B.left) (fourierMukai A.hom B.hom E) := by
-  have : IsNoetherian A.left :=
-    isNoetherian_of_locallyOfFiniteType A.hom
-  have : IsNoetherian B.left :=
-    isNoetherian_of_locallyOfFiniteType B.hom
+  have : IsNoetherian A.left := isNoetherian_of_locallyOfFiniteType A.hom
+  have : IsNoetherian B.left := isNoetherian_of_locallyOfFiniteType B.hom
   let e := Φ.asEquivalence
   have : e.functor.CommShift ℤ := ‹Φ.CommShift ℤ›
   have hperf := Scheme.Modules.isPerfect_obj_iff_of_isEquivalence A.hom B.hom e

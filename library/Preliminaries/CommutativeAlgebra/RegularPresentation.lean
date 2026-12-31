@@ -54,7 +54,7 @@ namespace IsGlobalCompleteIntersection
 
 variable {k : Type*} [Field k] {S : Type*} [CommRing S] [Algebra k S]
 
-private theorem topologicalKrullDimAt_eq_natCast_sub [Algebra.FiniteType k S] {n c : ℕ}
+private theorem topologicalKrullDimAt_eq_natCast_sub {n c : ℕ}
     (f : Fin c → MvPolynomial (Fin n) k)
     (e : S ≃ₐ[k] MvPolynomial (Fin n) k ⧸ Ideal.span (Set.range f))
     (hdim : ringKrullDim S = ((n - c : ℕ) : WithBot ℕ∞)) (x : PrimeSpectrum S) :

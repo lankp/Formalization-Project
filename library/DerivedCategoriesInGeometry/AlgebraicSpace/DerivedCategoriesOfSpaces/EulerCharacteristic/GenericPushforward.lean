@@ -239,6 +239,13 @@ private theorem exists_isCoherent_forall_exists_hom_hom {P Q : AlgebraicSpaces B
       (isCoherent_higherDirectImage_of_isProper B S hS _ hf hW.2.2 G hG q)
       (Module.finrank_zero_of_subsingleton (R := r.carrier) (M := fieldCohomology b F q)) _
 
+/-- The direct image of a module has no cohomology in negative degrees. -/
+private lemma isZero_homology_push_single (f : Y ⟶ X) (G : Space.Modules.{u, u} B S hS Y.1 Y.2)
+    {q : ℤ} (hq : q < 0) : IsZero ((DerivedCategory.homologyFunctor _ q).obj
+      ((push f).obj ((DerivedCategory.singleFunctor _ 0).obj G))) := by
+  have := Perfectness.isGE_push f ((singleAt Y 0).obj G) 0 inferInstance
+  exact DerivedCategory.isZero_of_isGE ((push f).obj ((singleAt Y 0).obj G)) 0 q hq
+
 /-- **Lemma 3.10** (`lem:triangulated-generic-pushforward`): let `f : Y ⟶ X` be a proper morphism of
 Noetherian algebraic spaces and `i : W ⟶ X` an integral closed subspace with generic point `η`,
 whose image in `X` is represented by a monomorphism `r : Spec κ ⟶ X`.  Let `F` be a coherent module
@@ -304,7 +311,7 @@ theorem exists_isCoherent_forall_homology_push_iso (hX : IsNoetherianSpace X) {f
   have hiso (q : ℤ) := nonempty_homology_push_iso (pullback.condition (f := f) (g := i)) hi' hi hf'
     ((Duality.coh_iff_isCoherent _ G).2 hG) q
   refine ⟨(modulePushforward B S hS (pullback.fst f i)).obj G, T, ?_, ?_, hT, hTu, fun q ↦ ?_,
-    fun q hq ↦ ?_⟩
+    fun q hq ↦ isZero_homology_push_single f _ hq⟩
   · exact isCoherent_modulePushforward_of_isClosedImmersion B S hS hY.2.2 _ hi' _ hG
   · refine supportOfSheaf_modulePushforward_subset_of_isClosed B S hS _ G _
       ((isClosedEmbedding_ptsMap_of_isClosedImmersion i hi).isClosed_range.preimage
@@ -314,10 +321,5 @@ theorem exists_isCoherent_forall_homology_push_iso (hX : IsNoetherianSpace X) {f
     exact ⟨_, M, c, d, isCoherent_higherDirectImage_of_isProper B S hS _ hf' hW.2.2 G hG q, hM,
       (hiso q).map (· ≪≫ (modulePushforward B S hS i).mapIso
         (homologyPushSingleIso (pullback.snd f i) G q)), h⟩
-  · have := Perfectness.isGE_push f
-      ((singleAt Y 0).obj ((modulePushforward B S hS (pullback.fst f i)).obj G)) 0 inferInstance
-    exact DerivedCategory.isZero_of_isGE
-      ((push f).obj ((singleAt Y 0).obj ((modulePushforward B S hS (pullback.fst f i)).obj G)))
-      0 q hq
 
 end DCAG.AlgebraicSpace

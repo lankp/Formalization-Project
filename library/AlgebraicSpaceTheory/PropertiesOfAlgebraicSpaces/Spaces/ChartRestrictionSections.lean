@@ -160,7 +160,7 @@ theorem isQuasicoherentOnSite_chartSchemeSmallEtaleModule (M : Modules.{u, u} B 
     (chartSchemeSmallEtaleModule B S hS X M A).IsQuasicoherentOnSite := by
   have hlift : (SheafOfModules.uliftForPresentation.{u + 1, u, u, u, u} M).IsQuasicoherentOnSite :=
     SheafOfModules.IsQuasicoherentOnSite.of_iso
-      (SheafOfModules.uliftForPresentationSelfIso.{u + 1, u, u, u} M).symm hM
+      (SheafOfModules.uliftForPresentationSelfIso.{u + 1, u, u, u, u} M).symm hM
   exact (isQuasicoherentOnSite_representedSmallEtaleModule_iff B S hS
     (chartFppfObject B S hS X A) (chartSchemeSmallEtaleModule B S hS X M A)).1
     (SheafOfModules.IsQuasicoherentOnSite.of_iso

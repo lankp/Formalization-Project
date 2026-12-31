@@ -61,7 +61,7 @@ irreducible. Let `U ⊆ X` and `U' ⊆ X'` be opens which are isomorphic over `Y
 the fibres over `η` are dense. Then `f` has geometrically irreducible fibres over a nonempty open
 subscheme of `Y`. -/
 theorem exists_open_geometricallyIrreducible_of_denseOpenIso {X X' Y : Scheme.{u}}
-    (f : X ⟶ Y) (f' : X' ⟶ Y) [IrreducibleSpace Y] [LocallyOfFiniteType f] [QuasiCompact f]
+    (f : X ⟶ Y) (f' : X' ⟶ Y) [LocallyOfFiniteType f] [QuasiCompact f]
     [LocallyOfFiniteType f'] [QuasiCompact f'] (U : X.Opens) (U' : X'.Opens)
     (e : U.toScheme ≅ U'.toScheme) (he : e.hom ≫ (U'.ι ≫ f') = U.ι ≫ f) {η : Y}
     (hη : IsGenericPoint η Set.univ) {W : Y.Opens} (hηW : η ∈ W)

@@ -62,7 +62,7 @@ degree-zero cohomology of `p ↦ P^p ⊗_O G` is that of `p ↦ (F[0])^p ⊗_O G
 
 The degree-one statement is bookkeeping: `G[1]` is `G[0]` shifted by `-1`, the derived tensor
 product commutes with that shift in its second variable
-(`DCAG.SheafOfModules.DerivedTensorProduct.commShift_right`), and `H¹` of a `(-1)`-shift is
+(`DCAG.SheafOfModules.DerivedTensorProduct.commShiftRight`), and `H¹` of a `(-1)`-shift is
 `H⁰`, the homology functors of the derived category forming a shift sequence.
 
 The statements are `Nonempty` of an isomorphism rather than a construction because the

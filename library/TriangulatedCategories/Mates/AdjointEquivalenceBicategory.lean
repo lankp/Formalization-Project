@@ -96,8 +96,7 @@ def postcompAdjunction (adj : CategoryTheory.Bicategory.Adjunction f g) (d : B) 
           naturality y y' η := by
             change η ▷ g ▷ f ≫ (α_ y' g f).hom ≫ y' ◁ adj.counit ≫ (ρ_ y').hom =
               ((α_ y g f).hom ≫ y ◁ adj.counit ≫ (ρ_ y).hom) ≫ η
-            rw [associator_naturality_left_assoc, ← whisker_exchange_assoc,
-              rightUnitor_naturality]
+            rw [associator_naturality_left_assoc, ← whisker_exchange_assoc, rightUnitor_naturality]
             simp only [Category.assoc] }
       left_triangle := by
         ext x

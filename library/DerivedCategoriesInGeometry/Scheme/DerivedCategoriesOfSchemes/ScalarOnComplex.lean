@@ -57,11 +57,6 @@ theorem functionToEnd_app_apply (c : Γ(X, ⊤)) (M : X.Modules) (V : X.Opens) (
     (((functionToEnd c).asHom.app M).app V) m =
       X.presheaf.map (homOfLE (le_top : V ≤ ⊤)).op c • m := rfl
 
-/-- The modules on a scheme form a linear category over its centre. -/
-@[instance_reducible]
-def linearCatCenter : Linear (CatCenter X.Modules) X.Modules :=
-  Linear.ofRingMorphism (RingHom.id _)
-
 attribute [local instance] linearCatCenter
 
 /-- The global function $c$ acts as zero on the object $E$ of $D(\mathcal{O}_X)$. -/

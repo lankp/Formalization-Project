@@ -130,7 +130,8 @@ theorem exists_curve_fiber_of_closedSupport_ne {X : Scheme.{u}} [IsNormal X] [Is
   have := hπ.connectedSpace_fiber x
   have hr : Set.range (π.fiberι x) = π ⁻¹' {x} := π.range_fiberι x
   obtain ⟨w, hw⟩ : ∃ w, D w ≠ 0 := by
-    by_contra! h
+    by_contra h
+    push Not at h
     exact hD0 (DFunLike.ext _ _ h)
   have hwS : w ∈ D.toRat.closedSupport :=
     AlgebraicCycle.mem_closedSupport_iff.2 ⟨w, by simpa using hw, specializes_rfl⟩

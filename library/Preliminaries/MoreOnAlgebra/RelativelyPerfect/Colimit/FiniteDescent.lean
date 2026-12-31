@@ -369,9 +369,8 @@ private theorem bijective_baseChangeRange.{u, v} {S : Type u} [CommRing S]
     simpa [baseChangeRange, hleft] using this
   · rintro ⟨_, w, rfl⟩
     refine ⟨r w, Subtype.ext ?_⟩
-    simp only [baseChangeRange, LinearMap.codRestrict_apply, r]
-    rw [← LinearMap.comp_apply, ← LinearMap.baseChange_comp]
-    rfl
+    exact (LinearMap.congr_fun (LinearMap.baseChange_comp e.rangeRestrict
+      (LinearMap.range e).subtype (A := T)) w).symm
 
 /-- Composition of linear maps is additive on the left. -/
 private lemma linearMap_sum_comp {S : Type*} [Ring S] {M N Q : Type*} [AddCommGroup M] [Module S M]
@@ -697,16 +696,143 @@ private lemma isBaseChange_of_semilinearMap {S T N N' : Type*} [CommRing S] [Com
   letI : IsScalarTower S T N' := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   IsBaseChange.of_equiv e he
 
-/-- The isomorphism `T ⊗ (S ⊗ M) ≅ T ⊗ M` extends `tensorProductMapSemilinear`. -/
-private lemma cancelBaseChange_one_tmul {A S T : Type*} [CommRing A] [CommRing S] [CommRing T]
-    [Algebra A S] [Algebra A T] (f : S →ₐ[A] T) (M : Type*) [AddCommGroup M] [Module A M] :
+/-- Restriction of `R ⊗ A₀`-modules to `R`. -/
+private lemma tmul_one_smul {R₀ R A₀ N : Type*} [CommRing R₀] [CommRing R] [CommRing A₀]
+    [Algebra R₀ R] [Algebra R₀ A₀] [AddCommGroup N] [Module (R ⊗[R₀] A₀) N] [Module R N]
+    [IsScalarTower R (R ⊗[R₀] A₀) N] (r : R) (x : N) : (r ⊗ₜ[R₀] (1 : A₀)) • x = r • x :=
+  IsScalarTower.algebraMap_smul (R ⊗[R₀] A₀) r x
+
+/-- An isomorphism `T ⊗ (S ⊗ M) ≅ T ⊗ M` extends `tensorProductMapSemilinear`. -/
+private lemma exists_linearEquiv_one_tmul_eq {A S T : Type*} [CommRing A] [CommRing S]
+    [CommRing T] [Algebra A S] [Algebra A T] (f : S →ₐ[A] T) (M : Type*) [AddCommGroup M]
+    [Module A M] :
     letI := f.toRingHom.toAlgebra
-    letI : IsScalarTower A S T := IsScalarTower.of_algebraMap_eq fun x ↦ (f.commutes x).symm
-    ∀ x : S ⊗[A] M, TensorProduct.AlgebraTensorModule.cancelBaseChange A S T T M (1 ⊗ₜ[S] x) =
-      tensorProductMapSemilinear f M x := by
+    ∃ e : T ⊗[S] (S ⊗[A] M) ≃ₗ[T] T ⊗[A] M, ∀ x, e (1 ⊗ₜ x) = tensorProductMapSemilinear f M x := by
   let := f.toRingHom.toAlgebra
-  let : IsScalarTower A S T := IsScalarTower.of_algebraMap_eq fun x ↦ (f.commutes x).symm
-  exact fun x ↦ (cancelBaseChange_tmul_eq_smul_rTensor 1 x).trans (one_smul _ _)
+  have : IsScalarTower A S T := .of_algebraMap_eq fun x ↦ (f.commutes x).symm
+  exact ⟨TensorProduct.AlgebraTensorModule.cancelBaseChange A S T T M,
+    fun x ↦ (cancelBaseChange_tmul_eq_smul_rTensor 1 x).trans (one_smul _ _)⟩
+
+/-- `tensorProductMapSemilinear` of the identity is the identity. -/
+private lemma tensorProductMapSemilinear_id {A S : Type*} [CommRing A] [CommRing S] [Algebra A S]
+    (f : S →ₐ[A] S) (hf : ∀ x, f x = x) (M : Type*) [AddCommGroup M] [Module A M]
+    (x : S ⊗[A] M) : tensorProductMapSemilinear f M x = x := by
+  obtain rfl : f = AlgHom.id A S := AlgHom.ext hf
+  exact LinearMap.rTensor_id_apply M S x
+
+/-- For a directed colimit `R` of algebras `S_j`, the module `R ⊗ M` is that of the `S_j ⊗ M`. -/
+private lemma tensorProductMapSemilinear_directedSystem {A : Type*} [CommRing A] {J : Type*}
+    [Preorder J] [Nonempty J] [IsDirectedOrder J] {S : J → Type*} [∀ j, CommRing (S j)]
+    [∀ j, Algebra A (S j)] (f : ∀ i j, i ≤ j → S i →ₐ[A] S j)
+    [DirectedSystem S fun i j h ↦ ⇑(f i j h)] {R : Type*} [CommRing R] [Algebra A R]
+    (g : ∀ j, S j →ₐ[A] R) (hfg : ∀ i j (h : i ≤ j) x, g j (f i j h x) = g i x)
+    (hg₁ : ∀ x, ∃ i y, g i y = x)
+    (hg₂ : ∀ i y, g i y = 0 → ∃ (j : J) (h : i ≤ j), f i j h y = 0)
+    (M : Type*) [AddCommGroup M] [Module A M] :
+    (∀ x, ∃ i y, tensorProductMapSemilinear (g i) M y = x) ∧
+      ∀ i y, tensorProductMapSemilinear (g i) M y = 0 →
+        ∃ (j : J) (h : i ≤ j), tensorProductMapSemilinear (f i j h) M y = 0 := by
+  let (j : J) : Algebra (S j) R := (g j).toRingHom.toAlgebra
+  have (j : J) : IsScalarTower A (S j) R := .of_algebraMap_eq fun x ↦ ((g j).commutes x).symm
+  have hM := DCAG.ColimitPresentation.FPModules.isModuleColimit f hfg hg₁ hg₂ M
+  exact ⟨hM.jointly_surjective, fun i y hy ↦
+    (hM.exists_eq_of_canonMod_eq i y 0 (hy.trans (map_zero _).symm)).imp
+      fun j ⟨h, hj⟩ ↦ ⟨h, hj.trans (map_zero (tensorProductMapSemilinear (f i j h) M))⟩⟩
+
+/-- The algebra `A → A ⊗ A₀` of Mathlib is that of the homomorphism `includeLeftRingHom`. -/
+private lemma includeLeftRingHom_toAlgebra {R₀ A₀ A : Type*} [CommRing R₀] [CommRing A₀]
+    [CommRing A] [Algebra R₀ A₀] [Algebra R₀ A] :
+    (Algebra.TensorProduct.includeLeftRingHom : A →+* A ⊗[R₀] A₀).toAlgebra =
+      Algebra.TensorProduct.leftAlgebra :=
+  Algebra.algebra_ext _ _ fun _ ↦ rfl
+
+/-- Flatness over `A` of an `A ⊗ A₀`-module, for the restriction along `includeLeftRingHom`. -/
+private lemma flat_of_compHom_includeLeftRingHom {R₀ A₀ A N : Type*} [CommRing R₀] [CommRing A₀]
+    [CommRing A] [Algebra R₀ A₀] [Algebra R₀ A] [AddCommGroup N] [Module (A ⊗[R₀] A₀) N]
+    [hN : Module A N] [IsScalarTower A (A ⊗[R₀] A₀) N]
+    (h : letI := Module.compHom N (Algebra.TensorProduct.includeLeftRingHom : A →+* A ⊗[R₀] A₀)
+      Module.Flat A N) : Module.Flat A N := by
+  have hm : Module.compHom N (Algebra.TensorProduct.includeLeftRingHom : A →+* A ⊗[R₀] A₀) = hN :=
+    Module.ext' _ _ tmul_one_smul
+  exact hm ▸ h
+
+/-- The square of `A → A'` and `A ⊗ A₀ → A' ⊗ A₀` is a pushout. -/
+private lemma isPushout_includeLeft {R₀ A₀ A A' : Type*} [CommRing R₀] [CommRing A₀] [CommRing A]
+    [CommRing A'] [Algebra R₀ A₀] [Algebra R₀ A] [Algebra R₀ A'] (a : A →ₐ[R₀] A')
+    (b : A ⊗[R₀] A₀ →+* A' ⊗[R₀] A₀)
+    (hb : ∀ x, b x = Algebra.TensorProduct.map a (AlgHom.id R₀ A₀) x) :
+    letI := a.toRingHom.toAlgebra
+    letI := b.toAlgebra
+    ∃ _ : IsScalarTower A (A ⊗[R₀] A₀) (A' ⊗[R₀] A₀),
+      Algebra.IsPushout A A' (A ⊗[R₀] A₀) (A' ⊗[R₀] A₀) := by
+  let := a.toRingHom.toAlgebra
+  let := b.toAlgebra
+  have : IsScalarTower R₀ A A' := .of_algebraMap_eq fun r ↦ (a.commutes r).symm
+  have ht : IsScalarTower A (A ⊗[R₀] A₀) (A' ⊗[R₀] A₀) := .of_algebraMap_eq fun x ↦ by
+    change (a x) ⊗ₜ[R₀] 1 = b (x ⊗ₜ[R₀] 1)
+    rw [hb, Algebra.TensorProduct.map_tmul, map_one]
+  refine ⟨ht, Algebra.IsPushout.tensorProduct_tensorProduct R₀ A₀ A A' ?_⟩
+  ext x
+  change b (1 ⊗ₜ[R₀] x) = 1 ⊗ₜ[R₀] x
+  rw [hb, Algebra.TensorProduct.map_tmul, map_one, AlgHom.id_apply]
+
+section DirectedSystem
+
+variable {R₀ : Type uR} [CommRing R₀] {A₀ : Type uA} [CommRing A₀] [Algebra R₀ A₀]
+  [Algebra.FinitePresentation R₀ A₀] {J : Type uK} [Preorder J] [Nonempty J] [IsDirectedOrder J]
+  {A : J → Type uR} [∀ j, CommRing (A j)] [∀ j, Algebra R₀ (A j)]
+  (a : ∀ i j, i ≤ j → A i →ₐ[R₀] A j) [ha : DirectedSystem A fun i j h ↦ ⇑(a i j h)]
+  {R : Type uR} [CommRing R] [Algebra R₀ R] (ρ : ∀ j, A j →ₐ[R₀] R)
+  {B₀ : Type (max uR uA)} [CommRing B₀] [∀ j, Algebra B₀ (A j ⊗[R₀] A₀)] [Algebra B₀ (R ⊗[R₀] A₀)]
+  (f : ∀ i j, i ≤ j → A i ⊗[R₀] A₀ →ₐ[B₀] A j ⊗[R₀] A₀)
+  [hs : DirectedSystem (fun j ↦ A j ⊗[R₀] A₀) fun i j h ↦ ⇑(f i j h)]
+  (g : ∀ j, A j ⊗[R₀] A₀ →ₐ[B₀] R ⊗[R₀] A₀)
+
+/-- Let `R` be the directed colimit of the `R₀`-algebras `A_j` and `R ⊗ A₀` that of the `A_j ⊗ A₀`,
+as algebras over `B₀`. A finitely presented `B₀`-module whose base change to `R ⊗ A₀` is flat over
+`R` is flat over some `A_j` after base change to `A_j ⊗ A₀`. -/
+private theorem exists_flat_tensorProduct_of_directedSystem
+    (hρ : ∀ i j (h : i ≤ j) x, ρ j (a i j h x) = ρ i x) (hρ₁ : ∀ x : R, ∃ i y, ρ i y = x)
+    (hρ₂ : ∀ i y, ρ i y = 0 → ∃ (j : J) (h : i ≤ j), a i j h y = 0)
+    (hf : ∀ i j h x, f i j h x = Algebra.TensorProduct.map (a i j h) (AlgHom.id R₀ A₀) x)
+    (hg : ∀ i x, g i x = Algebra.TensorProduct.map (ρ i) (AlgHom.id R₀ A₀) x)
+    (hfg : ∀ i j (h : i ≤ j) x, g j (f i j h x) = g i x) (hg₁ : ∀ x, ∃ i y, g i y = x)
+    (hg₂ : ∀ i y, g i y = 0 → ∃ (j : J) (h : i ≤ j), f i j h y = 0)
+    (M : Type uM) [AddCommGroup M] [Module B₀ M] [Module.FinitePresentation B₀ M]
+    [Module.Flat R ((R ⊗[R₀] A₀) ⊗[B₀] M)] :
+    ∃ i, Module.Flat (A i) ((A i ⊗[R₀] A₀) ⊗[B₀] M) := by
+  obtain ⟨hM₁, hM₂⟩ := tensorProductMapSemilinear_directedSystem f g hfg hg₁ hg₂ M
+  let γ (i : J) : A i →+* A i ⊗[R₀] A₀ := Algebra.TensorProduct.includeLeftRingHom
+  have hγ (i : J) (x : A i) : g i (γ i x) = ρ i x ⊗ₜ 1 := by simp [γ, hg]
+  obtain ⟨i, hi⟩ := (Module.Flat.exists_flat_models_and_eventually_flat.{uR, max uR uA,
+      max uR uA uM, uK, uR, max uR uA, max uR uA uM, uR, max uR uA, max uR uA uM}
+      (R := R) (S := R ⊗[R₀] A₀) (M := (R ⊗[R₀] A₀) ⊗[B₀] M)).2.2 J inferInstance inferInstance
+    inferInstance A (fun j ↦ A j ⊗[R₀] A₀) (fun j ↦ (A j ⊗[R₀] A₀) ⊗[B₀] M) (fun _ ↦ inferInstance)
+    (fun _ ↦ inferInstance) (fun _ ↦ inferInstance) (fun _ ↦ inferInstance)
+    (fun i j h ↦ (a i j h).toRingHom) (fun i j h ↦ (f i j h).toRingHom) ha hs γ
+    (fun i j h ↦ tensorProductMapSemilinear (f i j h) M) (fun i ↦ (ρ i).toRingHom)
+    (fun i ↦ (g i).toRingHom) (fun i ↦ (tensorProductMapSemilinear (g i) M).toAddMonoidHom)
+    (fun i j h ↦ RingHom.ext fun x ↦ by simp [γ, hf])
+    (fun i ↦ tensorProductMapSemilinear_id _
+      (DirectedSystem.map_self (f := fun i j h ↦ ⇑(f i j h)) (i := i)) M)
+    (fun i j l h h' ↦ tensorProductMapSemilinear_comp _ _ _
+      (DirectedSystem.map_map (f := fun i j h ↦ ⇑(f i j h)) h h') M)
+    (fun i j h ↦ funext (hρ i j h)) (fun i j h ↦ funext (hfg i j h))
+    (fun i j h ↦ tensorProductMapSemilinear_comp _ _ _ (hfg i j h) M)
+    (fun i ↦ RingHom.ext fun x ↦ (hγ i x).symm)
+    (fun i x m ↦ ((tensorProductMapSemilinear (g i) M).map_smulₛₗ _ _).trans
+      ((congrArg (· • _) (hγ i x)).trans (tmul_one_smul _ _)))
+    (fun i ↦ (tensorProductMapSemilinear (g i) M).map_smulₛₗ) hρ₁ hρ₂ hg₁ hg₂
+    hM₁ hM₂ (fun i ↦ by rw [includeLeftRingHom_toAlgebra]; infer_instance)
+    (fun _ ↦ inferInstance) (fun i j h ↦ by
+      obtain ⟨_, hp⟩ := isPushout_includeLeft (a i j h) (f i j h).toRingHom (hf i j h)
+      convert! hp using 1 <;> exact Algebra.algebra_ext _ _ fun _ ↦ rfl)
+    (fun i j h ↦ by
+      obtain ⟨e, he⟩ := exists_linearEquiv_one_tmul_eq (f i j h) M
+      exact isBaseChange_of_semilinearMap _ (tensorProductMapSemilinear (f i j h) M) e he)
+  exact ⟨i, flat_of_compHom_includeLeftRingHom (hi i le_rfl)⟩
+
+end DirectedSystem
 
 /-- A finitely presented module over `A_k` whose base change to `A` is flat over `R` is flat over
 `R_l` after base change to some `A_l`. -/
@@ -726,138 +852,27 @@ private theorem exists_stage_flat_baseChange {R₀ : Type uR} [CommRing R₀]
       Module.Flat (F.obj (G.obj l)) (stageAlgebra F A₀ (G.obj l) ⊗[stageAlgebra F A₀ (G.obj k)] M)
         := by
   classical
-  let R := c.pt ⊗[R₀] A₀
-  let Bk := stageAlgebra F A₀ (G.obj k)
   let := (stageToLimitMap c A₀ (G.obj k)).toAlgebra
   intro hflat
-  let := hflat
-  let := isDirectedOrder_upperSet k
-  let J := {l : K // k ≤ l}
-  let : Nonempty J := ⟨⟨k, le_rfl⟩⟩
-  let A : J → Type uR := fun l ↦ F.obj (G.obj l.1)
-  let B := fun l : J ↦ stageAlgebra F A₀ (G.obj l.1)
-  let := fun l : J ↦ (stageDirectedMap F A₀ G k l.1 l.2).toRingHom.toAlgebra
-  obtain ⟨f, hf₀, hsys, g, hg₀, hfg, hbij⟩ := stage_above_directLimit_lift_bijective hc A₀ G k
-  let := hsys
-  let : ∀ l : J, Algebra (B l) R := fun l ↦ (g l).toRingHom.toAlgebra
-  let : ∀ l : J, IsScalarTower Bk (B l) R := fun l ↦
-    IsScalarTower.of_algebraMap_eq fun x ↦ ((g l).commutes x).symm
-  obtain ⟨hBsurj, hBinj⟩ := (directLimit_algebra_lift_bijective_iff f g hfg).mp hbij
-  have hN := DCAG.ColimitPresentation.FPModules.isModuleColimit f hfg hBsurj hBinj M
-  let N := fun l : J ↦ B l ⊗[Bk] M
-  let a := fun (i j : J) (h : i ≤ j) ↦ (F.map (G.map (homOfLE h))).hom.toRingHom
-  let b := fun (i j : J) (h : i ≤ j) ↦ (f i j h).toRingHom
-  let n := fun (i j : J) (h : i ≤ j) ↦ tensorProductMapSemilinear (f i j h) M
-  let ν : ∀ i : J, N i →+ R ⊗[Bk] M := fun i ↦
-    (tensorProductMapSemilinear (g i) M).toAddMonoidHom
-  let ρ : ∀ i : J, A i →+* c.pt := fun i ↦ (c.ι.app (G.obj i.1)).hom.toRingHom
-  let σ := fun i : J ↦ (g i).toRingHom
-  let γ := fun i : J ↦ (Algebra.TensorProduct.includeLeftRingHom : A i →+* B i)
-  have ha : DirectedSystem A (fun i j h ↦ a i j h) := by
+  have := isDirectedOrder_upperSet k
+  have : Nonempty {l : K // k ≤ l} := ⟨⟨k, le_rfl⟩⟩
+  let (l : {l : K // k ≤ l}) := (stageDirectedMap F A₀ G k l.1 l.2).toRingHom.toAlgebra
+  obtain ⟨f, hf, hsys, g, hg, hfg, hbij⟩ := stage_above_directLimit_lift_bijective hc A₀ G k
+  obtain ⟨hg₁, hg₂⟩ := (directLimit_algebra_lift_bijective_iff f g hfg).mp hbij
+  let a (i j : {l : K // k ≤ l}) (h : i ≤ j) := (F.map (G.map (homOfLE h))).hom
+  have : DirectedSystem (fun l : {l : K // k ≤ l} ↦ F.obj (G.obj l.1)) fun i j h ↦ ⇑(a i j h) := by
     have := directedSystem_commAlgCat (G ⋙ F)
     let q := fun (i j : K) (h : i ≤ j) ↦ ⇑((G ⋙ F).map (homOfLE h)).hom
     exact ⟨fun i x ↦ DirectedSystem.map_self (f := q) (i := i.1) x,
       fun _ _ i hij hjl x ↦ DirectedSystem.map_map (f := q) (i := i.1) hij hjl x⟩
-  have hg : ∀ i j (h : i ≤ j), (γ j).comp (a i j h) = (b i j h).comp (γ i) := by
-    intro i j h
-    ext x
-    simp [γ, a, b, hf₀, stageDirectedMap]
-  have hσγ : ∀ i, (algebraMap c.pt R).comp (ρ i) = (σ i).comp (γ i) := by
-    intro i
-    ext x
-    simp [R, ρ, σ, γ, hg₀, stageToLimitMap]
-  have hγ : ∀ i, (γ i).toAlgebra = (Algebra.TensorProduct.leftAlgebra : Algebra (A i) (B i)) := by
-    intro i
-    apply Algebra.algebra_ext
-    intro x
-    rfl
-  have hν : ∀ i x, DCAG.FinitePresentation.ColimitDescent.canonMod
-      (fun j : J ↦ IsScalarTower.toAlgHom Bk (B j) R) M i x = ν i x := by
-    intro i x
-    rfl
-  have hn : ∀ i j (h : i ≤ j) x,
-      DCAG.FinitePresentation.ColimitDescent.transMod (fun i j h ↦ f i j h) M h x = n i j h x :=
-        by
-    intro i j h x
-    rfl
-  have h02 := (Module.Flat.exists_flat_models_and_eventually_flat.{uR, max uR uA, max uR uA uM,
-    uK, uR, max uR uA, max uR uA uM, uR, max uR uA, max uR uA uM}
-    (R := c.pt) (S := R) (M := R ⊗[Bk] M)).2.2
-  obtain ⟨i, hi⟩ := h02 J inferInstance inferInstance inferInstance A B N
-    (fun _ ↦ inferInstance) (fun _ ↦ inferInstance) (fun _ ↦ inferInstance) (fun _ ↦ inferInstance)
-    a b ha hsys γ n ρ σ ν hg
-    (fun i x ↦ by
-      have hf : f i i le_rfl = AlgHom.id Bk (B i) := AlgHom.ext fun x ↦
-        DirectedSystem.map_self (f := fun i j h ↦ ⇑(f i j h)) x
-      change LinearMap.rTensor M (f i i le_rfl).toLinearMap x = x
-      rw [hf, AlgHom.toLinearMap_id, LinearMap.rTensor_id_apply])
-    (fun i j l hij hjl x ↦ tensorProductMapSemilinear_comp _ _ _
-      (DirectedSystem.map_map (f := fun i j h ↦ ⇑(f i j h)) hij hjl) M x)
-    (by
-      intro i j h
-      funext x
-      exact congrArg (fun q : F.obj (G.obj i.1) ⟶ c.pt ↦ q.hom x) (c.w (G.map (homOfLE h))))
-    (by intro i j h; funext x; exact hfg i j h x)
-    (fun i j h x ↦ tensorProductMapSemilinear_comp _ _ _ (hfg i j h) M x)
-    hσγ
-    (by
-      intro i x m
-      calc
-        ν i (γ i x • m) = σ i (γ i x) • ν i m :=
-          (tensorProductMapSemilinear (g i) M).map_smulₛₗ _ _
-        _ = (algebraMap c.pt R) (ρ i x) • ν i m :=
-          congrArg (fun z : R ↦ z • ν i m) (RingHom.congr_fun (hσγ i) x).symm
-        _ = ρ i x • ν i m := IsScalarTower.algebraMap_smul R _ _)
-    (by intro i y m; exact (tensorProductMapSemilinear (g i) M).map_smulₛₗ y m)
-    (by
-      intro x
-      obtain ⟨l, hl, y, hy⟩ := exists_directed_stage_element hc G k x
-      exact ⟨⟨l, hl⟩, y, hy⟩)
-    (by
-      intro i y hy
-      obtain ⟨j, hij, hj⟩ := exists_directed_stage_eq_zero hc G y hy
-      exact ⟨⟨j, i.2.trans hij⟩, hij, hj⟩)
-    hBsurj hBinj
-    (by intro x; obtain ⟨i, y, hy⟩ := hN.jointly_surjective x; exact ⟨i, y, (hν i y).symm.trans hy⟩)
-    (by
-      intro i y hy
-      obtain ⟨j, hij, hj⟩ := hN.exists_eq_of_canonMod_eq i y 0 (by rw [hν, map_zero]; exact hy)
-      exact ⟨j, hij, by rw [hn, hn] at hj; exact hj.trans ((n i j hij).map_zero)⟩)
-    (by intro i; rw [hγ]; infer_instance)
-    (by intro i; infer_instance)
-    (by
-      intro i j h
-      let := (a i j h).toAlgebra
-      let : IsScalarTower R₀ (A i) (A j) :=
-        IsScalarTower.of_algebraMap_eq fun r ↦ ((F.map (G.map (homOfLE h))).hom.commutes r).symm
-      let := (b i j h).toAlgebra
-      have ht : IsScalarTower (A i) (B i) (B j) :=
-        IsScalarTower.of_algebraMap_eq fun x ↦ by
-          change (algebraMap (A i) (B j)) x = b i j h ((algebraMap (A i) (B i)) x)
-          change (a i j h x) ⊗ₜ[R₀] 1 = b i j h (x ⊗ₜ[R₀] 1)
-          exact RingHom.congr_fun (hg i j h) x
-      let := ht
-      have hp := @Algebra.IsPushout.tensorProduct_tensorProduct R₀ A₀ (A i) (A j)
-        _ _ _ _ _ _ _ _ _ ((b i j h).toAlgebra) ht (by
-        ext x
-        change f i j h (1 ⊗ₜ[R₀] x) = 1 ⊗ₜ[R₀] x
-        simp [hf₀, stageDirectedMap])
-      convert! hp using 1 <;> first
-      | (apply Algebra.algebra_ext; intro x; rfl))
-    (fun i j h ↦ by
-      let := (b i j h).toAlgebra
-      let : IsScalarTower Bk (B i) (B j) :=
-        IsScalarTower.of_algebraMap_eq fun x ↦ ((f i j h).commutes x).symm
-      exact isBaseChange_of_semilinearMap (b i j h) (n i j h)
-        (TensorProduct.AlgebraTensorModule.cancelBaseChange Bk (B i) (B j) (B j) M)
-        (cancelBaseChange_one_tmul (f i j h) M))
-  have hm : Module.compHom (N i) (γ i) = (inferInstance : Module (A i) (N i)) := by
-    apply Module.ext'
-    intro r x
-    exact IsScalarTower.algebraMap_smul (B i) r x
-  have hfi := hi i le_rfl
-  rw [hm] at hfi
-  exact ⟨i.1, i.2, hfi⟩
+  obtain ⟨i, hi⟩ := exists_flat_tensorProduct_of_directedSystem a
+    (fun i ↦ (c.ι.app (G.obj i.1)).hom) f g
+    (fun i j h x ↦ congrArg (fun q ↦ q.hom x) (c.w (G.map (homOfLE h))))
+    (fun x ↦ (exists_directed_stage_element hc G k x).elim fun l ⟨hl, y, hy⟩ ↦ ⟨⟨l, hl⟩, y, hy⟩)
+    (fun i y hy ↦ (exists_directed_stage_eq_zero hc G y hy).elim
+      fun j ⟨hij, hj⟩ ↦ ⟨⟨j, i.2.trans hij⟩, hij, hj⟩)
+    hf hg hfg hg₁ hg₂ M
+  exact ⟨i.1, i.2, hi⟩
 
 end EventualFlatness
 

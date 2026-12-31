@@ -120,9 +120,8 @@ lemma kerShortComplex_f_whiskerRight_apply (M : ModuleCat.{u} P.Ring) (x : P.ker
     ((kerShortComplex P).f ▷ M) x = (1 : P.Ring) ⊗ₜ[P.Ring] kerTensorMul P M x := by
   induction x using TensorProduct.inductionOn with
   | tmul i m =>
-    refine (ModuleCat.MonoidalCategory.whiskerRight_apply _ _ _ _).trans ?_
     rw [kerTensorMul_tmul, ← TensorProduct.smul_tmul, smul_eq_mul, mul_one]
-    rfl
+    exact ModuleCat.MonoidalCategory.whiskerRight_apply _ _ _ _
   | add x y hx hy =>
     exact (map_add ((kerShortComplex P).f ▷ M).hom x y).trans ((congrArg₂ (· + ·) hx hy).trans
       ((TensorProduct.tmul_add _ _ _).symm.trans

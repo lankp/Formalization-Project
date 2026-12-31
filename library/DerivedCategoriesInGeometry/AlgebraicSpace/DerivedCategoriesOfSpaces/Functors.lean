@@ -94,7 +94,7 @@ lemma pullTensorIso_inv (f : X ⟶ Y) (K L : D B S hS Y) :
 theorem isZero_tensorObj_left {X : AlgebraicSpaces B S hS} {E : D B S hS X} (hE : IsZero E)
     (F : D B S hS X) : IsZero (tensorObj E F) := by
   let T := smallEtaleDerivedTensorProduct B S hS X
-  let _ := T.commShift_left F
+  let _ := T.commShiftLeft F
   have := T.exact_left F
   exact (T.tensor.flip.obj F).map_isZero hE
 
@@ -102,7 +102,7 @@ theorem isZero_tensorObj_left {X : AlgebraicSpaces B S hS} {E : D B S hS X} (hE 
 theorem isZero_tensorObj_right {X : AlgebraicSpaces B S hS} (E : D B S hS X) {F : D B S hS X}
     (hF : IsZero F) : IsZero (tensorObj E F) := by
   let T := smallEtaleDerivedTensorProduct B S hS X
-  let _ := T.commShift_right E
+  let _ := T.commShiftRight E
   have := T.exact_right E
   exact (T.tensor.obj E).map_isZero hF
 

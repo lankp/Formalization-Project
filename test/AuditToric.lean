@@ -242,7 +242,7 @@ Mathlib alone; each must report only `propext`, `Classical.choice` and `Quot.sou
 #print axioms DCAG.FieldKernels.genericPoint_eq_fst_graphMap
 -- The local rings and the residue field at the generic point of a graph
 #print axioms DCAG.FieldKernels.functionFieldEquiv
-#print axioms DCAG.FieldKernels.functionFieldMap
+#print axioms AlgebraicGeometry.Scheme.Hom.functionFieldMap
 #print axioms DCAG.FieldKernels.genericGraphPoint
 -- The projections of the graph
 #print axioms DCAG.FieldKernels.fst_graphMap_apply

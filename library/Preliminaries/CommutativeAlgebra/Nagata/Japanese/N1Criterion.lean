@@ -125,9 +125,8 @@ theorem isFractionRing_of_span_eq_top {S : Type*} [CommRing S] {K : Type*} [Fiel
 be spanned over `K` by a finite set of elements integral over `S`. If every domain of finite type
 over `R` is N-1, then the integral closure of `S` in `L` is a finite `S`-module. -/
 theorem module_finite_integralClosure_of_forall_isN1 {R : Type*} [CommRing R] {S : Type*}
-    [CommRing S] [IsDomain S]
-    [Algebra R S] [Algebra.FiniteType R S] {K : Type*} [Field K] [Algebra S K] [IsFractionRing S K]
-    {L : Type u} [Field L] [Algebra K L] [Algebra S L] [IsScalarTower S K L]
+    [CommRing S] [Algebra R S] [Algebra.FiniteType R S] {K : Type*} [Field K] [Algebra S K]
+    [IsFractionRing S K] {L : Type u} [Field L] [Algebra K L] [Algebra S L] [IsScalarTower S K L]
     (H : ∀ (T : Type u) [CommRing T] [IsDomain T] [Algebra R T] [Algebra.FiniteType R T], IsN1 T)
     (s : Finset L) (hsint : ∀ x ∈ s, IsIntegral S x) (hspan : Submodule.span K (s : Set L) = ⊤) :
     Module.Finite S (integralClosure S L) := by

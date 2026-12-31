@@ -3,29 +3,31 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.QuasiAffineFlatChartDescent
-import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.OpenImmersionSurjectiveOnPointsIso
-import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RestrictSmallerBase
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FibreDegreeStratification
-import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.GroupoidInSpaces.PointwiseBaseChange
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.SpectrumOfCountableRing
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Thickening
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Immersions
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SectionOpenImmersion
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeNormalization
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Stacks.SmoothMonomorphismOpenImmersion
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.IndQuasiAffineFpqcSheaf
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.OverRat.Basic
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.MorphismToAffineScheme
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenImmersionCoverRepresentable
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceDeterminedByPoints
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Topologies.SpacesEtaleStructureMorphism
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Stacks.PresheafFibredCategory
-import Preliminaries.Categories.Monoidal.ActionGroupoid
-import Preliminaries.SitesAndSheaves.Localization.RelocalizeFibre
-import Preliminaries.Topology.Specialization.Lifting
-import SchemeTheory.Descent.AffineFlatChartCandidate
-import SchemeTheory.TopologiesOnSchemes.Fpqc.Subcanonical
+module
+
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.QuasiAffineFlatChartDescent
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.OpenImmersionSurjectiveOnPointsIso
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RestrictSmallerBase
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FibreDegreeStratification
+public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.GroupoidInSpaces.PointwiseBaseChange
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.SpectrumOfCountableRing
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Thickening
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Immersions
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SectionOpenImmersion
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeNormalization
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Stacks.SmoothMonomorphismOpenImmersion
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.IndQuasiAffineFpqcSheaf
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.OverRat.Basic
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.MorphismToAffineScheme
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenImmersionCoverRepresentable
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceDeterminedByPoints
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Topologies.SpacesEtaleStructureMorphism
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Stacks.PresheafFibredCategory
+public import Preliminaries.Categories.Monoidal.ActionGroupoid
+public import Preliminaries.SitesAndSheaves.Localization.RelocalizeFibre
+public import Preliminaries.Topology.Specialization.Lifting
+public import SchemeTheory.Descent.AffineFlatChartCandidate
+public import SchemeTheory.TopologiesOnSchemes.Fpqc.Subcanonical
 
 /-!
 # Examples of algebraic spaces over the rational numbers
@@ -45,6 +47,8 @@ site, since their rings are countable, and each is taken over itself.
 
 * [Lan26m] P. Lank, *Bondal–Orlov localization for klt type singularities*, Section 2.
 -/
+
+public section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 

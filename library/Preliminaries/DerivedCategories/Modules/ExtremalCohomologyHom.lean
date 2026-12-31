@@ -41,6 +41,13 @@ private theorem isIso_homologyFunctor_map_shift {E F : DerivedCategory C} (g : E
     IsIso ((homologyFunctor C b).map (g⟦n⟧')) :=
   (NatIso.isIso_map_iff ((homologyFunctor C 0).shiftIso n b a h) g).2 hg
 
+/-- A morphism is zero if it is on cohomology as a morphism of complexes in one degree. -/
+private theorem eq_zero_of_homologyFunctor_map_singleFunctor_map (b : ℤ) {M N : C} {f : M ⟶ N}
+    (h : (homologyFunctor C b).map ((singleFunctor C b).map f) = 0) : f = 0 := by
+  have := (NatIso.naturality_1 (singleFunctorCompHomologyFunctorIso C b) f).symm
+  rw [Functor.comp_map, h] at this
+  simpa using this
+
 /-- Let $E$ be an object of $D(\mathcal{A})$ with cohomology in the degrees $a, \dots, b$. A nonzero
 morphism $H^b(E) \to H^a(E)$ induces a nonzero morphism $E \to E[a - b]$. -/
 theorem exists_hom_shift_ne_zero_of_homology (E : DerivedCategory C) (a b : ℤ) [E.IsGE a]
@@ -75,12 +82,7 @@ theorem exists_hom_shift_ne_zero_of_homology (E : DerivedCategory C) (a b : ℤ)
     have := congrArg (homologyFunctor C b).map h
     simpa only [Functor.map_comp, Functor.map_zero, Preadditive.IsIso.comp_left_eq_zero,
       Preadditive.IsIso.comp_right_eq_zero] using this
-  have h1 : α.inv ≫ f ≫ β.inv = 0 := by
-    have := (NatIso.naturality_1 (singleFunctorCompHomologyFunctorIso C b)
-      (α.inv ≫ f ≫ β.inv)).symm
-    rw [Functor.comp_map, h0] at this
-    simpa using this
-  simpa using h1
+  simpa using eq_zero_of_homologyFunctor_map_singleFunctor_map b h0
 
 /-- Let $E$ be an object of $D(\mathcal{A})$ with cohomology in the degrees $a, \dots, b$, without
 nonzero morphisms $E \to E[i]$ for $i < 0$ and whose endomorphism ring is a field. If a nonzero

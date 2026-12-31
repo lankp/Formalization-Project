@@ -90,8 +90,8 @@ theorem isGE_smallEtaleDerivedTensor_tensor_single_of_isRetractOfFiniteFree
       (smallEtaleDerivedTensor B S hS X).flip.obj H ⋙
       (smallEtaleDerivedTensor B S hS X).flip.obj L ⋙
       DerivedCategory.homologyFunctor _ k).Additive := by
-    let := T.commShift_left H
-    let := T.commShift_left L
+    let := T.commShiftLeft H
+    let := T.commShiftLeft L
     have : ((smallEtaleDerivedTensor B S hS X).flip.obj H).Additive := by
       have := T.exact_left H
       exact (inferInstance : (T.tensor.flip.obj H).Additive)
@@ -124,8 +124,8 @@ theorem isGE_smallEtaleDerivedTensor_tensor_of_strictlyPerfect
       (((smallEtaleDerivedTensor B S hS X).obj (DerivedCategory.Q.obj P)).obj H)).obj L).IsGE
         (c + a) := by
   let T := smallEtaleDerivedTensorProduct B S hS X
-  let : ((smallEtaleDerivedTensor B S hS X).flip.obj H).CommShift ℤ := T.commShift_left H
-  let : ((smallEtaleDerivedTensor B S hS X).flip.obj L).CommShift ℤ := T.commShift_left L
+  let : ((smallEtaleDerivedTensor B S hS X).flip.obj H).CommShift ℤ := T.commShiftLeft H
+  let : ((smallEtaleDerivedTensor B S hS X).flip.obj L).CommShift ℤ := T.commShiftLeft L
   have : ((smallEtaleDerivedTensor B S hS X).flip.obj H).IsTriangulated := T.exact_left H
   have : ((smallEtaleDerivedTensor B S hS X).flip.obj L).IsTriangulated := T.exact_left L
   refine DCAG.ExtremalDegrees.isGE_map_Q_of_terms

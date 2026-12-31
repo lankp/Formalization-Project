@@ -18,9 +18,6 @@ preserves the distinguished triangles of the homotopy category.
 
 @[expose] public section
 
--- The terms of `Tot(G ⊗ F)` are compared with those of `mapBifunctor`, which agree after unfolding.
-set_option backward.isDefEq.respectTransparency false
-
 open CategoryTheory CategoryTheory.MonoidalCategory CategoryTheory.Limits
   CategoryTheory.Pretriangulated
 
@@ -130,6 +127,19 @@ theorem inr_comp_tleftCochainMappingConeIso_inv (G : CochainComplex C ℤ)
       (tleftCochain G).map (mappingCone.inr φ) := by
   simp only [tleftCochainMappingConeIso, tleftCochainMappingConeInv, mappingCone.inr_desc]
 
+/-- If `x ≫ y = -e⁻¹`, `a ≫ g = F(y) ≫ b` and `b ≫ k = v • (F(e) ≫ s ≫ t)` with `uv = 1`, then
+`(u • (F(x) ≫ a)) ≫ g ≫ k = -(s ≫ t)`. -/
+private theorem smul_map_comp_comp_of_eq_neg_inv {A B : Type*} [Category* A] [Category* B]
+    [Preadditive A] [Preadditive B] (F : A ⥤ B) [F.Additive] {X Y Z : A} (e : Y ≅ X) {x : X ⟶ Z}
+    {y : Z ⟶ Y} (h : x ≫ y = -e.inv) {V W W' W'' : B} {a : F.obj Z ⟶ W} {g : W ⟶ W'}
+    {b : F.obj Y ⟶ W'} (hg : a ≫ g = F.map y ≫ b) {k : W' ⟶ W''} {s : F.obj X ⟶ V} {t : V ⟶ W''}
+    {u v : ℤˣ} (hk : b ≫ k = v • (F.map e.hom ≫ s ≫ t)) (huv : u * v = 1) :
+    (u • (F.map x ≫ a)) ≫ g ≫ k = s ≫ (-t) := by
+  rw [Linear.units_smul_comp, Category.assoc, reassoc_of% hg, hk, Linear.comp_units_smul,
+    Linear.comp_units_smul, smul_smul, huv, one_smul, ← F.map_comp_assoc, h, F.map_neg,
+    Preadditive.neg_comp, ← F.map_comp_assoc, e.inv_hom_id, F.map_id, Category.id_comp,
+    Preadditive.comp_neg]
+
 omit [HasZeroObject C] in
 /-- On the first summand of the cone of `Tot(id_G ⊗ φ)`, the third morphism of the triangle of `φ`
 is minus the identification with the shift. -/
@@ -143,19 +153,14 @@ private theorem tleftCochainMap_inl_v_comp_mor₃ (G : CochainComplex C ℤ)
   apply HomologicalComplex.mapBifunctor.hom_ext
   intro p q hpq
   have hpq' : p + q = n + 1 := hpq
-  rw [ι_tleftCochainMap_v_assoc G _ hpq (by lia) (q' := q - 1) (by lia),
-    Linear.units_smul_comp, Category.assoc, ι_tleftCochain_map_assoc G _ (by lia)]
+  refine (ι_tleftCochainMap_v_assoc G _ hpq (by lia) (q' := q - 1) (by lia) _).trans ?_
   have hcs := ι_mapBifunctorShift₂Iso_hom_f G K (curriedTensor C) 1 p (q - 1) n
     (by lia) q (n + 1) (by lia) (by lia)
   have hinl := mappingCone.inl_v_triangle_mor₃_f φ q (q - 1) (by lia)
-  refine (congr(_ • $(((curriedTensor C).obj (G.X p)).map _ ≫= (_ ≫= hcs)))).trans ?_
-  have hK : (K.shiftFunctorObjXIso 1 (q - 1) q (by lia)).inv ≫
-      (K.shiftFunctorObjXIso 1 (q - 1) q (by lia)).hom = 𝟙 _ := Iso.inv_hom_id _
-  rw [← Functor.map_comp_assoc, hinl, Linear.comp_units_smul, ← Functor.map_comp_assoc,
-    Preadditive.neg_comp, hK, Functor.map_neg, CategoryTheory.Functor.map_id, Preadditive.neg_comp,
-    Category.id_comp, smul_smul, mul_neg_one, mul_one, Int.negOnePow_neg, Int.units_mul_self,
-    one_smul, Preadditive.comp_neg]
-  rfl
+  exact smul_map_comp_comp_of_eq_neg_inv ((curriedTensor C).obj (G.X p))
+    (K.shiftFunctorObjXIso 1 (q - 1) q (by lia)) hinl
+    (ι_tleftCochain_map G (mappingCone.triangle φ).mor₃ (by lia)) hcs
+    (by rw [mul_neg_one, mul_one, Int.negOnePow_neg, Int.units_mul_self])
 
 omit [HasZeroObject C] in
 /-- The isomorphism `Tot(G ⊗ C(φ)) ≅ C(Tot(id_G ⊗ φ))` is compatible with the third morphisms of the
@@ -168,16 +173,19 @@ private theorem tleftCochain_map_mor₃_comp_commShiftIso (G : CochainComplex C 
       (tleftCochainMappingConeIso G φ).hom ≫
         (mappingCone.triangle ((tleftCochain G).map φ)).mor₃ := by
   let : (tleftCochain G).CommShift ℤ := by unfold tleftCochain; infer_instance
-  rw [← Iso.inv_comp_eq]
-  ext n
-  apply mappingCone.ext_from ((tleftCochain G).map φ) (n + 1) n rfl
-  · rw [mappingCone.inl_v_triangle_mor₃_f, HomologicalComplex.comp_f,
-      inl_v_comp_tleftCochainMappingConeIso_inv_f_assoc]
-    exact tleftCochainMap_inl_v_comp_mor₃ G φ n
-  · rw [mappingCone.inr_f_triangle_mor₃_f, ← HomologicalComplex.comp_f,
-      inr_comp_tleftCochainMappingConeIso_inv_assoc, ← Functor.map_comp_assoc,
-        mappingCone.inr_triangleδ,
-      Functor.map_zero, zero_comp, HomologicalComplex.zero_f]
+  refine (Iso.inv_comp_eq _).mp (HomologicalComplex.hom_ext _ _ fun n ↦
+    mappingCone.ext_from ((tleftCochain G).map φ) (n + 1) n rfl ?_ ?_)
+  · exact ((inl_v_comp_tleftCochainMappingConeIso_inv_f_assoc G φ _ _ _ _).trans
+      (tleftCochainMap_inl_v_comp_mor₃ G φ n)).trans
+        (mappingCone.inl_v_triangle_mor₃_f _ _ _ _).symm
+  · have h : (tleftCochain G).map (mappingCone.inr φ) ≫
+        (tleftCochain G).map (mappingCone.triangle φ).mor₃ = 0 :=
+      ((tleftCochain G).map_comp _ _).symm.trans
+        ((congrArg _ (mappingCone.inr_triangleδ φ)).trans (Functor.map_zero _ _ _))
+    have h' := (inr_comp_tleftCochainMappingConeIso_inv_assoc G φ _).trans
+      (((Category.assoc _ _ _).symm.trans (h =≫
+        ((tleftCochain G).commShiftIso (1 : ℤ)).hom.app K)).trans zero_comp)
+    exact (HomologicalComplex.congr_hom h' n).trans (mappingCone.inr_f_triangle_mor₃_f _ _).symm
 
 omit [HasZeroObject C] in
 /-- The image under `tleftCochain G` of the mapping-cone triangle of `φ` is isomorphic to the

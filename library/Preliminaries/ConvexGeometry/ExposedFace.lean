@@ -49,6 +49,20 @@ theorem of_forall_mem_iff (f : V →ₗ[K] K) (hf : ∀ v ∈ C, 0 ≤ f v)
     have h3 := hf y hy
     exact (mul_eq_zero.1 (by linarith : a * f x = 0)).resolve_left ha.ne'
 
+/-- A linear form that is nonnegative and not zero on `F` is positive at an element of `F`. -/
+private theorem exists_pos_of_not_forall_eq_zero {f : V →ₗ[K] K} (h0 : ∀ v ∈ F, 0 ≤ f v)
+    (h : ¬ ∀ v ∈ F, f v = 0) : ∃ v ∈ F, 0 < f v := by
+  push Not at h
+  obtain ⟨w, hw, h⟩ := h
+  exact ⟨w, hw, lt_of_le_of_ne (h0 w hw) h.symm⟩
+
+/-- A linear form that is nonnegative on the terms of a sum is at least its value at each term. -/
+private theorem mul_le_apply_sum_smul {ι : Type*} {s : Finset ι} {f : V →ₗ[K] K} {c : ι → K}
+    {w : ι → V} (h : ∀ j ∈ s, 0 ≤ f (c j • w j)) {i : ι} (hi : i ∈ s) :
+    c i * f (w i) ≤ f (∑ j ∈ s, c j • w j) := by
+  simpa only [map_sum, map_smul, smul_eq_mul] using
+    Finset.single_le_sum (f := fun j ↦ f (c j • w j)) h hi
+
 /-- Let `C` be the cone where finitely many linear forms are nonnegative.  Every face of `C` is the
 set of the elements of `C` on which the sum of some of the linear forms vanishes. -/
 theorem exists_subset_forall_mem_iff {ι : Type*} {s : Finset ι} {f : ι → V →ₗ[K] K}
@@ -60,18 +74,14 @@ theorem exists_subset_forall_mem_iff {ι : Type*} {s : Finset ι} {f : ι → V 
   refine ⟨t, hts, fun v ↦ ⟨fun hv ↦ ⟨hF.le hv, ?_⟩, fun ⟨hv, h0⟩ ↦ ?_⟩⟩
   · rw [LinearMap.sum_apply]
     exact Finset.sum_eq_zero fun i hi ↦ (Finset.mem_filter.1 hi).2 v hv
-  have h1 (i) (hi : i ∈ t) : f i v = 0 := by
-    rw [LinearMap.sum_apply] at h0
-    exact (Finset.sum_eq_zero_iff_of_nonneg fun j hj ↦ (hC v).1 hv j (hts hj)).1 h0 i hi
+  have h1 : ∀ i ∈ t, f i v = 0 := (Finset.sum_eq_zero_iff_of_nonneg fun j hj ↦
+    (hC v).1 hv j (hts hj)).1 ((LinearMap.sum_apply t f v).symm.trans h0)
   have h2 (i) : ∃ w ∈ F, i ∈ s \ t → 0 < f i w := by
     by_cases hi : i ∈ s \ t
     · obtain ⟨his, hit⟩ := Finset.mem_sdiff.1 hi
-      have : ∃ w ∈ F, f i w ≠ 0 := by
-        by_contra h
-        push Not at h
-        exact hit (Finset.mem_filter.2 ⟨his, h⟩)
-      obtain ⟨w, hw, h⟩ := this
-      exact ⟨w, hw, fun _ ↦ lt_of_le_of_ne ((hC w).1 (hF.le hw) i his) h.symm⟩
+      obtain ⟨w, hw, h⟩ := exists_pos_of_not_forall_eq_zero (fun v hv ↦ (hC v).1 (hF.le hv) i his)
+        fun h ↦ hit (Finset.mem_filter.2 ⟨his, h⟩)
+      exact ⟨w, hw, fun _ ↦ h⟩
     · exact ⟨0, zero_mem _, fun h ↦ absurd h hi⟩
   choose w hwF hw using h2
   let x := ∑ i ∈ s \ t, (|f i v| / f i (w i)) • w i
@@ -82,10 +92,8 @@ theorem exists_subset_forall_mem_iff {ι : Type*} {s : Finset ι} {f : ι → V 
     by_cases hit : i ∈ t
     · rw [h1 i hit, (Finset.mem_filter.1 hit).2 x hx, sub_zero]
     · have hi' : i ∈ s \ t := Finset.mem_sdiff.2 ⟨hi, hit⟩
-      have h4 : |f i v| / f i (w i) * f i (w i) ≤ f i x := by
-        have := Finset.single_le_sum (f := fun j ↦ f i ((|f j v| / f j (w j)) • w j))
-          (fun j hj ↦ (hC _).1 (smul_mem _ (hc j hj) (hF.le (hwF j))) i hi) hi'
-        simpa only [x, map_sum, map_smul, smul_eq_mul] using this
+      have h4 : |f i v| / f i (w i) * f i (w i) ≤ f i x := mul_le_apply_sum_smul
+        (fun j hj ↦ (hC _).1 (smul_mem _ (hc j hj) (hF.le (hwF j))) i hi) hi'
       rw [div_mul_cancel₀ _ (hw i hi').ne'] at h4
       linarith [le_abs_self (f i v)]
   refine hF.mem_of_smul_add_mem (a := 1) hv h3 one_pos ?_

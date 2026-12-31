@@ -152,18 +152,21 @@ private lemma exists_eq_comp_d_of_single_hom_eq_zero (I : CochainComplex C ℤ)
     Iso.inv_hom_id_assoc, Category.assoc] using
       congrArg (fun g => (singleObjXSelf (.up ℤ) n N).inv ≫ g) hh.symm
 
-set_option backward.isDefEq.respectTransparency false in
+/-- If `e : F ⋙ H ≅ H'` and `F.map f = 0`, then `H'.map f = 0`. -/
+private lemma map_eq_zero_of_iso {A B D : Type*} [Category* A] [Category* B] [Category* D]
+    [HasZeroMorphisms B] [HasZeroMorphisms D] {F : A ⥤ B} {H : B ⥤ D} [H.PreservesZeroMorphisms]
+    {H' : A ⥤ D} (e : F ⋙ H ≅ H') {X Y : A} {f : X ⟶ Y} (h : F.map f = 0) : H'.map f = 0 := by
+  rw [← cancel_epi (e.hom.app X), ← e.hom.naturality, Functor.comp_map, h, Functor.map_zero,
+    zero_comp, comp_zero]
+
 private lemma hom_homology_eq_zero_of_single_hom_eq_zero (I : CochainComplex C ℤ)
     (P : C) [Projective P] (n : ℤ)
     (h : ∀ f : (DerivedCategory.singleFunctor C n).obj P ⟶ DerivedCategory.Q.obj I,
       f = 0) (f : P ⟶ I.homology n) : f = 0 := by
   let g := Projective.factorThru f (I.homologyπ n)
   let φ := mkHomFromSingle (g ≫ I.iCycles n) (fun j _ => by simp)
-  have hφ : homologyMap φ n = 0 := by
-    rw [← cancel_epi ((DerivedCategory.homologyFunctorFactors C n).hom.app
-      ((CochainComplex.singleFunctor C n).obj P)),
-      ← DerivedCategory.homologyFunctorFactors_hom_naturality,
-      h (DerivedCategory.Q.map φ), Functor.map_zero, zero_comp, comp_zero]
+  have hφ : homologyMap φ n = 0 :=
+    map_eq_zero_of_iso (DerivedCategory.homologyFunctorFactors C n) (h (DerivedCategory.Q.map φ))
   have hc : (singleObjCyclesSelfIso (.up ℤ) n P).inv ≫ cyclesMap φ n = g := by
     rw [← cancel_mono (I.iCycles n), Category.assoc, cyclesMap_i]
     dsimp [φ]

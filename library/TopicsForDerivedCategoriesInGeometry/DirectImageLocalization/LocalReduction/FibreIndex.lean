@@ -126,8 +126,8 @@ private theorem exists_comp_specAlgHom_adicCompletion_eq
   let φ : CommRingCat.of A ⟶ .of r.carrier := Spec.preimage ((toScheme B S hS).map r.value ≫ e.hom)
   have hφ : Spec.map φ = (toScheme B S hS).map r.value ≫ e.hom := Spec.map_preimage _
   have h : Spec.map φ (closedPoint r.carrier) = closedPoint A := by
-    rw [hφ, ← pointsToScheme_eq_closedPoint_of_isClosedPt e hs, ← hr]
-    rfl
+    rw [hφ, ← pointsToScheme_eq_closedPoint_of_isClosedPt e hs]
+    exact congrArg (fun x ↦ e.hom (pointsToScheme B S hS T x)) hr
   obtain ⟨ψ, hψ⟩ := exists_comp_algebraMap_adicCompletion_eq φ.hom fun a ha ↦ by
     have ha' : a ∈ (Spec.map φ (closedPoint r.carrier)).asIdeal := h ▸ ha
     have : φ.hom a ∈ maximalIdeal r.carrier := ha'

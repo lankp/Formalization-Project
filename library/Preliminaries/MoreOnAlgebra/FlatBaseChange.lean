@@ -38,9 +38,6 @@ Let `φ : R → S` be a flat ring map, let `f_1, ..., f_r ∈ R`, let `M` be an 
 
 @[expose] public section
 
--- The terms of the Koszul complex, `ModuleCat.of` of exterior powers, agree after unfolding.
-set_option backward.isDefEq.respectTransparency false
-
 open scoped ExteriorAlgebra TensorProduct
 open CliffordAlgebra CategoryTheory
 
@@ -108,7 +105,7 @@ private theorem homologyTransport_of_commuting_equiv {S : Type*} [CommRing S]
       (kE (sc₁.moduleCatToCycles x) : sc₂.X₂) = sc₂.moduleCatToCycles (e₁ x) := by
     intro x
     simp only [kE, LinearEquiv.trans_apply, LinearEquiv.coe_ofEq_apply,
-      LinearEquiv.submoduleMap_apply, ShortComplex.moduleCatToCycles, LinearMap.codRestrict_apply]
+      LinearEquiv.submoduleMap_apply, ShortComplex.moduleCatToCycles]
     exact hf x
   set P₁ := (sc₁.moduleCatToCycles).range
   set P₂ := (sc₂.moduleCatToCycles).range
@@ -369,6 +366,21 @@ lemma d_baseChange_comm (f : Fin r → R)
     (z : ExteriorAlgebra R (Fin r → R)) z.2]
   exact hL
 
+/-- Two `S`-linear maps on `S ⊗ (A ⊗ M)` that agree on the elements `1 ⊗ (a ⊗ m)` are equal. -/
+private theorem apply_eq_of_one_tmul_tmul {A M P : Type*} [AddCommGroup A] [AddCommGroup M]
+    [AddCommGroup P] [Module R A] [Module R M] [Module S P] (u v : S ⊗[R] (A ⊗[R] M) →ₗ[S] P)
+    (h : ∀ a m, u (1 ⊗ₜ[R] (a ⊗ₜ[R] m)) = v (1 ⊗ₜ[R] (a ⊗ₜ[R] m))) (w : S ⊗[R] (A ⊗[R] M)) :
+    u w = v w := by
+  induction w using TensorProduct.inductionOn with
+  | tmul s t =>
+    induction t using TensorProduct.inductionOn with
+    | tmul a m =>
+      have hs : s ⊗ₜ[R] (a ⊗ₜ[R] m) = s • ((1 : S) ⊗ₜ[R] (a ⊗ₜ[R] m)) := by
+        rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
+      rw [hs, map_smul, map_smul, h]
+    | add t₁ t₂ h₁ h₂ => rw [TensorProduct.tmul_add, map_add, map_add, h₁, h₂]
+  | add w₁ w₂ h₁ h₂ => rw [map_add, map_add, h₁, h₂]
+
 /-- The isomorphisms of the terms commute with the differentials. -/
 private theorem koszulComplex_baseChange_square {f : Fin r → R} {M : Type*} [AddCommGroup M]
     [Module R M] {β : (n : ℕ) → S ⊗[R] (⋀[R]^n (Fin r → R)) ≃ₗ[S] ⋀[S]^n (Fin r → S)}
@@ -389,19 +401,10 @@ private theorem koszulComplex_baseChange_square {f : Fin r → R} {M : Type*} [A
     intro z mm
     rw [hePre, LinearMap.rTensor_tmul, LinearMap.baseChange_tmul, LinearMap.rTensor_tmul,
       hePre, d_baseChange_comm f β hβ m z]
-  intro w
-  induction w using TensorProduct.inductionOn with
-  | tmul s t =>
-    induction t using TensorProduct.inductionOn with
-    | tmul z mm =>
-      have hs : (s ⊗ₜ[R] (z ⊗ₜ[R] mm) : (koszulComplexBaseChange (S := S) f M).X (m + 1))
-          = s • (1 ⊗ₜ[R] (z ⊗ₜ[R] mm)) := by
-        rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
-      rw [hs, map_smul, map_smul, map_smul, map_smul, gen z mm]
-    | add t1 t2 ht1 ht2 =>
-      rw [TensorProduct.tmul_add, map_add, map_add, map_add, map_add, ht1, ht2]
-  | add w1 w2 hw1 hw2 =>
-    rw [map_add, map_add, map_add, map_add, hw1, hw2]
+  exact apply_eq_of_one_tmul_tmul
+    ((LinearMap.rTensor (S ⊗[R] M) (d (seqDual fun j ↦ algebraMap R S (f j)) m)).comp
+      (ePre (m + 1)).toLinearMap)
+    ((ePre m).toLinearMap.comp (LinearMap.baseChange S (LinearMap.rTensor M (d (seqDual f) m)))) gen
 
 /-- There is a degreewise family of `S`-linear equivalences from the terms of
 `seqComplexTensor (φ ∘ f) (S ⊗[R] M)` to those of `koszulComplexBaseChange f M` which commutes
@@ -464,9 +467,14 @@ lemma koszulComplexBaseChange_d_hom (f : Fin r → R) (M : Type*) [AddCommGroup 
   · obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨m, by simpa [ComplexShape.down_Rel] using h.symm⟩
     have hm : m = k := by simpa [ComplexShape.down_Rel] using h
     subst hm
-    simp only [koszulComplexBaseChange, seqComplexTensor, ChainComplex.of_d, ModuleCat.hom_ofHom]
-  · rw [HomologicalComplex.shape _ _ _ h, HomologicalComplex.shape _ _ _ h,
-      ModuleCat.hom_zero, ModuleCat.hom_zero, LinearMap.baseChange_zero]
+    have h₁ : (koszulComplexBaseChange (S := S) f M).d (m + 1) m = ModuleCat.ofHom
+        (LinearMap.baseChange S (LinearMap.rTensor M (d (seqDual f) m))) := by
+      simp only [koszulComplexBaseChange, ChainComplex.of_d]
+    rw [h₁, seqComplexTensor_d]
+    exact ModuleCat.hom_ofHom _
+  · rw [HomologicalComplex.shape _ _ _ h, HomologicalComplex.shape _ _ _ h]
+    exact ModuleCat.hom_zero.trans
+      ((congrArg (LinearMap.baseChange S) ModuleCat.hom_zero).trans LinearMap.baseChange_zero).symm
 
 /-- Base change along a flat ring map `R → S` preserves exactness. -/
 private theorem exact_baseChange_of_flat [Module.Flat R S] {A B C : Type*}

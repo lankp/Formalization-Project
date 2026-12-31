@@ -172,12 +172,11 @@ lemma bimoduleTensorComplexChangeIso_unit (M : CochainComplex (ModuleCat.{u} S) 
   let d := (bimoduleTensorComplexDiagonalIso k N).hom.f n
   let f := (restrictTensorChangeIso (tensorMap_comp_includeLeft k S R)
     (tensorMap_comp_includeRight k S R) (diagonalComplex k R) M).hom.f n
-  have l₁ := congrArg (fun z ↦ d (f z)) h₁
-  have l₂ := congrArg d (h₂.trans h₃)
   have h₆ := (congrArg ((ModuleCat.extendRestrictScalarsAdj.{u, u, u}
     (algebraMap S R)).unit.app (M.X n)).hom h₅).trans
       (ModuleCat.ExtendScalars.unit_app_apply (algebraMap S R) m)
-  exact l₁.trans (l₂.trans (h₄.trans h₆.symm))
+  exact (congrArg (fun z ↦ d (f z)) h₁).trans
+    ((congrArg d (h₂.trans h₃)).trans (h₄.trans h₆.symm))
 
 variable {k R} in
 /-- At the image in the derived category of a complex `K`, and for `M` K-flat, the isomorphism of

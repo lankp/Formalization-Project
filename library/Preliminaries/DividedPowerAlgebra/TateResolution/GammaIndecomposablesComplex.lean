@@ -309,6 +309,15 @@ theorem gammaIndecomposables_op_smul_eq_zero_of_mem (m : ℕ) (a : A) (hm : 0 < 
   rw [op_smul_gammaIndecomposablesMk, G.coefficientProj_of_mem hm.ne' ha, map_zero, mul_zero,
     map_zero]
 
+/-- The coefficient of `x` is zero unless `x` has degree zero, so the sign $(-1)^{ij}$ has no effect
+on it. -/
+private theorem neg_one_pow_smul_coefficientProj_smul {i : ℕ} (j : ℕ) {x : A} (hx : x ∈ 𝒜 i)
+    {M : Type*} [AddCommGroup M] [Module R M] [Module P M] (v : M) :
+    (-1 : R) ^ (i * j) • G.coefficientProj x • v = G.coefficientProj x • v := by
+  rcases Nat.eq_zero_or_pos i with rfl | hi
+  · rw [Nat.zero_mul, pow_zero, one_smul]
+  · rw [G.coefficientProj_of_mem hi.ne' hx, zero_smul, smul_zero]
+
 /-- The projection `π` is a Γ-derivation of degree zero ([Avr98, proof of Lemma 6.2.6]: "The
 canonical projection $A\langle X\rangle\to\mathrm{Ind}^\gamma_AA\langle X\rangle$ is an $A$–linear
 chain Γ-derivation"). -/
@@ -325,13 +334,8 @@ theorem isGammaDerivation_gammaIndecomposablesMk :
     rw [op_smul_gammaIndecomposablesMk, op_smul_gammaIndecomposablesMk, ← map_smul, ← map_add,
       gammaIndecomposablesMk_eq_iff]
     intro k
-    have h : (-1 : R) ^ (i * j) • G.coefficientProj x • G.variableCoeffs y =
-        G.coefficientProj x • G.variableCoeffs y := by
-      rcases Nat.eq_zero_or_pos i with rfl | hi
-      · rw [Nat.zero_mul, pow_zero, one_smul]
-      · rw [G.coefficientProj_of_mem hi.ne' hx, zero_smul, smul_zero]
     rw [map_add, map_smul, variableCoeffs_mul, variableCoeffs_mul_coefficient,
-      variableCoeffs_mul_coefficient, h, sub_self]
+      variableCoeffs_mul_coefficient, G.neg_one_pow_smul_coefficientProj_smul j hx, sub_self]
     exact Ideal.zero_mem _
   map_dpow_generator j hj k hk := by
     rw [op_smul_gammaIndecomposablesMk, gammaIndecomposablesMk_eq_iff]

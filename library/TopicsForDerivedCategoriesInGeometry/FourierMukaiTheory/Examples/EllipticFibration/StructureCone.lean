@@ -206,7 +206,6 @@ theorem structureUnit_baseChange (w : g' ≫ f = f' ≫ g) :
       DCAG.CategoryTheory.BaseChange.map (pullPushAdj f) (pullPushAdj f') c₁
         (c₂ ≪≫ eqToIso (congrArg (fun f ↦ pull f) w)) (structureObj X) := by
     subst hc₁ hc₂
-    rw [pullPushAdj_eq, pullPushAdj_eq]
     rfl
   -- the unit compatibilities of `L(-)^*𝒪 ≅ 𝒪` with the two composition isomorphisms
   have h₁ : c₁.hom.app (structureObj Y) ≫ (pullStructureIso (f' ≫ g)).hom =

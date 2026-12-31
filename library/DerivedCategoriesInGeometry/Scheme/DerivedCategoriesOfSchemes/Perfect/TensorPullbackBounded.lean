@@ -88,7 +88,7 @@ theorem forall_derivedCategoryBBounded_tensor_pullback_iff {E : DerivedCategory 
   have : P.IsTriangulated :=
     DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_isTriangulated f.toLRSHom.toShHom
   let G : DerivedCategory Y.Modules ⥤ DerivedCategory Y.Modules := T.tensor.obj E
-  let : G.CommShift ℤ := T.commShift_right E
+  let : G.CommShift ℤ := T.commShiftRight E
   have : G.IsTriangulated := T.exact_right E
   exact DerivedCategory.forall_derivedCategoryBBounded_map_obj_iff (A := X.Modules)
     (C := Y.Modules) (P ⋙ G)

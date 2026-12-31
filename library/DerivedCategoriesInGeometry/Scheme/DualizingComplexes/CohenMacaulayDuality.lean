@@ -258,7 +258,7 @@ private noncomputable def singleBidualIso
       (dualizingDerivedHomFunctor A ω).obj (.op ((dualizingDerivedHomFunctor A ω).obj
         (.op ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj M)))) :=
   (ObjectProperty.ι _).mapIso ((coherentDerivedBidualityIso A ω hω.1).app
-    ⟨_, finiteCohomology_single A M⟩)
+    ⟨_, finite_homology_singleFunctor_obj A M⟩)
 
 /-- The property of being finite, Cohen--Macaulay and of depth `d` transports along a linear
 equivalence. -/
@@ -292,7 +292,7 @@ private theorem exists_dualizing_homology_iso_single
         (DerivedCategory.singleFunctor (ModuleCat.{max u v} A) (-(d : ℤ))).obj H) := by
   let X := (DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
     (ModuleCat.of A M)
-  have hX := finiteCohomology_single A (ModuleCat.of A M)
+  have hX := finite_homology_singleFunctor_obj A (ModuleCat.of A M)
   have hfinite := dualizingDerivedHom_finiteCohomology A ω hω.1 X hX
   let D := (dualizingDerivedHomFunctor A ω).obj (.op X)
   let : D.IsGE (-(d : ℤ)) := dualizingHom_isGE_of_cm_depth ω hω d hcm hnt
@@ -308,7 +308,7 @@ private theorem dualizingHomology_nontrivial_of_cm_depth_aux {A : Type u} [CommR
     {F : (CoherentDerivedCategory A)ᵒᵖ ⥤ CoherentDerivedCategory A} [F.IsEquivalence] :
     let X : CoherentDerivedCategory A :=
       ⟨(DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj (ModuleCat.of A M),
-        finiteCohomology_single A (ModuleCat.of A M)⟩
+        finite_homology_singleFunctor_obj A (ModuleCat.of A M)⟩
     CategoryTheory.Limits.IsZero (F.obj (Opposite.op X)) → False := by
   intro X hFX
   have hXop : CategoryTheory.Limits.IsZero (Opposite.op X) :=
@@ -357,7 +357,7 @@ private theorem dualizingHomology_nontrivial_of_cm_depth
           (ModuleCat.of A M)))) := hSingle.of_iso e
   let X : CoherentDerivedCategory A :=
     ⟨(DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj (ModuleCat.of A M),
-      finiteCohomology_single A (ModuleCat.of A M)⟩
+      finite_homology_singleFunctor_obj A (ModuleCat.of A M)⟩
   let F := coherentDualizingDerivedHomFunctor A ω hω.1
   let : F.IsEquivalence := coherentDualizingDerivedHom_isEquivalence A ω hω.1
   have hFX : CategoryTheory.Limits.IsZero (F.obj (Opposite.op X)) :=
@@ -598,7 +598,7 @@ private noncomputable def cmHomologyFunctor
     let H := dualModuleOf (M := M) ω d
     have hHfin : Module.Finite A H := dualizingDerivedHom_finiteCohomology A ω hω.1
       ((DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
-        (ModuleCat.of A M)) (finiteCohomology_single A (ModuleCat.of A M)) (-(d : ℤ))
+        (ModuleCat.of A M)) (finite_homology_singleFunctor_obj A (ModuleCat.of A M)) (-(d : ℤ))
     letI : Module.Finite A H := hHfin
     have hH := dualizingHomology_isCM_and_depth ω hω d X.unop.property hnt
     exact ⟨H, hHfin, hH.1, hH.2⟩
@@ -844,9 +844,9 @@ private theorem cmHomologyFunctor_faithful_aux {A : Type u} [CommRing A] [IsNoet
   let X₀ := S0.obj X.unop.obj
   let Y₀ := S0.obj Y.unop.obj
   let Xc : CoherentDerivedCategory A :=
-    ⟨X₀, finiteCohomology_single A X.unop.obj⟩
+    ⟨X₀, finite_homology_singleFunctor_obj A X.unop.obj⟩
   let Yc : CoherentDerivedCategory A :=
-    ⟨Y₀, finiteCohomology_single A Y.unop.obj⟩
+    ⟨Y₀, finite_homology_singleFunctor_obj A Y.unop.obj⟩
   let ι := ObjectProperty.ι (fun K : DerivedCategory (ModuleCat.{max u v} A) =>
     ∀ i : ℤ, Module.Finite A ((DerivedCategory.homologyFunctor
       (ModuleCat.{max u v} A) i).obj K))
@@ -886,9 +886,9 @@ private theorem cmHomologyFunctor_faithful
   let X₀ := S0.obj X.unop.obj
   let Y₀ := S0.obj Y.unop.obj
   let Xc : CoherentDerivedCategory A :=
-    ⟨X₀, finiteCohomology_single A X.unop.obj⟩
+    ⟨X₀, finite_homology_singleFunctor_obj A X.unop.obj⟩
   let Yc : CoherentDerivedCategory A :=
-    ⟨Y₀, finiteCohomology_single A Y.unop.obj⟩
+    ⟨Y₀, finite_homology_singleFunctor_obj A Y.unop.obj⟩
   let eM := cmHomologyDerivedIso ω hω d X.unop.property
     (nontrivial_of_depth_eq_nat d X.unop.property.2.2)
   let eN := cmHomologyDerivedIso ω hω d Y.unop.property
@@ -920,9 +920,9 @@ private theorem cmHomologyFunctor_full_aux1 {A : Type u} [CommRing A] [IsNoether
       ∀ i : ℤ, Module.Finite A ((DerivedCategory.homologyFunctor
         (ModuleCat.{max u v} A) i).obj K))
     let Xc : CoherentDerivedCategory A :=
-      ⟨S0.obj X.unop.obj, finiteCohomology_single A X.unop.obj⟩
+      ⟨S0.obj X.unop.obj, finite_homology_singleFunctor_obj A X.unop.obj⟩
     let Yc : CoherentDerivedCategory A :=
-      ⟨S0.obj Y.unop.obj, finiteCohomology_single A Y.unop.obj⟩
+      ⟨S0.obj Y.unop.obj, finite_homology_singleFunctor_obj A Y.unop.obj⟩
     let qC : ι.obj (F.obj (Opposite.op Xc)) ⟶ ι.obj (F.obj (Opposite.op Yc)) := q
     ∀ (fC : Opposite.op Xc ⟶ Opposite.op Yc),
     let fD := (ι.op.map fC).unop
@@ -1000,9 +1000,9 @@ private theorem cmHomologyFunctor_full_aux3 {A : Type u} [CommRing A] [IsNoether
     ∀ i : ℤ, Module.Finite A ((DerivedCategory.homologyFunctor
       (ModuleCat.{max u v} A) i).obj K))
   let Xc : CoherentDerivedCategory A :=
-    ⟨S0.obj X.unop.obj, finiteCohomology_single A X.unop.obj⟩
+    ⟨S0.obj X.unop.obj, finite_homology_singleFunctor_obj A X.unop.obj⟩
   let Yc : CoherentDerivedCategory A :=
-    ⟨S0.obj Y.unop.obj, finiteCohomology_single A Y.unop.obj⟩
+    ⟨S0.obj Y.unop.obj, finite_homology_singleFunctor_obj A Y.unop.obj⟩
   let eM : _ ≅ S.obj (G.obj X).obj := cmHomologyDerivedIso ω hω d X.unop.property
     (nontrivial_of_depth_eq_nat d X.unop.property.2.2)
   let eN : _ ≅ S.obj (G.obj Y).obj := cmHomologyDerivedIso ω hω d Y.unop.property
@@ -1044,9 +1044,9 @@ private theorem cmHomologyFunctor_full
   let : Module.Finite A X.unop.obj := X.unop.property.1
   let : Module.Finite A Y.unop.obj := Y.unop.property.1
   let Xc : CoherentDerivedCategory A :=
-    ⟨S0.obj X.unop.obj, finiteCohomology_single A X.unop.obj⟩
+    ⟨S0.obj X.unop.obj, finite_homology_singleFunctor_obj A X.unop.obj⟩
   let Yc : CoherentDerivedCategory A :=
-    ⟨S0.obj Y.unop.obj, finiteCohomology_single A Y.unop.obj⟩
+    ⟨S0.obj Y.unop.obj, finite_homology_singleFunctor_obj A Y.unop.obj⟩
   let eM : _ ≅ S.obj (G.obj X).obj := cmHomologyDerivedIso ω hω d X.unop.property
     (nontrivial_of_depth_eq_nat d X.unop.property.2.2)
   let eN : _ ≅ S.obj (G.obj Y).obj := cmHomologyDerivedIso ω hω d Y.unop.property

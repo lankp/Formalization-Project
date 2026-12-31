@@ -69,6 +69,22 @@ theorem perfect_toScheme_map_of_isPerfect_comp {X Y Z : (BigFppfOver B S hS)ᵒ�
   rw [Functor.map_comp] at hpq
   exact perfect_of_comp_of_smooth _ ((BigFppfOver.toScheme B S hS).map q)
 
+/-- The composition of a surjective morphism of schemes with a surjective morphism to a sheaf which
+is representable by schemes is surjective. -/
+private lemma presheaf_surjective_yoneda_map_comp {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    {Z U : BigFppfOver B S hS} (q : Z ⟶ U) {a : yoneda.obj U ⟶ X}
+    (hq : AlgebraicGeometry.Surjective ((BigFppfOver.toScheme B S hS).map q))
+    (ha : (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u} :
+      MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)).presheaf a) :
+    (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u} :
+      MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)).presheaf (yoneda.map q ≫ a) := by
+  have := inverseImage_isStableUnderComposition B S hS surjective_isStableUnderComposition.{u}
+  have := MorphismProperty.relative_isStableUnderComposition (F := yoneda)
+    (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u} :
+      MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))
+  exact MorphismProperty.comp_mem _ _ _
+    ((AlgebraicGeometry.BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ q).2 hq) ha
+
 /-- **Stacks 068D for algebraic spaces**: if `g` is smooth and `g ∘ f` is
 perfect, then `f` is perfect (for algebraic spaces; the scheme case is AxiomMath's
 `perfect_of_comp_of_smooth`). -/
@@ -79,14 +95,6 @@ theorem isPerfect_of_comp_of_isSmooth {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
   have hP : IsEtaleLocalOnSourceAndTarget (@AlgebraicGeometry.Perfect.{u}) :=
     Perfect.isEtaleLocalOnSourceAndTarget
   let T := BigFppfOver.toScheme B S hS
-  let QSurjective : MorphismProperty (BigFppfOver B S hS) :=
-    MorphismProperty.inverseImage
-      (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u}) T
-  let R := QSurjective.presheaf
-  have : QSurjective.IsStableUnderComposition :=
-    inverseImage_isStableUnderComposition B S hS surjective_isStableUnderComposition.{u}
-  have : R.IsStableUnderComposition :=
-    MorphismProperty.relative_isStableUnderComposition QSurjective
   obtain ⟨V, b, hbSurj, hbEtale⟩ := hY.exists_atlas
   obtain ⟨W, c, hcSurj, hcEtale⟩ := hZ.exists_atlas
   obtain ⟨U, a, α, hα, haSurj, haEtale⟩ :=
@@ -103,10 +111,7 @@ theorem isPerfect_of_comp_of_isSmooth {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
   have hqEtale : AlgebraicGeometry.Etale (T.map q) := hdEtale.property aY (yoneda.map p) q hsq
   have hqSurj : AlgebraicGeometry.Surjective (T.map q) := hdSurj.property aY (yoneda.map p) q hsq
   have hAEtale := etale_comp_of_scheme B S hS q a hqEtale haEtale
-  have hASurj : R A :=
-    MorphismProperty.comp_mem R _ _
-      ((AlgebraicGeometry.BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ q).2 hqSurj)
-      haSurj
+  have hASurj := presheaf_surjective_yoneda_map_comp q hqSurj haSurj
   have hAf : yoneda.map p ≫ d = A ≫ f := by
     rw [hpb]
     simp only [A, aY, ← hα, Category.assoc]

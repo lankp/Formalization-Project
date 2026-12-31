@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import DerivedCategoriesInGeometry.Scheme.WeakApproximability.ModuleWeakApproximability
-import Preliminaries.Categories.ObjectProperty.FiniteSums
-import TriangulatedCategories.WeakApproximability.CompactlyGeneratedTStructure
+module
+
+public import DerivedCategoriesInGeometry.Scheme.WeakApproximability.ModuleWeakApproximability
+public import Preliminaries.Categories.ObjectProperty.FiniteSums
+public import TriangulatedCategories.WeakApproximability.CompactlyGeneratedTStructure
 
 /-!
 # Examples: killing steps and finite direct sums in the derived category of a ring
@@ -18,6 +20,8 @@ degree zero, and the direct sum of two copies of `A` is a finite direct sum of c
 * `DCAG.Examples.nonempty_killStep_regularModule`: a killing step.
 * `DCAG.Examples.finiteSums_biprod_regularModule`: a finite direct sum.
 -/
+
+public section
 
 universe u
 

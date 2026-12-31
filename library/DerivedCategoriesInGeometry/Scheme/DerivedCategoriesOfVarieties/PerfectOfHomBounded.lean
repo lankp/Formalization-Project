@@ -17,7 +17,6 @@ public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomLocali
 public import Preliminaries.CohomologyOnSites.InternalHom.StrictlyPerfectInduction
 public import Preliminaries.CohomologyOnSites.KFlat.ChosenResolution
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
-public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorEssentiallySmall
 public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
 public import Preliminaries.ModulesOnSites.Presheaf.InternalHomSections
 public import Preliminaries.ModulesOnSites.Sites.OverMapComp

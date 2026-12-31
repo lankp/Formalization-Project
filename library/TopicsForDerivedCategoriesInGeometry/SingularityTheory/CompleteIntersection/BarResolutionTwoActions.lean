@@ -54,27 +54,23 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {k R : Type u} [CommRing k] [CommRing R] [Algebra k R] (P : Algebra.Extension.{u} k R)
 
-set_option quotPrecheck false in
 /-- The second inclusion `A → A ⊗[k] A`. -/
 local notation "ι₂" =>
-  (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring) (B := P.Ring)).toRingHom
+  AlgHom.toRingHom (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring) (B := P.Ring))
 
-set_option quotPrecheck false in
 /-- The first inclusion `A → A ⊗[k] R`. -/
 local notation "j₁" => (Algebra.TensorProduct.includeLeftRingHom : P.Ring →+* P.Ring ⊗[k] R)
 
-set_option quotPrecheck false in
 /-- The second inclusion `R → A ⊗[k] R`. -/
 local notation "j₂" =>
-  (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring) (B := R)).toRingHom
+  AlgHom.toRingHom (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring) (B := R))
 
-set_option quotPrecheck false in
 /-- The first inclusion `R → R ⊗[k] R`. -/
 local notation "i₁" => (Algebra.TensorProduct.includeLeftRingHom : R →+* R ⊗[k] R)
 
-set_option quotPrecheck false in
 /-- The second inclusion `R → R ⊗[k] R`. -/
-local notation "i₂" => (Algebra.TensorProduct.includeRight (R := k) (A := R) (B := R)).toRingHom
+local notation "i₂" =>
+  AlgHom.toRingHom (Algebra.TensorProduct.includeRight (R := k) (A := R) (B := R))
 
 /-! ### The derived tensor product with its two actions -/
 

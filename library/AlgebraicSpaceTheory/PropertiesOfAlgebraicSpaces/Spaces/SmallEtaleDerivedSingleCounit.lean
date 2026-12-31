@@ -212,7 +212,7 @@ homotopy category, followed by the counit `f^*f_* ⟶ id` in degree zero.
 
 open CategoryTheory CategoryTheory.Limits
 open DCAG.Cohomology.DerivedPushforward (derivedPushforward pushforwardOnHomotopy
-  sourceQuasiIso pullbackMapHomotopy pushforwardMapHomotopy pullbackAdjPushforwardMapHomotopy)
+  moduleQuasiIso pullbackMapHomotopy pushforwardMapHomotopy pullbackAdjPushforwardMapHomotopy)
 
 universe u
 

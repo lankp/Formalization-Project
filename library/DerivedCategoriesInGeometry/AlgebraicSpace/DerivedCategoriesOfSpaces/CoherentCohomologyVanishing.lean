@@ -19,7 +19,6 @@ public import Preliminaries.CohomologyOnSites.TensorComplex.Restriction
 public import Preliminaries.CohomologyOnSites.TorAmplitude.Basic
 public import Preliminaries.CohomologyOnSites.TorAmplitude.FlatRepresentatives
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
-public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorEssentiallySmall
 public import Preliminaries.ModulesOnSites.Sheaf.ZeroLocality
 import Preliminaries.Tags.StacksAttribute
 

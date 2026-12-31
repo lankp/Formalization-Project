@@ -91,17 +91,15 @@ def productIsoSpec : pullback (specMap k R) (specMap k R) ≅
   pullbackSpecIso k R R
 
 -- the first inclusion `R → R ⊗[k] R`
-set_option quotPrecheck false in
 local notation "ι₁" =>
-  (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := R) (B := R)).toRingHom
+  AlgHom.toRingHom (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := R) (B := R))
 
 -- the second inclusion `R → R ⊗[k] R`
-set_option quotPrecheck false in
-local notation "ι₂" => (Algebra.TensorProduct.includeRight (R := k) (A := R) (B := R)).toRingHom
+local notation "ι₂" =>
+  AlgHom.toRingHom (Algebra.TensorProduct.includeRight (R := k) (A := R) (B := R))
 
 -- the multiplication `R ⊗[k] R → R`
-set_option quotPrecheck false in
-local notation "μ" => (Algebra.TensorProduct.lmul' k (S := R)).toRingHom
+local notation "μ" => AlgHom.toRingHom (Algebra.TensorProduct.lmul' k (S := R))
 
 /-- For `X = Spec R`, the isomorphism from `X ×_k X` to `Spec (R ⊗[k] R)`, followed by the morphism
 to `X` given by the first inclusion `R → R ⊗[k] R`, is the first projection. -/

@@ -72,7 +72,7 @@ theorem isZero_homology_derivedPushforward_single {X Y : Scheme.{u}} (f : X ⟶ 
   · have : ((derivedPushforward f).obj ((DerivedCategory.singleFunctor _ a).obj F)).IsGE a :=
       DCAG.DerivedFunctor.isGE_totalRightDerived_obj _ _ a
     exact DerivedCategory.isZero_of_isGE _ a q hlt
-  · obtain ⟨k, hk⟩ : ∃ k : ℕ, q - a = (k : ℤ) := ⟨(q - a).toNat, by omega⟩
+  · obtain ⟨k, hk⟩ : ∃ k : ℕ, q - a = (k : ℤ) := ⟨(q - a).toNat, by lia⟩
     exact IsZero.of_iso (h k hk)
       ((DCAG.Duality.DerivedPushforward.singleCompDerivedPushforwardHomologyIso f a q k hk).app F)
 
@@ -83,8 +83,8 @@ def isoSingleOfConcentrated {𝒜 : Type*} [Category 𝒜] [Abelian 𝒜] [HasDe
     (h : ∀ q, q ≠ b → IsZero ((DerivedCategory.homologyFunctor 𝒜 q).obj K))
     (e : (DerivedCategory.homologyFunctor 𝒜 b).obj K ≅ M) :
     K ≅ (DerivedCategory.singleFunctor 𝒜 b).obj M :=
-  haveI : K.IsGE b := (DerivedCategory.isGE_iff K b).2 fun q hq => h q (by omega)
-  haveI : K.IsLE b := (DerivedCategory.isLE_iff K b).2 fun q hq => h q (by omega)
+  haveI : K.IsGE b := (DerivedCategory.isGE_iff K b).2 fun q hq => h q (by lia)
+  haveI : K.IsLE b := (DerivedCategory.isLE_iff K b).2 fun q hq => h q (by lia)
   let Y := (DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE K b).choose
   let e₁ : K ≅ (DerivedCategory.singleFunctor 𝒜 b).obj Y :=
     (DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE K b).choose_spec.some

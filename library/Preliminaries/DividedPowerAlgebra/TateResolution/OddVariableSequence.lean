@@ -424,8 +424,7 @@ theorem range_homologyCoeff_eq_ker_gradeHomologyMulLeft [IsStrictlyGradedComm �
   rw [LinearMap.mem_ker, ← hu.smul_eq_zero,
     ← connecting_eq_smul_gradeHomologyMulLeft 𝒜 dA d dExt hdExt z hz hdz hT n q,
     h.exact_homologyMap_connecting (d + n) q]
-  rw [Submodule.mem_map_equiv, LinearEquiv.symm_apply_apply]
-  rfl
+  exact (Submodule.mem_map_equiv _).trans (iff_of_eq (congrArg (· ∈ _) (e.symm_apply_apply q)))
 
 include hT in
 /-- If multiplication by the class $w$ of `z` is injective on the homology of `A`, then

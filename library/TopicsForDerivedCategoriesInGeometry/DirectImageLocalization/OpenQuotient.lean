@@ -91,7 +91,7 @@ theorem exists_dbCohSupported_inter_fac (hW : IsNoetherianSpace W) {Z T : Set (P
     exact (cohomologySupportedOn_iff_supp_subset W T C).1
       (compl_compl T ▸ congrArg compl h₁ ▸ h₀)
   let P := (smallEtaleDerivedTensorProduct B S hS W).tensor.flip.obj a
-  let : P.CommShift ℤ := (smallEtaleDerivedTensorProduct B S hS W).commShift_left a
+  let : P.CommShift ℤ := (smallEtaleDerivedTensorProduct B S hS W).commShiftLeft a
   have : P.IsTriangulated := (smallEtaleDerivedTensorProduct B S hS W).exact_left a
   have hR := P.map_distinguished _ hC
   let l := smallEtaleDerivedTensorUnitLeftIso B S hS W a
@@ -130,6 +130,28 @@ theorem supp_subset_iff_isZero_pull_openPointsSubspaceHom {Z : Set (Pts W)} (hZ 
     Openness.range_ptsMap_openPointsSubspaceHom, compl_compl,
     cohomologySupportedOn_iff_supp_subset]
 
+/-- A complex is supported in the closed subset `Z` if its restriction to an open neighbourhood of
+the complement of `Z` is. -/
+private lemma supp_subset_of_pull_openPointsSubspaceHom_iso {W : AlgebraicSpaces B S hS}
+    {R Z : Set (Pts W)} (hr : IsOpen R) (hZ : IsClosed Z) {G : D B S hS W}
+    {F : D B S hS (openPointsSubspace B S hS W (R ∪ Zᶜ) (hr.union hZ.isOpen_compl))}
+    (e : (pull (openPointsSubspaceHom B S hS W _ (hr.union hZ.isOpen_compl))).obj G ≅ F)
+    (hF : supp _ F ⊆ ptsMap (openPointsSubspaceHom B S hS W _ (hr.union hZ.isOpen_compl)) ⁻¹' Z) :
+    supp W G ⊆ Z := by
+  refine (supp_subset_iff_isZero_pull_openPointsSubspaceHom hZ G).2 ?_
+  set k := openPointsSubspaceHom B S hS W Zᶜ hZ.isOpen_compl
+  have hk : Set.range (ptsMap k) = Zᶜ := Openness.range_ptsMap_openPointsSubspaceHom _ _
+  have hkV := hk.subset.trans (Set.subset_union_right (s := R))
+  let m := openPointsSubspaceHom B S hS W (R ∪ Zᶜ) (hr.union hZ.isOpen_compl)
+  let l := Openness.openPointsSubspaceLift _ (hr.union hZ.isOpen_compl) k hkV
+  have hlm : l ≫ m = k := Openness.openPointsSubspaceLift_ι _ _ k hkV
+  have hz : IsZero ((pull l).obj (F)) := by
+    refine Openness.isZero_of_supp_eq_empty (Set.subset_empty_iff.1 fun x hx ↦ ?_)
+    have h₁ : ptsMap m (ptsMap l x) ∈ Z := hF (supp_pull_subset l subset_rfl hx)
+    rw [← BaseChange.ptsMap_comp_apply, hlm] at h₁
+    exact hk.subset ⟨x, rfl⟩ h₁
+  exact hlm ▸ (hz.of_iso ((pull l).mapIso e)).of_iso ((BaseChange.pullComp B S hS l m).app G)
+
 /-- For an open immersion `j : U ⟶ W` to a Noetherian algebraic space and a closed subset `Z` of
 `|W|`, every object of `D^b_{coh,|j|⁻¹(Z)}(U)` is the restriction of an object of `D^b_{coh,Z}(W)`:
 it is extended by the direct image to the open subspace `V` with `|V| = |U| ∪ (|W| ∖ Z)`, and from
@@ -164,22 +186,10 @@ theorem exists_dbCohSupported_nonempty_pull_iso (hW : IsNoetherianSpace W) (j : 
   have hP := dbCohSupported_push_obj hsq hV hU
     (hZ.preimage (continuous_pointsMap B S hS m.hom)) hc.ge hE'
   obtain ⟨G, -, hG, -, ⟨e⟩⟩ := exists_dbCoh_nonempty_pull_iso hW m hm hP.1
-  refine ⟨G, ⟨hG, ?_⟩, ⟨eqToIso (by rw [him]) ≪≫
-    (BaseChange.pullComp B S hS i m).app G ≪≫ (pull i).mapIso e ≪≫ ?_⟩⟩
-  · refine (supp_subset_iff_isZero_pull_openPointsSubspaceHom hZ G).2 ?_
-    set k := openPointsSubspaceHom B S hS W Zᶜ hZ.isOpen_compl
-    have hk : Set.range (ptsMap k) = Zᶜ := Openness.range_ptsMap_openPointsSubspaceHom _ _
-    have hkV := hk.subset.trans (Set.subset_union_right (s := Set.range (ptsMap j)))
-    let l := Openness.openPointsSubspaceLift _ (hr.union hZ.isOpen_compl) k hkV
-    have hlm : l ≫ m = k := Openness.openPointsSubspaceLift_ι _ _ k hkV
-    have hz : IsZero ((pull l).obj ((push i).obj E)) := by
-      refine Openness.isZero_of_supp_eq_empty (Set.subset_empty_iff.1 fun x hx ↦ ?_)
-      have h₁ : ptsMap m (ptsMap l x) ∈ Z := hP.2 (supp_pull_subset l subset_rfl hx)
-      rw [← BaseChange.ptsMap_comp_apply, hlm] at h₁
-      exact hk.subset ⟨x, rfl⟩ h₁
-    exact hlm ▸ (hz.of_iso ((pull l).mapIso e)).of_iso ((BaseChange.pullComp B S hS l m).app G)
-  · exact @asIso _ _ _ _ ((pullPushAdj i).counit.app E)
-      (isIso_counit_app_pullPushAdj hV i hi hE.1.1.2)
+  refine ⟨G, ⟨hG, supp_subset_of_pull_openPointsSubspaceHom_iso hr hZ e hP.2⟩,
+    ⟨eqToIso (by rw [him]) ≪≫ (BaseChange.pullComp B S hS i m).app G ≪≫ (pull i).mapIso e ≪≫
+      @asIso _ _ _ _ ((pullPushAdj i).counit.app E)
+        (isIso_counit_app_pullPushAdj hV i hi hE.1.1.2)⟩⟩
 
 /-- The objects of `D^b_{coh,Z}(W)` supported in `Z ∩ (|W| ∖ |U|)` are those that restrict to zero
 on `U`. -/

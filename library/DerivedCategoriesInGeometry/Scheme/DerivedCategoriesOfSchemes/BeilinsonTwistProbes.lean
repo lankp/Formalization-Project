@@ -138,11 +138,11 @@ abbrev tensorTwist (d : ℤ) :
       DerivedCategory (projectiveSpaceOverRing n (CommRingCat.of k)).Modules :=
   (projDerivedTensor k n).tensor.flip.obj (twistSingle k n d)
 
-/-- Tensoring with a fixed object on the right commutes with the shifts: the `commShift_left`
+/-- Tensoring with a fixed object on the right commutes with the shifts: the `commShiftLeft`
 datum of the derived tensor product, stated at the ringed site of `ℙⁿ_k` so that instance search
 does not have to recover that site from its structure sheaf. -/
 instance tensorTwist_commShift (d : ℤ) : (tensorTwist k n d).CommShift ℤ :=
-  (projDerivedTensor k n).commShift_left (twistSingle k n d)
+  (projDerivedTensor k n).commShiftLeft (twistSingle k n d)
 
 /-- Tensoring with a fixed object on the right is exact ([Stacks, Tag 06YU]). -/
 instance tensorTwist_isTriangulated (d : ℤ) : (tensorTwist k n d).IsTriangulated :=

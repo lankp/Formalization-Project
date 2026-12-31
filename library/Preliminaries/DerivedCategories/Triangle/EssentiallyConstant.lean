@@ -133,10 +133,10 @@ private lemma isEssentiallyConstantWith_changeIndex [IsFiltered I] {M : I ⥤ A}
   simp only [M.map_comp, h₁, Category.assoc, reassoc_of% key]
   simp only [← M.map_comp, hl]
 
-/-- The restriction of an essentially constant ind-object along a cofinal functor `G` of filtered
-categories is essentially constant, at any index `j₀` with a morphism `i₀ ⟶ G.obj j₀`. This is
-[Stacks, Tag 0A1S] with the cocone and the retraction named. -/
-lemma isEssentiallyConstantWith_comp_final [IsFiltered I] [IsFiltered J] {M : I ⥤ A}
+/-- The restriction of an essentially constant ind-object along a cofinal functor `G` from a
+filtered category is essentially constant, at any index `j₀` with a morphism `i₀ ⟶ G.obj j₀`. This
+is [Stacks, Tag 0A1S] with the cocone and the retraction named. -/
+lemma isEssentiallyConstantWith_comp_final [IsFiltered J] {M : I ⥤ A}
     {t : Cocone M} {i₀ : I} {r : t.pt ⟶ M.obj i₀} (h : IsEssentiallyConstantWith M t i₀ r)
     (G : J ⥤ I) [G.Final] {j₀ : J} (τ₀ : i₀ ⟶ G.obj j₀) {r' : t.pt ⟶ (G ⋙ M).obj j₀}
     (hr' : r ≫ M.map τ₀ = r' := by rfl) :

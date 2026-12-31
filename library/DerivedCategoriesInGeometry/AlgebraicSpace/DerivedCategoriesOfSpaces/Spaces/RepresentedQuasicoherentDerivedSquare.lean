@@ -244,7 +244,7 @@ theorem isLocalization_zariskiQh_source (X : Scheme.{u}) :
         ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.zariskiRingedTopos.J)
           X.zariskiRingedTopos.O))) _ _
         (HasDerivedCategory.standard _)).IsLocalization
-      (DCAG.Cohomology.DerivedPushforward.sourceQuasiIso X.zariskiRingedTopos) :=
+      (DCAG.Cohomology.DerivedPushforward.moduleQuasiIso X.zariskiRingedTopos) :=
   inferInstance
 
 /-- The derived direct image along the morphism of ringed spaces of `f` is a right derived functor
@@ -258,7 +258,7 @@ theorem isRightDerivedFunctor_derivedPushforward_zariski :
         (HasDerivedCategory.standard _))
       (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardUnit
         f.toLRSHom.toShHom)
-      (DCAG.Cohomology.DerivedPushforward.sourceQuasiIso X.zariskiRingedTopos)
+      (DCAG.Cohomology.DerivedPushforward.moduleQuasiIso X.zariskiRingedTopos)
       (isLocalization_zariskiQh_source X) :=
   have h : (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward
       f.toLRSHom.toShHom).IsRightDerivedFunctor
@@ -278,10 +278,10 @@ def zariskiDerivedPushforwardIso :
     ((DCAG.Cohomology.DerivedPushforward.pushforwardOnHomotopy (X := X.zariskiRingedTopos)
         (Y := Y.zariskiRingedTopos) f.zariskiRingedToposHom).totalRightDerivedUnit
         DerivedCategory.Qh
-        (DCAG.Cohomology.DerivedPushforward.sourceQuasiIso X.zariskiRingedTopos))
+        (DCAG.Cohomology.DerivedPushforward.moduleQuasiIso X.zariskiRingedTopos))
     (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardUnit
       f.toLRSHom.toShHom)
-    (DCAG.Cohomology.DerivedPushforward.sourceQuasiIso X.zariskiRingedTopos)
+    (DCAG.Cohomology.DerivedPushforward.moduleQuasiIso X.zariskiRingedTopos)
     (isLocalization_zariskiQh_source X) inferInstance
     (isRightDerivedFunctor_derivedPushforward_zariski f) (zariskiPushforwardOnHomotopyIso f)
 

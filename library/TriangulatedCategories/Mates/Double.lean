@@ -361,6 +361,57 @@ lemma heq_of_conj {a b : B} {p q p' q' : a ⟶ b} {x : p ⟶ q} {y : p' ⟶ q'} 
   subst hs ht
   exact (conj_eqToHom_iff_heq _ _ hp hq).mp h
 
+/-- The identity square of a 1-morphism `x` is a left unit for the vertical pasting of squares. -/
+private lemma heq_id_vcomp {a b c d : B} {f : a ⟶ b} {x : a ⟶ c} {y : b ⟶ d} {f' : c ⟶ d}
+    (α : f ≫ y ⟶ x ≫ f') : HEq (leftAdjointSquare.vcomp ((λ_ x).hom ≫ (ρ_ x).inv) α) α :=
+  heq_of_conj (by rw [Strict.id_comp]) (by rw [Strict.id_comp]) ((λ_ f).hom ▷ y) (x ◁ (λ_ f').inv)
+    (by simp [Strict.leftUnitor_eqToIso]) (by simp [Strict.leftUnitor_eqToIso])
+    (by dsimp only [leftAdjointSquare.vcomp]; bicategory)
+
+/-- The identity square of a 1-morphism `y` is a right unit for the vertical pasting of squares. -/
+private lemma heq_vcomp_id {a b c d : B} {f : a ⟶ b} {x : a ⟶ c} {y : b ⟶ d} {f' : c ⟶ d}
+    (α : f ≫ y ⟶ x ≫ f') : HEq (leftAdjointSquare.vcomp α ((λ_ y).hom ≫ (ρ_ y).inv)) α :=
+  heq_of_conj (by rw [Strict.comp_id]) (by rw [Strict.comp_id]) ((ρ_ f).hom ▷ y) (x ◁ (ρ_ f').inv)
+    (by simp [Strict.rightUnitor_eqToIso]) (by simp [Strict.rightUnitor_eqToIso])
+    (by dsimp only [leftAdjointSquare.vcomp]; bicategory)
+
+/-- The vertical pasting of squares is associative. -/
+private lemma heq_vcomp_assoc {a₁ a₂ a₃ a₄ b₁ b₂ b₃ b₄ : B} {f : a₁ ⟶ a₂} {g : a₂ ⟶ a₃}
+    {h : a₃ ⟶ a₄} {x : a₁ ⟶ b₁} {y : a₂ ⟶ b₂} {z : a₃ ⟶ b₃} {t : a₄ ⟶ b₄} {f' : b₁ ⟶ b₂}
+    {g' : b₂ ⟶ b₃} {h' : b₃ ⟶ b₄} (α : f ≫ y ⟶ x ≫ f') (β : g ≫ z ⟶ y ≫ g')
+    (γ : h ≫ t ⟶ z ≫ h') :
+    HEq (leftAdjointSquare.vcomp (leftAdjointSquare.vcomp α β) γ)
+      (leftAdjointSquare.vcomp α (leftAdjointSquare.vcomp β γ)) :=
+  heq_of_conj (by simp only [Strict.assoc]) (by simp only [Strict.assoc]) ((α_ f g h).hom ▷ t)
+    (x ◁ (α_ f' g' h').inv) (by simp [Strict.associator_eqToIso])
+    (by simp [Strict.associator_eqToIso]) (by dsimp only [leftAdjointSquare.vcomp]; bicategory)
+
+/-- The identity square of a 1-morphism `f` is a left unit for the horizontal pasting of squares. -/
+private lemma heq_id_hcomp {a b c d : B} {f : a ⟶ b} {x : a ⟶ c} {y : b ⟶ d} {f' : c ⟶ d}
+    (α : f ≫ y ⟶ x ≫ f') : HEq (leftAdjointSquare.hcomp ((ρ_ f).hom ≫ (λ_ f).inv) α) α :=
+  heq_of_conj (by simp only [Strict.id_comp]) (by simp only [Strict.id_comp]) (f ◁ (λ_ y).hom)
+    ((λ_ x).inv ▷ f') (by simp [Strict.leftUnitor_eqToIso]) (by simp [Strict.leftUnitor_eqToIso])
+    (by dsimp only [leftAdjointSquare.hcomp]; bicategory)
+
+/-- The identity square of a 1-morphism `f'` is a right unit for the horizontal pasting of
+squares. -/
+private lemma heq_hcomp_id {a b c d : B} {f : a ⟶ b} {x : a ⟶ c} {y : b ⟶ d} {f' : c ⟶ d}
+    (α : f ≫ y ⟶ x ≫ f') : HEq (leftAdjointSquare.hcomp α ((ρ_ f').hom ≫ (λ_ f').inv)) α :=
+  heq_of_conj (by simp only [Strict.comp_id]) (by simp only [Strict.comp_id]) (f ◁ (ρ_ y).hom)
+    ((ρ_ x).inv ▷ f') (by simp [Strict.rightUnitor_eqToIso])
+    (by simp [Strict.rightUnitor_eqToIso]) (by dsimp only [leftAdjointSquare.hcomp]; bicategory)
+
+/-- The horizontal pasting of squares is associative. -/
+private lemma heq_hcomp_assoc {a₁ a₂ a₃ a₄ b₁ b₂ b₃ b₄ : B} {f : a₁ ⟶ b₁} {f₁ : a₂ ⟶ b₂}
+    {f₂ : a₃ ⟶ b₃} {f₃ : a₄ ⟶ b₄} {x : a₁ ⟶ a₂} {x₁ : a₂ ⟶ a₃} {x₂ : a₃ ⟶ a₄} {y : b₁ ⟶ b₂}
+    {y₁ : b₂ ⟶ b₃} {y₂ : b₃ ⟶ b₄} (α : f ≫ y ⟶ x ≫ f₁) (β : f₁ ≫ y₁ ⟶ x₁ ≫ f₂)
+    (γ : f₂ ≫ y₂ ⟶ x₂ ≫ f₃) :
+    HEq (leftAdjointSquare.hcomp (leftAdjointSquare.hcomp α β) γ)
+      (leftAdjointSquare.hcomp α (leftAdjointSquare.hcomp β γ)) :=
+  heq_of_conj (by simp only [Strict.assoc]) (by simp only [Strict.assoc]) (f ◁ (α_ y y₁ y₂).hom)
+    ((α_ x x₁ x₂).inv ▷ f₃) (by simp [Strict.associator_eqToIso])
+    (by simp [Strict.associator_eqToIso]) (by dsimp only [leftAdjointSquare.hcomp]; bicategory)
+
 /-! ### Definition 7.7: the double categories `𝕃Adj` and `ℝAdj` -/
 
 variable (B)
@@ -405,36 +456,12 @@ def lAdj : DoubleCategory.{v, max v w, w} B where
   sqVId f := (ρ_ f).hom ≫ (λ_ f).inv
   sqHComp α β := leftAdjointSquare.vcomp α β
   sqVComp α β := leftAdjointSquare.hcomp α β
-  sqHId_hComp {_ _ _ _ f x y f'} α :=
-    heq_of_conj (by rw [Strict.id_comp]) (by rw [Strict.id_comp]) ((λ_ f).hom ▷ y.l)
-      (x.l ◁ (λ_ f').inv) (by simp [Strict.leftUnitor_eqToIso])
-      (by simp [Strict.leftUnitor_eqToIso])
-      (by dsimp only [leftAdjointSquare.vcomp]; bicategory)
-  sqHComp_hId {_ _ _ _ f x y f'} α :=
-    heq_of_conj (by rw [Strict.comp_id]) (by rw [Strict.comp_id]) ((ρ_ f).hom ▷ y.l)
-      (x.l ◁ (ρ_ f').inv) (by simp [Strict.rightUnitor_eqToIso])
-      (by simp [Strict.rightUnitor_eqToIso])
-      (by dsimp only [leftAdjointSquare.vcomp]; bicategory)
-  sqHComp_assoc {_ _ _ _ _ _ _ _ f g h x _ _ t f' g' h'} α β γ :=
-    heq_of_conj (by simp only [Strict.assoc]) (by simp only [Strict.assoc]) ((α_ f g h).hom ▷ t.l)
-      (x.l ◁ (α_ f' g' h').inv) (by simp [Strict.associator_eqToIso])
-      (by simp [Strict.associator_eqToIso])
-      (by dsimp only [leftAdjointSquare.vcomp]; bicategory)
-  sqVId_vComp {_ _ _ _ f x y f'} α :=
-    heq_of_conj (by simp only [Strict.id_comp]) (by simp only [Strict.id_comp])
-      (f ◁ (λ_ y.l).hom) ((λ_ x.l).inv ▷ f') (by simp [Strict.leftUnitor_eqToIso])
-      (by simp [Strict.leftUnitor_eqToIso])
-      (by dsimp only [leftAdjointSquare.hcomp]; bicategory)
-  sqVComp_vId {_ _ _ _ f x y f'} α :=
-    heq_of_conj (by simp only [Strict.comp_id]) (by simp only [Strict.comp_id])
-      (f ◁ (ρ_ y.l).hom) ((ρ_ x.l).inv ▷ f') (by simp [Strict.rightUnitor_eqToIso])
-      (by simp [Strict.rightUnitor_eqToIso])
-      (by dsimp only [leftAdjointSquare.hcomp]; bicategory)
-  sqVComp_assoc {_ _ _ _ _ _ _ _ f _ _ f₃ x x₁ x₂ y y₁ y₂} α β γ :=
-    heq_of_conj (by simp only [Strict.assoc]) (by simp only [Strict.assoc])
-      (f ◁ (α_ y.l y₁.l y₂.l).hom) ((α_ x.l x₁.l x₂.l).inv ▷ f₃)
-      (by simp [Strict.associator_eqToIso]) (by simp [Strict.associator_eqToIso])
-      (by dsimp only [leftAdjointSquare.hcomp]; bicategory)
+  sqHId_hComp := by exact heq_id_vcomp
+  sqHComp_hId := by exact heq_vcomp_id
+  sqHComp_assoc := by exact heq_vcomp_assoc
+  sqVId_vComp := by exact heq_id_hcomp
+  sqVComp_vId := by exact heq_hcomp_id
+  sqVComp_assoc := by exact heq_hcomp_assoc
   interchange α β γ δ :=
     (leftAdjointSquare.comp_hvcomp α γ β δ).symm.trans (leftAdjointSquare.comp_vhcomp α γ β δ)
   sqHId_vComp x x' := by dsimp only [leftAdjointSquare.hcomp]; bicategory
@@ -480,36 +507,12 @@ def rAdj : DoubleCategory.{v, max v w, w} B where
   sqVId f := (λ_ f).hom ≫ (ρ_ f).inv
   sqHComp α β := rightAdjointSquare.vcomp α β
   sqVComp α β := rightAdjointSquare.hcomp α β
-  sqHId_hComp {_ _ _ _ f x y f'} α :=
-    heq_of_conj (by rw [Strict.id_comp]) (by rw [Strict.id_comp]) (x.r ◁ (λ_ f).hom)
-      ((λ_ f').inv ▷ y.r) (by simp [Strict.leftUnitor_eqToIso])
-      (by simp [Strict.leftUnitor_eqToIso])
-      (by dsimp only [rightAdjointSquare.vcomp]; bicategory)
-  sqHComp_hId {_ _ _ _ f x y f'} α :=
-    heq_of_conj (by rw [Strict.comp_id]) (by rw [Strict.comp_id]) (x.r ◁ (ρ_ f).hom)
-      ((ρ_ f').inv ▷ y.r) (by simp [Strict.rightUnitor_eqToIso])
-      (by simp [Strict.rightUnitor_eqToIso])
-      (by dsimp only [rightAdjointSquare.vcomp]; bicategory)
-  sqHComp_assoc {_ _ _ _ _ _ _ _ f g h x _ _ t f' g' h'} α β γ :=
-    heq_of_conj (by simp only [Strict.assoc]) (by simp only [Strict.assoc]) (x.r ◁ (α_ f g h).hom)
-      ((α_ f' g' h').inv ▷ t.r) (by simp [Strict.associator_eqToIso])
-      (by simp [Strict.associator_eqToIso])
-      (by dsimp only [rightAdjointSquare.vcomp]; bicategory)
-  sqVId_vComp {_ _ _ _ f x y f'} α :=
-    heq_of_conj (by simp only [Strict.comp_id]) (by simp only [Strict.comp_id])
-      ((ρ_ x.r).hom ▷ f) (f' ◁ (ρ_ y.r).inv) (by simp [Strict.rightUnitor_eqToIso])
-      (by simp [Strict.rightUnitor_eqToIso])
-      (by dsimp only [rightAdjointSquare.hcomp]; bicategory)
-  sqVComp_vId {_ _ _ _ f x y f'} α :=
-    heq_of_conj (by simp only [Strict.id_comp]) (by simp only [Strict.id_comp])
-      ((λ_ x.r).hom ▷ f) (f' ◁ (λ_ y.r).inv) (by simp [Strict.leftUnitor_eqToIso])
-      (by simp [Strict.leftUnitor_eqToIso])
-      (by dsimp only [rightAdjointSquare.hcomp]; bicategory)
-  sqVComp_assoc {_ _ _ _ _ _ _ _ f _ _ f₃ x x₁ x₂ y y₁ y₂} α β γ :=
-    heq_of_conj (by simp only [Strict.assoc]) (by simp only [Strict.assoc])
-      ((α_ x₂.r x₁.r x.r).inv ▷ f) (f₃ ◁ (α_ y₂.r y₁.r y.r).hom)
-      (by simp [Strict.associator_eqToIso]) (by simp [Strict.associator_eqToIso])
-      (by dsimp only [rightAdjointSquare.hcomp]; bicategory)
+  sqHId_hComp := by exact heq_id_hcomp
+  sqHComp_hId := by exact heq_hcomp_id
+  sqHComp_assoc := by exact heq_hcomp_assoc
+  sqVId_vComp := by exact heq_vcomp_id
+  sqVComp_vId := by exact heq_id_vcomp
+  sqVComp_assoc α β γ := by exact (heq_vcomp_assoc γ β α).symm
   interchange α β γ δ :=
     (rightAdjointSquare.comp_hvcomp α γ β δ).symm.trans (rightAdjointSquare.comp_vhcomp α γ β δ)
   sqHId_vComp x x' := by dsimp only [rightAdjointSquare.hcomp]; bicategory

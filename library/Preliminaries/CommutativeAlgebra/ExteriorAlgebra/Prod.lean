@@ -26,8 +26,6 @@ naturality of contraction on exterior powers.
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 open scoped DirectSum
 
 variable {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
@@ -358,7 +356,6 @@ theorem tensorEquivDirectSum_tmul (r s p q : ℕ)
       = DirectSum.lof R (ℕ × ℕ)
           (fun pq ↦ TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))
           (p, q) (a ⊗ₜ[R] b) := by
-  rw [tensorEquivDirectSum, LinearEquiv.trans_apply]
   exact tensorEquivDirectSum_congr_directSum r s p q a b
 
 /-- The value of `exteriorProdEquivDirectSum.symm` on a block generator: it is the embedded
@@ -380,9 +377,9 @@ private theorem psi_symm_lof_tmul_eq_aux (r s n p q : ℕ) (h : p + q = n)
           ⟨(p, q), h⟩ (a ⊗ₜ[R] b)))
       = ((a : ExteriorAlgebra R (Fin r → R)) ⊗ₜ[R] (b : ExteriorAlgebra R (Fin s → R))
           : gradedTensorAppend R r s) := by
-    rw [LinearEquiv.symm_apply_eq]
+    refine (LinearEquiv.symm_apply_eq _).2
+      (Eq.trans ?_ (tensorEquivDirectSum_tmul r s p q a b).symm)
     simp only [blockIncl, DirectSum.toModule_lof]
-    rw [tensorEquivDirectSum_tmul]
   rw [exteriorProdEquivDirectSum, LinearEquiv.trans_symm, LinearEquiv.trans_apply, hPhi,
     ← AlgEquiv.toLinearEquiv_symm, AlgEquiv.coe_toLinearEquiv]
   change (tensorToExteriorProd r s)
@@ -479,8 +476,7 @@ theorem tmul_mem_bidegSpan (r s : ℕ) {p q : ℕ} (a : ⋀[R]^p (Fin r → R))
     (b : ⋀[R]^q (Fin s → R)) :
     ((a : ExteriorAlgebra R (Fin r → R)) ⊗ₜ[R] (b : ExteriorAlgebra R (Fin s → R))
       : gradedTensorAppend R r s) ∈ bidegSpan r s (p + q) := by
-  rw [bidegSpan_eq]
-  exact Submodule.subset_span ⟨p, q, rfl, a, b, rfl⟩
+  exact Submodule.subset_span (R := R) (M := gradedTensorAppend R r s) ⟨p, q, rfl, a, b, rfl⟩
 
 /-- `tensorEquivDirectSum` sends the bidegree-`k` span into the total-degree-`k` block (range of
 `blockIncl`). -/
@@ -488,12 +484,11 @@ theorem tensorEquivDirectSum_bidegSpan_le (r s k : ℕ) :
     Submodule.map (tensorEquivDirectSum r s).toLinearMap (bidegSpan r s k) ≤
       LinearMap.range (blockIncl (R := R) k
         (fun pq ↦ TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))) := by
-  rw [bidegSpan_eq, Submodule.map_span, Submodule.span_le]
-  rintro _ ⟨z, ⟨p, q, h, a, b, rfl⟩, rfl⟩
-  rw [SetLike.mem_coe, LinearEquiv.coe_toLinearMap, tensorEquivDirectSum_tmul]
+  refine Submodule.map_le_iff_le_comap.2 (Submodule.span_le.2 ?_)
+  rintro _ ⟨p, q, h, a, b, rfl⟩
   refine ⟨DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = k}
       (fun pq ↦ TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R)))
-      ⟨(p, q), h⟩ (a ⊗ₜ[R] b), ?_⟩
+      ⟨(p, q), h⟩ (a ⊗ₜ[R] b), Eq.trans ?_ (tensorEquivDirectSum_tmul r s p q a b).symm⟩
   simp only [blockIncl, DirectSum.toModule_lof]
 
 /-- `1 ∈ bidegSpan r s 0`. -/

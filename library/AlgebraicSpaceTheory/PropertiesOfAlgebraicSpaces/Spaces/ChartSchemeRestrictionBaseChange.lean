@@ -106,7 +106,8 @@ def restrictToChartSchemeIsoPushforward (N : Modules.{u, u} B S hS F hF) :
       (SheafOfModules.pushforward.{u} (chartSchemeRestrictionSheafHom B S hS hF A)).obj N :=
   (PresheafOfModules.sheafification (𝟙 (chartScheme A).ringCatSheaf.obj)).mapIso
       ((PresheafOfModules.pushforward (chartSchemeRestrictionRingHom B S hS F A)).mapIso
-        ((SheafOfModules.forget _).mapIso (SheafOfModules.uliftForPresentationSelfIso N))) ≪≫
+        ((SheafOfModules.forget _).mapIso
+          (SheafOfModules.uliftForPresentationSelfIso.{u + 1, u, u, u, u} N))) ≪≫
     (asIso (PresheafOfModules.sheafificationAdjunction
       (𝟙 (chartScheme A).ringCatSheaf.obj)).counit).app
       ((SheafOfModules.pushforward.{u} (chartSchemeRestrictionSheafHom B S hS hF A)).obj N)

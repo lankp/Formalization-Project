@@ -73,7 +73,7 @@ theorem bijective_globalSectionEval_of_isTerminal {C : Type v} [Category.{w} C]
         (by rw [← Functor.map_comp, hg])
     · change R.obj.map (hV.from V).op r = r
       rw [hV.hom_ext (hV.from V) (𝟙 V), op_id, CategoryTheory.Functor.map_id]
-      rfl
+      exact ConcreteCategory.id_apply _
 
 /-- Restricting along `f : Y ⟶ X` and then `g : X ⟶ Y` is the identity when `X` is terminal. -/
 theorem map_op_map_op_of_isTerminal {C : Type v} [Category.{w} C] (P : Cᵒᵖ ⥤ RingCat.{u})

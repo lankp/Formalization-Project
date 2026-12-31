@@ -70,7 +70,7 @@ theorem isGE_smallEtaleDerivedTensor_pullback_of_isFlatOver
     (smallEtaleDerivedModulePullback B S hS f).obj ((DerivedCategory.singleFunctor _ 0).obj F)
   refine @DCAG.ExtremalDegrees.isGE_map_Q_of_terms _ _ _ _ _ _
     ((smallEtaleDerivedTensor B S hS X).flip.obj L)
-    ((smallEtaleDerivedTensorProduct B S hS X).commShift_left L)
+    ((smallEtaleDerivedTensorProduct B S hS X).commShiftLeft L)
     ((smallEtaleDerivedTensorProduct B S hS X).exact_left L) G hGb a fun i hi ↦ ?_
   have hai : a ≤ i := not_lt.1 fun h ↦ hi (hGa i h)
   have key : ∀ M : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X),

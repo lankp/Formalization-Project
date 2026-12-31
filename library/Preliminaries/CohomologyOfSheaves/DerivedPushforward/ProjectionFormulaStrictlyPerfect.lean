@@ -102,7 +102,7 @@ variable (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)))
 @[instance_reducible]
 def projectionFormulaTargetCommShift : (projectionFormulaTarget f E).CommShift ℤ :=
   letI : ((derivedTensorProductFunctor X.sheaf).obj E).CommShift ℤ :=
-    (canonicalDerivedTensorProduct X.sheaf).commShift_right _
+    (canonicalDerivedTensorProduct X.sheaf).commShiftRight _
   letI := derivedPushforwardCommShift f
   Functor.CommShift.comp _ _
 
@@ -111,7 +111,7 @@ theorem projectionFormulaTarget_isTriangulated :
     letI := projectionFormulaTargetCommShift f E
     (projectionFormulaTarget f E).IsTriangulated :=
   letI : ((derivedTensorProductFunctor X.sheaf).obj E).CommShift ℤ :=
-    (canonicalDerivedTensorProduct X.sheaf).commShift_right _
+    (canonicalDerivedTensorProduct X.sheaf).commShiftRight _
   letI : ((derivedTensorProductFunctor X.sheaf).obj E).IsTriangulated :=
     (canonicalDerivedTensorProduct X.sheaf).exact_right _
   letI := derivedPushforwardCommShift f
@@ -130,7 +130,7 @@ theorem isIso_projectionFormulaMap_of_isStrictlyPerfect
     ((shiftFunctorZero _ ℤ).app (DerivedCategory.Q.obj P))
     (DCAG.Cohomology.StrictlyPerfectInvertibility.isIso_app_of_isStrictlyPerfect
       (projectionFormulaSource f E) (projectionFormulaTarget f E)
-      ((canonicalDerivedTensorProduct Y.sheaf).commShift_right _)
+      ((canonicalDerivedTensorProduct Y.sheaf).commShiftRight _)
       (projectionFormulaTargetCommShift f E)
       ((canonicalDerivedTensorProduct Y.sheaf).exact_right _)
       (projectionFormulaTarget_isTriangulated f E)

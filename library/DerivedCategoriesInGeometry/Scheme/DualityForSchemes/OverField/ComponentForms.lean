@@ -267,7 +267,6 @@ theorem exists_stalk_dualizingSheaf_equiv_forms [PerfectField k] [IsNormal S']
   let : Algebra k S'.functionField := algebraStalkOfField k (π ≫ f) (genericPoint S')
   let (z' : S') : Algebra k (S'.presheaf.stalk z') := algebraStalkOfField k (π ≫ f) z'
   have (z' : S') := isScalarTower_algebraStalkOfField k (π ≫ f) z'
-  intro h
   have : IsLocallyNoetherian Z := LocallyOfFiniteType.isLocallyNoetherian f
   have hdim := topologicalKrullDim_eq_of_isFinite_of_isIso_stalkMap π f he
   obtain ⟨φ, hφ, hφ', hφ1⟩ := exists_dualizingSheaf_hom_genericStalkImage (π ≫ f) (hdim.trans hd)
@@ -278,27 +277,21 @@ theorem exists_stalk_dualizingSheaf_equiv_forms [PerfectField k] [IsNormal S']
   let := stalkFunctionFieldModule π (dualizingSheaf f)
   obtain ⟨δ, hδ, hδτ⟩ := exists_bijective_isGenericStalk π φ _ hφ hφ' hτ
   let γ := (LinearEquiv.ofBijective δ hδ).symm
-  have hγδ (β) : γ (δ β) = β := (LinearEquiv.ofBijective δ hδ).symm_apply_apply β
-  have hδγ (w) : δ (γ w) = w := (LinearEquiv.ofBijective δ hδ).apply_symm_apply w
   -- the image of the evaluation at 1 corresponds to the stalk of the dualizing sheaf of S'
-  have hev (z : Z) (hz : π (genericPoint S') ⤳ z) (β) :=
-    mem_range_evalOne_iff_mem_pushforwardStalkImage hφ hφ' hτ δ hδτ z hz β
+  have hev := mem_range_evalOne_iff_mem_pushforwardStalkImage hφ hφ' hτ δ hδτ
   refine ⟨γ.toAddEquiv, fun r w ↦ ?_, fun z' hz' β hβ ↦ ?_, fun z hz hz1 H ↦ ?_⟩
-  · have hr : r • w = (show S'.functionField from π.stalkMap (genericPoint S') r) • w :=
-      congrArg (· • w)
-        (ConcreteCategory.congr_hom (IsIso.hom_inv_id (π.stalkMap (genericPoint S'))) r).symm
-    exact (congrArg γ hr).trans (γ.map_smul _ w)
+  · refine Eq.trans (congrArg (fun a ↦ γ (a • w)) ?_) (γ.map_smul _ w)
+    exact (ConcreteCategory.congr_hom (IsIso.hom_inv_id (π.stalkMap (genericPoint S'))) r).symm
   · obtain ⟨a, β', hβ', rfl⟩ := exists_mem_pushforwardStalkImage_of_mem_genericStalkImage π φ
       (x := z') (β := β) ((hφ1 z' hz').symm ▸ hβ)
-    have hz := (ringKrullDim_stalk_eq_one_iff_of_isFinite f π he z').1 hz'
-    have h1 := range_evalOne_le_stalkImage f π hZ he (h z') hz ((hev _ (h z') β').2 hβ')
+    have h := range_evalOne_le_stalkImage f π hZ he ((genericPoint_specializes z').map π.continuous)
+      ((ringKrullDim_stalk_eq_one_iff_of_isFinite f π he z').1 hz') ((hev _ _ β').2 hβ')
     rw [algebraMap_smul]
-    exact Submodule.smul_mem _ a (Submodule.subset_span ⟨δ β', h1, hγδ β'⟩)
+    exact Submodule.smul_mem _ a (Submodule.subset_span ⟨δ β', h, γ.apply_symm_apply β'⟩)
   · refine isDiscreteValuationRing_of_stalkImage_subset f π hZ he hz hz1 fun w hw ↦ ?_
-    rw [← hδγ w]
-    refine (hev z hz (γ w)).2 (mem_pushforwardStalkImage_of_forall_mem_genericStalkImage hφ hφ' hτ
-      hz fun z' hz' ↦ ?_)
-    subst hz'
+    refine (congrArg (· ∈ _) (γ.symm_apply_apply w)).mp ((hev z hz (γ w)).2
+      (mem_pushforwardStalkImage_of_forall_mem_genericStalkImage hφ hφ' hτ hz ?_))
+    rintro z' rfl
     rw [hφ1 z' ((ringKrullDim_stalk_eq_one_iff_of_isFinite f π he z').2 hz1), H z' rfl]
     exact Submodule.subset_span ⟨w, hw, rfl⟩
 

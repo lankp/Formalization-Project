@@ -257,27 +257,19 @@ variable (F : Modules.{u, u} B S hS X.1 X.2) (I : Ideal A)
 abbrev reesModule : Modules.{u, u} B S hS X.1 X.2 :=
   ∐ fun n : ℕ ↦ idealMultiple φ F (I ^ n)
 
-/-- The element of `A` of a homogeneous element of the Rees algebra. -/
-abbrev reesCoeff {i : ℕ} (b : ↥(reesGrading I i)) : A :=
-  ((reesGradingEquivPow I i).symm b : A)
-
-/-- The element of `A` of a homogeneous element of degree `i` lies in `Iⁱ`. -/
-theorem reesCoeff_mem {i : ℕ} (b : ↥(reesGrading I i)) : reesCoeff I b ∈ I ^ i :=
-  ((reesGradingEquivPow I i).symm b).2
-
 /-- Multiplication by a homogeneous element of degree `i` on `⨁ₙ Iⁿ F`, which takes `Iⁿ F` to `Iⁱ⁺ⁿ
 F`. -/
 def reesShift (i : ℕ) (b : ↥(reesGrading I i)) : reesModule φ F I ⟶ reesModule φ F I :=
-  Sigma.desc fun n ↦ idealMultipleMap φ F (I ^ (i + n)) (reesCoeff I b)
-    (mul_mem_pow_of_le I le_rfl (reesCoeff_mem I b)) ≫
+  Sigma.desc fun n ↦ idealMultipleMap φ F (I ^ (i + n)) (reesElt I b)
+    (mul_mem_pow_of_le I le_rfl (reesElt_mem I b)) ≫
       Sigma.ι (fun n ↦ idealMultiple φ F (I ^ n)) (i + n)
 
 /-- On the summand `Iⁿ F`, multiplication by `b` is the morphism `b : Iⁿ F ⟶ Iⁱ⁺ⁿ F`. -/
 @[reassoc]
 theorem ι_reesShift (i n : ℕ) (b : ↥(reesGrading I i)) :
     Sigma.ι (fun n ↦ idealMultiple φ F (I ^ n)) n ≫ reesShift φ F I i b =
-      idealMultipleMap φ F (I ^ (i + n)) (reesCoeff I b)
-        (mul_mem_pow_of_le I le_rfl (reesCoeff_mem I b)) ≫
+      idealMultipleMap φ F (I ^ (i + n)) (reesElt I b)
+        (mul_mem_pow_of_le I le_rfl (reesElt_mem I b)) ≫
         Sigma.ι (fun n ↦ idealMultiple φ F (I ^ n)) (i + n) :=
   Sigma.ι_comp_desc _ _
 
@@ -296,14 +288,14 @@ theorem reesShift_add (i : ℕ) (b b' : ↥(reesGrading I i)) :
   rw [Preadditive.comp_add, ι_reesShift, ι_reesShift, ι_reesShift, ← Preadditive.add_comp,
     ← idealMultipleMap_add]
   exact idealMultipleMap_comp_ι_congr φ F I rfl
-    (by rw [reesCoeff, LinearEquiv.map_add]; rfl) _ _
+    (by rw [reesElt, LinearEquiv.map_add]; rfl) _ _
 
 /-- Multiplication by the zero element of degree `i` is zero. -/
 theorem reesShift_zero (i : ℕ) : reesShift φ F I i 0 = 0 := by
   refine Sigma.hom_ext _ _ fun n ↦ ?_
   rw [comp_zero, ι_reesShift]
-  rw [idealMultipleMap_congr φ F _ (show reesCoeff I (0 : ↥(reesGrading I i)) = 0 by
-    rw [reesCoeff, LinearEquiv.map_zero]; rfl) _
+  rw [idealMultipleMap_congr φ F _ (show reesElt I (0 : ↥(reesGrading I i)) = 0 by
+    rw [reesElt, LinearEquiv.map_zero]; rfl) _
     (fun b _ ↦ by rw [mul_zero]; exact Submodule.zero_mem _),
     idealMultipleMap_zero, zero_comp]
 
@@ -313,18 +305,12 @@ def reesShiftHom (i : ℕ) : ↥(reesGrading I i) →+ End (reesModule φ F I) w
   map_zero' := End.ext (reesShift_zero φ F I i)
   map_add' b b' := End.ext (reesShift_add φ F I i b b')
 
-/-- The element of `A` of the unit of the Rees algebra is `1`. -/
-theorem reesCoeff_one :
-    reesCoeff I (GradedMonoid.GOne.one (A := fun n ↦ ↥(reesGrading I n))) = 1 := by
-  rw [reesCoeff, coe_reesGradingEquivPow_symm]
-  simp
-
 /-- Multiplication by the unit of the Rees algebra is the identity. -/
 theorem reesShift_one :
     reesShift φ F I 0 (GradedMonoid.GOne.one (A := fun n ↦ ↥(reesGrading I n))) = 𝟙 _ := by
   refine Sigma.hom_ext _ _ fun n ↦ ?_
   rw [ι_reesShift, Category.comp_id]
-  refine (idealMultipleMap_comp_ι_congr φ F I (Nat.zero_add n) (reesCoeff_one I) _
+  refine (idealMultipleMap_comp_ι_congr φ F I (Nat.zero_add n) (reesElt_one I) _
     (one_mem_pow_of_le I le_rfl)).trans ?_
   rw [idealMultipleMap_one, Category.id_comp]
 
@@ -357,8 +343,8 @@ theorem reesAction_algebraMap (a : A) :
       End.of (globalSmul _ (φ a) (reesModule φ F I)) := by
   let b : ↥(reesGrading I 0) := ⟨algebraMap A (reesAlgebra I) a,
     SetLike.algebraMap_mem_graded (reesGrading I) a⟩
-  have hb : reesCoeff I b = a := by
-    rw [reesCoeff, coe_reesGradingEquivPow_symm]
+  have hb : reesElt I b = a := by
+    rw [reesElt, coe_reesGradingEquivPow_symm]
     simp [b]
   change reesActionHom φ F I (DirectSum.decompose (reesGrading I) (b : reesAlgebra I)) = _
   rw [DirectSum.decompose_coe, reesActionHom_of]
@@ -384,11 +370,11 @@ theorem reesDegreeZero_reesShift (n : ℕ) {a : A} (ha : a ∈ I ^ n) :
     reesDegreeZero φ F I ≫ reesShift φ F I n (reesGradingEquivPow I n ⟨a, ha⟩) =
       idealMultipleFactor φ F (I ^ n) ha ≫ Sigma.ι (fun n ↦ idealMultiple φ F (I ^ n)) n := by
   rw [Category.assoc, ι_reesShift, ← Category.assoc]
-  have hc : reesCoeff I (reesGradingEquivPow I n ⟨a, ha⟩) = a := by
-    simp [reesCoeff]
+  have hc : reesElt I (reesGradingEquivPow I n ⟨a, ha⟩) = a := by
+    simp [reesElt]
   have h1 : idealMultipleFactor φ F (I ^ 0) (one_mem_pow_zero I) ≫
-      idealMultipleMap φ F (I ^ (n + 0)) (reesCoeff I (reesGradingEquivPow I n ⟨a, ha⟩))
-        (mul_mem_pow_of_le I le_rfl (reesCoeff_mem I _)) =
+      idealMultipleMap φ F (I ^ (n + 0)) (reesElt I (reesGradingEquivPow I n ⟨a, ha⟩))
+        (mul_mem_pow_of_le I le_rfl (reesElt_mem I _)) =
       idealMultipleFactor φ F (I ^ (n + 0)) ha := by
     refine (cancel_mono (idealMultipleι φ F _)).1 ?_
     rw [Category.assoc, idealMultipleMap_ι, idealMultipleFactor_ι_assoc, ← globalSmul_mul,

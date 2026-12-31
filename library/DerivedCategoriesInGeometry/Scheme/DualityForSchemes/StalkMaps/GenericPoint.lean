@@ -77,6 +77,37 @@ theorem genericPushforwardStalkMap_germ [Nonempty U] (ζ : genericPoints V)
     (pushforwardStalkMap_germ g L ζ.1 m (genericPoints_mem_preimage g hg ζ) q)
   exact germ_stalkSpecializes_apply _ hη (apply_specializes_genericPoint g hg ζ) q
 
+/-- An element of the generic stalk of $H^m(Rg_*L)$ whose images in the generic stalks of $H^m(L)$
+are zero is zero. -/
+private theorem eq_zero_of_genericPushforwardStalkMap_eq_zero
+    {u : (modulesStalkFunctor W (genericPoint W)).obj
+      (cohomologySheaf ((pushforwardQCoh g).obj L).obj m)}
+    (h : ∀ ζ, genericPushforwardStalkMap g hg L m ζ u = 0) : u = 0 := by
+  obtain ⟨U, hU, hη, -⟩ := exists_isAffineOpen_mem_and_subset (X := W) (x := genericPoint W)
+    (U := ⊤) trivial
+  have : Nonempty U := ⟨_, hη⟩
+  let : Field W.functionField := inferInstance
+  have hF : (cohomologySheaf L.obj m).IsQuasicoherent := L.2 m
+  let H := cohomologySheaf ((pushforwardQCoh g).obj L).obj m
+  have hH : H.IsQuasicoherent := ((pushforwardQCoh g).obj L).2 m
+  have hbij : Function.Bijective (((cohomologyPushforwardMap g m).app L.obj).app U) :=
+    ConcreteCategory.bijective_of_isIso _
+  obtain ⟨q, c, hc, hq⟩ := exists_germ_smul_eq_germ H hU hη u
+  have h1 (ζ : genericPoints V) : (cohomologySheaf L.obj m).presheaf.germ (g ⁻¹ᵁ U) ζ.1
+      (genericPoints_mem_preimage g hg ζ)
+        (((cohomologyPushforwardMap g m).app L.obj).app U q) = 0 := by
+    refine (genericPushforwardStalkMap_germ g hg L m ζ hη q).symm.trans ?_
+    refine (congrArg _ hq.symm).trans ((genericPushforwardStalkMap_smul g hg L m ζ _ _).trans ?_)
+    rw [h ζ]
+    exact smul_zero _
+  obtain ⟨b, hb, hb'⟩ := exists_app_smul_eq_zero g hg hU (cohomologySheaf L.obj m) h1
+  have h2 : b • q = 0 := hbij.1 ((Scheme.Modules.Hom.app_smul _ b q).trans
+    (hb'.trans (map_zero _).symm))
+  have h3 := (germ_smul H hη b q).symm.trans ((congrArg _ h2).trans (map_zero _))
+  rw [← hq] at h3
+  exact ((isUnit_germ hU hη hc).smul_eq_zero).1
+    (((germ_genericPoint_ne_zero hη hb).isUnit.smul_eq_zero).1 h3)
+
 /-- The stalk of $H^m(\mathbf{R}g_*L)$ at the generic point of `W` is the product of the stalks of
 $H^m(L)$ at the generic points of `V`. -/
 theorem existsUnique_genericPushforwardStalkMap_eq
@@ -105,20 +136,7 @@ theorem existsUnique_genericPushforwardStalkMap_eq
     refine (genericPushforwardStalkMap_smul g hg L m ζ _ v).trans ?_
     rw [h1, ← h2, smul_smul, ← Pi.mul_apply, ← map_mul, inv_mul_cancel₀ hb', map_one]
     exact one_smul _ _
-  · obtain ⟨q, c, hc, hq⟩ := exists_germ_smul_eq_germ H hU hη (u - u')
-    have h1 (ζ : genericPoints V) : (cohomologySheaf L.obj m).presheaf.germ (g ⁻¹ᵁ U) ζ.1
-        (genericPoints_mem_preimage g hg ζ)
-          (((cohomologyPushforwardMap g m).app L.obj).app U q) = 0 := by
-      refine (genericPushforwardStalkMap_germ g hg L m ζ hη q).symm.trans ?_
-      refine (congrArg _ hq.symm).trans ((genericPushforwardStalkMap_smul g hg L m ζ _ _).trans ?_)
+  · exact eq_zero_of_genericPushforwardStalkMap_eq_zero g hg L m fun ζ ↦ by
       rw [map_sub, hu, hu', sub_self]
-      exact smul_zero _
-    obtain ⟨b, hb, hb'⟩ := exists_app_smul_eq_zero g hg hU (cohomologySheaf L.obj m) h1
-    have h2 : b • q = 0 := hbij.1 ((Scheme.Modules.Hom.app_smul _ b q).trans
-      (hb'.trans (map_zero _).symm))
-    have h3 := (germ_smul H hη b q).symm.trans ((congrArg _ h2).trans (map_zero _))
-    rw [← hq] at h3
-    exact ((isUnit_germ hU hη hc).smul_eq_zero).1
-      (((germ_genericPoint_ne_zero hη hb).isUnit.smul_eq_zero).1 h3)
 
 end AlgebraicGeometry

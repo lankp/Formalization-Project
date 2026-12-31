@@ -919,7 +919,7 @@ acts invertibly, and let `f₁, …, f_d ∈ 𝔭` be a weakly regular sequence 
 annihilated by `𝔭 ^ m`. Then `q` contains a weakly regular sequence `g₁, …, g_e` on `V[X]` such that
 no prime strictly below `q` contains the annihilator of `V[X]/(g₁, …, g_e)`. -/
 private lemma exists_isWeaklyRegular_polynomialModule {A : Type*} [CommRing A]
-    [IsNoetherianRing A] {q : Ideal (Polynomial A)} [q.IsPrime] {𝔭 : Ideal A} [𝔭.IsPrime]
+    {q : Ideal (Polynomial A)} [q.IsPrime] {𝔭 : Ideal A} [𝔭.IsPrime]
     (h𝔭 : q.comap (Polynomial.C : A →+* Polynomial A) = 𝔭) (V : Type*) [AddCommGroup V]
     [Module A V] {as : List A} {m : ℕ} (hasmem : ∀ a ∈ as, a ∈ 𝔭)
     (hasreg : RingTheory.Sequence.IsWeaklyRegular V as)

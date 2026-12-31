@@ -119,20 +119,14 @@ theorem pullbackSquareIso_dualSheaf {p₁ : P ⟶ A} {p₂ : P ⟶ B} (h : p₁ 
       (Scheme.Modules.pullback p₂).map (pullbackDualSheafIso r F hF).hom ≫
         (pullbackDualSheafIso p₂ _ (isFiniteLocallyFree_pullback_obj r F hF)).hom ≫
           dualMap (pullbackSquareIso h F).hom := by
-  have hF₁: SheafOfModules.IsFiniteLocallyFree.{u, u, u}
-      ((Scheme.Modules.pullback q).obj F) :=
-    isFiniteLocallyFree_pullback_obj q F hF
-  have hF₂: SheafOfModules.IsFiniteLocallyFree.{u, u, u}
-      ((Scheme.Modules.pullback r).obj F) :=
-    isFiniteLocallyFree_pullback_obj r F hF
   have k₁ : (Scheme.Modules.pullback p₁).map (pullbackDualSheafIso q F hF).hom ≫
-      (pullbackDualSheafIso p₁ _ hF₁).hom =
+      (pullbackDualSheafIso p₁ _ (isFiniteLocallyFree_pullback_obj q F hF)).hom =
         (Scheme.Modules.pullbackComp p₁ q).hom.app (dualSheaf F) ≫
           DCAG.Chow.pullbackDualMap (p₁ ≫ q) F ≫
             dualMap ((Scheme.Modules.pullbackComp p₁ q).hom.app F) :=
     (DCAG.Chow.pullbackDualMap_comp p₁ q F).symm
   have k₂ : (Scheme.Modules.pullback p₂).map (pullbackDualSheafIso r F hF).hom ≫
-      (pullbackDualSheafIso p₂ _ hF₂).hom =
+      (pullbackDualSheafIso p₂ _ (isFiniteLocallyFree_pullback_obj r F hF)).hom =
         (Scheme.Modules.pullbackComp p₂ r).hom.app (dualSheaf F) ≫
           DCAG.Chow.pullbackDualMap (p₂ ≫ r) F ≫
             dualMap ((Scheme.Modules.pullbackComp p₂ r).hom.app F) :=

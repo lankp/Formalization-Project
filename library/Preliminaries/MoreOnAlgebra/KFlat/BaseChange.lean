@@ -18,10 +18,6 @@ If `R → R'` is a homomorphism of commutative rings and `K` a K-flat complex of
 
 @[expose] public section
 
--- needed below: the cofan index `⟨(q, pp), h⟩` identifies `q + pp = i` with
--- `(q, pp) ∈ p ⁻¹' {i}`, a defeq the default transparency setting rejects
-set_option backward.isDefEq.respectTransparency false
-
 open CategoryTheory MonoidalCategory
 
 open scoped TensorProduct
@@ -43,6 +39,13 @@ noncomputable def projectionFormulaIso (φ : R →+* R') (V : ModuleCat R') (W :
   LinearEquiv.toModuleIso
     ((TensorProduct.AlgebraTensorModule.cancelBaseChange R R' R' V W).restrictScalars R)
 
+/-- Two maps `f : X ⟶ Y` and `g : Y ⟶ X` that are given by an isomorphism `e` and its inverse on
+`a : S ⟶ X` and `b : T ⟶ Y` have a composition that is the identity on `a`. -/
+theorem _root_.CategoryTheory.Iso.comp_comp_eq_comp_id {C : Type*} [Category* C] {S T X Y : C}
+    (e : S ≅ T) {a : S ⟶ X} {b : T ⟶ Y} {f : X ⟶ Y} {g : Y ⟶ X} (hf : a ≫ f = e.hom ≫ b)
+    (hg : b ≫ g = e.inv ≫ a) : a ≫ f ≫ g = a ≫ 𝟙 X := by
+  rw [reassoc_of% hf, hg, e.hom_inv_id_assoc, Category.comp_id]
+
 /-- The isomorphism `baseChangeTensorIso` in degree `n`: the direct sum of
 `projectionFormulaIso φ (L.X q) (K.X p)` over `q + p = n`. -/
 noncomputable def baseChangeTensorIsoX (φ : R →+* R')
@@ -59,13 +62,13 @@ noncomputable def baseChangeTensorIsoX (φ : R →+* R')
           ((CochainComplex.extendScalars φ).obj K).X q pp n h)
     hom_inv_id := GradedObject.Monoidal.map_tensorObj_ext (ModuleCat.restrictScalars φ) fun q pp h
       ↦ by
-      rw [GradedObject.Monoidal.map_ιTensorObj_mapTensorObjDesc_assoc, Category.assoc,
-        GradedObject.Monoidal.ι_tensorObjDesc, Iso.hom_inv_id_assoc]
-      exact (Category.comp_id _).symm
+      exact (projectionFormulaIso φ (L.X q) (K.X pp)).comp_comp_eq_comp_id
+        (GradedObject.Monoidal.map_ιTensorObj_mapTensorObjDesc _ _ q pp h)
+        (GradedObject.Monoidal.ι_tensorObjDesc _ q pp h)
     inv_hom_id := GradedObject.Monoidal.tensorObj_ext _ _ fun q pp h ↦ by
-      rw [← Category.assoc, GradedObject.Monoidal.ι_tensorObjDesc, Category.assoc,
-        GradedObject.Monoidal.map_ιTensorObj_mapTensorObjDesc, Iso.inv_hom_id_assoc]
-      exact (Category.comp_id _).symm }
+      exact (projectionFormulaIso φ (L.X q) (K.X pp)).symm.comp_comp_eq_comp_id
+        (GradedObject.Monoidal.ι_tensorObjDesc _ q pp h)
+        (GradedObject.Monoidal.map_ιTensorObj_mapTensorObjDesc _ _ q pp h) }
 
 /-- The characterizing factorization of `baseChangeTensorIsoX`'s `inv`: on the right-hand
 summand inclusion at bidegree `(q,pp)` it is the inverse projection-formula iso followed by the
@@ -95,7 +98,8 @@ theorem baseChangeTensorIsoX_hom_ι (φ : R →+* R')
       ≫ (baseChangeTensorIsoX φ K L n).hom
       = (projectionFormulaIso φ (L.X q) (K.X pp)).hom ≫
         HomologicalComplex.ιTensorObj ((CochainComplex.restrictScalars φ).obj L) K q pp n h := by
-  rw [← Iso.eq_comp_inv, Category.assoc, baseChangeTensorIsoX_inv_ι, Iso.hom_inv_id_assoc]
+  exact (Iso.eq_comp_inv _).1 ((Category.assoc _ _ _).trans
+    ((_ ≫= baseChangeTensorIsoX_inv_ι φ K L n q pp h).trans (Iso.hom_inv_id_assoc _ _))).symm
 
 /-- The action of `(projectionFormulaIso φ V W).hom` on a pure tensor `v ⊗ (r' ⊗ w)`:
 it sends it to `(r' • v) ⊗ w`, matching the informal description of the projection formula. -/
@@ -106,6 +110,20 @@ theorem projectionFormulaIso_hom_tmul (φ : R →+* R') (V : ModuleCat R') (W : 
       = (letI : Module R V := ((ModuleCat.restrictScalars φ).obj V).isModule; (r' • v) ⊗ₜ[R] w) :=
   rfl
 
+/-- Two additive maps on `A ⊗ (B ⊗ C)` that agree on the elements `a ⊗ (b ⊗ c)` are equal. -/
+theorem _root_.TensorProduct.apply_eq_of_tmul_tmul {A B C P F : Type*} [AddCommGroup A]
+    [AddCommGroup B] [AddCommGroup C] [AddCommGroup P] {S T : Type*} [CommRing S] [CommRing T]
+    [Module T A] [Module S B] [Module S C] [Module T (B ⊗[S] C)]
+    [FunLike F (A ⊗[T] (B ⊗[S] C)) P] [AddHomClass F (A ⊗[T] (B ⊗[S] C)) P] {u v : F}
+    (h : ∀ a b c, u (a ⊗ₜ[T] (b ⊗ₜ[S] c)) = v (a ⊗ₜ[T] (b ⊗ₜ[S] c)))
+    (x : A ⊗[T] (B ⊗[S] C)) : u x = v x := by
+  induction x using TensorProduct.inductionOn with
+  | add x y hx hy => rw [map_add, map_add, hx, hy]
+  | tmul a y =>
+    induction y using TensorProduct.inductionOn with
+    | add x y hx hy => rw [TensorProduct.tmul_add, map_add, map_add, hx, hy]
+    | tmul b c => exact h a b c
+
 /-- Naturality of `projectionFormulaIso` in `V` (the `L`-direction). For an `R'`-linear
 map `f : V ⟶ V'`, the projection-formula iso intertwines `restrict (f ▷ EW)` and `(restrict f) ▷
 W`. -/
@@ -114,19 +132,15 @@ theorem projectionFormulaIso_natural_left (φ : R →+* R') {V V' : ModuleCat R'
     (ModuleCat.restrictScalars φ).map (f ▷ (ModuleCat.extendScalars φ).obj W)
         ≫ (projectionFormulaIso φ V' W).hom
       = (projectionFormulaIso φ V W).hom ≫ ((ModuleCat.restrictScalars φ).map f ▷ W) := by
-  apply ModuleCat.hom_ext
-  ext x
-  induction x using TensorProduct.inductionOn with
-  | add a b ha hb => simp only [map_add, ha, hb]
-  | tmul v y =>
-    induction y using TensorProduct.inductionOn with
-    | add a b ha hb => simp only [TensorProduct.tmul_add, map_add, ha, hb]
-    | tmul r' w =>
-      rw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_comp, LinearMap.comp_apply,
-        ModuleCat.restrictScalars.map_apply, ModuleCat.MonoidalCategory.whiskerRight_apply,
-        projectionFormulaIso_hom_tmul, projectionFormulaIso_hom_tmul,
-        ModuleCat.MonoidalCategory.whiskerRight_apply, ModuleCat.restrictScalars.map_apply,
-        map_smul]
+  let : Module R' ((ModuleCat.restrictScalars φ).obj (ModuleCat.of R' R') ⊗[R] W) :=
+    ((ModuleCat.extendScalars φ).obj W).isModule
+  refine ModuleCat.hom_ext (LinearMap.ext (TensorProduct.apply_eq_of_tmul_tmul
+    fun (v : _) (r' : R') w ↦ ?_))
+  exact (projectionFormulaIso_hom_tmul φ V' W (f.hom v) r' w).trans
+    ((congrArg (fun z : (ModuleCat.restrictScalars φ).obj V' ↦ z ⊗ₜ[R] w)
+      (map_smul f.hom r' v).symm).trans
+      (congrArg ((ModuleCat.restrictScalars φ).map f ▷ W).hom
+        (projectionFormulaIso_hom_tmul φ V W v r' w).symm))
 
 /-- Naturality of `projectionFormulaIso` in `W` (the `K`-direction). For an `R`-linear
 map `g : W ⟶ W'`, the projection-formula iso intertwines `restrict (V ◁ E g)` and `(restrict V) ◁
@@ -136,21 +150,13 @@ theorem projectionFormulaIso_natural_right (φ : R →+* R') (V : ModuleCat R') 
     (ModuleCat.restrictScalars φ).map (V ◁ (ModuleCat.extendScalars φ).map g)
         ≫ (projectionFormulaIso φ V W').hom
       = (projectionFormulaIso φ V W).hom ≫ ((ModuleCat.restrictScalars φ).obj V ◁ g) := by
-  let : Algebra R R' := φ.toAlgebra
-  apply ModuleCat.hom_ext
-  ext x
-  induction x using TensorProduct.inductionOn with
-  | add a b ha hb => simp only [map_add, ha, hb]
-  | tmul v y =>
-    induction y using TensorProduct.inductionOn with
-    | add a b ha hb => simp only [TensorProduct.tmul_add, map_add, ha, hb]
-    | tmul r' w =>
-      rw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_comp, LinearMap.comp_apply,
-        ModuleCat.restrictScalars.map_apply, ModuleCat.MonoidalCategory.whiskerLeft_apply]
-      have hg : (ModuleCat.Hom.hom ((ModuleCat.extendScalars φ).map g))
-          (r' ⊗ₜ[R] w : (ModuleCat.extendScalars φ).obj W) = r' ⊗ₜ[R] (g w) := rfl
-      rw [hg, projectionFormulaIso_hom_tmul, projectionFormulaIso_hom_tmul,
-        ModuleCat.MonoidalCategory.whiskerLeft_apply]
+  let : Module R' ((ModuleCat.restrictScalars φ).obj (ModuleCat.of R' R') ⊗[R] W) :=
+    ((ModuleCat.extendScalars φ).obj W).isModule
+  refine ModuleCat.hom_ext (LinearMap.ext (TensorProduct.apply_eq_of_tmul_tmul
+    fun (v : _) (r' : R') w ↦ ?_))
+  exact (projectionFormulaIso_hom_tmul φ V W' v r' (g.hom w)).trans
+    (congrArg ((ModuleCat.restrictScalars φ).obj V ◁ g).hom
+      (projectionFormulaIso_hom_tmul φ V W v r' w).symm)
 
 /-- Decomposition of `ιTensorObj ≫ d` on a tensor of homological complexes into the two
 summand differentials `d₁ + d₂`. -/
@@ -174,6 +180,36 @@ theorem HomologicalComplex.ι_tensorObj_d {C : Type*} [Category C] [MonoidalCate
     Preadditive.comp_add, HomologicalComplex.mapBifunctor.ι_D₁,
     HomologicalComplex.mapBifunctor.ι_D₂]
 
+/-- The differential of the total complex `K ⊗ L` on the summand `K^q ⊗ L^p`. -/
+private theorem ι_tensorObj_d_eq {S : Type u} [CommRing S] (K L : CochainComplex (ModuleCat S) ℤ)
+    {i j q p : ℤ} (h : q + p = i) (hij : i + 1 = j) :
+    HomologicalComplex.ιTensorObj K L q p i h ≫ (K ⊗ L).d i j =
+      ComplexShape.ε₁ (.up ℤ) (.up ℤ) (.up ℤ) (q, p) • (K.d q (q + 1) ▷ L.X p ≫
+        HomologicalComplex.ιTensorObj K L (q + 1) p j (by lia)) +
+      ComplexShape.ε₂ (.up ℤ) (.up ℤ) (.up ℤ) (q, p) • (K.X q ◁ L.d p (p + 1) ≫
+        HomologicalComplex.ιTensorObj K L q (p + 1) j (by lia)) :=
+  (HomologicalComplex.ι_tensorObj_d K L q p i j h).trans (congrArg₂ (· + ·)
+    (HomologicalComplex.mapBifunctor.d₁_eq _ _ _ _ rfl p j _)
+    (HomologicalComplex.mapBifunctor.d₂_eq _ _ _ _ q rfl j _))
+
+/-- A family `e` is compatible with the differentials on the image of `ι` under `F`, when the
+differentials are given on the summands by `a`, `b` and `a'`, `b'` and `e` by maps `π` compatible
+with these. -/
+theorem _root_.CategoryTheory.Functor.map_comp_comp_eq {C D : Type*} [Category* C]
+    [Category* D] [Preadditive C] [Preadditive D] (F : C ⥤ D) [F.Additive] {S S₁ S₂ X X' : C}
+    {T T₁ T₂ Y Y' : D}
+    {ι : S ⟶ X} {ι₁ : S₁ ⟶ X'} {ι₂ : S₂ ⟶ X'} {d : X ⟶ X'} {a : S ⟶ S₁} {b : S ⟶ S₂} {r s : ℤˣ}
+    (hd : ι ≫ d = r • (a ≫ ι₁) + s • (b ≫ ι₂)) {κ : T ⟶ Y} {κ₁ : T₁ ⟶ Y'} {κ₂ : T₂ ⟶ Y'}
+    {d' : Y ⟶ Y'} {a' : T ⟶ T₁} {b' : T ⟶ T₂} (hd' : κ ≫ d' = r • (a' ≫ κ₁) + s • (b' ≫ κ₂))
+    {e : F.obj X ⟶ Y} {e' : F.obj X' ⟶ Y'} {π : F.obj S ⟶ T} {π₁ : F.obj S₁ ⟶ T₁}
+    {π₂ : F.obj S₂ ⟶ T₂} (he : F.map ι ≫ e = π ≫ κ) (h₁ : F.map ι₁ ≫ e' = π₁ ≫ κ₁)
+    (h₂ : F.map ι₂ ≫ e' = π₂ ≫ κ₂) (ha : F.map a ≫ π₁ = π ≫ a') (hb : F.map b ≫ π₂ = π ≫ b') :
+    F.map ι ≫ e ≫ d' = F.map ι ≫ F.map d ≫ e' := by
+  rw [reassoc_of% he, hd', ← F.map_comp_assoc, hd, F.map_add, Preadditive.add_comp,
+    Preadditive.comp_add, F.map_units_smul, F.map_units_smul, Linear.comp_units_smul,
+    Linear.comp_units_smul, Linear.units_smul_comp, Linear.units_smul_comp, F.map_comp, F.map_comp,
+    Category.assoc, Category.assoc, h₁, h₂, reassoc_of% ha, reassoc_of% hb]
+
 /-- The isomorphisms `baseChangeTensorIsoX` commute with the differentials of the total complexes.
 -/
 theorem baseChangeTensorIsoX_comm (φ : R →+* R')
@@ -182,27 +218,13 @@ theorem baseChangeTensorIsoX_comm (φ : R →+* R')
     (baseChangeTensorIsoX φ K L i).hom ≫ ((CochainComplex.restrictScalars φ).obj L ⊗ K).d i j
       = ((CochainComplex.restrictScalars φ).obj (L ⊗ (CochainComplex.extendScalars φ).obj K)).d i j
         ≫ (baseChangeTensorIsoX φ K L j).hom := by
-  refine GradedObject.Monoidal.map_tensorObj_ext (ModuleCat.restrictScalars φ) fun q pp h ↦ ?_
-  change (ModuleCat.restrictScalars φ).map (HomologicalComplex.ιTensorObj L _ q pp i h) ≫ _ ≫ _ =
-    (ModuleCat.restrictScalars φ).map (HomologicalComplex.ιTensorObj L _ q pp i h) ≫
-      (ModuleCat.restrictScalars φ).map ((L ⊗ (CochainComplex.extendScalars φ).obj K).d i j) ≫ _
+  refine GradedObject.Monoidal.map_tensorObj_ext (ModuleCat.restrictScalars φ) fun q p h ↦ ?_
   have hij' : i + 1 = j := hij
-  have hq : (q + 1) + pp = j := by lia
-  have hp : q + (pp + 1) = j := by lia
-  rw [reassoc_of% baseChangeTensorIsoX_hom_ι φ K L i q pp h, HomologicalComplex.ι_tensorObj_d _ K,
-    ← Functor.map_comp_assoc, HomologicalComplex.ι_tensorObj_d L, Functor.map_add,
-    Preadditive.add_comp, Preadditive.comp_add]
-  congr 1
-  · rw [HomologicalComplex.mapBifunctor.d₁_eq _ _ _ _ rfl pp j hq,
-      HomologicalComplex.mapBifunctor.d₁_eq _ _ _ _ rfl pp j hq,
-      Linear.comp_units_smul, Functor.map_units_smul, Linear.units_smul_comp, Functor.map_comp,
-      Category.assoc, baseChangeTensorIsoX_hom_ι φ K L j (q + 1) pp hq]
-    exact congr(_ • $((projectionFormulaIso_natural_left φ (K.X pp) (L.d q (q + 1))).symm =≫ _))
-  · rw [HomologicalComplex.mapBifunctor.d₂_eq _ _ _ _ q rfl j hp,
-      HomologicalComplex.mapBifunctor.d₂_eq _ _ _ _ q rfl j hp,
-      Linear.comp_units_smul, Functor.map_units_smul, Linear.units_smul_comp, Functor.map_comp,
-      Category.assoc, baseChangeTensorIsoX_hom_ι φ K L j q (pp + 1) hp]
-    exact congr(_ • $((projectionFormulaIso_natural_right φ (L.X q) (K.d pp (pp + 1))).symm =≫ _))
+  exact Functor.map_comp_comp_eq (ModuleCat.restrictScalars φ) (ι_tensorObj_d_eq L _ h hij')
+    (ι_tensorObj_d_eq ((CochainComplex.restrictScalars φ).obj L) K h hij')
+    (baseChangeTensorIsoX_hom_ι φ K L i q p h) (baseChangeTensorIsoX_hom_ι φ K L j _ _ _)
+    (baseChangeTensorIsoX_hom_ι φ K L j _ _ _) (projectionFormulaIso_natural_left φ (K.X p) _)
+    (projectionFormulaIso_natural_right φ (L.X q) _)
 
 /-- The projection formula `ρ(L ⊗_{R'} (K ⊗_R R')) ≅ ρ(L) ⊗_R K` for complexes, where `ρ` is
 restriction of scalars. -/

@@ -57,7 +57,7 @@ def fourierMukaiKernelFunctor (M : DerivedCategory X.Modules) :
 /-- `A ⊗^𝐋 -` commutes with the shift, by [Stacks, Tag 06YU]. -/
 local instance commShift_kernelFunctorTensor (W : Scheme.{u}) (A : DerivedCategory W.Modules) :
     (dtenLeft W A).CommShift ℤ :=
-  (canonicalDerivedTensorProduct W.toRingedSpace.sheaf).commShift_right A
+  (canonicalDerivedTensorProduct W.toRingedSpace.sheaf).commShiftRight A
 
 /-- `A ⊗^𝐋 -` is exact, by [Stacks, Tag 06YU]. -/
 local instance isTriangulated_kernelFunctorTensor (W : Scheme.{u})
