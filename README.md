@@ -3,6 +3,8 @@
 A Lean 4 formalization of topics in commutative algebra, algebraic geometry, singularity theory and
 derived categories.  It is AI-assisted and free for others to use.
 
+Project site: <https://formalization-project.github.io/>
+
 ## Objectives
 
 - **Verify** research papers in these subjects: every numbered result, with its proof, checked by Lean.
